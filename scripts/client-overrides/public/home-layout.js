@@ -66,10 +66,13 @@ function pdBuild(sec,body,pz,dateStr){
  try{const sv=JSON.parse(localStorage.getItem('pareDailyState')||'null');if(sv&&sv.d===dateStr&&sv.g===pz.givens&&/^[0-9]{81}$/.test(sv.s||'')){for(let j=0;j<81;j++){if(!givens[j])state[j]=Number(sv.s.charAt(j));}if(Array.isArray(sv.h)){sv.h.forEach(p=>{if(Array.isArray(p)&&p.length===2&&p[0]==='R'&&/^[0-9]{81}$/.test(p[1]||''))history.push(['R',p[1]]);else if(Array.isArray(p)&&p.length===2&&p[0]>=0&&p[0]<81&&p[1]>=0&&p[1]<=9)history.push([p[0]|0,p[1]|0]);});}}}catch(e){}
  try{if(localStorage.getItem('pareDailyCleared')===dateStr){cleared=true;msg.textContent=t('クリア！');msg.classList.add('pd-msg-clear');}}catch(e){}
  paint();
- sec.dataset.pdReady='ready';
+ sec.dataset.pdReady='ready';sec.dataset.pdDate=dateStr;
 }
 function pdEnhance(){
- const sec=document.querySelector('#pare-daily');if(!sec||sec.dataset.pdReady)return;
+ const sec=document.querySelector('#pare-daily');if(!sec)return;
+ const nowC=new Date(),padC=n=>(n<10?'0':'')+n,todayC=nowC.getFullYear()+'-'+padC(nowC.getMonth()+1)+'-'+padC(nowC.getDate());
+ if(sec.dataset.pdReady==='loading'||sec.dataset.pdReady==='failed')return;
+ if(sec.dataset.pdReady==='ready'&&sec.dataset.pdDate===todayC)return;
  const body=sec.querySelector('[data-pd-body]');if(!body)return;
  sec.dataset.pdReady='loading';
  const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),D=now.getDate();
@@ -83,5 +86,6 @@ function pdEnhance(){
  }).catch(()=>{sec.dataset.pdReady='failed';body.innerHTML='';const p=document.createElement('p');p.className='pd-msg';p.textContent=t('今日の問題を読み込めませんでした。時間をおいて開き直してね');body.append(p);});
 }
 let pdQueued=false;new MutationObserver(()=>{if(pdQueued)return;pdQueued=true;requestAnimationFrame(()=>{pdQueued=false;pdFooterMove();pdEnhance();});}).observe(document.documentElement,{childList:true,subtree:true});pdEnhance();
+window.addEventListener('pageshow',()=>{pdEnhance()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pdEnhance()});
 
 })(window);
