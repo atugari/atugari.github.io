@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="パレあそびの日替わりミニパズル。和同開珎、クロスワード、シルプレを遊べます。">
+<meta name="description" content="パレあそびの日替わり問題。ナンプレ、和同開珎、クロスワード、シルプレをその場で遊べます。">
 <link rel="canonical" href="https://pareasobi.com/daily.html">
 <title>今日の4問 | パレあそび</title>
 <style>
@@ -15,31 +15,199 @@
   input{min-width:0;max-width:100%;min-height:44px;border:1px solid #6f8b7d;border-radius:8px;padding:7px 9px;background:#fff;color:#20372d}
   :focus-visible{outline:3px solid #1e56a2;outline-offset:2px}form{display:grid;gap:8px;justify-items:start;margin:12px 0}
   output{display:block;min-height:1.65em;font-weight:700}details{margin:6px 0}summary{cursor:pointer;color:#18583c}
-  .cross{display:grid;grid-template-columns:repeat(3,2.2rem);gap:3px;margin:10px 0}
-  .cross span,.cell{display:grid;place-items:center;min-height:2.2rem;background:#e9f5ed;border-radius:4px;font-weight:700}
-  .cross .outside{visibility:hidden}.rooms{display:grid;grid-template-columns:repeat(7,1fr);width:min(100%,310px);gap:2px;margin:12px 0}
+  .rooms{display:grid;grid-template-columns:repeat(7,1fr);width:min(100%,310px);gap:2px;margin:12px 0}
   .edge{padding:0;min-height:32px;min-width:0;color:#254337;background:#edf1e9;border-color:#83968a;border-radius:4px}
-  .edge[aria-pressed="true"]{background:#205d44;color:#fff}.cell{min-height:32px}
+  .edge[aria-pressed="true"]{background:#205d44;color:#fff}.cell{display:grid;place-items:center;min-height:32px;background:#e9f5ed;border-radius:4px;font-weight:700}
+
+  /* 和同開珎（本編ページの今日の問題と同じ見た目） */
+  .wd-head{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:2px 0 0}
+  .wd-label{font-size:19px;font-weight:800;color:#23403a}
+  .wd-level{font-size:19px;font-weight:700;color:#5b7267}
+  .wd-q{font-size:clamp(20px,5.5vw,26px);text-align:center;margin:8px 0 14px;color:#23403a;font-weight:700}
+  .wd-board{display:grid;grid-template-columns:auto auto auto auto auto;grid-template-rows:auto auto auto auto auto;justify-content:center;justify-items:center;align-items:center;gap:2px;max-width:340px;margin:0 auto}
+  .wd-cell{width:64px;height:64px;border:2px solid #5b7267;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;font-weight:700;color:#23403a}
+  .wd-cell.wd-center{background:#e7f2e9;border-color:#285849;color:#285849}
+  .wd-cell.wd-center.wd-solved{background:#dcefe2}
+  .wd-arrow{font-size:24px;color:#5b7267;line-height:1;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+  .wd-pos-top{grid-column:3;grid-row:1}.wd-pos-atop{grid-column:3;grid-row:2}
+  .wd-pos-left{grid-column:1;grid-row:3}.wd-pos-aleft{grid-column:2;grid-row:3}
+  .wd-pos-center{grid-column:3;grid-row:3}
+  .wd-pos-aright{grid-column:4;grid-row:3}.wd-pos-right{grid-column:5;grid-row:3}
+  .wd-pos-abottom{grid-column:3;grid-row:4}.wd-pos-bottom{grid-column:3;grid-row:5}
+  .wd-answer-row{display:flex;gap:8px;max-width:340px;margin:18px auto 0}
+  .wd-answer-row input{flex:1;min-width:0;height:52px;border:2px solid #5b7267;border-radius:12px;font-size:22px;text-align:center;background:#fff;color:#23403a}
+  .wd-primary{background:#285849;color:#fff;border:0;border-radius:12px;min-height:52px;padding:0 22px;font-size:17px;font-weight:700;cursor:pointer}
+  .wd-feedback{text-align:center;font-weight:700;min-height:24px;margin:12px 0 0}
+  .wd-feedback.ok{color:#1d7a4f}.wd-feedback.ng{color:#c0392b}
+  .wd-alt-note{text-align:center;color:#5b7267;font-size:13px;line-height:1.6;margin:10px auto 0;max-width:420px}
+  .wd-example{max-width:420px;margin:16px auto 0;border:1px solid #acbdb0;border-radius:12px;background:#fffefa;padding:12px 18px}
+  .wd-example h3{margin:4px 0 8px;color:#23403a}
+  .wd-example ul{margin:0;padding-left:20px;line-height:1.9;color:#23403a;font-size:18px}
+  /* クロスワード（本編の盤面・カギ・ボタンの見た目） */
+  .cw-play{max-width:484px;margin:0 auto}
+  .cw-play-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;margin:4px 0 10px;color:#273d3b}
+  .cw-play-head small{font-size:12px;font-weight:500;margin-left:4px}
+  .cw-play-head output{min-height:0;font-size:13px;color:#526557}
+  .cw-play-head output.is-complete{font-weight:800;color:#215d41}
+  .cw-board{display:grid;border:2px solid #273d3b;background:#273d3b;gap:1px;width:100%;margin:0 auto}
+  .cw-cell{aspect-ratio:1;position:relative;background:#fffefa}
+  .cw-cell.cw-block{background:#273d3b}
+  .cw-cell button{display:block;width:100%;height:100%;min-height:0;padding:10% 0 0;border:0;border-radius:0;background:transparent;font-size:clamp(16px,5vw,25px);font-weight:600;color:#273d3b;cursor:pointer}
+  .cw-cell small{position:absolute;left:2px;top:0;font-size:clamp(8px,2.2vw,11px);pointer-events:none;line-height:1.15;color:#273d3b;z-index:1}
+  .cw-cell.cw-active{background:#dcebd6}
+  .cw-cell.cw-error{background:#ffe1d9}
+  .cw-entry{border:1px solid #bdcbb8;border-radius:12px;background:#fffef8;padding:9px;margin-top:12px}
+  .cw-clue-row{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+  .cw-clue-copy{flex:1;min-width:0;line-height:1.5;font-size:14px;color:#273d3b}
+  .cw-badge{background:#285849;color:#fff;border-radius:8px;padding:3px 8px;white-space:nowrap;font-weight:700;margin-right:7px;display:inline-block;font-size:13px}
+  .cw-clue-copy small{font-size:12px;color:#526557;white-space:nowrap;margin-left:6px}
+  .cw-arrow{min-height:44px;min-width:38px;flex:0 0 38px;padding:0;border:1px solid #cbd8ce;border-radius:8px;font-size:25px;line-height:1.2;color:#245a43;background:#edf2e6;cursor:pointer}
+  .cw-form{display:block;margin:0}
+  .cw-input-row{display:flex;gap:7px;align-items:stretch;width:100%}
+  .cw-input-row input{flex:1;min-width:0;min-height:48px;font-size:20px;letter-spacing:.08em;padding:8px 9px;border:1px solid #a4b69c;border-radius:8px;background:#fff;color:#273d3b}
+  .cw-input-row button{min-height:48px;padding:8px 16px;font-size:15px}
+  .cw-primary{background:#285849;color:#fff;border:1px solid #285849;border-radius:12px;font-weight:700;cursor:pointer;min-height:48px;padding:8px 14px}
+  .cw-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .cw-actions button{flex:1 1 30%;min-height:44px;padding:7px 5px;font-size:13px;font-weight:700;border:1px solid #cbd8ce;border-radius:9px;background:#fffdf7;color:#273d3b;cursor:pointer}
+  .cw-actions button.cw-primary{background:#285849;color:#fff;border-color:#285849}
+  .cw-live{font-size:13px;line-height:1.5;color:#7b3b23;margin:8px 0 0;min-height:1.5em}
+  .cw-cluelist{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  @media(max-width:480px){.cw-cluelist{grid-template-columns:1fr}}
+  .cw-cluelist h3{font-size:16px;margin:8px 0 4px;color:#273d3b}
+  .cw-cluelist button{display:block;width:100%;text-align:left;margin:6px 0;font-size:14px;line-height:1.6;min-height:44px;border:1px solid #cbd8ce;border-radius:12px;padding:10px 12px;background:#fffefa;color:#273d3b;cursor:pointer}
+  .cw-cluelist button[aria-pressed="true"]{background:#e1ecdf;border-color:#285849}
+  /* 今日の問題ウィジェットの調整（このページの共通スタイルとの競合回避） */
+  .daily-cell{min-height:0}
+  section.daily-sec{scroll-margin:12px}
+/* ===== 今日の問題 (2026-11-22) ===== */
+    .daily-sec {
+      background: #FFFDF7; border: 2px solid #EDD9B1; border-radius: 20px;
+      padding: 0 14px 18px; margin-bottom: 10px; text-align: center;
+      box-shadow: 0 6px 18px rgba(255, 159, 28, 0.12);
+      container-type: inline-size;
+    }
+    .daily-head { display: flex; justify-content: space-between; align-items: baseline; font-size: min(21px, 5.5cqw); }
+    .daily-diff { font-size: 1em; font-weight: 800; color: #9C6B1E; white-space: nowrap; }
+    .daily-title { margin: 0; font-size: 1em; font-weight: 800; color: #BB5568; letter-spacing: 0.04em; line-height: 1.1; white-space: nowrap; }
+    .daily-date { font-size: 1em; font-weight: 700; color: #3d2f2b; white-space: nowrap; }
+    .daily-stamp {
+      font-size: 12.5px; font-weight: 700; color: #177245; background: #DFF5E3;
+      border: 1.5px solid #93C09F; border-radius: 999px; padding: 2px 10px;
+    }
+    .daily-stamp[hidden] { display: none; }
+    .daily-type { margin: 8px 0 2px; font-size: 16px; font-weight: 700; color: #3d2f2b; }
+    .daily-how { margin: 0 auto 12px; max-width: 520px; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: #5a4a42; }
+    .daily-msg { min-height: 24px; margin: 12px 0 0; font-size: 15px; font-weight: 700; color: #3d2f2b; }
+    .daily-msg-clear { color: #177245; font-size: 18px; }
+    .daily-actions { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .daily-btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 4px;
+      border-radius: 999px; border: 2px solid #d8cfc4; background: #fff; color: #3d2f2b;
+      font-size: clamp(14px, 4.55vw, 17px); font-weight: 700; cursor: pointer; text-decoration: none;
+      flex: 1 1 0; min-width: 0; white-space: nowrap; touch-action: manipulation; letter-spacing: -0.02em;
+    }
+    #daily-reset { flex-grow: 1.18; }
+    @media (max-width: 330px) { .daily-actions { gap: 6px; } .daily-btn { padding: 0 2px; } }
+    @media (max-width: 300px) { .daily-btn { font-size: 13px; } }
+    .daily-btn[hidden] { display: none; }
+    .daily-btn:active { background: #EAF3FB; }
+    .daily-btn-main { background: #1565A8; border-color: #0D4A7A; color: #fff; }
+    .daily-btn-main:active { background: #0D4A7A; }
+    .daily-btn-more { border-color: #E37689; color: #BB5568; background: #fff; flex: 1 1 100%; padding: 0 14px; }
+    @media (min-width: 560px) { .daily-btn-more { flex: 0 1 auto; } }
+    .daily-btn-more:active { background: #FDECEF; }
+    /* ナンプレ */
+    .daily-sudoku {
+      display: grid; grid-template-columns: repeat(9, 1fr);
+      width: min(340px, 100%); margin: 0 auto; background: #fff;
+      border: 3px solid #3d2f2b; border-radius: 6px; overflow: hidden;
+    }
+    .daily-cell {
+      aspect-ratio: 1; border: 0; border-right: 1px solid #D8CFC2; border-bottom: 1px solid #D8CFC2;
+      background: #fff; color: #1E88D6; font-size: 23px; font-weight: 700; padding: 0; cursor: pointer;
+    }
+    .daily-cell:nth-child(9n) { border-right: 0; }
+    .daily-cell:nth-child(n+73) { border-bottom: 0; }
+    .daily-b3r { border-right: 2.5px solid #3d2f2b; }
+    .daily-b3b { border-bottom: 2.5px solid #3d2f2b; }
+    .daily-given { color: #3d2f2b; font-weight: 800; background: #D9EAF7; }
+    .daily-peer { background: #FFF3D0; }
+    .daily-sel { background: #FFA726; }
+    .daily-given.daily-peer { background: #D9EAF7; }
+    .daily-given.daily-sel { background: #D9EAF7; box-shadow: inset 0 0 0 3px #E8A33D; }
+    .daily-wrong { color: #D92B2B; background: #FFE3E3; }
+    .daily-pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+    .daily-padbtn {
+      width: 44px; height: 44px; padding: 0; border-radius: 10px;
+      border: 2px solid #E1C781; background: #fff; color: #3d2f2b;
+      font-size: 26px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+    }
+    .daily-padbtn:active { background: #BDDCF5; }
+    .daily-padbtn-erase { border-color: #d8cfc4; font-size: 16px; }
+    /* ルール別の盤面 */
+    .daily-boardwrap { position: relative; width: min(340px, 100%); margin: 0 auto; }
+    .daily-boardwrap .daily-sudoku { width: 100%; }
+    .daily-cell { position: relative; }
+    .daily-t0 { background: #EEF4EF; }
+    .daily-t1 { background: #F9ECDF; }
+    .daily-t2 { background: #EDF0FA; }
+    .daily-jbr { border-right: 2.5px solid #3d2f2b; }
+    .daily-jbb { border-bottom: 2.5px solid #3d2f2b; }
+    .daily-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .daily-sum {
+      position: absolute; z-index: 3; font-size: 10.5px; font-weight: 800; color: #55402E;
+      background: rgba(255, 255, 255, 0.85); padding: 0 2px; border-radius: 2px; line-height: 1.25;
+      transform: translate(2px, 1px); pointer-events: none;
+    }
+    .daily-killer .daily-cell { font-size: 17px; }
 </style>
 <script defer src="/assets/pare-daily-mini.js"></script>
+<script defer src="/assets/pare-daily-crossword.js"></script>
 </head>
 <body>
 <main>
 <a href="/">‹ パレあそび</a>
 <h1>今日の4問</h1>
 <p id="date"></p>
-<p>和同開珎・クロスワード・シルプレのミニパズルは、このページでそのまま解けます。ナンプレは日替わり問題のページへ案内しています。どれも短い時間で遊べる大きさです。</p>
-<nav aria-label="問題を選ぶ"><a href="/nanpure/daily-sudoku/">ナンプレ</a><a href="#wado">和同開珎</a><a href="#crossword">クロスワード</a><a href="#shirupure">シルプレ</a></nav>
-<noscript><p>ミニパズルを解くにはJavaScriptを有効にしてください。本編は各リンクから開けます。</p></noscript>
+<p>ナンプレ、和同開珎、クロスワード、シルプレの4つの問題を、このページでそのまま解けます。ナンプレと和同開珎は、トップページや本編に出ている「今日の問題」と同じ問題です。</p>
+<nav aria-label="問題を選ぶ"><a href="#sudoku">ナンプレ</a><a href="#wado">和同開珎</a><a href="#crossword">クロスワード</a><a href="#shirupure">シルプレ</a></nav>
+<noscript><p>問題を解くにはJavaScriptを有効にしてください。本編は各リンクから開けます。</p></noscript>
+<section class="daily-sec" id="sudoku" aria-label="今日の問題">
+    <div class="daily-head">
+      <span class="daily-diff" id="daily-diff"></span>
+      <h2 class="daily-title">今日の問題</h2>
+      <span class="daily-date" id="daily-date"></span>
+      <span class="daily-stamp" id="daily-stamp" hidden>今日はクリア済み</span>
+    </div>
+    <div class="daily-play" id="daily-play"></div>
+    <p class="daily-msg" id="daily-msg" role="status"></p>
+    <div class="daily-actions">
+      <button type="button" class="daily-btn" id="daily-undo">一つ戻す</button>
+      <button type="button" class="daily-btn daily-btn-main" id="daily-check">答え合わせ</button>
+      <button type="button" class="daily-btn" id="daily-reset">全てリセット</button>
+      <a class="daily-btn daily-btn-more" id="daily-more" href="#">もっと遊ぶ</a>
+    </div>
+  </section>
 <section id="wado">
   <h2>和同開珎</h2>
-  <p>同じ漢字を□に入れて、4つの言葉を作ろう。</p>
-  <div id="wado-play"></div>
+  <div class="wd-head"><span class="wd-label">今日の問題</span><span class="wd-level" id="wd-level"></span></div>
+  <p class="wd-q">真ん中に入る漢字は？</p>
+  <div class="wd-board" role="img" aria-label="和同開珎問題の盤面">
+   <div class="wd-cell wd-pos-top" id="wd-top"></div><div class="wd-arrow wd-pos-atop">↓</div>
+   <div class="wd-cell wd-pos-left" id="wd-left"></div><div class="wd-arrow wd-pos-aleft">→</div>
+   <div class="wd-cell wd-center wd-pos-center" id="wd-center">？</div><div class="wd-arrow wd-pos-aright">→</div>
+   <div class="wd-cell wd-pos-right" id="wd-right"></div>
+   <div class="wd-arrow wd-pos-abottom">↓</div><div class="wd-cell wd-pos-bottom" id="wd-bottom"></div>
+  </div>
+  <form class="wd-answer-row" id="wd-form"><input id="wd-input" type="text" autocomplete="off" placeholder="中央の漢字1文字" aria-label="中央に入る漢字"><button type="submit" class="wd-primary">答える</button></form>
+  <p class="wd-feedback" id="wd-feedback" role="status"></p>
+  <p class="wd-alt-note">別の漢字でも全部の熟語が成り立つ場合があります。辞書に無い言葉は正解にならないことがあります。</p>
+  <div class="wd-example" id="wd-example" hidden></div>
   <a href="/puzzles/wado/">和同開珎の本編へ</a>
 </section>
 <section id="crossword">
-  <h2>ミニクロスワード</h2>
-  <p>タテとヨコに3文字ずつ入ります。真ん中の文字は共通です。</p>
+  <h2>クロスワード</h2>
+  <p>タテとヨコのカギから言葉を入れる、本物のクロスワードです。本編と同じ作りの9×9の問題が、毎日1問ずつ替わります。</p>
   <div id="crossword-play"></div>
   <a href="/puzzles/crossword/">クロスワードの本編へ</a>
 </section>
@@ -52,20 +220,371 @@
 <section id="guide">
   <h2>遊び方とよくある質問</h2>
   <details><summary>詳しい遊び方</summary>
-  <p>和同開珎は、□に共通の漢字1文字を入れると4つの二文字の言葉ができる問題です。答えを入力して「答え合わせ」を押すと判定され、「答えを見る」で答えと4つの言葉を確認できます。</p>
-  <p>ミニクロスワードは、3文字の言葉がタテとヨコに交差し、真ん中の1文字が共通の問題です。2つのヒントを頼りに、ヨコとタテの言葉を両方入力して答え合わせをします。</p>
+  <p>ナンプレは、トップページの「今日の問題」と同じ9×9の問題です。空いているマスを押してから数字パッドで数字を入れ、「答え合わせ」で間違いを確認できます。「一つ戻す」で1手戻し、「全てリセット」で最初の状態に戻せます。入力した内容はトップページの今日の問題と共通で、続きから遊べます。</p>
+  <p>和同開珎は、□に共通の漢字1文字を入れると4つの二文字の言葉ができる問題です。中央に入る漢字を入力して「答える」を押すと判定され、正解すると4つの熟語が表示されます。別の漢字でも、すべての熟語が成り立つ場合は正解です。問題は本編の「今日の問題」と同じで、毎日1問替わります。</p>
+  <p>クロスワードは、タテとヨコのカギ（ヒント）から言葉を考えて盤面を埋める問題です。マスやカギを選ぶと、その言葉のカギが表示されます。言葉を入力して「入れる」を押すと盤面に入ります（ひらがなでも入力できます）。「答え合わせ」を押すと、間違っているマスに色が付きます。本編と同じ作りの9×9の問題です。</p>
   <p>ミニシルプレは、○・△・□の記号が置かれた12マスの問題です。マスの間を押して線を引き、6マスずつの部屋を2つ作るのが目的で、どちらの部屋にも○・△・□が1つずつ入るように分けます。</p>
-  <p>ナンプレは、このページではなく日替わり問題のページ（ナンプレ帳）で遊ぶ形です。9×9のナンプレが毎日1問出ます。</p>
   </details>
   <details><summary>よくある質問</summary>
-  <p>問題は毎日変わりますか？<br>和同開珎・クロスワード・シルプレのミニ問題は、それぞれ7問を用意していて、日替わりで1問ずつ出題されます（7日で一巡します）。ナンプレも日替わりで毎日1問です。</p>
-  <p>本編と何が違いますか？<br>ミニ問題は、短い時間で解ける小さな問題です。本編では、和同開珎は難易度10段階・全6,210問から選んで解け、シルプレは全660問と練習問題があり、クロスワードは問題を作って保存したり印刷したりもできます。</p>
+  <p>問題は毎日変わりますか？<br>ナンプレと和同開珎は毎日1問ずつ替わります（ナンプレはトップページ、和同開珎は本編ページの「今日の問題」と同じ問題です）。クロスワードは30問を用意していて、日替わりで1問ずつ出題されます（30日で一巡します）。シルプレのミニ問題は7問を日替わりで出題しています（7日で一巡します）。</p>
+  <p>本編と何が違いますか？<br>このページは、その日の問題をまとめて遊べるページです。本編では、ナンプレ帳でたくさんの種類・大きさ・難易度の問題が遊べ、和同開珎は難易度10段階・全6,210問から選んで解けます。クロスワードの本編では、大きさや言葉の難しさ、ヒントの具体性を選んで問題を作ったり、保存したり印刷したりもできます。シルプレは全660問と練習問題があります。</p>
   <p>料金はかかりますか？<br>無料です。会員登録もいりません。</p>
   </details>
   <details><summary>このページについて</summary>
-  <p>「今日の4問」は、パレあそびの日替わりページです。パレあそびの4つのパズル（ナンプレ・和同開珎・クロスワード・シルプレ）から、短い時間で遊べる問題を1ページにまとめました。Xのパレあそびのアカウントでも、「今日の4問」として問題の画像を毎日投稿しています。</p>
+  <p>「今日の4問」は、パレあそびの日替わりページです。パレあそびの4つのパズル（ナンプレ・和同開珎・クロスワード・シルプレ）の、その日の問題を1ページにまとめました。Xのパレあそびのアカウントでも、「今日の4問」として問題の画像を毎日投稿しています。</p>
   </details>
 </section>
 </main>
+<script>
+(function () {
+  'use strict';
+  var now = new Date();
+  var Y = now.getFullYear(), M = now.getMonth(), D = now.getDate();
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  var dateStr = Y + '-' + pad2(M + 1) + '-' + pad2(D);
+  var days = Math.floor(Date.UTC(Y, M, D) / 86400000);
+  var dateEl = document.getElementById('daily-date');
+  var playEl = document.getElementById('daily-play');
+  var msgEl = document.getElementById('daily-msg');
+  var stampEl = document.getElementById('daily-stamp');
+  var checkBtn = document.getElementById('daily-check');
+  var resetBtn = document.getElementById('daily-reset');
+  var undoBtn = document.getElementById('daily-undo');
+  var moreEl = document.getElementById('daily-more');
+  dateEl.textContent = (M + 1) + '月' + D + '日（' + '日月火水木金土'.charAt(now.getDay()) + '）';
+  moreEl.setAttribute('href', '/nanpure/');
+  function stored(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function store(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  if (stored('pareDailyCleared') === dateStr) stampEl.hidden = false;
+  function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  var stockCache = null;
+  var builtDateStr = null;
+  fetch('assets/daily-sudoku-stock.json')
+    .then(function (r) { if (!r.ok) throw new Error('ng'); return r.json(); })
+    .then(function (stock) {
+      if (!stock || !stock.length) throw new Error('empty');
+      stock = stock.filter(function (pz) { return pz.rule === 'normal'; });
+      if (!stock.length) throw new Error('empty');
+      stockCache = stock;
+      start(stock);
+    })
+    .catch(function () {
+      msgEl.textContent = '今日の問題を読み込めませんでした。時間をおいて開き直してね';
+      checkBtn.hidden = true;
+      resetBtn.hidden = true;
+      undoBtn.hidden = true;
+    });
+
+  function pickIndex(stock) {
+    var n = stock.length;
+    var idxs = stock.map(function (_, i) { return i; });
+    var rng = mulberry32(hashStr('pare-daily-stock-v1'));
+    for (var i = idxs.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t; }
+    var at = idxs[((days % n) + n) % n];
+    try {
+      var q = new URLSearchParams(location.search).get('stock');
+      if (q !== null && /^\d+$/.test(q) && +q < n) at = +q;
+    } catch (e) {}
+    return at;
+  }
+
+  function start(stock) {
+    var pz = stock[pickIndex(stock)];
+    build(pz);
+  }
+
+  var LV_NAMES = ['入門','やさしい','初級','初中級','中級','中上級','上級','難問','超難問','最上','特上','名人','達人','極み','極限','超極限','究極','至高'];
+  function build(pz) {
+    var dm = /Lv\.(\d+)/.exec(pz.difficulty || '');
+    var diffEl = document.getElementById('daily-diff');
+    if (dm && diffEl) diffEl.textContent = 'Lv.' + (+dm[1]) + ' ' + (LV_NAMES[+dm[1] - 1] || '');
+    var givens = pz.givens.split('').map(Number);
+    var sol = pz.solution.split('').map(Number);
+    var regions = pz.regions ? pz.regions.split('').map(Number) : null;
+    var cages = pz.cages || null;
+    var cageOf = null;
+    if (cages) {
+      cageOf = new Array(81).fill(-1);
+      cages.forEach(function (cg, ci) { cg[1].forEach(function (cell) { cageOf[cell] = ci; }); });
+    }
+    var state = givens.slice();
+    var history = [];
+    var sel = -1;
+    var cleared = false;
+    var wrap = document.createElement('div');
+    wrap.className = 'daily-boardwrap';
+    var grid = document.createElement('div');
+    grid.className = 'daily-sudoku' + (pz.rule === 'killer' ? ' daily-killer' : '');
+    wrap.appendChild(grid);
+    playEl.appendChild(wrap);
+    var cells = [];
+    function isPeer(a, b) {
+      if (a === b) return false;
+      var ra = Math.floor(a / 9), ca = a % 9, rb = Math.floor(b / 9), cb = b % 9;
+      if (ra === rb || ca === cb) return true;
+      if (pz.rule === 'jigsaw') return regions[a] === regions[b];
+      if (Math.floor(ra / 3) === Math.floor(rb / 3) && Math.floor(ca / 3) === Math.floor(cb / 3)) return true;
+      if (pz.rule === 'diagonal' && ((ra === ca && rb === cb) || (ra + ca === 8 && rb + cb === 8))) return true;
+      if (cageOf && cageOf[a] !== -1 && cageOf[a] === cageOf[b]) return true;
+      return false;
+    }
+    for (var i = 0; i < 81; i++) {
+      (function (idx) {
+        var r = Math.floor(idx / 9), c = idx % 9;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'daily-cell';
+        if (pz.rule === 'jigsaw') {
+          b.classList.add('daily-t' + (regions[idx] % 3));
+          if (c < 8 && regions[idx] !== regions[idx + 1]) b.classList.add('daily-jbr');
+          if (r < 8 && regions[idx] !== regions[idx + 9]) b.classList.add('daily-jbb');
+        } else {
+          if (c % 3 === 2 && c < 8) b.classList.add('daily-b3r');
+          if (r % 3 === 2 && r < 8) b.classList.add('daily-b3b');
+        }
+        if (givens[idx]) { b.classList.add('daily-given'); b.textContent = givens[idx]; }
+        b.setAttribute('aria-label', (r + 1) + '行' + (c + 1) + '列');
+        b.addEventListener('click', function () { select(idx); });
+        cells.push(b);
+        grid.appendChild(b);
+      })(i);
+    }
+    if (pz.rule === 'diagonal') {
+      var dsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      dsvg.setAttribute('class', 'daily-overlay');
+      dsvg.setAttribute('viewBox', '0 0 90 90');
+      dsvg.setAttribute('aria-hidden', 'true');
+      dsvg.innerHTML = '<line x1="1" y1="1" x2="89" y2="89" stroke="rgba(30,136,214,0.30)" stroke-width="1.6"/><line x1="89" y1="1" x2="1" y2="89" stroke="rgba(30,136,214,0.30)" stroke-width="1.6"/>';
+      wrap.appendChild(dsvg);
+    }
+    if (pz.rule === 'killer' && cages) {
+      var path = '';
+      for (var cell = 0; cell < 81; cell++) {
+        var r = Math.floor(cell / 9), c = cell % 9, x = c * 10, y = r * 10;
+        if (c < 8 && cageOf[cell] !== cageOf[cell + 1]) path += 'M' + (x + 10) + ' ' + y + 'v10 ';
+        if (r < 8 && cageOf[cell] !== cageOf[cell + 9]) path += 'M' + x + ' ' + (y + 10) + 'h10 ';
+      }
+      var ksvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      ksvg.setAttribute('class', 'daily-overlay');
+      ksvg.setAttribute('viewBox', '0 0 90 90');
+      ksvg.setAttribute('aria-hidden', 'true');
+      ksvg.innerHTML = '<path d="' + path + '" fill="none" stroke="#776451" stroke-width="0.55" stroke-dasharray="1.6 1.2"/>';
+      wrap.appendChild(ksvg);
+      cages.forEach(function (cg) {
+        var top = Math.min.apply(null, cg[1]);
+        var s = document.createElement('span');
+        s.className = 'daily-sum';
+        s.textContent = cg[0];
+        s.style.left = ((top % 9) * 100 / 9) + '%';
+        s.style.top = (Math.floor(top / 9) * 100 / 9) + '%';
+        wrap.appendChild(s);
+      });
+    }
+    var pad = document.createElement('div');
+    pad.className = 'daily-pad';
+    for (var n = 1; n <= 9; n++) {
+      (function (num) {
+        var pb = document.createElement('button');
+        pb.type = 'button';
+        pb.className = 'daily-padbtn';
+        pb.textContent = num;
+        pb.addEventListener('click', function () { enter(num); });
+        pad.appendChild(pb);
+      })(n);
+    }
+    var er = document.createElement('button');
+    er.type = 'button';
+    er.className = 'daily-padbtn daily-padbtn-erase';
+    er.textContent = '消す';
+    er.addEventListener('click', function () { enter(0); });
+    pad.appendChild(er);
+    playEl.appendChild(pad);
+    msgEl.textContent = 'まずは空いているマスを押してみよう';
+    function select(idx) {
+      sel = idx;
+      cells.forEach(function (cellEl, j) {
+        cellEl.classList.toggle('daily-sel', j === idx);
+        cellEl.classList.toggle('daily-peer', j !== idx && isPeer(idx, j));
+      });
+    }
+    function enter(num) {
+      if (cleared || sel < 0 || givens[sel]) return;
+      history.push([sel, state[sel]]);
+      if (history.length > 200) history.shift();
+      state[sel] = num;
+      cells[sel].textContent = num || '';
+      cells[sel].classList.remove('daily-wrong');
+      msgEl.textContent = '';
+      saveState();
+      if (state.every(function (v, j) { return v === sol[j]; })) doClear();
+    }
+    function saveState() {
+      store('pareDailyState', JSON.stringify({ d: dateStr, g: pz.givens, s: state.join(''), h: history }));
+    }
+    function doClear() {
+      cleared = true;
+      msgEl.textContent = 'クリア！';
+      msgEl.classList.add('daily-msg-clear');
+      stampEl.hidden = false;
+      store('pareDailyCleared', dateStr);
+    }
+    checkBtn.onclick = function () {
+      if (cleared) return;
+      var wrong = 0, empty = 0;
+      state.forEach(function (v, j) {
+        var bad = v !== 0 && v !== sol[j];
+        cells[j].classList.toggle('daily-wrong', bad);
+        if (bad) wrong++;
+        if (v === 0) empty++;
+      });
+      if (!wrong && !empty) { doClear(); return; }
+      msgEl.classList.remove('daily-msg-clear');
+      msgEl.textContent = wrong ? '赤いマスが間違っているよ' : 'まだ空いているマスがあるよ';
+    };
+    undoBtn.onclick = function () {
+      if (cleared || !history.length) return;
+      var last = history.pop();
+      if (last[0] === 'R') {
+        state = last[1].split('').map(Number);
+        cells.forEach(function (cellEl, j) {
+          cellEl.textContent = state[j] || '';
+          cellEl.classList.remove('daily-wrong');
+        });
+        if (sel >= 0) select(sel);
+      } else {
+        var idx = last[0];
+        state[idx] = last[1];
+        cells[idx].textContent = last[1] || '';
+        cells[idx].classList.remove('daily-wrong');
+        select(idx);
+      }
+      saveState();
+      msgEl.textContent = '';
+      if (state.every(function (v, j) { return v === sol[j]; })) doClear();
+    };
+    resetBtn.onclick = function () {
+      cleared = false;
+      msgEl.classList.remove('daily-msg-clear');
+      history.push(['R', state.join('')]);
+      if (history.length > 200) history.shift();
+      state = givens.slice();
+      cells.forEach(function (cellEl, j) {
+        cellEl.textContent = givens[j] || '';
+        cellEl.classList.remove('daily-wrong');
+      });
+      saveState();
+      msgEl.textContent = 'はじめの状態にもどしたよ';
+    };
+    try {
+      var savedDaily = JSON.parse(stored('pareDailyState') || 'null');
+      if (savedDaily && savedDaily.d === dateStr && savedDaily.g === pz.givens && /^[0-9]{81}$/.test(savedDaily.s || '')) {
+        for (var j2 = 0; j2 < 81; j2++) {
+          if (!givens[j2]) {
+            state[j2] = Number(savedDaily.s.charAt(j2));
+            cells[j2].textContent = state[j2] || '';
+          }
+        }
+        if (Array.isArray(savedDaily.h)) {
+          savedDaily.h.forEach(function (p) {
+            if (Array.isArray(p) && p.length === 2 && p[0] === 'R' && /^[0-9]{81}$/.test(p[1] || '')) history.push(['R', p[1]]);
+            else if (Array.isArray(p) && p.length === 2 && p[0] >= 0 && p[0] < 81 && p[1] >= 0 && p[1] <= 9) history.push([p[0] | 0, p[1] | 0]);
+          });
+        }
+        if (state.every(function (v, j) { return v === sol[j]; })) doClear();
+        else msgEl.textContent = '';
+      }
+    } catch (e) {}
+    builtDateStr = dateStr;
+  }
+
+  function todayStr() {
+    var n = new Date();
+    return n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate());
+  }
+  function rebuildIfStale() {
+    if (!stockCache || !builtDateStr) return;
+    if (todayStr() === builtDateStr) return;
+    now = new Date();
+    Y = now.getFullYear(); M = now.getMonth(); D = now.getDate();
+    dateStr = todayStr();
+    days = Math.floor(Date.UTC(Y, M, D) / 86400000);
+    dateEl.textContent = (M + 1) + '月' + D + '日（' + '日月火水木金土'.charAt(now.getDay()) + '）';
+    playEl.innerHTML = '';
+    msgEl.classList.remove('daily-msg-clear');
+    stampEl.hidden = stored('pareDailyCleared') !== dateStr;
+    checkBtn.hidden = false;
+    resetBtn.hidden = false;
+    undoBtn.hidden = false;
+    start(stockCache);
+  }
+  window.addEventListener('pageshow', rebuildIfStale);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) rebuildIfStale(); });
+})();
+</script>
+<script>
+'use strict';
+/* 和同開珎：本編ページ（/puzzles/wado/）の「今日の問題」と同じ問題を、
+   同じサーバー（pare-wado）から受け取り、同じ見た目で出す。
+   解いた記録も本編と同じ保存キー（pare-wado-daily）で共有する。 */
+(() => {
+  const API = 'https://pare-wado.puzzle-hub-4826.workers.dev';
+  const LEVEL_NAMES = ['とても簡単','かなり簡単','簡単','少し簡単','普通','少し難しい','難しい','かなり難しい','とても難しい','激ムズ'];
+  const $ = id => document.getElementById(id);
+  const FALLBACK = { arms: { top: '学', left: '先', right: '活', bottom: '徒' }, answer: '生', answers: ['生'] };
+  let daily = null, dailyDate = '', solved = false;
+  function jstToday() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  function keyOf(p) { return p.arms.top + p.arms.left + p.arms.right + p.arms.bottom + p.answer; }
+  function wordFor(p, pos, ans) { return (pos === 'top' || pos === 'left') ? p.arms[pos] + ans : ans + p.arms[pos]; }
+  function showExample() {
+    const items = ['top', 'left', 'right', 'bottom'].filter(k => daily.arms[k]).map(k => '<li>' + wordFor(daily, k, daily.answer) + '</li>').join('');
+    const box = $('wd-example');
+    box.innerHTML = '<h3>解答例：' + daily.answer + '</h3><ul>' + items + '</ul>';
+    box.hidden = false;
+  }
+  function setDaily(p, dateStr, levelName) {
+    daily = p; dailyDate = dateStr || jstToday(); solved = false;
+    for (const k of ['top', 'left', 'right', 'bottom']) $('wd-' + k).textContent = p.arms[k] || '';
+    $('wd-level').textContent = levelName ? ('【難易度/' + levelName + '】') : '';
+    const c = $('wd-center'); c.textContent = '？'; c.classList.remove('wd-solved');
+    $('wd-input').value = ''; $('wd-input').disabled = false;
+    $('wd-feedback').textContent = ''; $('wd-feedback').className = 'wd-feedback';
+    $('wd-example').hidden = true; $('wd-example').innerHTML = '';
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('pare-wado-daily') || 'null'); } catch (e) {}
+    if (saved && saved.date === dailyDate && saved.key === keyOf(p) && p.answers.includes(saved.v)) {
+      solved = true;
+      c.textContent = saved.v; c.classList.add('wd-solved');
+      $('wd-input').value = saved.v; $('wd-input').disabled = true;
+      const fb = $('wd-feedback'); fb.textContent = '正解！'; fb.className = 'wd-feedback ok';
+      showExample();
+    }
+  }
+  setDaily(FALLBACK, jstToday(), '');
+  fetch(API + '/daily').then(r => r.json()).then(d => {
+    if (d && d.puzzle && d.puzzle.answers) setDaily(d.puzzle, d.date, LEVEL_NAMES[d.level - 1]);
+  }).catch(() => {});
+  $('wd-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!daily || solved) return;
+    const v = $('wd-input').value.trim();
+    if (!v) return;
+    const fb = $('wd-feedback');
+    if (daily.answers.includes(v)) {
+      solved = true;
+      const c = $('wd-center'); c.textContent = v; c.classList.add('wd-solved');
+      $('wd-input').disabled = true;
+      fb.textContent = v === daily.answer ? '正解！' : '正解！ その漢字でも全部の熟語が成り立ちます。';
+      fb.className = 'wd-feedback ok';
+      try { localStorage.setItem('pare-wado-daily', JSON.stringify({ date: dailyDate, key: keyOf(daily), v })); } catch (e) {}
+      showExample();
+    } else {
+      fb.textContent = 'ちがうみたい。もう一度考えてみて。';
+      fb.className = 'wd-feedback ng';
+    }
+  });
+})();
+</script>
 </body>
 </html>
