@@ -49,6 +49,8 @@ header h1 a{color:inherit;text-decoration:none}
 .play-actions{display:grid;gap:8px;max-width:420px;margin:20px auto 0}
 .play-actions button{min-height:48px;border:1px solid #acbdb0;border-radius:12px;padding:11px 15px;background:#fffefa;color:#285849;font-weight:700;font-size:16px;cursor:pointer}
 .play-actions button.primary{background:#285849;color:#fff;border-color:#285849}
+#reveal{background:#ffe1a8;border-color:#d18f26;color:#7a3f06}
+#reveal:hover,#reveal:active{background:#ffd68f}
 .hint-panel{max-width:420px;margin:12px auto 0;border:1px solid #acbdb0;border-radius:12px;background:#fffefa;padding:12px 16px}
 .hint-grades{display:flex;gap:6px;flex-wrap:wrap}
 .hint-grades button{flex:1;min-height:44px;border:1px solid #acbdb0;border-radius:10px;background:#fff;color:#285849;font-weight:700;cursor:pointer;padding:6px 4px;font-size:14px}
@@ -136,19 +138,6 @@ const LEVEL_NAMES=['とても簡単','かなり簡単','簡単','少し簡単','
 const POS_LABEL={top:'上',left:'左',right:'右',bottom:'下'};
 const $=id=>document.getElementById(id);
 let current=null,grade=1,hintIndex=0,hintOpen=false,revealed=false,solved=false,lastKey='';
-const topLink=$('wado-top-link');
-let inPlay=false,topLinkBusy=false;
-function syncTopLink(){
-  if(inPlay){topLink.textContent='和同開珎問題のトップへ戻る';topLink.setAttribute('href',location.pathname);}
-  else{topLink.textContent='パレあそびに戻る';topLink.setAttribute('href','/');}
-}
-topLink.addEventListener('click',e=>{
-  if(!inPlay)return;
-  e.preventDefault();
-  if(topLinkBusy)return;
-  topLinkBusy=true;
-  history.back();
-});
 const levelsEl=$('levels');
 LEVEL_NAMES.forEach((name,i)=>{
   const b=document.createElement('button');
@@ -209,7 +198,6 @@ function openPuzzle(p){
   $('hint-panel').hidden=true;$('hint-toggle').textContent='ヒントを見る';$('hint-toggle').setAttribute('aria-expanded','false');
   document.querySelectorAll('[data-grade]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.grade)===1)));
   $('view-title').hidden=true;$('view-play').hidden=false;
-  inPlay=true;topLinkBusy=false;syncTopLink();
   window.scrollTo(0,0);
 }
 function wordFor(p,pos,ans){return (pos==='top'||pos==='left')?p.arms[pos]+ans:ans+p.arms[pos];}
@@ -317,7 +305,6 @@ $('reveal').addEventListener('click',()=>{
 });
 $('next').addEventListener('click',nextPuzzle);
 function toTitle(){
-  inPlay=false;topLinkBusy=false;syncTopLink();
   $('view-play').hidden=true;$('view-title').hidden=false;
   document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('last',localStorage.getItem('pare-wado-level')===b.dataset.level));
   showSolvedCount();
