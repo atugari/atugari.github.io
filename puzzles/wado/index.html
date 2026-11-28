@@ -138,6 +138,19 @@ const LEVEL_NAMES=['とても簡単','かなり簡単','簡単','少し簡単','
 const POS_LABEL={top:'上',left:'左',right:'右',bottom:'下'};
 const $=id=>document.getElementById(id);
 let current=null,grade=1,hintIndex=0,hintOpen=false,revealed=false,solved=false,lastKey='';
+const topLink=$('wado-top-link');
+let inPlay=false,topLinkBusy=false;
+function syncTopLink(){
+  if(inPlay){topLink.textContent='和同開珎問題のトップへ戻る';topLink.setAttribute('href',location.pathname);}
+  else{topLink.textContent='パレあそびに戻る';topLink.setAttribute('href','/');}
+}
+topLink.addEventListener('click',e=>{
+  if(!inPlay)return;
+  e.preventDefault();
+  if(topLinkBusy)return;
+  topLinkBusy=true;
+  history.back();
+});
 const levelsEl=$('levels');
 LEVEL_NAMES.forEach((name,i)=>{
   const b=document.createElement('button');
@@ -198,6 +211,7 @@ function openPuzzle(p){
   $('hint-panel').hidden=true;$('hint-toggle').textContent='ヒントを見る';$('hint-toggle').setAttribute('aria-expanded','false');
   document.querySelectorAll('[data-grade]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.grade)===1)));
   $('view-title').hidden=true;$('view-play').hidden=false;
+  inPlay=true;topLinkBusy=false;syncTopLink();
   window.scrollTo(0,0);
 }
 function wordFor(p,pos,ans){return (pos==='top'||pos==='left')?p.arms[pos]+ans:ans+p.arms[pos];}
@@ -305,6 +319,7 @@ $('reveal').addEventListener('click',()=>{
 });
 $('next').addEventListener('click',nextPuzzle);
 function toTitle(){
+  inPlay=false;topLinkBusy=false;syncTopLink();
   $('view-play').hidden=true;$('view-title').hidden=false;
   document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('last',localStorage.getItem('pare-wado-level')===b.dataset.level));
   showSolvedCount();
