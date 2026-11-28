@@ -37,6 +37,7 @@ async function contextFor(browser,width,height){
      continue;
     }
     if(key==='wado'){assert.equal(await intro.count(),0,'wado intro removed');assert.equal(await page.locator('#levels button').count(),10,'wado shows 10 difficulty buttons');const wbox=await page.locator('#levels').boundingBox();assert(wbox&&wbox.height>120,'wado has a usable play area');continue;}
+    if(key==='studio'){/* シルプレ工房は単独ページ版（生成はサーバー側）に作り替えたため、iframeの代わりにアプリ本体の表示を確認する */assert.equal(await intro.evaluate(e=>e.open),false,'studio starts collapsed');assert.equal(await page.locator('script[src*="../entry.js"]').count(),0,'studio no longer loads the shell entry script');await page.locator('#studio-app .choice').first().waitFor({state:'visible',timeout:30000});const sbox=await page.locator('#studio-app').boundingBox();assert(sbox&&sbox.height>120,'studio has a usable play area');continue;}
     await intro.waitFor();assert.equal(await intro.evaluate(e=>e.open),false,key+' starts collapsed');
     await frame.waitFor({state:'visible',timeout:30000});
     await page.waitForFunction(()=>{const f=document.querySelector('#game');try{return !!f?.contentDocument?.querySelector('main')}catch{return false}},null,{timeout:30000});
