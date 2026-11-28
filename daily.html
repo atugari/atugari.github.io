@@ -15,9 +15,44 @@
   input{min-width:0;max-width:100%;min-height:44px;border:1px solid #6f8b7d;border-radius:8px;padding:7px 9px;background:#fff;color:#20372d}
   :focus-visible{outline:3px solid #1e56a2;outline-offset:2px}form{display:grid;gap:8px;justify-items:start;margin:12px 0}
   output{display:block;min-height:1.65em;font-weight:700}details{margin:6px 0}summary{cursor:pointer;color:#18583c}
-  .rooms{display:grid;grid-template-columns:repeat(7,1fr);width:min(100%,310px);gap:2px;margin:12px 0}
-  .edge{padding:0;min-height:32px;min-width:0;color:#254337;background:#edf1e9;border-color:#83968a;border-radius:4px}
-  .edge[aria-pressed="true"]{background:#205d44;color:#fff}.cell{display:grid;place-items:center;min-height:32px;background:#e9f5ed;border-radius:4px;font-weight:700}
+  /* シルプレ（本編の盤面・記号・線の引き方の見た目） */
+  .sp-play{max-width:510px;margin:0 auto}
+  .sp-rule{text-align:center;font-size:14px;letter-spacing:.04em;margin:18px 0 20px;color:#5d6c60}
+  .sp-rule b{color:#273d35}
+  .sp-board{position:relative;width:100%;border:3px solid #344d40;border-radius:5px;background:#fffef9;box-shadow:0 8px 28px rgba(57,74,53,.06);container-type:inline-size}
+  .sp-cell{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;min-width:0;min-height:0;border:0;border-right:1px solid #d7ddd1;border-bottom:1px solid #d7ddd1;border-radius:0;background:transparent;color:#273d35;font-family:serif;font-size:clamp(16px,calc(100cqw / var(--sp-columns,6) * .62),36px);cursor:pointer}
+  .sp-cell:disabled{cursor:default;opacity:1}
+  .sp-color-1{background:#f2cbd0}.sp-color-2{background:#c5e0ec}.sp-color-3{background:#f3e3a5}.sp-color-4{background:#cfe1c0}
+  .sp-edge{position:absolute;background:transparent;border:0;border-radius:0;padding:0;z-index:2;min-width:0;min-height:0;cursor:pointer;color:inherit}
+  .sp-edge:disabled{cursor:default;opacity:1}
+  .sp-edge.v{width:24px;transform:translateX(-50%)}
+  .sp-edge.h{height:24px;transform:translateY(-50%)}
+  .sp-edge:before{content:"";position:absolute;background:#294f40;pointer-events:none;border-radius:2px;display:none}
+  .sp-edge.v:before{width:4px;left:calc(50% - 2px);top:0;bottom:0}
+  .sp-edge.h:before{height:4px;top:calc(50% - 2px);left:0;right:0}
+  .sp-edge.on:before{display:block}
+  .sp-join{position:absolute;background:#497392;border-radius:4px;box-shadow:0 0 0 2px #fffef9;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .sp-edge.v .sp-join{width:21px;height:5px}
+  .sp-edge.h .sp-join{width:5px;height:21px}
+  .sp-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:24px;background:#e9ede3;padding:5px;border-radius:14px}
+  .sp-modes button{min-height:46px;padding:0;border:0;border-radius:10px;background:transparent;color:#20372d;font-size:14px;cursor:pointer}
+  .sp-modes button.active{background:#fffdf8;color:#28594e;box-shadow:0 2px 6px rgba(38,62,53,.08);font-weight:700}
+  .sp-tool-note{text-align:center;color:#788575;font-size:12px;line-height:1.65;margin:11px 0;min-height:20px}
+  .sp-palette{display:flex;justify-content:center;gap:12px;padding:4px 0 8px}
+  .sp-palette button{border:2px solid transparent;width:37px;height:37px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 3px #fffdf7;font-size:11px;cursor:pointer;color:#273d35;background:#fffefa}
+  .sp-palette button.active{border-color:#273d35}
+  .sp-palette .sp-ink-0{border:1px solid #d8dece;border-radius:10px;width:48px}
+  .sp-palette .sp-ink-0.active{border:2px solid #273d35}
+  .sp-palette .sp-ink-1{background:#f2cbd0}.sp-palette .sp-ink-2{background:#c5e0ec}.sp-palette .sp-ink-3{background:#f3e3a5}.sp-palette .sp-ink-4{background:#cfe1c0}
+  .sp-bottom{display:flex;justify-content:space-between;align-items:center;margin:21px 0 10px}
+  .sp-undo{background:transparent;border:1px solid #d5ddcd;color:#20372d;padding:10px 16px;border-radius:12px;font-size:13px;min-height:44px;cursor:pointer}
+  .sp-undo:disabled{opacity:.38;cursor:default}
+  .sp-quiet{background:transparent;border:0;color:#788575;font-size:12px;padding:12px;min-height:44px;cursor:pointer}
+  .sp-check-form{justify-items:center;text-align:center}
+  .sp-primary{background:#28594e;color:#fff;border:0;padding:14px 28px;border-radius:14px;font-weight:700;letter-spacing:.04em;min-height:52px;box-shadow:0 4px 0 rgba(23,61,52,.13);cursor:pointer}
+  .sp-primary:hover{background:#204d43}
+  .sp-status{font-size:14px;color:#51654d}
+  .sp-status.is-clear{color:#1d7a4f;font-size:17px}
 
   /* 和同開珎（本編ページの今日の問題と同じ見た目） */
   .wd-head{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:2px 0 0}
@@ -163,6 +198,7 @@
 </style>
 <script defer src="/assets/pare-daily-mini.js"></script>
 <script defer src="/assets/pare-daily-crossword.js"></script>
+<script defer src="/assets/pare-daily-shirupure.js"></script>
 </head>
 <body>
 <main>
@@ -212,9 +248,9 @@
   <a href="/puzzles/crossword/">クロスワードの本編へ</a>
 </section>
 <section id="shirupure">
-  <h2>ミニシルプレ</h2>
-  <p>マスの間を押して線を引き、6マスずつの部屋を2つ作ろう。どちらの部屋にも○・△・□が1つずつ入ります。</p>
-  <div id="shirupure-play"></div>
+  <h2>シルプレ</h2>
+  <p>マスの間を押して線を引き、盤面を6マスずつの部屋に分けよう。どの部屋にも○・△・□が1つずつ入ります。本編と同じ作りの問題です。</p>
+  <div id="shirupure-play" class="sp-play"></div>
   <a href="/puzzles/shirupure/">シルプレの本編へ</a>
 </section>
 <section id="guide">
@@ -223,11 +259,11 @@
   <p>ナンプレは、トップページの「今日の問題」と同じ9×9の問題です。空いているマスを押してから数字パッドで数字を入れ、「答え合わせ」で間違いを確認できます。「一つ戻す」で1手戻し、「全てリセット」で最初の状態に戻せます。入力した内容はトップページの今日の問題と共通で、続きから遊べます。</p>
   <p>和同開珎は、□に共通の漢字1文字を入れると4つの二文字の言葉ができる問題です。中央に入る漢字を入力して「答える」を押すと判定され、正解すると4つの熟語が表示されます。別の漢字でも、すべての熟語が成り立つ場合は正解です。問題は本編の「今日の問題」と同じで、毎日1問替わります。</p>
   <p>クロスワードは、タテとヨコのカギ（ヒント）から言葉を考えて盤面を埋める問題です。マスやカギを選ぶと、その言葉のカギが表示されます。言葉を入力して「入れる」を押すと盤面に入ります（ひらがなでも入力できます）。「答え合わせ」を押すと、間違っているマスに色が付きます。本編と同じ作りの9×9の問題です。</p>
-  <p>ミニシルプレは、○・△・□の記号が置かれた12マスの問題です。マスの間を押して線を引き、6マスずつの部屋を2つ作るのが目的で、どちらの部屋にも○・△・□が1つずつ入るように分けます。</p>
+  <p>シルプレは、○・△・□の記号が置かれた4×6（24マス）の問題です。マスの間を押して線を引き、盤面を6マスずつの部屋に分けるのが目的で、どの部屋にも○・△・□が1つずつ入るように分けます。「繋がる」で同じ部屋になる境目に印を付けたり、「色メモ」でマスに色を付けたりしながら考えられます。「一手戻す」で1手戻せます。本編と同じ作りの問題で、判定のルールも本編と同じです。</p>
   </details>
   <details><summary>よくある質問</summary>
-  <p>問題は毎日変わりますか？<br>ナンプレと和同開珎は毎日1問ずつ替わります（ナンプレはトップページ、和同開珎は本編ページの「今日の問題」と同じ問題です）。クロスワードは30問を用意していて、日替わりで1問ずつ出題されます（30日で一巡します）。シルプレのミニ問題は7問を日替わりで出題しています（7日で一巡します）。</p>
-  <p>本編と何が違いますか？<br>このページは、その日の問題をまとめて遊べるページです。本編では、ナンプレ帳でたくさんの種類・大きさ・難易度の問題が遊べ、和同開珎は難易度10段階・全6,210問から選んで解けます。クロスワードの本編では、大きさや言葉の難しさ、ヒントの具体性を選んで問題を作ったり、保存したり印刷したりもできます。シルプレは全660問と練習問題があります。</p>
+  <p>問題は毎日変わりますか？<br>ナンプレと和同開珎は毎日1問ずつ替わります（ナンプレはトップページ、和同開珎は本編ページの「今日の問題」と同じ問題です）。クロスワードは30問を用意していて、日替わりで1問ずつ出題されます（30日で一巡します）。シルプレは30問を用意していて、日替わりで1問ずつ出題されます（30日で一巡します）。</p>
+  <p>本編と何が違いますか？<br>このページは、その日の問題をまとめて遊べるページです。本編では、ナンプレ帳でたくさんの種類・大きさ・難易度の問題が遊べ、和同開珎は難易度10段階・全6,210問から選んで解けます。クロスワードの本編では、大きさや言葉の難しさ、ヒントの具体性を選んで問題を作ったり、保存したり印刷したりもできます。シルプレの本編は全660問と練習問題があり、進むにつれて盤面が大きくなり、部屋の広さや印の種類も増えていきます。</p>
   <p>料金はかかりますか？<br>無料です。会員登録もいりません。</p>
   </details>
   <details><summary>このページについて</summary>
