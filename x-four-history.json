@@ -1638,10 +1638,10 @@
       "key": "2026-11-29@18:00",
       "day": "2026-11-29",
       "slot": "18:00",
-      "status": "ready",
-      "post_id": null,
+      "status": "sent",
+      "post_id": "2126964648834437225",
       "due": 1795942800000,
-      "sent_at": null,
+      "sent_at": 1795942864470,
       "error": null,
       "date": "2026-11-29",
       "fingerprints": [
@@ -1655,10 +1655,10 @@
       "key": "2026-11-29@21:00",
       "day": "2026-11-29",
       "slot": "21:00",
-      "status": "ready",
-      "post_id": null,
+      "status": "sent",
+      "post_id": "2127009949448548825",
       "due": 1795953600000,
-      "sent_at": null,
+      "sent_at": 1795953665061,
       "error": null,
       "date": "2026-11-29",
       "fingerprints": [
@@ -1802,6 +1802,74 @@
         "736630d646a2f496d7424af16509ebb698608edc725a289e1e1da8d6436bed0f",
         "3316ffd06959ccb29cc4e1702edb2ca23a3551a6f007c26e9a26400f9f2c84c0",
         "977186cf528fb675b5ae16dbafd2d47822f37db1f815aff2cb36bd35b0e1e358"
+      ]
+    },
+    "2026-12-02@08:00": {
+      "key": "2026-12-02@08:00",
+      "day": "2026-12-02",
+      "slot": "08:00",
+      "status": "ready",
+      "post_id": null,
+      "due": 1796166000000,
+      "sent_at": null,
+      "error": null,
+      "date": "2026-12-02",
+      "fingerprints": [
+        "689cf123adb0c8bb9258a7ce5ae50c1f5973dd3ef3bb13e2ff56fe16c9dccfc3",
+        "3a7905c93ac6688b615746c5432b02b0349e0f08d8b1517e0466ae14a97868a8",
+        "903a22da0dc2f79d41a6f343f8e15a717c6b6879eb9c48f7d7e6972bb22ad1b7",
+        "44f0215e231fee341bfad613ad4ae4b502e23bd1e849696d0a760c06433a4681"
+      ]
+    },
+    "2026-12-02@12:00": {
+      "key": "2026-12-02@12:00",
+      "day": "2026-12-02",
+      "slot": "12:00",
+      "status": "ready",
+      "post_id": null,
+      "due": 1796180400000,
+      "sent_at": null,
+      "error": null,
+      "date": "2026-12-02",
+      "fingerprints": [
+        "2aa4247621c8ad9a974763c17698c57dc6d387f35bf7222631626c36961091cf",
+        "7126d4b88b4897b4c8976c6cc340fb01023facd1bee50148bca420e20a11d363",
+        "3deaa691b1267f96780d8328f6b81fd83e4f246bc4cbac4f52e6b6a61d005cef",
+        "b712a9f04e4d00649c7cfc5561cf507d8c47d60ab1a4df3fb8336ba0d9270f82"
+      ]
+    },
+    "2026-12-02@18:00": {
+      "key": "2026-12-02@18:00",
+      "day": "2026-12-02",
+      "slot": "18:00",
+      "status": "ready",
+      "post_id": null,
+      "due": 1796202000000,
+      "sent_at": null,
+      "error": null,
+      "date": "2026-12-02",
+      "fingerprints": [
+        "f1c691d8784bf10538873d11da4a890613a6ae4bc0f630348960bd08c2b3791e",
+        "51202cf74a1fb297cda69cf8bd1772354ede241de3430591163f010a24c0ac91",
+        "62b26a1206ef023dc3105019dffc11375ab6940e78d2d91222637a635875122d",
+        "5483effb5b0c41adac59793eec9fa7910728249caad17f370c296a7900f38473"
+      ]
+    },
+    "2026-12-02@21:00": {
+      "key": "2026-12-02@21:00",
+      "day": "2026-12-02",
+      "slot": "21:00",
+      "status": "ready",
+      "post_id": null,
+      "due": 1796212800000,
+      "sent_at": null,
+      "error": null,
+      "date": "2026-12-02",
+      "fingerprints": [
+        "9ae945caff9b91b4d275c92da1b376b3b58b084c39e909618de11a556909c96a",
+        "c11f334331dbf7b910834d9ae53c829a3ea1642abca50fdb6d6bcb7639c67a71",
+        "0d05465faf7c644317e43f5857f4ca86868c65e67e897a044971c76c7306849c",
+        "377785e8639fb413df355b2f7726f45a3eb75e56c91aa0e1cda23b2fc2764675"
       ]
     }
   }
