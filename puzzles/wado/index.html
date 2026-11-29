@@ -68,13 +68,13 @@ rt{display:none!important}
   <div class="daily-head"><span class="daily-label">今日の問題</span><span class="daily-level" id="daily-level"></span></div>
   <h2 class="q">真ん中に入る漢字は？</h2>
   <div class="board welcome-board" data-i18n-skip translate="no">
-   <div class="cell pos-top" id="sample-top">学</div><div class="arrow pos-atop">↓</div>
-   <div class="cell pos-left" id="sample-left">先</div><div class="arrow pos-aleft">→</div>
+   <div class="cell pos-top" id="sample-top"></div><div class="arrow pos-atop">↓</div>
+   <div class="cell pos-left" id="sample-left"></div><div class="arrow pos-aleft">→</div>
    <div class="cell center pos-center" id="sample-center">？</div><div class="arrow pos-aright">→</div>
-   <div class="cell pos-right" id="sample-right">活</div>
-   <div class="arrow pos-abottom">↓</div><div class="cell pos-bottom" id="sample-bottom">徒</div>
+   <div class="cell pos-right" id="sample-right"></div>
+   <div class="arrow pos-abottom">↓</div><div class="cell pos-bottom" id="sample-bottom"></div>
   </div>
-  <form class="answer-row" id="sample-form"><input id="sample-input" type="text" autocomplete="off" placeholder="中央の漢字1文字" aria-label="中央に入る漢字"><button data-i18n-skip translate="no" type="submit" class="primary-btn">答える</button></form>
+  <form class="answer-row" id="sample-form"><input id="sample-input" type="text" disabled autocomplete="off" placeholder="中央の漢字1文字" aria-label="中央に入る漢字"><button data-i18n-skip translate="no" type="submit" class="primary-btn">答える</button></form>
   <p class="feedback" id="sample-feedback" role="status"></p>
   <div class="example" id="sample-example" hidden></div>
   <p class="pick-note">難易度を選ぶと問題が始まります</p>
@@ -265,8 +265,11 @@ $('sample-form').addEventListener('submit',e=>{
     fb.textContent='ちがうみたい。もう一度考えてみて。';fb.className='feedback ng';
   }
 });
-setDaily(FALLBACK,jstToday(),'');
-fetch(API+'/daily').then(r=>r.json()).then(d=>{if(d&&d.puzzle&&d.puzzle.answers)setDaily(d.puzzle,d.date,LEVEL_NAMES[d.level-1]);}).catch(()=>{});
+$('sample-feedback').textContent='読み込んでいます…';
+const dailyFail=()=>setDaily(FALLBACK,jstToday(),'');
+const dailyCtl=window.AbortController?new AbortController():null;
+if(dailyCtl)setTimeout(()=>dailyCtl.abort(),15000);
+fetch(API+'/daily',dailyCtl?{signal:dailyCtl.signal}:{}).then(r=>r.json()).then(d=>{if(d&&d.puzzle&&d.puzzle.answers)setDaily(d.puzzle,d.date,LEVEL_NAMES[d.level-1]);else dailyFail();}).catch(dailyFail);
 $('answer-form').addEventListener('submit',e=>{
   e.preventDefault();
   if(!current||solved)return;

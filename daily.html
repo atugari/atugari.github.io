@@ -238,7 +238,7 @@
    <div class="wd-cell wd-pos-right" id="wd-right"></div>
    <div class="wd-arrow wd-pos-abottom">↓</div><div class="wd-cell wd-pos-bottom" id="wd-bottom"></div>
   </div>
-  <form class="wd-answer-row" id="wd-form"><input id="wd-input" type="text" autocomplete="off" placeholder="中央の漢字1文字" aria-label="中央に入る漢字"><button type="submit" class="wd-primary">答える</button></form>
+  <form class="wd-answer-row" id="wd-form"><input id="wd-input" type="text" disabled autocomplete="off" placeholder="中央の漢字1文字" aria-label="中央に入る漢字"><button type="submit" class="wd-primary">答える</button></form>
   <p class="wd-feedback" id="wd-feedback" role="status"></p>
   <p class="wd-alt-note">別の漢字でも全部の熟語が成り立つ場合があります。辞書に無い言葉は正解にならないことがあります。</p>
   <div class="wd-example" id="wd-example" hidden></div>
@@ -600,10 +600,14 @@
       showExample();
     }
   }
-  setDaily(FALLBACK, jstToday(), '');
-  fetch(API + '/daily').then(r => r.json()).then(d => {
+  $('wd-feedback').textContent = '読み込んでいます…';
+  const dailyFail = () => setDaily(FALLBACK, jstToday(), '');
+  const dailyCtl = window.AbortController ? new AbortController() : null;
+  if (dailyCtl) setTimeout(() => dailyCtl.abort(), 15000);
+  fetch(API + '/daily', dailyCtl ? { signal: dailyCtl.signal } : {}).then(r => r.json()).then(d => {
     if (d && d.puzzle && d.puzzle.answers) setDaily(d.puzzle, d.date, LEVEL_NAMES[d.level - 1]);
-  }).catch(() => {});
+    else dailyFail();
+  }).catch(dailyFail);
   $('wd-form').addEventListener('submit', e => {
     e.preventDefault();
     if (!daily || solved) return;
