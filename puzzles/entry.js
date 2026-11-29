@@ -53,6 +53,39 @@ function wire(w){
  },true);
  function labels(){const translated=w.NPI18n?.t('‹ パレあそび')||'‹ パレあそび';d.querySelectorAll('[data-action="exit"]').forEach(b=>{b.setAttribute('data-i18n-skip','');if(b.textContent!==translated)b.textContent=translated});d.querySelectorAll('a[href]').forEach(a=>{const url=new URL(a.getAttribute('href'),w.location.href);if(url.origin!==location.origin||![base+'index.html','/plaza.html'].includes(url.pathname))return;a.setAttribute('data-i18n-skip','');if(a.getAttribute('href')!=='/plaza.html')a.setAttribute('href','/plaza.html');if(a.textContent!==translated)a.textContent=translated;if(a.getAttribute('aria-label')!==(w.NPI18n?.t('パレあそびに戻る')||'パレあそびに戻る'))a.setAttribute('aria-label',w.NPI18n?.t('パレあそびに戻る')||'パレあそびに戻る')});}
  let queued=false;new w.MutationObserver(()=>{if(queued)return;queued=true;w.requestAnimationFrame(()=>{queued=false;labels()})}).observe(d.body,{childList:true,subtree:true});labels();w.addEventListener('np-language-change',labels);window.NPReadingTools?.sync();
+ if(game==='crossword'){
+  // One scroll for the whole page: on the game's flow screens (home,
+  // saved list, print preview) stretch the frame to the child document's
+  // height so the child never scrolls on its own and a flick no longer
+  // stops at the frame's edge. The play screen is sized to the visible
+  // area by the game itself (body.cw-playing), so it keeps the shell's
+  // fixed height. An open dialog also returns to the fixed height so
+  // the dialog stays inside the visible area.
+  let savedScroll=null,wasPlaying=false;
+  const frameTop=()=>Math.max(0,frame.getBoundingClientRect().top+window.scrollY);
+  const apply=()=>{
+   const playing=d.body.classList.contains('cw-playing');
+   const dialogOpen=!!d.querySelector('dialog[open]');
+   if(playing&&!wasPlaying){savedScroll=null;window.scrollTo(0,frameTop())}
+   wasPlaying=playing;
+   if(playing||dialogOpen){
+    if(!playing&&dialogOpen&&savedScroll===null)savedScroll=window.scrollY;
+    if(frame.style.height)frame.style.height='';
+    if(!playing&&dialogOpen)window.scrollTo(0,frameTop());
+    return;
+   }
+   const h=Math.ceil(d.body.getBoundingClientRect().height);
+   if(h>40)frame.style.height=h+'px';
+   if(savedScroll!==null){const y=savedScroll;savedScroll=null;window.scrollTo(0,y)}
+  };
+  let cwQueued=false;const queueApply=()=>{if(cwQueued)return;cwQueued=true;w.requestAnimationFrame(()=>{cwQueued=false;apply()})};
+  new w.MutationObserver(queueApply).observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class']});
+  if(w.ResizeObserver)new w.ResizeObserver(queueApply).observe(d.body);
+  window.addEventListener('resize',queueApply);
+  window.addEventListener('beforeprint',()=>{frame.style.height=''});
+  window.addEventListener('afterprint',queueApply);
+  apply();
+ }
  const oldBack=w.appBack;if(oldBack)w.appBack=()=>{
   const screen=w.ShirupureCourse?.getScreen?.()||w.NPTenbin?.getScreen?.()||w.NPCrossword?.getScreen?.();
   if(screen==='home')saveAndGo('/plaza.html');else oldBack();
