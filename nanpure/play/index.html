@@ -126,21 +126,41 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .lv-print{min-height:38px;padding:4px 10px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:13.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .lv-print:active{background:#e7f2e9}
 .lv-print[disabled]{opacity:.45;cursor:default}
+#print-chooser{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
+#print-chooser[hidden]{display:none}
+.pc-backdrop{position:absolute;inset:0;background:rgba(20,40,30,.45)}
+.pc-panel{position:relative;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:20px 18px 16px;width:min(92vw,360px);max-height:88vh;overflow:auto}
+.pc-title{font-size:19px;font-weight:800;margin:0 0 2px;color:#23402f}
+.pc-combo{font-size:13.5px;font-weight:700;color:#5a7264;margin:0 0 6px}
+.pc-label{font-size:13px;font-weight:800;color:#23402f;margin:12px 0 6px}
+.pc-papers{display:flex;gap:8px}
+.pc-paper{flex:1;min-height:46px;border-radius:12px;border:2px solid #b9cec0;background:#fff;font-size:17px;font-weight:800;color:#285849;cursor:pointer;touch-action:manipulation}
+.pc-paper.sel{background:#285849;border-color:#1c4034;color:#fff}
+.pc-layouts{display:flex;flex-direction:column;gap:8px}
+.pc-layout{min-height:48px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.pc-layout:active{background:#e7f2e9}
+.pc-cancel{margin-top:14px;width:100%;min-height:44px;border-radius:12px;border:2px solid #c4c4c4;background:#fff;color:#555;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 #print-area{display:none}
 @media print{
  header,main,footer{display:none!important}
  #print-area{display:block;color:#000}
  #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  @page{margin:12mm}
- .p-sec{font-size:16pt;font-weight:800;margin:0 0 6mm}
+ .p-sec{font-size:16pt;font-weight:800;margin:0 0 4mm;line-height:1.25}
  .p-item{margin:0 auto 8mm;page-break-inside:avoid}
- .p-head{font-size:14.5pt;font-weight:800;margin:0 0 3mm}
+ .p-head{font-size:14.5pt;font-weight:800;margin:0 0 3mm;line-height:1.25}
  .p-head .p-count{font-size:11pt;font-weight:700}
  .p-board svg{display:block;margin:0 auto;height:auto}
  .p-answers{page-break-before:always}
  .p-ans-wrap{display:flex;flex-wrap:wrap;gap:5mm 6mm}
  .p-ans{page-break-inside:avoid;margin:0 auto 5mm}
  .p-ans .p-head{font-size:10.5pt;margin-bottom:2mm}
+ .p-page{display:grid;gap:7mm 6mm;justify-items:center;align-items:start;page-break-after:always}
+ .p-page.last{page-break-after:auto}
+ .p-page .p-item,.p-page .p-ans{margin:0}
+ .p-page .p-head{font-size:12.5pt}
+ .p-page .p-count{font-size:10pt}
+ .p-page .p-ans .p-head{font-size:10pt}
 }
 footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5a7264}
 </style>
@@ -203,6 +223,21 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
    <button type="button" class="btn" id="btn-print-one">この問題を印刷</button>
   </div>
  </section>
+ <div id="print-chooser" hidden>
+  <div class="pc-backdrop" id="pc-backdrop"></div>
+  <div class="pc-panel" role="dialog" aria-modal="true" aria-label="印刷の並べ方">
+   <p class="pc-title">印刷の並べ方</p>
+   <p class="pc-combo" id="pc-combo-name"></p>
+   <p class="pc-label">紙の大きさ</p>
+   <div class="pc-papers">
+    <button type="button" class="pc-paper" data-paper="A4">A4</button>
+    <button type="button" class="pc-paper" data-paper="A3">A3</button>
+   </div>
+   <p class="pc-label">並べ方</p>
+   <div class="pc-layouts" id="pc-layouts"></div>
+   <button type="button" class="pc-cancel" id="pc-cancel">印刷をやめる</button>
+  </div>
+ </div>
 </main>
 <footer>問題は毎日3,060問（23種類×大きさ×難易度の組み合わせごとに10問）ずつ新しく公開されます。過去の日付の問題は出ません。</footer>
 <div id="print-area" aria-hidden="true"></div>
@@ -732,7 +767,7 @@ $('btn-undo').addEventListener('click',()=>{
  if(cur.grid.every((v,i)=>v===cur.rec.solution[i]))setCleared();
 });
 /* ---------- print ---------- */
-function printBoardSVG(rec,values){
+function printBoardSVG(rec,values,wantW){
  const layout=buildLayout(rec);
  const W=layout.W,H=layout.H,n=rec.n,kind=rec.kind;
  const oc=outsideClues(rec);
@@ -770,7 +805,7 @@ function printBoardSVG(rec,values){
   for(const k of Object.keys(oc.left))clue(-.5,+k+.5,oc.left[k]);
   for(const k of Object.keys(oc.right))clue(W+.5,+k+.5,oc.right[k]);
  }
- const wmm=Math.min(180,Math.max(80,Math.max(W,H)*13));
+ const wmm=wantW||Math.min(180,Math.max(80,Math.max(W,H)*13));
  return{svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(-pad)+' '+(-pad)+' '+(W+2*pad)+' '+(H+2*pad)+'" width="'+wmm+'mm" role="img">'+s+'</svg>',wmm};
 }
 function comboName(kind,n,level){return KIND_NAME[kind]+' '+n+'×'+n+' '+(levelNames(kind,n)[level-1]||('Lv.'+level));}
@@ -788,6 +823,7 @@ function runPrint(html){
 window.addEventListener('afterprint',()=>{$('print-area').innerHTML='';});
 function printCurrent(){
  if(!cur)return;
+ setPageSize(null);
  runPrint(printItemHTML(cur.rec,cur.idx,cur.puzzles.length,cur.rec.puzzle,false));
 }
 async function printCombo(kind,size,level,btn){
@@ -801,18 +837,124 @@ async function printCombo(kind,size,level,btn){
    if(!data.puzzles||!data.puzzles.length)throw new Error('empty');
    dayCache.set(cacheKey,data.puzzles);
   }
-  const puzzles=dayCache.get(cacheKey);
-  let html='<p class="p-sec">今日の3,060問</p>';
-  puzzles.forEach((rec,i)=>{html+=printItemHTML(rec,i,puzzles.length,rec.puzzle,false);});
-  html+='<div class="p-answers"><p class="p-sec">答え</p><div class="p-ans-wrap">';
-  puzzles.forEach((rec,i)=>{html+=printItemHTML(rec,i,puzzles.length,rec.solution,true);});
-  html+='</div></div>';
-  runPrint(html);
+  pendingPrint={kind,size,level,btn,puzzles:dayCache.get(cacheKey)};
+  if(btn)btn.textContent='10問を印刷';
+  openPrintChooser();
  }catch(e){
   $('title-msg').textContent='この組み合わせの問題を読み込めませんでした。時間をおいて試してね。';
- }finally{
   if(btn){btn.disabled=false;btn.textContent='10問を印刷';}
  }
+}
+/* ---------- print layout: paper size & puzzles per page ---------- */
+let pPageStyle=null;
+function setPageSize(size){
+ if(!pPageStyle){pPageStyle=document.createElement('style');document.head.appendChild(pPageStyle);}
+ pPageStyle.textContent=size?('@page{size:'+size+';margin:12mm}'):'';
+}
+window.addEventListener('afterprint',()=>setPageSize(null));
+const PAPERS={A4:[210,297],A3:[297,420]};
+const P_MARGIN=12,P_GAPX=6,P_GAPY=7,P_HEAD=14,P_SECT=12,P_MIN=6.8,P_HEAD_ANS=16,P_MIN_ANS=3;
+const P_GRIDS={1:[[1,1]],2:[[1,2],[2,1]],4:[[2,2],[1,4],[4,1]],6:[[2,3],[3,2],[1,6],[6,1]],10:[[2,5],[5,2],[1,10],[10,1]]};
+let pendingPrint=null;
+function recFootprint(rec){
+ const layout=buildLayout(rec);
+ const oc=outsideClues(rec);
+ const hasOC=Object.keys(oc.top).length||Object.keys(oc.bottom).length||Object.keys(oc.left).length||Object.keys(oc.right).length;
+ const pad=hasOC?1:0;
+ return{W:layout.W,H:layout.H,w:layout.W+2*pad,h:layout.H+2*pad};
+}
+function comboFootprint(puzzles){
+ let w=0,h=0;
+ for(const rec of puzzles){const f=recFootprint(rec);if(f.w>w)w=f.w;if(f.h>h)h=f.h;}
+ return{w,h};
+}
+function gridCell(paper,cols,rows,fp,head){
+ const pw=PAPERS[paper][0]-2*P_MARGIN,ph=PAPERS[paper][1]-2*P_MARGIN;
+ const aw=(pw-(cols-1)*P_GAPX)/cols,ah=(ph-P_SECT-(rows-1)*P_GAPY)/rows-head;
+ return Math.min(aw/fp.w,ah/fp.h);
+}
+function bestGrid(paper,count,fp,head,minCell){
+ let best=null;
+ for(const g of P_GRIDS[count]){const cell=gridCell(paper,g[0],g[1],fp,head);if(!best||cell>best.cell)best={cols:g[0],rows:g[1],cell};}
+ return best&&best.cell>=minCell?best:null;
+}
+function layoutOptions(paper,fp){
+ const opts=[1];
+ for(const c of [2,4,6])if(bestGrid(paper,c,fp,P_HEAD,P_MIN))opts.push(c);
+ return opts;
+}
+function sizedItemHTML(rec,idx,total,values,ans,wmm){
+ const b=printBoardSVG(rec,values,wmm);
+ const head='<p class="p-head">'+comboName(rec.kind,rec.n,rec.level)+' <span class="p-count">'+(idx+1)+'問目／'+total+'問中</span></p>';
+ return '<div class="'+(ans?'p-ans':'p-item')+'" style="width:'+wmm+'mm">'+head+'<div class="p-board">'+b.svg+'</div></div>';
+}
+let pcPaper='A4';
+try{const saved=localStorage.getItem('npPlayPrintPaper');if(saved&&PAPERS[saved])pcPaper=saved;}catch(e){}
+function openPrintChooser(){
+ $('pc-combo-name').textContent=comboName(pendingPrint.kind,pendingPrint.size,pendingPrint.level)+'（10問）';
+ renderPcOptions();
+ $('print-chooser').hidden=false;
+}
+function renderPcOptions(){
+ document.querySelectorAll('.pc-paper').forEach(b=>b.classList.toggle('sel',b.dataset.paper===pcPaper));
+ const fp=comboFootprint(pendingPrint.puzzles);
+ const wrap=$('pc-layouts');wrap.innerHTML='';
+ for(const count of layoutOptions(pcPaper,fp)){
+  const b=document.createElement('button');b.type='button';b.className='pc-layout';
+  b.textContent='1ページに'+count+'問';
+  b.addEventListener('click',()=>{const pp=pendingPrint,paper=pcPaper;closePrintChooser();doPrintBatch(pp,paper,count);});
+  wrap.append(b);
+ }
+}
+function closePrintChooser(){
+ $('print-chooser').hidden=true;
+ if(pendingPrint&&pendingPrint.btn){pendingPrint.btn.disabled=false;pendingPrint.btn.textContent='10問を印刷';}
+}
+document.querySelectorAll('.pc-paper').forEach(b=>b.addEventListener('click',()=>{
+ pcPaper=b.dataset.paper;
+ try{localStorage.setItem('npPlayPrintPaper',pcPaper);}catch(e){}
+ renderPcOptions();
+}));
+$('pc-cancel').addEventListener('click',closePrintChooser);
+$('pc-backdrop').addEventListener('click',closePrintChooser);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('print-chooser').hidden)closePrintChooser();});
+function doPrintBatch(pp,paper,count){
+ const puzzles=pp.puzzles,total=puzzles.length;
+ const fp=comboFootprint(puzzles);
+ const fps=puzzles.map(recFootprint);
+ const pw=PAPERS[paper][0]-2*P_MARGIN;
+ let html='<p class="p-sec">今日の3,060問</p>';
+ if(count===1){
+  puzzles.forEach((rec,i)=>{
+   const w=Math.min(pw,Math.max(80,Math.max(fps[i].W,fps[i].H)*13));
+   html+=sizedItemHTML(rec,i,total,rec.puzzle,false,w);
+  });
+ }else{
+  const lay=bestGrid(paper,count,fp,P_HEAD,P_MIN);
+  const cell=Math.floor(lay.cell*10)/10;
+  for(let s=0;s<total;s+=count){
+   html+='<div class="p-page'+(s+count>=total?' last':'')+'" style="grid-template-columns:repeat('+lay.cols+',1fr)">';
+   for(let i=s;i<Math.min(s+count,total);i++)html+=sizedItemHTML(puzzles[i],i,total,puzzles[i].puzzle,false,Math.floor(cell*fps[i].w*10)/10);
+   html+='</div>';
+  }
+ }
+ let ans=null;
+ for(const c of [10,6,4,2,1]){const b=bestGrid(paper,c,fp,P_HEAD_ANS,P_MIN_ANS);if(b){ans={count:c,cols:b.cols,cell:b.cell};break;}}
+ if(!ans)ans={count:1,cols:1,cell:gridCell(paper,1,1,fp,P_HEAD_ANS)};
+ const acell=Math.floor(ans.cell*10)/10;
+ html+='<div class="p-answers"><p class="p-sec">答え</p>';
+ if(ans.count===1){
+  puzzles.forEach((rec,i)=>{html+=sizedItemHTML(rec,i,total,rec.solution,true,Math.floor(acell*fps[i].w*10)/10);});
+ }else{
+  for(let s=0;s<total;s+=ans.count){
+   html+='<div class="p-page'+(s+ans.count>=total?' last':'')+'" style="grid-template-columns:repeat('+ans.cols+',1fr)">';
+   for(let i=s;i<Math.min(s+ans.count,total);i++)html+=sizedItemHTML(puzzles[i],i,total,puzzles[i].solution,true,Math.floor(acell*fps[i].w*10)/10);
+   html+='</div>';
+  }
+ }
+ html+='</div>';
+ setPageSize(paper);
+ runPrint(html);
 }
 $('btn-print-one').addEventListener('click',printCurrent);
 $('btn-next').addEventListener('click',()=>{
