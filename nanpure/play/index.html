@@ -137,6 +137,7 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .pc-paper{flex:1;min-height:46px;border-radius:12px;border:2px solid #b9cec0;background:#fff;font-size:17px;font-weight:800;color:#285849;cursor:pointer;touch-action:manipulation}
 .pc-paper.sel{background:#285849;border-color:#1c4034;color:#fff}
 .pc-layouts{display:flex;flex-direction:column;gap:8px}
+.pc-layouts[hidden],.pc-label[hidden]{display:none}
 .pc-layout{min-height:48px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation}
 .pc-layout:active{background:#e7f2e9}
 .pc-cancel{margin-top:14px;width:100%;min-height:44px;border-radius:12px;border:2px solid #c4c4c4;background:#fff;color:#555;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
@@ -161,6 +162,14 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
  .p-page .p-head{font-size:12.5pt}
  .p-page .p-count{font-size:10pt}
  .p-page .p-ans .p-head{font-size:10pt}
+ .p-sheet{page-break-after:always;page-break-inside:avoid;margin:0 auto}
+ .p-sheet.last{page-break-after:auto}
+ .p-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4mm;margin:0 0 3mm}
+ .p-sheet-head .p-head{font-size:13pt;margin:0 0 1mm}
+ .p-sheet-info{font-size:11.5pt;font-weight:800;margin:0 0 1mm;line-height:1.25}
+ .p-sheet-note{font-size:9pt;color:#444;margin:0;line-height:1.3}
+ .p-minimap{flex:none;padding-top:1mm}
+ .p-minimap svg{display:block}
 }
 footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5a7264}
 </style>
@@ -235,6 +244,8 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
    </div>
    <p class="pc-label">並べ方</p>
    <div class="pc-layouts" id="pc-layouts"></div>
+   <p class="pc-label" id="pc-split-label" hidden>分けて大きく印刷</p>
+   <div class="pc-layouts" id="pc-splits" hidden></div>
    <button type="button" class="pc-cancel" id="pc-cancel">印刷をやめる</button>
   </div>
  </div>
@@ -905,6 +916,17 @@ function renderPcOptions(){
   b.addEventListener('click',()=>{const pp=pendingPrint,paper=pcPaper;closePrintChooser();doPrintBatch(pp,paper,count);});
   wrap.append(b);
  }
+ const splits=splitOptions(pcPaper,fp);
+ const slabel=$('pc-split-label'),swrap=$('pc-splits');
+ swrap.innerHTML='';
+ slabel.hidden=splits.length===0;
+ swrap.hidden=splits.length===0;
+ for(const opt of splits){
+  const b=document.createElement('button');b.type='button';b.className='pc-layout';
+  b.textContent=opt.cols+'×'+opt.rows+'（1問を'+opt.sheets+'枚に）';
+  b.addEventListener('click',()=>{const pp=pendingPrint,paper=pcPaper;closePrintChooser();doPrintSplit(pp,paper,opt);});
+  swrap.append(b);
+ }
 }
 function closePrintChooser(){
  $('print-chooser').hidden=true;
@@ -938,11 +960,17 @@ function doPrintBatch(pp,paper,count){
    html+='</div>';
   }
  }
+ html+=printAnswersHTML(puzzles,paper,fp,fps);
+ setPageSize(paper);
+ runPrint(html);
+}
+function printAnswersHTML(puzzles,paper,fp,fps){
+ const total=puzzles.length;
  let ans=null;
  for(const c of [10,6,4,2,1]){const b=bestGrid(paper,c,fp,P_HEAD_ANS,P_MIN_ANS);if(b){ans={count:c,cols:b.cols,cell:b.cell};break;}}
  if(!ans)ans={count:1,cols:1,cell:gridCell(paper,1,1,fp,P_HEAD_ANS)};
  const acell=Math.floor(ans.cell*10)/10;
- html+='<div class="p-answers"><p class="p-sec">答え</p>';
+ let html='<div class="p-answers"><p class="p-sec">答え</p>';
  if(ans.count===1){
   puzzles.forEach((rec,i)=>{html+=sizedItemHTML(rec,i,total,rec.solution,true,Math.floor(acell*fps[i].w*10)/10);});
  }else{
@@ -952,7 +980,86 @@ function doPrintBatch(pp,paper,count){
    html+='</div>';
   }
  }
- html+='</div>';
+ return html+'</div>';
+}
+/* ---------- print split: one puzzle spread over several sheets ---------- */
+const P_HEAD_SPLIT=19;
+function splitBounds(total,parts){
+ const base=Math.floor(total/parts),rem=total-base*parts,out=[0];
+ for(let i=0;i<parts;i++)out.push(out[i]+base+(i<rem?1:0));
+ return out;
+}
+function splitCellFor(paper,fp,C,R,ov){
+ const pw=PAPERS[paper][0]-2*P_MARGIN,ph=PAPERS[paper][1]-2*P_MARGIN;
+ const xs=splitBounds(fp.w,C),ys=splitBounds(fp.h,R);
+ let cell=Infinity;
+ for(let c=0;c<C;c++)cell=Math.min(cell,pw/(xs[c+1]-xs[c]+(c<C-1?ov:0)));
+ for(let r=0;r<R;r++)cell=Math.min(cell,(ph-P_HEAD_SPLIT)/(ys[r+1]-ys[r]+(r<R-1?ov:0)));
+ return cell;
+}
+function splitOptions(paper,fp){
+ if(!(gridCell(paper,1,1,fp,P_HEAD)<7.5))return [];
+ const cand=[[2,2],[3,3],[4,4]];
+ if(Math.max(fp.w,fp.h)/Math.min(fp.w,fp.h)>=1.35)cand.push([2,3],[3,2]);
+ const out=[];
+ for(const [C,R] of cand){
+  let cell=splitCellFor(paper,fp,C,R,1);
+  const ov=Math.max(1,Math.min(3,Math.round(10/cell)));
+  cell=splitCellFor(paper,fp,C,R,ov);
+  if(cell>=4.5&&cell<=12.5)out.push({cols:C,rows:R,sheets:C*R,cell,ov});
+ }
+ out.sort((a,b)=>a.sheets-b.sheets);
+ return out.slice(0,4);
+}
+function minimapSVG(C,R,c,r){
+ let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+(C*4.2)+'mm" height="'+(R*4.2)+'mm" viewBox="0 0 '+C+' '+R+'">';
+ for(let yy=0;yy<R;yy++)for(let xx=0;xx<C;xx++)s+='<rect x="'+xx+'" y="'+yy+'" width="1" height="1" fill="'+(xx===c&&yy===r?'#285849':'#ffffff')+'" stroke="#285849" stroke-width=".06"/>';
+ return s+'</svg>';
+}
+function recPad(rec){
+ const oc=outsideClues(rec);
+ return (Object.keys(oc.top).length||Object.keys(oc.bottom).length||Object.keys(oc.left).length||Object.keys(oc.right).length)?1:0;
+}
+function boardDefSVG(rec,idx){
+ const full=printBoardSVG(rec,rec.puzzle,10);
+ const inner=full.svg.slice(full.svg.indexOf('>')+1,full.svg.lastIndexOf('</svg>'));
+ return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="pbd'+idx+'">'+inner+'</g></defs></svg>';
+}
+function sheetSVG(rec,idx,reg,cell){
+ const pad=recPad(rec);
+ const bx=reg.x0-pad,by=reg.y0-pad,bw=reg.x1-reg.x0,bh=reg.y1-reg.y0;
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" width="'+(Math.round(bw*cell*10)/10)+'mm" height="'+(Math.round(bh*cell*10)/10)+'mm" role="img"><use href="#pbd'+idx+'"/>';
+ const nx0=reg.nx0-pad,ny0=reg.ny0-pad,nx1=reg.nx1-pad,ny1=reg.ny1-pad;
+ if(reg.hasRight)svg+='<path d="M'+nx1+' '+ny0+'V'+ny1+'" stroke="#c00000" stroke-width=".045" stroke-dasharray=".22 .14" fill="none"/>';
+ if(reg.hasBottom)svg+='<path d="M'+nx0+' '+ny1+'H'+nx1+'" stroke="#c00000" stroke-width=".045" stroke-dasharray=".22 .14" fill="none"/>';
+ for(const [cx,cy] of [[nx0,ny0],[nx1,ny0],[nx0,ny1],[nx1,ny1]])svg+='<path d="M'+(cx-.32)+' '+cy+'H'+(cx+.32)+'M'+cx+' '+(cy-.32)+'V'+(cy+.32)+'" stroke="#c00000" stroke-width=".05" fill="none"/>';
+ return svg+'</svg>';
+}
+function doPrintSplit(pp,paper,opt){
+ const puzzles=pp.puzzles,total=puzzles.length;
+ const fp=comboFootprint(puzzles);
+ const fps=puzzles.map(recFootprint);
+ const C=opt.cols,R=opt.rows,S=opt.sheets,ov=opt.ov,cell=Math.floor(opt.cell*10)/10;
+ let html='<p class="p-sec">今日の3,060問</p>';
+ puzzles.forEach((rec,i)=>{html+=boardDefSVG(rec,i);});
+ puzzles.forEach((rec,i)=>{
+  const f=fps[i];
+  const xs=splitBounds(f.w,C),ys=splitBounds(f.h,R);
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+   const n=r*C+c+1;
+   const reg={x0:xs[c],y0:ys[r],x1:Math.min(f.w,xs[c+1]+(c<C-1?ov:0)),y1:Math.min(f.h,ys[r+1]+(r<R-1?ov:0)),nx0:xs[c],nx1:xs[c+1],ny0:ys[r],ny1:ys[r+1],hasRight:c<C-1,hasBottom:r<R-1};
+   const info='全'+S+'枚中 '+n+'枚目（上から'+(r+1)+'段目・左から'+(c+1)+'列目）';
+   html+='<div class="p-sheet'+((i===total-1&&n===S)?' last':'')+'" style="width:'+(Math.round((reg.x1-reg.x0)*cell*10)/10)+'mm">'
+    +'<div class="p-sheet-head"><div>'
+    +'<p class="p-head">'+comboName(rec.kind,rec.n,rec.level)+' <span class="p-count">'+(i+1)+'問目／'+total+'問中</span></p>'
+    +'<p class="p-sheet-info">'+info+'</p>'
+    +'<p class="p-sheet-note">破線の外側は貼り合わせの重なり部分です</p>'
+    +'</div><div class="p-minimap">'+minimapSVG(C,R,c,r)+'</div></div>'
+    +sheetSVG(rec,i,reg,cell)
+    +'</div>';
+  }
+ });
+ html+=printAnswersHTML(puzzles,paper,fp,fps);
  setPageSize(paper);
  runPrint(html);
 }
