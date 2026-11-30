@@ -7,7 +7,7 @@ function set(value){try{if(parent!==w&&parent.NPSiteLayout)return parent.NPSiteL
 function control(){const label=document.createElement('label');label.className='np-site-layout-control';const span=document.createElement('span');span.textContent=t('表示');const select=document.createElement('select');select.dataset.siteLayoutSelect='';select.setAttribute('aria-label',t('画面の表示方法'));for(const [value,text]of [['auto','自動'],['pc','PC表示']]){const option=document.createElement('option');option.value=value;option.textContent=t(text);select.append(option)}select.value=mode;select.onchange=()=>{set(select.value);label.title=error};label.append(span,select);return label}
 function mount(){
  const header=document.querySelector('.site-shell>.header .header-actions'),existing=header?.querySelector('.np-site-layout-control');
- if(header?.closest('.mode-home'))existing?.remove();else if(header&&!existing)header.prepend(control());
+ existing?.remove();
  const preferences=document.querySelector('.play-settings .menu-language');
  if(preferences&&!preferences.nextElementSibling?.classList.contains('np-site-layout-setting')){
   const row=document.createElement('div');row.className='np-site-layout-setting';row.append(control());
