@@ -743,7 +743,6 @@
           </div>
           <div class="hint-recovery" id="hintRecovery">
             <p class="hint-timer" id="hintTimerText" role="status"></p>
-            <button type="button" class="ad-recover-btn" id="adHintBtn" hidden>広告を見てヒントを全回復（3個）</button>
           </div>
           <p class="howto-line" id="howtoLine">タップ・なぞりで✕メモ ／ 長押しでリィを置く・外す</p>
         </div>
@@ -825,7 +824,7 @@
                 <li>操作は元ゲームと同じだよ。タップ（短く押す）で✕メモの付け外し、指やマウスでなぞると、通った空きマスにまとめて✕が付く。</li>
                 <li>リィを置くときは、マスを長押しして離してね。置いたリィを外すのも長押しだよ。長押ししたマスには✕は付かない。</li>
                 <li>ルールに反する場所には置けない。反していないのに違う場所だとハートが1つ減るよ（3つで終わり）。</li>
-                <li>ヒントは持ち物として最大3個まで持てて、使うと1個減ります（全問題で共通）。正しい場所を1匹ぶん教えてくれます。減ったヒントは30分に1個ずつ戻り、広告を最後まで見ると3個に全回復します。</li>
+                <li>ヒントは持ち物として最大3個まで持てて、使うと1個減ります（全問題で共通）。正しい場所を1匹ぶん教えてくれます。減ったヒントは30分に1個ずつ戻ります。</li>
                 <li>問題は全部で300問。盤面が 5×5 → 6×6 → 7×7 → 8×8 と広がっていくよ。問題は、少しずつ難しくなっていく順番に並べてあるよ。</li>
                 <li>最初は問題1だけが遊べて、1問クリアするごとに次の問題が1つずつ開いていくよ。クリアした問題はいつでも遊び直せるし、進み具合はこの端末に保存されるよ。</li>
               </ol>
@@ -910,16 +909,6 @@
       <div class="ad-slot ad-slot-bottom" role="complementary" aria-label="広告">
         <p class="ad-label">広告</p>
         <div class="ad-box">バナー広告（見本）</div>
-      </div>
-    </div>
-
-    <div class="ad-modal" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adModalTitle" hidden>
-      <div class="ad-modal-card">
-        <p class="ad-label" id="adModalTitle">広告（見本）</p>
-        <div class="ad-modal-box">バナー広告（見本）</div>
-        <p class="ad-count" id="adCountText">あと5秒でヒントが全回復します</p>
-        <p class="ad-note">最後まで見るとヒントが3個に全回復します。途中で閉じると回復しません。</p>
-        <button type="button" class="btn-ghost" id="adCloseBtn">閉じる</button>
       </div>
     </div>
 
@@ -1151,20 +1140,17 @@
       }
       function updateHintUI() {
         var timerEl = document.getElementById("hintTimerText");
-        var adBtn = document.getElementById("adHintBtn");
-        if (!timerEl || !adBtn) return;
+        if (!timerEl) return;
         if (hints >= HINT_MAX) {
           timerEl.textContent = "";
-          adBtn.hidden = true;
           return;
         }
         var mins = hintRemainingMinutes();
         if (hints <= 0) {
-          timerEl.textContent = "ヒントがありません。あと" + mins + "分待つか、広告で全回復できます。";
+          timerEl.textContent = "ヒントがありません。あと" + mins + "分で1個回復します。";
         } else {
           timerEl.textContent = "次のヒントまで あと" + mins + "分";
         }
-        adBtn.hidden = false;
       }
       function renderCounter() {
         document.getElementById("hintLeft").textContent = hints;
@@ -1724,54 +1710,6 @@
         renderCounter();
       });
 
-      /* ---------- 広告を見てヒント全回復（広告は見本） ---------- */
-      var AD_WATCH_SECONDS = 5;
-      var adTimerId = null;
-      var adSecondsLeft = 0;
-      var adFinished = false;
-      function stopAdTimer() {
-        if (adTimerId !== null) { clearInterval(adTimerId); adTimerId = null; }
-      }
-      function closeAdModal() {
-        stopAdTimer();
-        var modal = document.getElementById("adModal");
-        modal.classList.remove("show");
-        modal.hidden = true;
-      }
-      function finishAd() {
-        /* 最後まで見たときだけ全回復する */
-        adFinished = true;
-        hints = HINT_MAX;
-        hintAnchor = Date.now();
-        saveProgress();
-        closeAdModal();
-        renderCounter();
-        setMessage("ヒントが3個に全回復したよ。", "good");
-      }
-      function openAdModal() {
-        if (isOffline || hints >= HINT_MAX) return;
-        applyHintRecovery();
-        if (hints >= HINT_MAX) { renderCounter(); return; }
-        var modal = document.getElementById("adModal");
-        var countEl = document.getElementById("adCountText");
-        adFinished = false;
-        adSecondsLeft = AD_WATCH_SECONDS;
-        countEl.textContent = "あと" + adSecondsLeft + "秒でヒントが全回復します";
-        modal.hidden = false;
-        modal.classList.add("show");
-        stopAdTimer();
-        adTimerId = setInterval(function () {
-          adSecondsLeft--;
-          if (adSecondsLeft <= 0) { finishAd(); return; }
-          countEl.textContent = "あと" + adSecondsLeft + "秒でヒントが全回復します";
-        }, 1000);
-      }
-      document.getElementById("adHintBtn").addEventListener("click", openAdModal);
-      document.getElementById("adCloseBtn").addEventListener("click", function () {
-        /* 途中で閉じたら回復しない */
-        closeAdModal();
-      });
-
       /* 開いている間も30分回復が進むよう、定期的に回復計算と表示を更新する */
       setInterval(function () {
         if (applyHintRecovery()) renderCounter();
@@ -2106,7 +2044,6 @@
         if (ov) ov.classList.toggle("show", isOffline);
         var frame = document.querySelector(".board-frame");
         if (frame) frame.classList.toggle("is-offline", isOffline);
-        var adBtn = document.getElementById("adHintBtn");
         /* オフライン中はマス自体も無効化する（オンラインに戻れば元に戻す） */
         for (var r = 0; r < cellEls.length; r++) {
           for (var c = 0; c < cellEls[r].length; c++) {
@@ -2117,9 +2054,6 @@
           /* 進行中の長押し・なぞりをその場で止める */
           endGesture(false);
           dragPainting = false;
-          if (adBtn) adBtn.disabled = true;
-        } else {
-          if (adBtn) adBtn.disabled = false;
         }
         renderCounter();
       }
