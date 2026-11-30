@@ -413,3 +413,17 @@ html[data-site-theme="contrast-dark"] .np-stepped-home {
 .np-stepped-home .pd-btn:active{background:#EAF3FB}
 .np-stepped-home .pd-btn-main{background:#1565A8;border-color:#0D4A7A;color:#fff}
 .np-stepped-home .pd-btn-main:active{background:#0D4A7A}
+
+/* Daily stock puzzles entry card: same tall green style as .main-choice,
+   but a distinct class so existing .main-choice hooks stay unique. */
+.np-play-choice{background:var(--green);border-color:var(--green);box-shadow:0 3px #143a29}
+.np-play-choice strong{color:#fff}
+.np-play-choice small{color:#e0eee4}
+.np-play-choice:hover{background:#1a4935}
+.designed-home .choice-card.np-play-choice{color:#fff9e8;background:#245b45;border-color:#a98d50;box-shadow:0 5px #193f31,0 9px 22px #183c2524}
+.designed-home .np-play-choice small{color:#e1e9d6}
+html[data-site-theme=color] .designed-home .np-play-choice{background:linear-gradient(125deg,#2866cc,#204eac);border-color:#1b479d;box-shadow:0 5px #123777,0 8px 20px #244b9621}
+html[data-site-theme=color] .designed-home .np-play-choice small{color:#e9f2ff}
+html[data-site-theme=lounge] .designed-home .np-play-choice{background:linear-gradient(120deg,#214e4b,#173c3d);border-color:#c9ac72;box-shadow:0 5px #0b272c,0 8px 20px #0006}
+.np-home-ready .np-play-choice .choice-copy small{display:block;font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;background:#fff;color:#1a1a1a;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.65;font-weight:600;margin-top:10px}
+.np-stepped-home .np-play-choice{--home-control-bg:var(--home-play-bg);--home-control-ink:var(--home-play-ink)}

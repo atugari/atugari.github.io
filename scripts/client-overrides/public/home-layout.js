@@ -85,7 +85,25 @@ function pdEnhance(){
   pdBuild(sec,body,normal[idxs[((days%normal.length)+normal.length)%normal.length]],dateStr);
  }).catch(()=>{sec.dataset.pdReady='failed';body.innerHTML='';const p=document.createElement('p');p.className='pd-msg';p.textContent=t('今日の問題を読み込めませんでした。時間をおいて開き直してね');body.append(p);});
 }
-let pdQueued=false;new MutationObserver(()=>{if(pdQueued)return;pdQueued=true;requestAnimationFrame(()=>{pdQueued=false;pdFooterMove();pdEnhance();});}).observe(document.documentElement,{childList:true,subtree:true});pdEnhance();
+// Daily stock puzzles entry: a tall choice-card in the home button row,
+// linking to the standalone /nanpure/play/ page. Same style as the
+// multi-create card (title + small description inside).
+function pdPlayEntry(){
+ const main=document.querySelector('.designed-home');if(!main)return;
+ if(main.querySelector('[data-np-play-entry]'))return;
+ const choices=main.querySelector('.start-choices');if(!choices)return;
+ const a=document.createElement('a');
+ a.className='choice-card np-play-choice';
+ a.href='/nanpure/play/';
+ a.dataset.npPlayEntry='';
+ const copy=document.createElement('span');copy.className='choice-copy';
+ const strong=document.createElement('strong');strong.textContent=t('今日の3,060問');
+ const small=document.createElement('small');small.textContent=t('その日に新しく公開されたナンプレの問題3,060問で遊べます。ルールは、ふつうのナンプレからキラーやジグソーといった変形ルールまで23種類あり、盤面の大きさと難易度の組み合わせごとに10問ずつ用意されています。');
+ copy.append(strong,small);a.append(copy);
+ const multi=choices.querySelector('.main-choice');
+ if(multi&&multi.parentElement===choices)multi.after(a);else choices.append(a);
+}
+let pdQueued=false;new MutationObserver(()=>{if(pdQueued)return;pdQueued=true;requestAnimationFrame(()=>{pdQueued=false;pdFooterMove();pdEnhance();pdPlayEntry();});}).observe(document.documentElement,{childList:true,subtree:true});pdEnhance();pdPlayEntry();
 window.addEventListener('pageshow',()=>{pdEnhance()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pdEnhance()});
 
 })(window);
