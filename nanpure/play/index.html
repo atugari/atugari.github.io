@@ -77,17 +77,18 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .msg-err{color:#b13228;font-weight:700}
 /* ---- play view ---- */
 #view-play{display:none}
-.play-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px}
-.play-title{font-size:18px;font-weight:800;color:var(--green)}
-.play-count{font-size:14px;font-weight:700;color:#41564a}
-.board-outer{display:flex;justify-content:center}
-.board-frame{display:grid;grid-template-areas:"tl top tr" "left board right" "bl bottom br";align-items:stretch}
+.play-head{margin:6px 0 8px;overflow:hidden}
+.play-head-in{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:max-content;transform-origin:left top}
+.play-title{font-size:18px;font-weight:800;color:var(--green);white-space:nowrap}
+.play-count{font-size:14px;font-weight:700;color:#41564a;white-space:nowrap}
+.board-outer{display:flex;overflow-x:auto}
+.board-frame{display:grid;grid-template-areas:"tl top tr" "left board right" "bl bottom br";align-items:stretch;margin-left:auto;margin-right:auto;flex:none}
 .oc{font-weight:800;color:#55402e;text-align:center;font-size:15px;line-height:1.1}
 .oc-top{grid-area:top;display:grid}
 .oc-bottom{grid-area:bottom;display:grid}
 .oc-left{grid-area:left;display:grid}
 .oc-right{grid-area:right;display:grid}
-.oc span{display:flex;align-items:center;justify-content:center;min-width:1.15em;min-height:1.15em}
+.oc span{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
 .npb-board{grid-area:board;position:relative;background:#fff;border:3px solid #3d2f2b;border-radius:6px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .npc{position:absolute;display:flex;align-items:center;justify-content:center;border-right:1px solid #D8CFC2;border-bottom:1px solid #D8CFC2;background:#EAF3FB;color:#1E88D6;font-weight:700;cursor:pointer;padding:0}
 .npc .d{position:relative;z-index:3;pointer-events:none}
@@ -103,9 +104,9 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .npc.nb{border-bottom:0}
 .npb-deco{position:absolute;inset:0;z-index:2;pointer-events:none}
 .pad{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto}
-.padbtn{min-width:44px;height:44px;padding:0 6px;border-radius:10px;border:2px solid #E1C781;background:#fff;color:#3d2f2b;font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.padbtn{width:44px;height:44px;padding:0;flex:none;border-radius:10px;border:2px solid #E1C781;background:#fff;color:#3d2f2b;font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .padbtn:active{background:#BDDCF5}
-.padbtn.erase{font-size:16px;width:auto;padding:0 14px}
+.padbtn.erase{font-size:16px;border-color:#d8cfc4}
 .btns{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;white-space:nowrap;min-height:48px;padding:0 4px;border-radius:999px;border:2px solid #d8cfc4;background:#fff;color:#3d2f2b;font-size:clamp(13px,4.2vw,16px);font-weight:700;cursor:pointer;touch-action:manipulation}
 .btn:active{background:#EAF3FB}
@@ -129,10 +130,10 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
   <div id="kind-list"></div>
  </section>
  <section id="view-play" aria-label="問題を解く">
-  <div class="play-head">
+  <div class="play-head"><div class="play-head-in" id="play-head-in">
    <span class="play-title" id="play-title"></span>
    <span class="play-count" id="play-count"></span>
-  </div>
+  </div></div>
   <div class="board-outer"><div class="board-frame" id="board-frame">
    <div class="oc oc-top" id="oc-top"></div>
    <div class="oc oc-left" id="oc-left"></div>
@@ -148,8 +149,8 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
    <button type="button" class="btn" id="btn-reset">全てリセット</button>
   </div>
   <div class="btns">
-   <button type="button" class="btn" id="btn-title">タイトルに戻る</button>
-   <button type="button" class="btn btn-next" id="btn-next">次の問題</button>
+   <button type="button" class="btn" id="btn-prev">前の問題へ</button>
+   <button type="button" class="btn btn-next" id="btn-next">次の問題へ</button>
   </div>
  </section>
 </main>
@@ -507,6 +508,22 @@ function outsideClues(rec){
  }
  return res;
 }
+function fitHead(){
+ const inn=$('play-head-in');if(!inn)return;
+ const head=inn.parentElement;
+ inn.style.transform='';head.style.height='';
+ const w=inn.offsetWidth,avail=head.clientWidth;
+ if(w>avail&&avail>0){
+  const s=avail/w;
+  inn.style.transform='scale('+s+')';
+  head.style.height=Math.ceil(inn.offsetHeight*s)+'px';
+ }
+}
+function updateNav(){
+ if(!cur)return;
+ $('btn-prev').style.display=cur.idx>0?'':'none';
+ $('btn-next').style.display=cur.idx<cur.puzzles.length-1?'':'none';
+}
 function openPuzzle(sel,push){
  cur={kind:sel.kind,n:sel.n,level:sel.level,puzzles:sel.puzzles,idx:sel.idx,rec:sel.puzzles[sel.idx],
       grid:null,selGi:-1,selPanel:0,wrong:new Set(),history:[],cleared:false,cellEls:[],peers:new Set()};
@@ -519,6 +536,9 @@ function openPuzzle(sel,push){
  if(cur.grid.every((v,i)=>v===cur.rec.solution[i]))setCleared();
  renderBoard();renderPad();renderOutside();
  viewTitle.style.display='none';viewPlay.style.display='block';inPlay=true;
+ fitHead();updateNav();
+ const bOuter=boardEl.closest('.board-outer');
+ if(bOuter)bOuter.scrollLeft=Math.max(0,(bOuter.scrollWidth-bOuter.clientWidth)/2);
  topLink.textContent='‹ 今日の3,060問のトップへ戻る';topLink.setAttribute('href','#title');
  if(push)history.pushState({np:'play'},'');
  window.scrollTo(0,0);
@@ -534,15 +554,23 @@ function renderOutside(){
  };
  fill('oc-top',oc.top,false);fill('oc-bottom',oc.bottom,false);fill('oc-left',oc.left,true);fill('oc-right',oc.right,true);
  const frame=$('board-frame');
- frame.style.gridTemplateColumns='auto minmax(0,auto) auto';
+ frame.style.gridTemplateColumns='auto auto auto';
+ const sideW=Math.max($('oc-left').scrollWidth,$('oc-right').scrollWidth);
+ frame.style.gridTemplateColumns=sideW+'px '+(parseFloat(boardEl.style.width)||0)+'px '+sideW+'px';
 }
 function renderBoard(){
  const{layout,rec}=cur,W=layout.W,H=layout.H;
- const vw=Math.min(document.documentElement.clientWidth*.92,560);
- const bw=Math.max(260,Math.min(vw,560*W/Math.max(W,H)));
- boardEl.style.width=bw+'px';boardEl.style.height=(bw*H/W)+'px';
+ const hasOC=['sandwich','skyscraper','doubleSandwich'].includes(rec.kind);
+ const availW=Math.max(240,Math.min(document.documentElement.clientWidth-28-(hasOC?44:0),560));
+ let cell=Math.min(availW/W,560/H);
+ if(cell<18)cell=18;
+ const bw=Math.round(cell*W),bh=Math.round(cell*H);
+ boardEl.style.width=bw+'px';boardEl.style.height=bh+'px';
  const cellPx=bw/W;
- boardEl.style.fontSize=(cellPx*(rec.n<=9?.5:rec.n<=16?.42:.3))+'px';
+ boardEl.style.fontSize=(cellPx*(rec.n<=9?.5:rec.n<=16?.42:.45))+'px';
+ const iw=bw-6,ih=bh-6,bx=[],by=[];
+ for(let i=0;i<=W;i++)bx.push(Math.round(i*iw/W));
+ for(let i=0;i<=H;i++)by.push(Math.round(i*ih/H));
  const posKey=new Map(layout.cells.map(c=>[c.panel+'|'+c.x+','+c.y,c]));
  const regionOf=c=>{
   if(cur.kind==='multi'){let best=null;layout.boards.forEach((b,bi)=>{if(b.map.includes(c.gi))best=layout.region.get(c.gi+'@'+bi);});return best;}
@@ -556,7 +584,7 @@ function renderBoard(){
   else if(regionOf(right)!==regionOf(c))cls+=' br';
   if(!below)cls+=c.y===H-1?' nb':' bb';
   else if(regionOf(below)!==regionOf(c))cls+=' bb';
-  html+=`<div class="${cls}" data-gi="${c.gi}" data-panel="${c.panel}" style="left:${c.x*100/W}%;top:${c.y*100/H}%;width:${100/W}%;height:${100/H}%"><span class="d"></span></div>`;
+  html+=`<div class="${cls}" data-gi="${c.gi}" data-panel="${c.panel}" style="left:${bx[c.x]}px;top:${by[c.y]}px;width:${bx[c.x+1]-bx[c.x]}px;height:${by[c.y+1]-by[c.y]}px"><span class="d"></span></div>`;
  }
  html+=`<svg class="npb-deco" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${decoSvg(rec,layout)}</svg>`;
  boardEl.innerHTML=html;
@@ -602,10 +630,11 @@ function renderPad(){
  const small=cur.n>16;
  for(let d=1;d<=cur.n;d++){
   const b=document.createElement('button');b.type='button';b.className='padbtn';b.textContent=String(d);
-  if(small){b.style.minWidth='34px';b.style.height='38px';b.style.fontSize='16px';}
+  if(small){b.style.width='36px';b.style.height='38px';b.style.fontSize='16px';}
   b.addEventListener('click',()=>inputDigit(d));pad.append(b);
  }
  const er=document.createElement('button');er.type='button';er.className='padbtn erase';er.textContent='消す';
+ if(small){er.style.width='36px';er.style.height='38px';er.style.fontSize='12px';}
  er.addEventListener('click',()=>inputDigit(0));pad.append(er);
 }
 $('btn-check').addEventListener('click',()=>{
@@ -632,22 +661,23 @@ $('btn-undo').addEventListener('click',()=>{
  if(cur.grid.every((v,i)=>v===cur.rec.solution[i]))setCleared();
 });
 $('btn-next').addEventListener('click',()=>{
- if(!cur)return;
- const idx=(cur.idx+1)%cur.puzzles.length;
- openPuzzle({kind:cur.kind,n:cur.n,level:cur.level,puzzles:cur.puzzles,idx},false);
+ if(!cur||cur.idx>=cur.puzzles.length-1)return;
+ openPuzzle({kind:cur.kind,n:cur.n,level:cur.level,puzzles:cur.puzzles,idx:cur.idx+1},false);
+});
+$('btn-prev').addEventListener('click',()=>{
+ if(!cur||cur.idx<=0)return;
+ openPuzzle({kind:cur.kind,n:cur.n,level:cur.level,puzzles:cur.puzzles,idx:cur.idx-1},false);
 });
 function backToTitle(){
  viewPlay.style.display='none';viewTitle.style.display='block';inPlay=false;cur=null;
  topLink.textContent='‹ ナンプレ帳へ戻る';topLink.setAttribute('href','/nanpure/');
  window.scrollTo(0,0);
 }
-$('btn-title').addEventListener('click',()=>{
- if(history.state&&history.state.np==='play')history.back();else backToTitle();
-});
 topLink.addEventListener('click',e=>{
  if(inPlay){e.preventDefault();if(history.state&&history.state.np==='play')history.back();else backToTitle();}
 });
 window.addEventListener('popstate',()=>{if(inPlay)backToTitle();});
+window.addEventListener('resize',()=>{if(inPlay)fitHead();});
 document.addEventListener('keydown',e=>{
  if(!inPlay||!cur||cur.cleared)return;
  if(e.key>='1'&&e.key<='9'){const d=+e.key;if(d<=cur.n)inputDigit(d);}
