@@ -18,17 +18,43 @@ main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
 h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .batch-line{margin:2px 0 6px;font-weight:700}
 .intro{font-size:14.5px;margin:6px 0 14px}
-.kind-fold{margin:14px 0 6px;border:2px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 1px 3px rgba(40,88,73,.08);overflow:hidden}
+.kind-fold{margin:14px 0 6px;border:2px solid var(--kline,var(--line));border-radius:14px;background:var(--kbg,var(--paper));box-shadow:0 1px 3px rgba(40,88,73,.08);overflow:hidden}
 .kind-summary{display:flex;align-items:center;gap:9px;padding:12px 16px;cursor:pointer;list-style:none;touch-action:manipulation}
 .kind-summary::-webkit-details-marker{display:none}
-.kind-summary:active{background:#dcefe2}
-.kind-tri{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--green);transform:rotate(-90deg)}
+.kind-summary:active{background:var(--kactive,#dcefe2)}
+.kind-summary:active .kind-tri{border-top-color:var(--kpress,var(--green))}
+.kind-summary:active .kind-chip{background:var(--kpress,var(--green))}
+.kind-fold[open ]>.kind-summary:active .kind-chip{background:var(--kpressclose,#cfdfd2)}
+.kind-tri{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--kdeep,var(--green));transform:rotate(-90deg)}
 .kind-fold[open ]>.kind-summary .kind-tri{transform:rotate(0deg)}
-.kind-name{font-size:19px;font-weight:700;color:var(--green)}
-.kind-chip{margin-left:auto;flex:none;font-size:12.5px;font-weight:700;color:#fff;background:var(--green);border-radius:999px;padding:4px 14px}
+.kind-name{font-size:19px;font-weight:700;color:var(--kdeep,var(--green))}
+.kind-chip{margin-left:auto;flex:none;font-size:12.5px;font-weight:700;color:#fff;background:var(--kdeep,var(--green));border-radius:999px;padding:4px 14px}
 .kind-chip::after{content:'開く'}
-.kind-fold[open ]>.kind-summary .kind-chip{background:#e7f2e9;color:#41564a}
+.kind-fold[open ]>.kind-summary .kind-chip{background:var(--kclosebg,#e7f2e9);color:var(--kclosec,#41564a)}
 .kind-fold[open ]>.kind-summary .kind-chip::after{content:'閉じる'}
+.kind-fold.kf-normal{--kbg:#eef6f0;--kline:#a9cbb2;--kdeep:#285849;--kactive:#d8ebdd;--kpress:#1b3d31;--kclosebg:#e7efe9;--kclosec:#5a7264;--kpressclose:#cfdfd2}
+.kind-fold.kf-diagonal{--kbg:#f2e7f9;--kline:#c5a4da;--kdeep:#532370;--kactive:#e2cdef;--kpress:#3a174f;--kclosebg:#e8dcef;--kclosec:#65427b;--kpressclose:#d6bee4}
+.kind-fold.kf-hyper{--kbg:#f9f3e7;--kline:#dacaa4;--kdeep:#614d1f;--kactive:#efe5cd;--kpress:#4f3e17;--kclosebg:#efe9dc;--kclosec:#7b6a42;--kpressclose:#e4d9be}
+.kind-fold.kf-antiknight{--kbg:#e7f9f5;--kline:#a4dacf;--kdeep:#237061;--kactive:#cdefe8;--kpress:#174f44;--kclosebg:#dcefeb;--kclosec:#427b6f;--kpressclose:#bee4dd}
+.kind-fold.kf-jigsaw{--kbg:#f7e7f9;--kline:#d4a4da;--kdeep:#672370;--kactive:#ebcdef;--kpress:#49174f;--kclosebg:#eddcef;--kclosec:#74427b;--kpressclose:#e0bee4}
+.kind-fold.kf-killer{--kbg:#f9f8e7;--kline:#dad8a4;--kdeep:#615f1f;--kactive:#efeecd;--kpress:#4f4d17;--kclosebg:#efefdc;--kclosec:#7b7942;--kpressclose:#e4e3be}
+.kind-fold.kf-twinKiller{--kbg:#e7f8f9;--kline:#a4d7da;--kdeep:#236d70;--kactive:#cdedef;--kpress:#174c4f;--kclosebg:#dceeef;--kclosec:#42787b;--kpressclose:#bee2e4}
+.kind-fold.kf-thermo{--kbg:#f9e7f6;--kline:#daa4d3;--kdeep:#702366;--kactive:#efcdea;--kpress:#4f1748;--kclosebg:#efdced;--kclosec:#7b4273;--kpressclose:#e4bedf}
+.kind-fold.kf-slowThermo{--kbg:#f4f9e7;--kline:#cedaa4;--kdeep:#51611f;--kactive:#e7efcd;--kpress:#424f17;--kclosebg:#ebefdc;--kclosec:#6d7b42;--kpressclose:#dbe4be}
+.kind-fold.kf-arrow{--kbg:#e7f3f9;--kline:#a4c9da;--kdeep:#235870;--kactive:#cde4ef;--kpress:#173d4f;--kclosebg:#dce9ef;--kclosec:#42697b;--kpressclose:#bed8e4}
+.kind-fold.kf-doubleArrow{--kbg:#f9e7f1;--kline:#daa4c5;--kdeep:#702352;--kactive:#efcde1;--kpress:#4f1739;--kclosebg:#efdce7;--kclosec:#7b4264;--kpressclose:#e4bed5}
+.kind-fold.kf-renban{--kbg:#f0f9e7;--kline:#bfdaa4;--kdeep:#40611f;--kactive:#deefcd;--kpress:#334f17;--kclosebg:#e6efdc;--kclosec:#5e7b42;--kpressclose:#d1e4be}
+.kind-fold.kf-palindrome{--kbg:#e7eef9;--kline:#a4bbda;--kdeep:#234470;--kactive:#cddbef;--kpress:#172e4f;--kclosebg:#dce4ef;--kclosec:#425a7b;--kpressclose:#becee4}
+.kind-fold.kf-whisper{--kbg:#f9e7ed;--kline:#daa4b6;--kdeep:#70233d;--kactive:#efcdd8;--kpress:#4f172a;--kclosebg:#efdce2;--kclosec:#7b4255;--kpressclose:#e4becb}
+.kind-fold.kf-clone{--kbg:#ebf9e7;--kline:#b2daa4;--kdeep:#2f611f;--kactive:#d5efcd;--kpress:#254f17;--kclosebg:#e1efdc;--kclosec:#507b42;--kpressclose:#c7e4be}
+.kind-fold.kf-kropki{--kbg:#e7eaf9;--kline:#a4adda;--kdeep:#233070;--kactive:#cdd2ef;--kpress:#17204f;--kclosebg:#dcdfef;--kclosec:#424b7b;--kpressclose:#bec4e4}
+.kind-fold.kf-sandwich{--kbg:#f9e7e8;--kline:#daa4a8;--kdeep:#702329;--kactive:#efcdcf;--kpress:#4f171b;--kclosebg:#efdcdd;--kclosec:#7b4246;--kpressclose:#e4bec0}
+.kind-fold.kf-doubleSandwich{--kbg:#e7f9e7;--kline:#a4daa5;--kdeep:#237025;--kactive:#cdefcd;--kpress:#174f18;--kclosebg:#dcefdc;--kclosec:#427b43;--kpressclose:#bee4be}
+.kind-fold.kf-skyscraper{--kbg:#e9e7f9;--kline:#aaa4da;--kdeep:#2b2370;--kactive:#d0cdef;--kpress:#1d174f;--kclosebg:#dedcef;--kclosec:#48427b;--kpressclose:#c2bee4}
+.kind-fold.kf-neighbor{--kbg:#f9eae7;--kline:#daaea4;--kdeep:#703223;--kactive:#efd3cd;--kpress:#4f2117;--kclosebg:#efdfdc;--kclosec:#7b4c42;--kpressclose:#e4c5be}
+.kind-fold.kf-step{--kbg:#ede7f9;--kline:#b8a4da;--kdeep:#402370;--kactive:#d9cdef;--kpress:#2c174f;--kclosebg:#e3dcef;--kclosec:#57427b;--kpressclose:#ccbee4}
+.kind-fold.kf-cross{--kbg:#e7f9ec;--kline:#a4dab3;--kdeep:#237038;--kactive:#cdefd6;--kpress:#174f26;--kclosebg:#dcefe1;--kclosec:#427b51;--kpressclose:#bee4c8}
+.kind-fold.kf-multi{--kbg:#f9efe7;--kline:#dabda4;--kdeep:#704623;--kactive:#efdccd;--kpress:#4f3017;--kclosebg:#efe5dc;--kclosec:#7b5c42;--kpressclose:#e4cfbe}
 .kind-body{padding:2px 16px 14px}
 .kind-desc{font-size:13.5px;margin:4px 0 8px;color:#41564a}
 .size-fold{margin:6px 0 2px}
@@ -212,7 +238,7 @@ function buildTitle(combos){
    bySize.get(+s).push(+l);
   }
   if(!bySize.size)continue;
-  const sec=document.createElement('details');sec.className='kind-fold';
+  const sec=document.createElement('details');sec.className='kind-fold kf-'+kind;
   if(tstate.kinds.has(kind))sec.open=true;
   track(sec,tstate.kinds,kind);
   const sum=document.createElement('summary');sum.className='kind-summary';
