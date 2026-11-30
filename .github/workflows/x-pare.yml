@@ -1,0 +1,83 @@
+name: X Pare Asobi game posts (game introductions with images)
+
+# Separate from x-four-daily.yml (puzzle posts at 08:00 / 12:00 / 18:00 /
+# 21:00 JST), x-video.yml (video posts at 19:30 JST) and x-note.yml
+# (note posts). This workflow only handles Pare Asobi game introduction
+# posts with one screenshot each at 15:00 JST, reuses the same GitHub
+# Secrets, and never touches nanpure-x-worker/, scripts/x-four/,
+# scripts/x-video/ or scripts/x-note/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run: validate only / check: X account only / post-due: post the entry due now / post-id: post one named game now'
+        type: choice
+        options: [dry-run, check, post-due, post-id]
+        default: dry-run
+      game_id:
+        description: 'For post-id only: the game ID to post'
+        type: string
+        required: false
+        default: ''
+  schedule:
+    # 15:00 JST daily = 06:00 UTC. The script itself refuses to post
+    # outside the 30-minute window after an entry's x_time_jst.
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-pare
+  cancel-in-progress: false
+
+jobs:
+  x-pare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test duplicate and slot guards
+        run: python -m unittest discover -s scripts/x-pare -p 'test_*.py' -v
+      - name: Validate queue (no X access)
+        if: github.event_name == 'schedule' || inputs.mode == 'dry-run'
+        env:
+          X_PARE_MODE: dry-run
+        run: python scripts/x-pare/post_pare.py
+      - name: Check X posting account
+        if: inputs.mode == 'check'
+        env:
+          X_PARE_MODE: check
+          X_EXPECTED_USERNAME: parade166
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: python scripts/x-pare/post_pare.py
+      - name: Post the game introduction due now (at most one)
+        if: github.event_name == 'schedule' || inputs.mode == 'post-due' || inputs.mode == 'post-id'
+        env:
+          X_PARE_MODE: ${{ inputs.mode == 'post-id' && 'post-id' || 'post-due' }}
+          X_PARE_ID: ${{ inputs.game_id }}
+          X_EXPECTED_USERNAME: parade166
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: python scripts/x-pare/post_pare.py
+      - name: Save posting history and queue
+        if: github.event_name == 'schedule' || inputs.mode == 'post-due' || inputs.mode == 'post-id'
+        run: |
+          if ! git diff --quiet -- scripts/x-pare/queue.json scripts/x-pare/history.json; then
+            git config user.name "x-pare"
+            git config user.email "actions@github.com"
+            git add scripts/x-pare/queue.json scripts/x-pare/history.json
+            git commit -m "Record X Pare Asobi post"
+            git push
+          fi
