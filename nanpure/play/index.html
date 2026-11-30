@@ -120,6 +120,26 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .btn-next:active{background:#1c4034}
 .play-msg{text-align:center;font-weight:700}
 .play-msg.clear{color:#1c7c3c}
+.lv-cell{display:flex;flex-direction:column;gap:4px}
+.lv-print{min-height:38px;padding:4px 10px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:13.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.lv-print:active{background:#e7f2e9}
+.lv-print[disabled]{opacity:.45;cursor:default}
+#print-area{display:none}
+@media print{
+ header,main,footer{display:none!important}
+ #print-area{display:block;color:#000}
+ #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{margin:12mm}
+ .p-sec{font-size:16pt;font-weight:800;margin:0 0 6mm}
+ .p-item{margin:0 auto 8mm;page-break-inside:avoid}
+ .p-head{font-size:14.5pt;font-weight:800;margin:0 0 3mm}
+ .p-head .p-count{font-size:11pt;font-weight:700}
+ .p-board svg{display:block;margin:0 auto;height:auto}
+ .p-answers{page-break-before:always}
+ .p-ans-wrap{display:flex;flex-wrap:wrap;gap:5mm 6mm}
+ .p-ans{page-break-inside:avoid;margin:0 auto 5mm}
+ .p-ans .p-head{font-size:10.5pt;margin-bottom:2mm}
+}
 footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5a7264}
 </style>
 </head>
@@ -174,9 +194,13 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
    <button type="button" class="btn" id="btn-prev">前の問題へ</button>
    <button type="button" class="btn btn-next" id="btn-next">次の問題へ</button>
   </div>
+  <div class="btns">
+   <button type="button" class="btn" id="btn-print-one">この問題を印刷</button>
+  </div>
  </section>
 </main>
 <footer>問題は毎日3,060問（23種類×大きさ×難易度の組み合わせごとに10問）ずつ新しく公開されます。過去の日付の問題は出ません。</footer>
+<div id="print-area" aria-hidden="true"></div>
 <script>
 'use strict';
 const WORKER='https://pare-nanpure.puzzle-hub-4826.workers.dev';
@@ -282,7 +306,10 @@ function buildTitle(combos){
     b.innerHTML='';b.textContent=names[lv-1]||('Lv.'+lv);
     const sm=document.createElement('small');sm.textContent='Lv.'+lv;b.append(sm);
     b.addEventListener('click',()=>startCombo(kind,size,lv,b));
-    row.append(b);
+    const cell=document.createElement('div');cell.className='lv-cell';cell.append(b);
+    const pb=document.createElement('button');pb.type='button';pb.className='lv-print';pb.textContent='10問を印刷';
+    pb.addEventListener('click',()=>printCombo(kind,size,lv,pb));
+    cell.append(pb);row.append(cell);
    }
    if(bySize.size>1){
     const sf=document.createElement('details');sf.className='size-fold';
@@ -682,6 +709,90 @@ $('btn-undo').addEventListener('click',()=>{
  saveProgress();paint();
  if(cur.grid.every((v,i)=>v===cur.rec.solution[i]))setCleared();
 });
+/* ---------- print ---------- */
+function printBoardSVG(rec,values){
+ const layout=buildLayout(rec);
+ const W=layout.W,H=layout.H,n=rec.n,kind=rec.kind;
+ const oc=outsideClues(rec);
+ const hasOC=Object.keys(oc.top).length||Object.keys(oc.bottom).length||Object.keys(oc.left).length||Object.keys(oc.right).length;
+ const pad=hasOC?1:0;
+ const fs=n<=9?.52:n<=16?.44:.46;
+ const posKey=new Map(layout.cells.map(c=>[c.panel+'|'+c.x+','+c.y,c]));
+ const regionOf=c=>{
+  if(kind==='multi'){let best=null;layout.boards.forEach((b,bi)=>{if(b.map.includes(c.gi))best=layout.region.get(c.gi+'@'+bi);});return best;}
+  return layout.region.get(c.gi+'@'+c.panel);
+ };
+ let s='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>';
+ for(const c of layout.cells)if(rec.puzzle[c.gi])s+='<rect x="'+c.x+'" y="'+c.y+'" width="1" height="1" fill="#e3e3e3"/>';
+ s+=decoSvg(rec,layout);
+ let thin='',thick='';
+ for(const c of layout.cells){
+  const right=posKey.get(c.panel+'|'+(c.x+1)+','+c.y),below=posKey.get(c.panel+'|'+c.x+','+(c.y+1));
+  let tr=null,tb=null;
+  if(right)tr=regionOf(right)!==regionOf(c);else if(c.x<W-1)tr=true;
+  if(below)tb=regionOf(below)!==regionOf(c);else if(c.y<H-1)tb=true;
+  if(tr===true)thick+='M'+(c.x+1)+' '+c.y+'V'+(c.y+1);else if(tr===false)thin+='M'+(c.x+1)+' '+c.y+'V'+(c.y+1);
+  if(tb===true)thick+='M'+c.x+' '+(c.y+1)+'H'+(c.x+1);else if(tb===false)thin+='M'+c.x+' '+(c.y+1)+'H'+(c.x+1);
+ }
+ if(thin)s+='<path d="'+thin+'" stroke="#8a8a8a" stroke-width=".03" fill="none"/>';
+ if(thick)s+='<path d="'+thick+'" stroke="#000" stroke-width=".085" fill="none"/>';
+ s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="none" stroke="#000" stroke-width=".12"/>';
+ for(const c of layout.cells){
+  const v=values[c.gi];if(!v)continue;
+  s+='<text x="'+(c.x+.5)+'" y="'+(c.y+.5)+'" font-size="'+fs+'" font-weight="'+(rec.puzzle[c.gi]?800:700)+'" fill="#000" text-anchor="middle" dominant-baseline="central">'+v+'</text>';
+ }
+ if(hasOC){
+  const clue=(x,y,t)=>{s+='<text x="'+x+'" y="'+y+'" font-size=".55" font-weight="800" fill="#000" text-anchor="middle" dominant-baseline="central">'+t+'</text>';};
+  for(const k of Object.keys(oc.top))clue(+k+.5,-.5,oc.top[k]);
+  for(const k of Object.keys(oc.bottom))clue(+k+.5,H+.5,oc.bottom[k]);
+  for(const k of Object.keys(oc.left))clue(-.5,+k+.5,oc.left[k]);
+  for(const k of Object.keys(oc.right))clue(W+.5,+k+.5,oc.right[k]);
+ }
+ const wmm=Math.min(180,Math.max(80,Math.max(W,H)*13));
+ return{svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(-pad)+' '+(-pad)+' '+(W+2*pad)+' '+(H+2*pad)+'" width="'+wmm+'mm" role="img">'+s+'</svg>',wmm};
+}
+function comboName(kind,n,level){return KIND_NAME[kind]+' '+n+'×'+n+' '+(levelNames(kind,n)[level-1]||('Lv.'+level));}
+function printItemHTML(rec,idx,total,values,ans){
+ const b=printBoardSVG(rec,values);
+ const w=ans?Math.max(52,Math.round(b.wmm*.52)):b.wmm;
+ const svg=b.svg.replace('width="'+b.wmm+'mm"','width="'+w+'mm"');
+ const head='<p class="p-head">'+comboName(rec.kind,rec.n,rec.level)+' <span class="p-count">'+(idx+1)+'問目／'+total+'問中</span></p>';
+ return '<div class="'+(ans?'p-ans':'p-item')+'" style="width:'+w+'mm">'+head+'<div class="p-board">'+svg+'</div></div>';
+}
+function runPrint(html){
+ $('print-area').innerHTML=html;
+ setTimeout(()=>window.print(),40);
+}
+window.addEventListener('afterprint',()=>{$('print-area').innerHTML='';});
+function printCurrent(){
+ if(!cur)return;
+ runPrint(printItemHTML(cur.rec,cur.idx,cur.puzzles.length,cur.rec.puzzle,false));
+}
+async function printCombo(kind,size,level,btn){
+ if(btn){btn.disabled=true;btn.textContent='読み込み中…';}
+ try{
+  const cacheKey=kind+':'+size+':'+level;
+  if(!dayCache.has(cacheKey)){
+   const r=await fetch(WORKER+'/day?kind='+encodeURIComponent(kind)+'&size='+size+'&level='+level+'&date='+batchDate);
+   if(!r.ok)throw new Error('day');
+   const data=await r.json();
+   if(!data.puzzles||!data.puzzles.length)throw new Error('empty');
+   dayCache.set(cacheKey,data.puzzles);
+  }
+  const puzzles=dayCache.get(cacheKey);
+  let html='<p class="p-sec">今日の3,060問</p>';
+  puzzles.forEach((rec,i)=>{html+=printItemHTML(rec,i,puzzles.length,rec.puzzle,false);});
+  html+='<div class="p-answers"><p class="p-sec">答え</p><div class="p-ans-wrap">';
+  puzzles.forEach((rec,i)=>{html+=printItemHTML(rec,i,puzzles.length,rec.solution,true);});
+  html+='</div></div>';
+  runPrint(html);
+ }catch(e){
+  $('title-msg').textContent='この組み合わせの問題を読み込めませんでした。時間をおいて試してね。';
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='10問を印刷';}
+ }
+}
+$('btn-print-one').addEventListener('click',printCurrent);
 $('btn-next').addEventListener('click',()=>{
  if(!cur||cur.idx>=cur.puzzles.length-1)return;
  openPuzzle({kind:cur.kind,n:cur.n,level:cur.level,puzzles:cur.puzzles,idx:cur.idx+1},false);
