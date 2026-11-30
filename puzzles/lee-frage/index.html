@@ -1523,11 +1523,10 @@
 
       function toggleAnimal(r, c) {
         if (grid[r][c] === 2) {
-          if (locked[r][c]) {
-            setMessage("ヒントで置いたリィは動かせないよ。", "");
-            return;
-          }
-          moveLog.push({ r: r, c: c, prev: 2, next: 0 });
+          /* ヒントで置いたリィも、長押しで消せる（消す前の locked を記録し、
+             「一つ戻す」でヒントの印ごと元に戻せるようにする） */
+          moveLog.push({ r: r, c: c, prev: 2, next: 0, prevLocked: locked[r][c] });
+          locked[r][c] = false;
           grid[r][c] = 0;
           placed--;
           setMessage("");
@@ -1635,6 +1634,7 @@
         }
         placed += (h.prev === 2 ? 1 : 0) - (h.next === 2 ? 1 : 0);
         grid[h.r][h.c] = h.prev;
+        if (typeof h.prevLocked === "boolean") locked[h.r][h.c] = h.prevLocked && h.prev === 2;
         setMessage("");
         refreshCells();
       });
