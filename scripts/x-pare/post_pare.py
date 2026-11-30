@@ -35,7 +35,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 QUEUE_PATH = os.path.join(HERE, "queue.json")
 HISTORY_PATH = os.path.join(HERE, "history.json")
 IMAGES_DIR = os.path.join(HERE, "images")
-MAX_POST_CHARS = 280
+# parade166 is an X Premium account, so posts may exceed the standard
+# 280 weighted characters. The guard stays at 400 to catch runaway text
+# while allowing the seven hashtags added on 2026-11-30 (longest entry
+# is 306 weighted characters with them).
+MAX_POST_CHARS = 400
 SLOT_JST = "15:00"
 FORBIDDEN_SLOTS = {"08:00", "12:00", "18:00", "21:00", "19:30"}
 
