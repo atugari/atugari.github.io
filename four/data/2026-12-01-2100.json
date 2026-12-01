@@ -1,1 +1,551 @@
-ewogICJkYXRlIjogIjIwMjYtMTItMDEiLAogICJwdWJsaWNhdGlvbklkIjogIjIwMjYtMTItMDFAMjE6MDAiLAogICJxdWVzdGlvbnMiOiBbCiAgICB7CiAgICAgICJzbG90IjogMSwKICAgICAgInJ1bGUiOiAid2FkbyIsCiAgICAgICJ0aXRsZSI6ICLlkozlkIzplovnj44iLAogICAgICAiZmFtaWx5IjogIndhZG8iLAogICAgICAibGV2ZWwiOiA3LAogICAgICAiZGlmZmljdWx0eSI6ICLpm6PjgZfjgYQiLAogICAgICAic2hhcmUiOiBudWxsLAogICAgICAidW5zdXBwb3J0ZWQiOiAid2FkbyIKICAgIH0sCiAgICB7CiAgICAgICJzbG90IjogMiwKICAgICAgInJ1bGUiOiAiY3Jvc3N3b3JkIiwKICAgICAgInRpdGxlIjogIuOCr+ODreOCueODr+ODvOODiSIsCiAgICAgICJmYW1pbHkiOiAiY3Jvc3N3b3JkIiwKICAgICAgImxldmVsIjogMywKICAgICAgImRpZmZpY3VsdHkiOiAi6Zuj44GX44GEIiwKICAgICAgInNoYXJlIjogbnVsbCwKICAgICAgInVuc3VwcG9ydGVkIjogImNyb3Nzd29yZCIKICAgIH0sCiAgICB7CiAgICAgICJzbG90IjogMywKICAgICAgInJ1bGUiOiAiYW50aWtuaWdodCIsCiAgICAgICJ0aXRsZSI6ICLjgqLjg7Pjg4Hjg4rjgqTjg4jjg4rjg7Pjg5fjg6wiLAogICAgICAiZmFtaWx5IjogInN1ZG9rdSIsCiAgICAgICJsZXZlbCI6IDEsCiAgICAgICJkaWZmaWN1bHR5IjogIuewoeWNmCIsCiAgICAgICJzaGFyZSI6ICIjbT1leUoySWpveUxDSmlJanBiV3pBc01DdzVMRE1zTXl3aVlXNTBhV3R1YVdkb2RDSmRYU3dpWkNJNklqUTJPREF5TURNNU5UVXdNemc1TkRBeU5qa3hNak0yTlRBd01ETXlNVFExTmprM09EWTFNRGs0TVRJek5EZzBPVGN6TWpBd01USTRNRFUwTXpjd09UY3pOVFl4T1RBd01qRTVOREl3T0RZd015SjkiLAogICAgICAiY2x1ZXMiOiBbCiAgICAgICAgNCwKICAgICAgICA2LAogICAgICAgIDgsCiAgICAgICAgMCwKICAgICAgICAyLAogICAgICAgIDAsCiAgICAgICAgMywKICAgICAgICA5LAogICAgICAgIDUsCiAgICAgICAgNSwKICAgICAgICAwLAogICAgICAgIDMsCiAgICAgICAgOCwKICAgICAgICA5LAogICAgICAgIDQsCiAgICAgICAgMCwKICAgICAgICAyLAogICAgICAgIDYsCiAgICAgICAgOSwKICAgICAgICAxLAogICAgICAgIDIsCiAgICAgICAgMywKICAgICAgICA2LAogICAgICAgIDUsCiAgICAgICAgMCwKICAgICAgICAwLAogICAgICAgIDAsCiAgICAgICAgMywKICAgICAgICAyLAogICAgICAgIDEsCiAgICAgICAgNCwKICAgICAgICA1LAogICAgICAgIDYsCiAgICAgICAgOSwKICAgICAgICA3LAogICAgICAgIDgsCiAgICAgICAgNiwKICAgICAgICA1LAogICAgICAgIDAsCiAgICAgICAgOSwKICAgICAgICA4LAogICAgICAgIDEsCiAgICAgICAgMiwKICAgICAgICAzLAogICAgICAgIDQsCiAgICAgICAgOCwKICAgICAgICA0LAogICAgICAgIDksCiAgICAgICAgNywKICAgICAgICAzLAogICAgICAgIDIsCiAgICAgICAgMCwKICAgICAgICAwLAogICAgICAgIDEsCiAgICAgICAgMiwKICAgICAgICA4LAogICAgICAgIDAsCiAgICAgICAgNSwKICAgICAgICA0LAogICAgICAgIDMsCiAgICAgICAgNywKICAgICAgICAwLAogICAgICAgIDksCiAgICAgICAgNywKICAgICAgICAzLAogICAgICAgIDUsCiAgICAgICAgNiwKICAgICAgICAxLAogICAgICAgIDksCiAgICAgICAgMCwKICAgICAgICAwLAogICAgICAgIDIsCiAgICAgICAgMSwKICAgICAgICA5LAogICAgICAgIDQsCiAgICAgICAgMiwKICAgICAgICAwLAogICAgICAgIDgsCiAgICAgICAgNiwKICAgICAgICAwLAogICAgICAgIDMKICAgICAgXSwKICAgICAgImxheW91dCI6IHsKICAgICAgICAid2lkdGgiOiA5LAogICAgICAgICJoZWlnaHQiOiA5LAogICAgICAgICJjZWxscyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDAKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiAwCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogMAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDAKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiAwCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogMAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDAKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiAwCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogMAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDEKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiAxCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogMQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDEKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiAxCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogMQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDEKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiAxCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogMQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDIKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiAyCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogMgogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDIKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiAyCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogMgogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDIKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiAyCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogMgogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDMKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiAzCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogMwogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDMKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiAzCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogMwogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDMKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiAzCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogMwogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDQKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiA0CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogNAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDQKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiA0CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogNAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDQKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiA0CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogNAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDUKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiA1CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogNQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDUKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiA1CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogNQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDUKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiA1CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogNQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDYKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiA2CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogNgogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDYKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiA2CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogNgogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDYKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiA2CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogNgogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDcKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiA3CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogNwogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDcKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiA3CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogNwogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDcKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiA3CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogNwogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDgKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogMSwKICAgICAgICAgICAgInkiOiA4CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDIsCiAgICAgICAgICAgICJ5IjogOAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAzLAogICAgICAgICAgICAieSI6IDgKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNCwKICAgICAgICAgICAgInkiOiA4CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDUsCiAgICAgICAgICAgICJ5IjogOAogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiA2LAogICAgICAgICAgICAieSI6IDgKICAgICAgICAgIH0sCiAgICAgICAgICB7CiAgICAgICAgICAgICJ4IjogNywKICAgICAgICAgICAgInkiOiA4CiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAieCI6IDgsCiAgICAgICAgICAgICJ5IjogOAogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgImJvYXJkcyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgIngiOiAwLAogICAgICAgICAgICAieSI6IDAsCiAgICAgICAgICAgICJuIjogOSwKICAgICAgICAgICAgImJsb2NrUm93cyI6IDMsCiAgICAgICAgICAgICJibG9ja0NvbHMiOiAzLAogICAgICAgICAgICAicnVsZSI6ICJhbnRpa25pZ2h0IiwKICAgICAgICAgICAgIm1hcCI6IFsKICAgICAgICAgICAgICAwLAogICAgICAgICAgICAgIDEsCiAgICAgICAgICAgICAgMiwKICAgICAgICAgICAgICAzLAogICAgICAgICAgICAgIDQsCiAgICAgICAgICAgICAgNSwKICAgICAgICAgICAgICA2LAogICAgICAgICAgICAgIDcsCiAgICAgICAgICAgICAgOCwKICAgICAgICAgICAgICA5LAogICAgICAgICAgICAgIDEwLAogICAgICAgICAgICAgIDExLAogICAgICAgICAgICAgIDEyLAogICAgICAgICAgICAgIDEzLAogICAgICAgICAgICAgIDE0LAogICAgICAgICAgICAgIDE1LAogICAgICAgICAgICAgIDE2LAogICAgICAgICAgICAgIDE3LAogICAgICAgICAgICAgIDE4LAogICAgICAgICAgICAgIDE5LAogICAgICAgICAgICAgIDIwLAogICAgICAgICAgICAgIDIxLAogICAgICAgICAgICAgIDIyLAogICAgICAgICAgICAgIDIzLAogICAgICAgICAgICAgIDI0LAogICAgICAgICAgICAgIDI1LAogICAgICAgICAgICAgIDI2LAogICAgICAgICAgICAgIDI3LAogICAgICAgICAgICAgIDI4LAogICAgICAgICAgICAgIDI5LAogICAgICAgICAgICAgIDMwLAogICAgICAgICAgICAgIDMxLAogICAgICAgICAgICAgIDMyLAogICAgICAgICAgICAgIDMzLAogICAgICAgICAgICAgIDM0LAogICAgICAgICAgICAgIDM1LAogICAgICAgICAgICAgIDM2LAogICAgICAgICAgICAgIDM3LAogICAgICAgICAgICAgIDM4LAogICAgICAgICAgICAgIDM5LAogICAgICAgICAgICAgIDQwLAogICAgICAgICAgICAgIDQxLAogICAgICAgICAgICAgIDQyLAogICAgICAgICAgICAgIDQzLAogICAgICAgICAgICAgIDQ0LAogICAgICAgICAgICAgIDQ1LAogICAgICAgICAgICAgIDQ2LAogICAgICAgICAgICAgIDQ3LAogICAgICAgICAgICAgIDQ4LAogICAgICAgICAgICAgIDQ5LAogICAgICAgICAgICAgIDUwLAogICAgICAgICAgICAgIDUxLAogICAgICAgICAgICAgIDUyLAogICAgICAgICAgICAgIDUzLAogICAgICAgICAgICAgIDU0LAogICAgICAgICAgICAgIDU1LAogICAgICAgICAgICAgIDU2LAogICAgICAgICAgICAgIDU3LAogICAgICAgICAgICAgIDU4LAogICAgICAgICAgICAgIDU5LAogICAgICAgICAgICAgIDYwLAogICAgICAgICAgICAgIDYxLAogICAgICAgICAgICAgIDYyLAogICAgICAgICAgICAgIDYzLAogICAgICAgICAgICAgIDY0LAogICAgICAgICAgICAgIDY1LAogICAgICAgICAgICAgIDY2LAogICAgICAgICAgICAgIDY3LAogICAgICAgICAgICAgIDY4LAogICAgICAgICAgICAgIDY5LAogICAgICAgICAgICAgIDcwLAogICAgICAgICAgICAgIDcxLAogICAgICAgICAgICAgIDcyLAogICAgICAgICAgICAgIDczLAogICAgICAgICAgICAgIDc0LAogICAgICAgICAgICAgIDc1LAogICAgICAgICAgICAgIDc2LAogICAgICAgICAgICAgIDc3LAogICAgICAgICAgICAgIDc4LAogICAgICAgICAgICAgIDc5LAogICAgICAgICAgICAgIDgwCiAgICAgICAgICAgIF0KICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH0KICAgIH0sCiAgICB7CiAgICAgICJzbG90IjogNCwKICAgICAgInJ1bGUiOiAic2hpcnVwdXJlIiwKICAgICAgInRpdGxlIjogIuOCt+ODq+ODl+ODrCIsCiAgICAgICJmYW1pbHkiOiAic2hpcnVwdXJlIiwKICAgICAgImxldmVsIjogMywKICAgICAgImRpZmZpY3VsdHkiOiAi6Zuj44GX44GEIiwKICAgICAgInNoYXJlIjogbnVsbCwKICAgICAgInVuc3VwcG9ydGVkIjogInNoaXJ1cHVyZSIKICAgIH0KICBdCn0K
+{
+  "date": "2026-12-01",
+  "publicationId": "2026-12-01@21:00",
+  "questions": [
+    {
+      "slot": 1,
+      "rule": "wado",
+      "title": "和同開珎",
+      "family": "wado",
+      "level": 7,
+      "difficulty": "難しい",
+      "share": null,
+      "unsupported": "wado"
+    },
+    {
+      "slot": 2,
+      "rule": "crossword",
+      "title": "クロスワード",
+      "family": "crossword",
+      "level": 3,
+      "difficulty": "難しい",
+      "share": null,
+      "unsupported": "crossword"
+    },
+    {
+      "slot": 3,
+      "rule": "antiknight",
+      "title": "アンチナイトナンプレ",
+      "family": "sudoku",
+      "level": 1,
+      "difficulty": "簡単",
+      "share": "#m=eyJ2IjoyLCJiIjpbWzAsMCw5LDMsMywiYW50aWtuaWdodCJdXSwiZCI6Ijk1NzMxNDI2ODgxMDY5MjQ1NzA0MjgwNzEwOTQ3OTAzMDAxMjIzMTk0MDAwNTU2ODIwMTk0MDEwNjcwMzU5MDc5NDE4NTMyNjMwNTQ2OTc4MSJ9",
+      "clues": [
+        9,
+        5,
+        7,
+        3,
+        1,
+        4,
+        2,
+        6,
+        8,
+        8,
+        1,
+        0,
+        6,
+        9,
+        2,
+        4,
+        5,
+        7,
+        0,
+        4,
+        2,
+        8,
+        0,
+        7,
+        1,
+        0,
+        9,
+        4,
+        7,
+        9,
+        0,
+        3,
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        1,
+        9,
+        4,
+        0,
+        0,
+        0,
+        5,
+        5,
+        6,
+        8,
+        2,
+        0,
+        1,
+        9,
+        4,
+        0,
+        1,
+        0,
+        6,
+        7,
+        0,
+        3,
+        5,
+        9,
+        0,
+        7,
+        9,
+        4,
+        1,
+        8,
+        5,
+        3,
+        2,
+        6,
+        3,
+        0,
+        5,
+        4,
+        6,
+        9,
+        7,
+        8,
+        1
+      ],
+      "layout": {
+        "width": 9,
+        "height": 9,
+        "cells": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          },
+          {
+            "x": 6,
+            "y": 0
+          },
+          {
+            "x": 7,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 1
+          },
+          {
+            "x": 6,
+            "y": 1
+          },
+          {
+            "x": 7,
+            "y": 1
+          },
+          {
+            "x": 8,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 2
+          },
+          {
+            "x": 6,
+            "y": 2
+          },
+          {
+            "x": 7,
+            "y": 2
+          },
+          {
+            "x": 8,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 6,
+            "y": 3
+          },
+          {
+            "x": 7,
+            "y": 3
+          },
+          {
+            "x": 8,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 5,
+            "y": 4
+          },
+          {
+            "x": 6,
+            "y": 4
+          },
+          {
+            "x": 7,
+            "y": 4
+          },
+          {
+            "x": 8,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 6,
+            "y": 5
+          },
+          {
+            "x": 7,
+            "y": 5
+          },
+          {
+            "x": 8,
+            "y": 5
+          },
+          {
+            "x": 0,
+            "y": 6
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 4,
+            "y": 6
+          },
+          {
+            "x": 5,
+            "y": 6
+          },
+          {
+            "x": 6,
+            "y": 6
+          },
+          {
+            "x": 7,
+            "y": 6
+          },
+          {
+            "x": 8,
+            "y": 6
+          },
+          {
+            "x": 0,
+            "y": 7
+          },
+          {
+            "x": 1,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 3,
+            "y": 7
+          },
+          {
+            "x": 4,
+            "y": 7
+          },
+          {
+            "x": 5,
+            "y": 7
+          },
+          {
+            "x": 6,
+            "y": 7
+          },
+          {
+            "x": 7,
+            "y": 7
+          },
+          {
+            "x": 8,
+            "y": 7
+          },
+          {
+            "x": 0,
+            "y": 8
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 8
+          },
+          {
+            "x": 3,
+            "y": 8
+          },
+          {
+            "x": 4,
+            "y": 8
+          },
+          {
+            "x": 5,
+            "y": 8
+          },
+          {
+            "x": 6,
+            "y": 8
+          },
+          {
+            "x": 7,
+            "y": 8
+          },
+          {
+            "x": 8,
+            "y": 8
+          }
+        ],
+        "boards": [
+          {
+            "x": 0,
+            "y": 0,
+            "n": 9,
+            "blockRows": 3,
+            "blockCols": 3,
+            "rule": "antiknight",
+            "map": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slot": 4,
+      "rule": "shirupure",
+      "title": "シルプレ",
+      "family": "shirupure",
+      "level": 3,
+      "difficulty": "難しい",
+      "share": null,
+      "unsupported": "shirupure"
+    }
+  ]
+}
