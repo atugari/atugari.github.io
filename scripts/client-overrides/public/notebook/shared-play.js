@@ -1,1 +1,94 @@
-LyogT3BlbiBhIHB1enpsZSBoYW5kZWQgb3ZlciB0aHJvdWdoIGxvY2FsU3RvcmFnZSBieSBhIHNoYXJlIGxpbmsgb3IgdGhlIGRhaWx5LWZvdXIgcGFnZS4KICAgVGhlIGhhbmRvZmYgY2FycmllcyBnaXZlbnMgb25seTsgdGhlIGFuc3dlciBpcyByZWNvbXB1dGVkIGhlcmUgd2l0aCB0aGUgbXVsdGkgc29sdmVyLAogICBzdG9yZWQgYXMgYSBub3JtYWwgbGlicmFyeSByb3csIGFuZCBvcGVuZWQgdGhyb3VnaCB0aGUgc2FtZSBidXR0b25zIGEgdXNlciB3b3VsZCBwcmVzcy4gKi8KKGZ1bmN0aW9uKCl7CiAndXNlIHN0cmljdCc7CiBjb25zdCBLRVk9J25wLXNoYXJlZC1wbGF5LXYxJzsKIGxldCByYXc9bnVsbDsKIHRyeXtyYXc9bG9jYWxTdG9yYWdlLmdldEl0ZW0oS0VZKTtpZihyYXcpbG9jYWxTdG9yYWdlLnJlbW92ZUl0ZW0oS0VZKTt9Y2F0Y2goXyl7fQogaWYoIXJhdylyZXR1cm47CiBsZXQgZGF0YT1udWxsOwogdHJ5e2RhdGE9SlNPTi5wYXJzZShyYXcpO31jYXRjaChfKXt9CiBpZighZGF0YXx8ZGF0YS52IT09MXx8IUFycmF5LmlzQXJyYXkoZGF0YS5jbHVlcyl8fCFkYXRhLmNsdWVzLmV2ZXJ5KG49Pk51bWJlci5pc0ludGVnZXIobikmJm4+PTAmJm48PTI1KSlyZXR1cm47CiBjb25zdCBzbGVlcD1tcz0+bmV3IFByb21pc2UocmVzb2x2ZT0+c2V0VGltZW91dChyZXNvbHZlLG1zKSk7CiBmdW5jdGlvbiBzaW5nbGVMYXlvdXQocnVsZSl7CiAgY29uc3QgY2VsbHM9W107Zm9yKGxldCB5PTA7eTw5O3krKylmb3IobGV0IHg9MDt4PDk7eCsrKWNlbGxzLnB1c2goe3gseX0pOwogIGNvbnN0IGJvYXJkPXt4OjAseTowLG46OSxibG9ja1Jvd3M6MyxibG9ja0NvbHM6MyxtYXA6QXJyYXkuZnJvbSh7bGVuZ3RoOjgxfSwoXyxpKT0+aSl9OwogIGlmKHJ1bGUpYm9hcmQucnVsZT1ydWxlOwogIHJldHVybiB7d2lkdGg6OSxoZWlnaHQ6OSxjZWxscyxib2FyZHM6W2JvYXJkXX07CiB9CiBmdW5jdGlvbiBzb2x2ZShjbHVlcyxsYXlvdXQpewogIGNvbnN0IHA9e3B1enpsZTpjbHVlcy5zbGljZSgpLGxpbmtlZDpsYXlvdXR9LGxvZ2ljYWw9d2luZG93Lk5hbnB1cmVNdWx0aS5zb2x2ZShwKTsKICBpZihsb2dpY2FsJiZsb2dpY2FsLnNvbHZlZClyZXR1cm4gbG9naWNhbC5ncmlkOwogIGNvbnN0IGV4YWN0PXdpbmRvdy5OYW5wdXJlTXVsdGkuZXhhY3QocCwzMDAwMCk7CiAgaWYoZXhhY3QmJiFleGFjdC50aW1lb3V0JiZleGFjdC5jb3VudD49MSYmQXJyYXkuaXNBcnJheShleGFjdC5zb2x1dGlvbikpcmV0dXJuIGV4YWN0LnNvbHV0aW9uOwogIHRocm93IEVycm9yKCfjgZPjga7llY/poYzjga7nrZTjgYjjgpLnorroqo3jgafjgY3jgb7jgZvjgpPjgafjgZfjgZ/jgIInKTsKIH0KIGZ1bmN0aW9uIGJ1aWxkUm93KCl7CiAgY29uc3QgY2x1ZXM9ZGF0YS5jbHVlcyxsYXlvdXQ9ZGF0YS5sYXlvdXR8fG51bGwsbGV2ZWw9TnVtYmVyLmlzSW50ZWdlcihkYXRhLmxldmVsKSYmZGF0YS5sZXZlbD49MT9kYXRhLmxldmVsOjE7CiAgY29uc3QgYmFzZT17dWlkOidzaGFyZWQtJytEYXRlLm5vdygpLnRvU3RyaW5nKDM2KSsnLScrTWF0aC5yYW5kb20oKS50b1N0cmluZygzNikuc2xpY2UoMiw4KSxpZDonJyxsZXZlbCxjcmVhdGVkOkRhdGUubm93KCksZWxhcHNlZDowLGNvbXBsZXRlZDpmYWxzZSxub3Rlczp7fX07CiAgaWYoIWxheW91dCl7CiAgIGlmKGNsdWVzLmxlbmd0aCE9PTgxKXRocm93IEVycm9yKCfllY/poYzjga7jg57jgrnmlbDjgYzmraPjgZfjgY/jgYLjgorjgb7jgZvjgpPjgIInKTsKICAgY29uc3Qgc29sdXRpb249c29sdmUoY2x1ZXMsc2luZ2xlTGF5b3V0KG51bGwpKTsKICAgcmV0dXJuIHsuLi5iYXNlLGtpbmQ6J25vcm1hbCcsbjo5LHB1enpsZTpjbHVlcy5zbGljZSgpLGdyaWQ6Y2x1ZXMuc2xpY2UoKSxzb2x1dGlvbn07CiAgfQogIGlmKCFBcnJheS5pc0FycmF5KGxheW91dC5ib2FyZHMpfHwhbGF5b3V0LmJvYXJkcy5sZW5ndGh8fCFBcnJheS5pc0FycmF5KGxheW91dC5jZWxscykpdGhyb3cgRXJyb3IoJ+ebpOmdouOBruW9ouOBjOato+OBl+OBj+OBguOCiuOBvuOBm+OCk+OAgicpOwogIGlmKGxheW91dC5ib2FyZHMubGVuZ3RoPT09MSl7CiAgIGNvbnN0IGJvYXJkPWxheW91dC5ib2FyZHNbMF0scHV6emxlPWJvYXJkLm1hcC5tYXAoaT0+Y2x1ZXNbaV0pLHNvbHZlZENlbGxzPXNvbHZlKGNsdWVzLGxheW91dCk7CiAgIGNvbnN0IHNvbHV0aW9uPWJvYXJkLm1hcC5tYXAoaT0+c29sdmVkQ2VsbHNbaV0pLGtpbmQ9Ym9hcmQucnVsZXx8J25vcm1hbCc7CiAgIGNvbnN0IHJvdz17Li4uYmFzZSxraW5kLG46Ym9hcmQubixwdXp6bGUsZ3JpZDpwdXp6bGUuc2xpY2UoKSxzb2x1dGlvbn07CiAgIGlmKGJvYXJkLnJ1bGUpe3Jvdy52YXJpYW50VmVyc2lvbj0yO3Jvdy5jbHVlcz1bXTt9CiAgIHJldHVybiByb3c7CiAgfQogIGNvbnN0IHNpemVzPWxheW91dC5ib2FyZHMubWFwKGI9PmIubikscnVsZXM9bGF5b3V0LmJvYXJkcy5tYXAoYj0+Yi5ydWxlfHwnbm9ybWFsJyk7CiAgY29uc3QgbGlua3M9bGF5b3V0LmJvYXJkcy5zbGljZSgxKS5tYXAoYj0+KHtwYXJlbnQ6MCxkeDpiLngtbGF5b3V0LmJvYXJkc1swXS54LGR5OmIueS1sYXlvdXQuYm9hcmRzWzBdLnl9KSk7CiAgY29uc3QgbGlua2VkPXdpbmRvdy5OYW5wdXJlTXVsdGkubWl4ZWRMYXlvdXQoJ2N1c3RvbScsc2l6ZXMsbGlua3MscnVsZXMpOwogIGNvbnN0IG1pblg9TWF0aC5taW4oLi4ubGF5b3V0LmJvYXJkcy5tYXAoYj0+Yi54KSksbWluWT1NYXRoLm1pbiguLi5sYXlvdXQuYm9hcmRzLm1hcChiPT5iLnkpKTsKICBjb25zdCBieVBvcz1uZXcgTWFwKGxheW91dC5jZWxscy5tYXAoKGMsaSk9PlsoYy54LW1pblgpKycsJysoYy55LW1pblkpLGNsdWVzW2ldXSkpOwogIGNvbnN0IHB1enpsZT1saW5rZWQuY2VsbHMubWFwKGM9PmJ5UG9zLmdldChjLngrJywnK2MueSkpOwogIGlmKHB1enpsZS5zb21lKHY9PnY9PT11bmRlZmluZWQpKXRocm93IEVycm9yKCfnm6TpnaLjga7lr77lv5zjgYzmraPjgZfjgY/jgYLjgorjgb7jgZvjgpPjgIInKTsKICBjb25zdCBzb2x1dGlvbj1zb2x2ZShwdXp6bGUsbGlua2VkKTsKICByZXR1cm4gey4uLmJhc2Usa2luZDonbXVsdGknLG11bHRpVmVyc2lvbjoyLG46TWF0aC5tYXgoLi4uc2l6ZXMpLGxpbmtlZCxwdXp6bGUsZ3JpZDpwdXp6bGUuc2xpY2UoKSxzb2x1dGlvbn07CiB9CiBhc3luYyBmdW5jdGlvbiB3YWl0Rm9yKGZuLHRpbWVvdXQpewogIGNvbnN0IGVuZD1EYXRlLm5vdygpK3RpbWVvdXQ7CiAgZm9yKDs7KXtjb25zdCB2YWx1ZT1mbigpO2lmKHZhbHVlKXJldHVybiB2YWx1ZTtpZihEYXRlLm5vdygpPmVuZClyZXR1cm4gbnVsbDthd2FpdCBzbGVlcCgyMDApO30KIH0KIGFzeW5jIGZ1bmN0aW9uIHN0YXJ0KCl7CiAgY29uc3QgcmVhZHk9YXdhaXQgd2FpdEZvcigoKT0+d2luZG93Lk5hbnB1cmVBcHBUZXN0JiZ3aW5kb3cuTlBTdG9yYWdlJiZ3aW5kb3cuTlAmJndpbmRvdy5OYW5wdXJlTXVsdGkmJgogICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1hY3Rpb249Im9wZW4tbm90ZWJvb2siXSxbZGF0YS1hY3Rpb249InN0YXJ0Il0nKSw2MDAwMCk7CiAgaWYoIXJlYWR5KXJldHVybjsKICBsZXQgcm93PW51bGw7CiAgdHJ5e3Jvdz1idWlsZFJvdygpO3dpbmRvdy5OUC5zYW5pdGl6ZVByb2dyZXNzKHJvdyk7d2luZG93Lk5QLnZhbGlkYXRlKHJvdyk7fWNhdGNoKF8pe3JldHVybjt9CiAgY29uc3QgbGliPXdpbmRvdy5OYW5wdXJlQXBwVGVzdC5nZXRMaWJyYXJ5KCk7CiAgbGV0IHRhcmdldD1udWxsOwogIC8vIFRoZSBhcHAgbWF5IHN0aWxsIGJlIHNldHRsaW5nIHJpZ2h0IGFmdGVyIGJvb3Q7IHJldHJ5IHRoZSBpbXBvcnQgYSBmZXcKICAvLyB0aW1lcyBpbnN0ZWFkIG9mIGRyb3BwaW5nIHRoZSBwdXp6bGUgb24gYSB0cmFuc2llbnQgc3RvcmFnZSBmYWlsdXJlLgogIGZvcihsZXQgYXR0ZW1wdD0wO2F0dGVtcHQ8NSYmIXRhcmdldDthdHRlbXB0KyspewogICB0cnl7CiAgICBjb25zdCBjYW5kaWRhdGVzPWxpYi5maWx0ZXIoaXRlbT0+aXRlbS5raW5kPT09cm93LmtpbmQpLGZ1bGw9YXdhaXQgd2luZG93Lk5QU3RvcmFnZS5tYXRlcmlhbGl6ZShjYW5kaWRhdGVzKTsKICAgIHRhcmdldD1mdWxsLmZpbmQoaXRlbT0+SlNPTi5zdHJpbmdpZnkoaXRlbS5wdXp6bGUpPT09SlNPTi5zdHJpbmdpZnkocm93LnB1enpsZSkmJgogICAgIChyb3cua2luZCE9PSdtdWx0aSd8fEpTT04uc3RyaW5naWZ5KGl0ZW0ubGlua2VkJiZpdGVtLmxpbmtlZC5ib2FyZHMpPT09SlNPTi5zdHJpbmdpZnkocm93LmxpbmtlZC5ib2FyZHMpKSl8fG51bGw7CiAgIH1jYXRjaChfKXt9CiAgIGlmKHRhcmdldClicmVhazsKICAgbGliLnVuc2hpZnQocm93KTsKICAgdHJ5e2F3YWl0IHdpbmRvdy5OUFN0b3JhZ2Uuc2F2ZShsaWIpO3RhcmdldD1yb3c7fQogICBjYXRjaChfKXtjb25zdCBhdD1saWIuaW5kZXhPZihyb3cpO2lmKGF0Pj0wKWxpYi5zcGxpY2UoYXQsMSk7YXdhaXQgc2xlZXAoODAwKTt9CiAgfQogIGlmKCF0YXJnZXQpcmV0dXJuOwogIGNvbnN0IHVpZD10YXJnZXQudWlkLHBpY2s9KCk9PmRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWFjdGlvbj0icGljay1wbGF5Il1bZGF0YS1pZD0iJyt1aWQrJyJdJyk7CiAgY29uc3QgZGVhZGxpbmU9RGF0ZS5ub3coKSs2MDAwMDsKICB3aGlsZSghcGljaygpJiZEYXRlLm5vdygpPGRlYWRsaW5lKXsKICAgY29uc3Qgc3RhcnRCdXR0b249ZG9jdW1lbnQucXVlcnlTZWxlY3RvcignW2RhdGEtYWN0aW9uPSJzdGFydCJdW2RhdGEtZmxvdz0icGxheSJdJyksaHViPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWFjdGlvbj0ib3Blbi1ub3RlYm9vayJdJyk7CiAgIGlmKHN0YXJ0QnV0dG9uKXtzdGFydEJ1dHRvbi5jbGljaygpO2F3YWl0IHNsZWVwKDYwMCk7fQogICBlbHNlIGlmKGh1Yil7aHViLmNsaWNrKCk7YXdhaXQgc2xlZXAoNjAwKTt9CiAgIGVsc2UgYXdhaXQgc2xlZXAoMjAwKTsKICB9CiAgY29uc3QgcGlja0J1dHRvbj1waWNrKCk7CiAgaWYoIXBpY2tCdXR0b24pcmV0dXJuOwogIHBpY2tCdXR0b24uY2xpY2soKTsKICBjb25zdCBiZWdpbj1hd2FpdCB3YWl0Rm9yKCgpPT5kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1hY3Rpb249ImJlZ2luLXBsYXkiXScpLDEwMDAwKTsKICBpZihiZWdpbiliZWdpbi5jbGljaygpOwogfQogc3RhcnQoKS5jYXRjaCgoKT0+e30pOwp9KSgpOwo=
+/* Open a puzzle handed over through localStorage by a share link or the daily-four page.
+   The handoff carries givens only; the answer is recomputed here with the multi solver,
+   stored as a normal library row, and opened through the same buttons a user would press. */
+(function(){
+ 'use strict';
+ const KEY='np-shared-play-v1';
+ let raw=null;
+ try{raw=localStorage.getItem(KEY);if(raw)localStorage.removeItem(KEY);}catch(_){}
+ if(!raw)return;
+ let data=null;
+ try{data=JSON.parse(raw);}catch(_){}
+ if(!data||data.v!==1||!Array.isArray(data.clues)||!data.clues.every(n=>Number.isInteger(n)&&n>=0&&n<=25))return;
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ function singleLayout(rule){
+  const cells=[];for(let y=0;y<9;y++)for(let x=0;x<9;x++)cells.push({x,y});
+  const board={x:0,y:0,n:9,blockRows:3,blockCols:3,map:Array.from({length:81},(_,i)=>i)};
+  if(rule)board.rule=rule;
+  return {width:9,height:9,cells,boards:[board]};
+ }
+ function solve(clues,layout){
+  const p={puzzle:clues.slice(),linked:layout},logical=window.NanpureMulti.solve(p);
+  if(logical&&logical.solved)return logical.grid;
+  const exact=window.NanpureMulti.exact(p,30000);
+  if(exact&&!exact.timeout&&exact.count>=1&&Array.isArray(exact.solution))return exact.solution;
+  throw Error('この問題の答えを確認できませんでした。');
+ }
+ function buildRow(){
+  const clues=data.clues,layout=data.layout||null,level=Number.isInteger(data.level)&&data.level>=1?data.level:1;
+  const base={uid:'shared-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),id:'',level,created:Date.now(),elapsed:0,completed:false,notes:{}};
+  if(!layout){
+   if(clues.length!==81)throw Error('問題のマス数が正しくありません。');
+   const solution=solve(clues,singleLayout(null));
+   return {...base,kind:'normal',n:9,puzzle:clues.slice(),grid:clues.slice(),solution};
+  }
+  if(!Array.isArray(layout.boards)||!layout.boards.length||!Array.isArray(layout.cells))throw Error('盤面の形が正しくありません。');
+  if(layout.boards.length===1){
+   const board=layout.boards[0],puzzle=board.map.map(i=>clues[i]),solvedCells=solve(clues,layout);
+   const solution=board.map.map(i=>solvedCells[i]),kind=board.rule||'normal';
+   const row={...base,kind,n:board.n,puzzle,grid:puzzle.slice(),solution};
+   if(board.rule){row.variantVersion=2;row.clues=[];}
+   return row;
+  }
+  const sizes=layout.boards.map(b=>b.n),rules=layout.boards.map(b=>b.rule||'normal');
+  const links=layout.boards.slice(1).map(b=>({parent:0,dx:b.x-layout.boards[0].x,dy:b.y-layout.boards[0].y}));
+  const linked=window.NanpureMulti.mixedLayout('custom',sizes,links,rules);
+  const minX=Math.min(...layout.boards.map(b=>b.x)),minY=Math.min(...layout.boards.map(b=>b.y));
+  const byPos=new Map(layout.cells.map((c,i)=>[(c.x-minX)+','+(c.y-minY),clues[i]]));
+  const puzzle=linked.cells.map(c=>byPos.get(c.x+','+c.y));
+  if(puzzle.some(v=>v===undefined))throw Error('盤面の対応が正しくありません。');
+  const solution=solve(puzzle,linked);
+  return {...base,kind:'multi',multiVersion:2,n:Math.max(...sizes),linked,puzzle,grid:puzzle.slice(),solution};
+ }
+ async function waitFor(fn,timeout){
+  const end=Date.now()+timeout;
+  for(;;){const value=fn();if(value)return value;if(Date.now()>end)return null;await sleep(200);}
+ }
+ async function start(){
+  const ready=await waitFor(()=>window.NanpureAppTest&&window.NPStorage&&window.NP&&window.NanpureMulti&&
+   document.querySelector('[data-action="open-notebook"],[data-action="start"]'),60000);
+  if(!ready)return;
+  let row=null;
+  try{row=buildRow();window.NP.sanitizeProgress(row);window.NP.validate(row);}catch(_){return;}
+  const lib=window.NanpureAppTest.getLibrary();
+  let target=null;
+  // The app may still be settling right after boot; retry the import a few
+  // times instead of dropping the puzzle on a transient storage failure.
+  for(let attempt=0;attempt<5&&!target;attempt++){
+   try{
+    const candidates=lib.filter(item=>item.kind===row.kind),full=await window.NPStorage.materialize(candidates);
+    target=full.find(item=>JSON.stringify(item.puzzle)===JSON.stringify(row.puzzle)&&
+     (row.kind!=='multi'||JSON.stringify(item.linked&&item.linked.boards)===JSON.stringify(row.linked.boards)))||null;
+   }catch(_){}
+   if(target)break;
+   lib.unshift(row);
+   try{await window.NPStorage.save(lib);target=row;}
+   catch(_){const at=lib.indexOf(row);if(at>=0)lib.splice(at,1);await sleep(800);}
+  }
+  if(!target)return;
+  const uid=target.uid,pick=()=>document.querySelector('[data-action="pick-play"][data-id="'+uid+'"]');
+  const deadline=Date.now()+60000;
+  while(!pick()&&Date.now()<deadline){
+   const startButton=document.querySelector('[data-action="start"][data-flow="play"]'),hub=document.querySelector('[data-action="open-notebook"]');
+   if(startButton){startButton.click();await sleep(600);}
+   else if(hub){hub.click();await sleep(600);}
+   else await sleep(200);
+  }
+  const pickButton=pick();
+  if(!pickButton)return;
+  pickButton.click();
+  const begin=await waitFor(()=>document.querySelector('[data-action="begin-play"]'),10000);
+  if(begin)begin.click();
+ }
+ start().catch(()=>{});
+})();
