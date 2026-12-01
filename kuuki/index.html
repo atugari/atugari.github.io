@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="google-adsense-account" content="ca-pub-5560584474086870" />
+    <!-- meta description は下書き（パレード確認待ち） -->
+    <meta name="description" content="空気ゲーム集は、スマホでもPCでもブラウザですぐに遊べる小さなゲームを集めたページです。スネークやおちもの、2048、試験管ソートなど、短い時間で遊べるゲームを検索やジャンルから探せます。" />
     <link rel="canonical" href="https://pareasobi.com/kuuki/" />
     <link rel="icon" href="data:," />
     <title>空気ゲーム集｜パレあそび</title>
@@ -149,6 +152,29 @@
       }
       .no-result { font-size: 17px; padding: 36px 0; color: #3c5a5e; text-align: center; }
       .no-result[hidden] { display: none; }
+      /* 説明エリア：要約だけ見せて、詳しい説明は折りたたむ */
+      .about {
+        margin-top: 40px;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 6px 14px rgba(15, 60, 60, 0.18);
+        padding: 22px 22px 10px;
+        text-align: left;
+      }
+      .about h2 { font-size: 22px; margin: 0 0 10px; color: #0f3236; }
+      .about p { font-size: 15px; line-height: 1.9; margin: 0 0 12px; }
+      .about details {
+        border-top: 2px solid #d9f2ec;
+        padding: 12px 0 4px;
+        margin-top: 4px;
+      }
+      .about summary {
+        font-size: 17px;
+        color: #0f5e55;
+        cursor: pointer;
+        padding-bottom: 8px;
+      }
+      .about details p { margin-top: 6px; }
     </style>
   </head>
   <body data-game="kuuki">
@@ -217,6 +243,22 @@
       </section>
 
       <p class="no-result" id="no-result" hidden>見つかりませんでした。別の言葉でさがしてみてください。</p>
+
+      <!-- 説明文は下書き（パレードの確認待ち）。最終文面が決まったら差し替える -->
+      <section class="about">
+        <h2>空気ゲーム集とは</h2>
+        <p>空気ゲーム集は、すきま時間にさっと遊べる小さなゲームを集めたページです。どのゲームもブラウザですぐに始めることができ、アプリのインストールや会員登録はいりません。スマホでもPCでも遊べます。</p>
+        <details>
+          <summary>空気ゲーム集について詳しく</summary>
+          <p>集めているのは、短い時間で一区切りつくゲームです。ヘビを操るスネーク、ブロックを積むおちもの、数字を合わせる2048、色をそろえる試験管ソートなど、昔ながらの定番を小さくまとめたものと、パズル系のゲームを置いています。</p>
+          <p>ゲームによっては、得点やクリアタイムの自分のベストが残ります。前の記録を更新するつもりで繰り返し遊ぶのも楽しみ方の一つです。ゲームは少しずつ増やしていく予定で、数が増えても探しやすいように、検索とジャンル分けを用意しています。</p>
+        </details>
+        <details>
+          <summary>ゲームの探し方・遊び方</summary>
+          <p>探し方は3つあります。上の検索窓にゲーム名を入れる方法（ひらがなでも探せます）、ジャンルのボタンを押して絞り込む方法、そして下のジャンルごとの棚を眺めて選ぶ方法です。</p>
+          <p>遊びたいゲームが見つかったら、そのゲームの画像を押してください。そのゲームのページが開きます。操作方法は各ゲームのページに書いてあります。</p>
+        </details>
+      </section>
     </main>
     <script>
       (function () {
