@@ -7,12 +7,13 @@
 <style>
 body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
 h1{font-size:20px;margin:10px 0 4px}
-#info{font-size:15px;margin:4px}
-#cv{background:#000;border:2px solid #48c;touch-action:none;display:block;margin:0 auto}
-.pad{display:grid;grid-template-columns:repeat(4,64px);gap:6px;justify-content:center;margin:10px auto}
-.pad button{height:52px;font-size:20px;background:#222;color:#eee;border:1px solid #48c;border-radius:8px}
-#msg{font-size:15px;min-height:20px;color:#fc6}
+#info{font-size:16px;font-weight:bold;margin:4px}
+#cv{background:#000;border:2px solid #48c;touch-action:none;display:block;margin:0 auto;width:min(90vw,320px);height:auto}
+.pad{display:grid;grid-template-columns:repeat(5,52px);gap:6px;justify-content:center;margin:10px auto}
+.pad button{height:52px;font-size:20px;background:#222;color:#eee;border:1px solid #48c;border-radius:8px;touch-action:none}
+#msg{font-size:16px;font-weight:bold;min-height:20px;color:#fc6}
 #start{font-size:16px;padding:8px 22px;background:#48c;color:#000;border:0;border-radius:8px;font-weight:bold}
+.hide{display:none}
 </style>
 </head>
 <body data-game="kuuki-ochimono">
@@ -20,13 +21,16 @@ h1{font-size:20px;margin:10px 0 4px}
 
 <h1>おちもの</h1>
 <div id="info">スコア: 0　ライン: 0　レベル: 1</div>
+<div style="display:flex;justify-content:center;gap:10px;align-items:flex-start">
 <canvas id="cv" width="200" height="400"></canvas>
+<div style="font-size:12px;color:#bbb">つぎ<br><canvas id="nx" width="80" height="80" style="background:#000;border:2px solid #48c"></canvas></div>
+</div>
 <div id="msg">スタートを押してね</div>
 <button id="start">スタート</button>
 <div class="pad">
-<button data-d="l">◀</button><button data-d="r">▶</button><button data-d="t">↻</button><button data-d="d">▼</button>
+<button data-d="l">◀</button><button data-d="r">▶</button><button data-d="t">↻</button><button data-d="d">▼</button><button data-d="x" style="font-size:11px">一気に<br>落とす</button>
 </div>
-<p style="font-size:12px;color:#999">PC: ←→移動 / ↑回転 / ↓早く落とす / スペース: 一気に落とす<br>スマホ: ボタンかスワイプ（タップで回転）</p>
+<p style="font-size:13px;color:#bbb">横1列そろえると消えます。ブロックは7種類が順番に出ます<br>PC: ←→移動 / ↑回転 / ↓早く落とす / スペース: 一気に落とす<br>スマホ: ボタンかスワイプ（タップで回転、下へはじくと一気に落とす）</p>
 <script>
 var W=10,H=20,S=20;
 var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
@@ -39,56 +43,97 @@ var SHAPES=[
 [[0,0],[1,0],[1,1],[2,1]],
 [[0,0],[0,1],[1,1],[2,1]],
 [[2,0],[0,1],[1,1],[2,1]]];
-var COLS=["#4cc","#ee4","#c6c","#4c4","#e44","#48c","#e93"];
-var board,cur,score,lines,lv,timer,speed,run=false;
+var COLS=["#56B4E9","#F0E442","#CC79A7","#009E73","#D55E00","#0072B2","#E69F00"];
+var board,cur,nxt,bag=[],score,lines,lv,timer,speed,run=false,paused=false,acc=0,gndT=0,resets=0;
+var nx=document.getElementById("nx"),nctx=nx.getContext("2d");
+var startBtn=document.getElementById("start");
 function empty(){var b=[];for(var y=0;y<H;y++){var r=[];for(var x=0;x<W;x++)r.push(0);b.push(r)}return b}
 function cells(p,px,py){var o=[];for(var i=0;i<4;i++)o.push([px+p[i][0],py+p[i][1]]);return o}
 function hit(cs){for(var i=0;i<cs.length;i++){var x=cs[i][0],y=cs[i][1];
 if(x<0||x>=W||y>=H)return true;if(y>=0&&board[y][x])return true}return false}
-function spawn(){var t=(Math.random()*7)|0;cur={p:SHAPES[t].map(function(a){return[a[0],a[1]]}),c:COLS[t],x:3,y:0};
+function nextT(){if(!bag.length){bag=[0,1,2,3,4,5,6];
+for(var i=6;i>0;i--){var j=(Math.random()*(i+1))|0;var t=bag[i];bag[i]=bag[j];bag[j]=t}}
+return bag.pop()}
+function mkP(t){return{p:SHAPES[t].map(function(a){return[a[0],a[1]]}),c:COLS[t],t:t,x:3,y:0}}
+function spawn(){cur=mkP(nxt);nxt=nextT();drawNext();
 if(hit(cells(cur.p,cur.x,cur.y)))over()}
-function rot(){var np=cur.p.map(function(a){return[a[1],-a[0]]});
+function drawNext(){nctx.fillStyle="#000";nctx.fillRect(0,0,80,80);if(nxt===undefined)return;
+var p=SHAPES[nxt];nctx.fillStyle=COLS[nxt];
+for(var i=0;i<4;i++)nctx.fillRect(p[i][0]*20+1,p[i][1]*20+11,18,18)}
+function rot(){if(cur.t===1)return false;
+var np=cur.p.map(function(a){return[a[1],-a[0]]});
 var mx=9,mn=0;for(var i=0;i<4;i++){if(np[i][0]<mx)mx=np[i][0];if(np[i][1]<mn)mn=np[i][1]}
 for(var i=0;i<4;i++){np[i][0]-=mx;np[i][1]-=mn}
-var ks=[0,-1,1,-2,2];for(var i=0;i<ks.length;i++){if(!hit(cells(np,cur.x+ks[i],cur.y))){cur.p=np;cur.x+=ks[i];return}}}
+var ks=[0,-1,1,-2,2],ds=[0,-1,-2];
+for(var d=0;d<ds.length;d++)for(var i=0;i<ks.length;i++){if(!hit(cells(np,cur.x+ks[i],cur.y+ds[d]))){cur.p=np;cur.x+=ks[i];cur.y+=ds[d];return true}}return false}
 function lock(){var cs=cells(cur.p,cur.x,cur.y);
 for(var i=0;i<cs.length;i++){if(cs[i][1]>=0)board[cs[i][1]][cs[i][0]]=cur.c}
 var n=0;for(var y=H-1;y>=0;y--){var full=true;
 for(var x=0;x<W;x++)if(!board[y][x])full=false;
 if(full){board.splice(y,1);var r=[];for(var x=0;x<W;x++)r.push(0);board.unshift(r);n++;y++}}
-if(n){score+=[0,100,300,500,800][n]*lv;lines+=n;var nl=1+((lines/10)|0);
-if(nl>lv){lv=nl;speed=Math.max(120,800-(lv-1)*70);setTimer()}}
-show();spawn();draw()}
-function step(){if(!hit(cells(cur.p,cur.x,cur.y+1)))cur.y++;else lock();draw()}
-function drop(){while(!hit(cells(cur.p,cur.x,cur.y+1))){cur.y++;score+=1}lock();draw()}
-function setTimer(){clearInterval(timer);timer=setInterval(step,speed)}
+if(n){score+=[0,100,300,500,800][n]*Math.min(lv,20);lines+=n;var nl=1+((lines/10)|0);
+if(nl>lv){lv=nl;speed=speedFor(lv)}}
+gndT=0;resets=0;acc=0;show();spawn();draw()}
+function speedFor(l){var t=[800,750,700,650,600,550,500,450,400,350,310,270,240,210,190,170,155,140,130,120];return t[Math.min(l-1,19)]}
+function frame(){if(!run||paused||!cur)return;
+if(hit(cells(cur.p,cur.x,cur.y+1))){gndT+=50;if(gndT>=500){lock();return}}
+else{gndT=0;acc+=50;while(acc>=speed){acc-=speed;
+if(!hit(cells(cur.p,cur.x,cur.y+1)))cur.y++;else{gndT=500;break}}}
+draw()}
+function drop(){if(!run||!cur)return;var n=0;
+while(!hit(cells(cur.p,cur.x,cur.y+1))){cur.y++;n++}
+score+=n*2;lock();draw()}
 function show(){info.textContent="スコア: "+score+"　ライン: "+lines+"　レベル: "+lv}
-function start(){board=empty();score=0;lines=0;lv=1;speed=800;run=true;msg.textContent="";show();spawn();setTimer();draw()}
-function over(){run=false;clearInterval(timer);msg.textContent="ゲームオーバー! スコア "+score;draw()}
+function start(){board=empty();bag=[];nxt=nextT();score=0;lines=0;lv=1;speed=speedFor(1);acc=0;gndT=0;resets=0;paused=false;run=true;msg.textContent="";startBtn.classList.add("hide");show();spawn();clearInterval(timer);timer=setInterval(frame,50);draw();startBtn.blur()}
+function over(){run=false;clearInterval(timer);msg.textContent="ゲームオーバー! スコア "+score;
+startBtn.textContent="もう一度遊ぶ";startBtn.classList.remove("hide");draw();
+ctx.fillStyle="rgba(0,0,0,0.55)";ctx.fillRect(0,0,200,400);
+ctx.fillStyle="#fff";ctx.font="bold 20px sans-serif";ctx.textAlign="center";ctx.fillText("ゲームオーバー",100,200)}
+function cell2(x,y,c,cur2){ctx.fillStyle=c;ctx.fillRect(x*S+1,y*S+1,S-2,S-2);
+ctx.fillStyle="rgba(255,255,255,0.28)";ctx.fillRect(x*S+1,y*S+1,S-2,4);
+if(cur2){ctx.strokeStyle="rgba(255,255,255,0.65)";ctx.strokeRect(x*S+1.5,y*S+1.5,S-3,S-3)}}
 function draw(){ctx.fillStyle="#000";ctx.fillRect(0,0,200,400);
-ctx.strokeStyle="#222";for(var x=1;x<W;x++){ctx.beginPath();ctx.moveTo(x*S,0);ctx.lineTo(x*S,400);ctx.stroke()}
-for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(board[y][x]){ctx.fillStyle=board[y][x];ctx.fillRect(x*S+1,y*S+1,S-2,S-2)}
-if(cur){var cs=cells(cur.p,cur.x,cur.y);ctx.fillStyle=cur.c;
-for(var i=0;i<cs.length;i++){if(cs[i][1]>=0)ctx.fillRect(cs[i][0]*S+1,cs[i][1]*S+1,S-2,S-2)}}}
-function mv(dx){if(!run||!cur)return;if(!hit(cells(cur.p,cur.x+dx,cur.y))){cur.x+=dx;draw()}}
-function soft(){if(!run||!cur)return;step()}
-function turn(){if(!run||!cur)return;rot();draw()}
+ctx.strokeStyle="#333";for(var x=1;x<W;x++){ctx.beginPath();ctx.moveTo(x*S,0);ctx.lineTo(x*S,400);ctx.stroke()}
+for(var y=1;y<H;y++){ctx.beginPath();ctx.moveTo(0,y*S);ctx.lineTo(200,y*S);ctx.stroke()}
+for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(board[y][x])cell2(x,y,board[y][x],false);
+if(cur){var cs=cells(cur.p,cur.x,cur.y);
+for(var i=0;i<cs.length;i++){if(cs[i][1]>=0)cell2(cs[i][0],cs[i][1],cur.c,true)}}}
+function onGroundReset(){if(cur&&hit(cells(cur.p,cur.x,cur.y+1))&&resets<15){gndT=0;resets++}}
+function mv(dx){if(!run||paused||!cur)return;if(!hit(cells(cur.p,cur.x+dx,cur.y))){cur.x+=dx;onGroundReset();draw()}}
+function soft(){if(!run||paused||!cur)return;
+if(!hit(cells(cur.p,cur.x,cur.y+1))){cur.y++;score++;gndT=0;show();draw()}}
+function turn(){if(!run||paused||!cur)return;if(rot()){onGroundReset();draw()}}
 document.addEventListener("keydown",function(e){var k=e.key;
 if(k==="ArrowLeft"){mv(-1);e.preventDefault()}else if(k==="ArrowRight"){mv(1);e.preventDefault()}
 else if(k==="ArrowDown"){soft();e.preventDefault()}else if(k==="ArrowUp"){turn();e.preventDefault()}
-else if(k===" "){if(run)drop();e.preventDefault()}});
+else if(k===" "){if(run)drop();else start();e.preventDefault()}
+else if(k==="Enter"&&!run){start();e.preventDefault()}});
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){if(run&&!paused){paused=true;msg.textContent="一時停止中"}}
+else if(paused){paused=false;if(run)msg.textContent=""}});
 var bs=document.querySelectorAll(".pad button[data-d]");
-for(var i=0;i<bs.length;i++){(function(b){b.addEventListener("click",function(){var d=b.getAttribute("data-d");
-if(d==="l")mv(-1);else if(d==="r")mv(1);else if(d==="t")turn();else soft()})})(bs[i])}
-var tx=0,ty=0,tt=0;
-cv.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:true});
+for(var i=0;i<bs.length;i++){(function(b){var d=b.getAttribute("data-d"),iv=null,tm=null;
+function act(){if(d==="l")mv(-1);else if(d==="r")mv(1);else if(d==="t")turn();
+else if(d==="x")drop();else if(d==="d")soft()}
+function stop(){if(iv){clearInterval(iv);iv=null}if(tm){clearTimeout(tm);tm=null}}
+b.addEventListener("pointerdown",function(e){e.preventDefault();act();
+if(d==="l"||d==="r"||d==="d"){tm=setTimeout(function(){iv=setInterval(act,70)},260)}});
+b.addEventListener("pointerup",stop);b.addEventListener("pointerleave",stop);b.addEventListener("pointercancel",stop)})(bs[i])}
+var tx=0,ty=0,tt=0,sx=0,sy=0;
+cv.addEventListener("touchstart",function(e){tx=sx=e.touches[0].clientX;ty=sy=e.touches[0].clientY;tt=Date.now()},{passive:true});
 cv.addEventListener("touchmove",function(e){var dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;
 if(Math.abs(dx)>=S&&Math.abs(dx)>Math.abs(dy)){mv(dx>0?1:-1);tx=e.touches[0].clientX;ty=e.touches[0].clientY}
 else if(dy>=S*2){soft();ty=e.touches[0].clientY}
 e.preventDefault()},{passive:false});
-cv.addEventListener("touchend",function(e){if(Date.now()-tt<200&&Math.abs(e.changedTouches[0].clientX-tx)<10&&Math.abs(e.changedTouches[0].clientY-ty)<10)turn()});
-document.getElementById("start").addEventListener("click",start);
-board=empty();cur=null;draw();
+cv.addEventListener("touchend",function(e){var cx=e.changedTouches[0].clientX,cy=e.changedTouches[0].clientY;
+var dt=Date.now()-tt,dx=cx-sx,dy=cy-sy;
+if(dy>70&&dt<300&&Math.abs(dy)>Math.abs(dx)*1.5){drop();return}
+if(dt<200&&Math.abs(dx)<10&&Math.abs(dy)<10)turn()});
+startBtn.addEventListener("click",start);
+board=empty();nxt=nextT();drawNext();
+var demo=[[19,0],[19,1],[19,2],[19,3],[19,5],[19,6],[19,7],[19,8],[19,9],[18,1],[18,2],[18,6],[18,7],[18,8],[17,2],[17,7]];
+for(var i=0;i<demo.length;i++)board[demo[i][0]][demo[i][1]]=COLS[i%7];
+cur=null;draw();
 </script>
 <script defer src="/assets/pare-analytics.js"></script>
 </body>
