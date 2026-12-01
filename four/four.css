@@ -1,1 +1,16 @@
-OnJvb3R7Y29sb3Itc2NoZW1lOmxpZ2h0fQpib2R5e21hcmdpbjowO2JhY2tncm91bmQ6I2Y0ZWZlMztjb2xvcjojMjYzYjMwO2ZvbnQtZmFtaWx5OiJIaXJhZ2lubyBNYXJ1IEdvdGhpYyBQcm9OIiwiSGlyYWdpbm8gU2FucyIsIk5vdG8gU2FucyBKUCIsc2Fucy1zZXJpZn0KbWFpbnttYXgtd2lkdGg6NTYwcHg7bWFyZ2luOjAgYXV0bztwYWRkaW5nOjI0cHggMTZweCA0OHB4fQpoMXtmb250LXNpemU6MjhweDttYXJnaW46OHB4IDB9Ci5sZWFke2xpbmUtaGVpZ2h0OjEuN30Kc2VjdGlvbi5xdWVzdGlvbntiYWNrZ3JvdW5kOiNmZmZkZjc7Ym9yZGVyOjFweCBzb2xpZCAjZDhkMmMwO2JvcmRlci1yYWRpdXM6MTRweDtwYWRkaW5nOjE2cHg7bWFyZ2luOjE4cHggMH0Kc2VjdGlvbi5xdWVzdGlvbiBoMntmb250LXNpemU6MTlweDttYXJnaW46MCAwIDRweH0Kc2VjdGlvbi5xdWVzdGlvbiAubWV0YXttYXJnaW46MCAwIDEwcHg7Y29sb3I6IzVjNmI2MDtmb250LXNpemU6MTRweH0Kc2VjdGlvbi5xdWVzdGlvbiBzdmd7d2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO2JhY2tncm91bmQ6I2ZmZn0KLmFjdGlvbnN7ZGlzcGxheTpmbGV4O2dhcDoxMHB4O2ZsZXgtd3JhcDp3cmFwO21hcmdpbi10b3A6MTJweH0KLmFjdGlvbnMgYnV0dG9uLC5hY3Rpb25zIGEuc2hhcmV7Zm9udDppbmhlcml0O2ZvbnQtc2l6ZToxNXB4O2JvcmRlci1yYWRpdXM6OTk5cHg7cGFkZGluZzo5cHggMThweDtjdXJzb3I6cG9pbnRlcjt0ZXh0LWRlY29yYXRpb246bm9uZX0KLmFjdGlvbnMgYnV0dG9ue2JhY2tncm91bmQ6IzI4NTg0OTtjb2xvcjojZmZmO2JvcmRlcjoxcHggc29saWQgIzI4NTg0OX0KLmFjdGlvbnMgYS5zaGFyZXtiYWNrZ3JvdW5kOnRyYW5zcGFyZW50O2NvbG9yOiMyODU4NDk7Ym9yZGVyOjFweCBzb2xpZCAjMjg1ODQ5fQoubm90ZXtjb2xvcjojOGE2ZDFhO2ZvbnQtc2l6ZToxNHB4O21hcmdpbjoxMHB4IDAgMH0KLmZvb3R7bWFyZ2luLXRvcDoyOHB4O2ZvbnQtc2l6ZToxNHB4fQouZm9vdCBhe2NvbG9yOiMyODU4NDl9Cg==
+:root{color-scheme:light}
+body{margin:0;background:#f4efe3;color:#263b30;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:28px;margin:8px 0}
+.lead{line-height:1.7}
+section.question{background:#fffdf7;border:1px solid #d8d2c0;border-radius:14px;padding:16px;margin:18px 0}
+section.question h2{font-size:19px;margin:0 0 4px}
+section.question .meta{margin:0 0 10px;color:#5c6b60;font-size:14px}
+section.question svg{width:100%;height:auto;display:block;background:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.actions button,.actions a.share{font:inherit;font-size:15px;border-radius:999px;padding:9px 18px;cursor:pointer;text-decoration:none}
+.actions button{background:#285849;color:#fff;border:1px solid #285849}
+.actions a.share{background:transparent;color:#285849;border:1px solid #285849}
+.note{color:#8a6d1a;font-size:14px;margin:10px 0 0}
+.foot{margin-top:28px;font-size:14px}
+.foot a{color:#285849}
