@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>スネークDX｜空気ゲーム集</title>
+<style>
+body{margin:0;background:#0d1f0d;color:#eee;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
+h1{font-size:20px;margin:10px 0 2px}
+#info{font-size:15px;margin:4px}
+#cv{background:#061206;border:2px solid #4c4;touch-action:none;display:block;margin:0 auto;width:min(92vw,400px);height:auto}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px auto}
+.pad button{height:52px;font-size:22px;background:#1d331d;color:#eee;border:1px solid #4c4;border-radius:8px}
+.pad .e{visibility:hidden}
+#msg{font-size:16px;min-height:22px;color:#fc6;font-weight:bold}
+.btn{font-size:15px;padding:8px 18px;background:#4c4;color:#000;border:0;border-radius:8px;font-weight:bold;margin:2px}
+.btn2{background:#1d331d;color:#eee;border:1px solid #4c4}
+</style>
+</head>
+<body data-game="kuuki-snake-dx">
+<div style="background:#fff8e1;border-bottom:3px solid #f2b134;padding:10px 8px;text-align:center"><a href="../" style="color:#7a4d00;font-weight:bold;font-size:16px;text-decoration:none">← 空気ゲーム集の一覧へ戻る</a></div>
+
+<h1>スネークDX</h1>
+<div id="info">スコア: 0　ベスト: 0　レベル: 1</div>
+<canvas id="cv" width="400" height="400"></canvas>
+<div id="msg">スタートを押してね</div>
+<button class="btn" id="start">スタート</button>
+<button class="btn btn2" id="pause">一時停止</button>
+<button class="btn btn2" id="sound">音: オン</button>
+<div class="pad">
+<button class="e"></button><button data-d="u">▲</button><button class="e"></button>
+<button data-d="l">◀</button><button data-d="d">▼</button><button data-d="r">▶</button>
+</div>
+<p style="font-size:12px;color:#9c9">PC: 矢印キー / P: 一時停止　スマホ: スワイプかボタン<br>金色のえさは期間限定で+50点。5個食べるごとにレベルアップして障害物が出るよ</p>
+<script>
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var N=20,S=20;
+var info=document.getElementById("info"),msg=document.getElementById("msg");
+var snake,dir,queue,food,bonus,obs,score=0,best=0,eaten,lv=1,speed,timer,run=false,paused=false,snd=true,ac=null;
+try{best=parseInt(localStorage.getItem("snakeDXbest")||"0")||0}catch(e){}
+function beep(f,t){if(!snd)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+var o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;
+g.gain.setValueAtTime(0.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+t);
+o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+function pats(l){var p=[],i,x,y;
+if(l===2){p=[[3,3],[16,3],[3,16],[16,16]]}
+else if(l===3){for(i=7;i<=11;i++){if(i!==9)p.push([10,i]);p.push([i,9])}}
+else if(l===4){for(x=4;x<=7;x++){p.push([x,5]);p.push([x,14])}for(x=12;x<=15;x++){p.push([x,5]);p.push([x,14])}}
+else if(l===5){for(i=3;i<=7;i++){p.push([i,3]);p.push([3,i]);p.push([19-i,3]);p.push([16,i]);p.push([i,16]);p.push([3,19-i]);p.push([19-i,16]);p.push([16,19-i])}}
+return p}
+function buildObs(){obs=[];var p=pats(((lv-1)%5)+1);
+for(var i=0;i<p.length;i++){var c={x:p[i][0],y:p[i][1]},bad=false;
+for(var j=0;j<snake.length;j++)if(snake[j].x===c.x&&snake[j].y===c.y)bad=true;
+if(food&&food.x===c.x&&food.y===c.y)bad=true;
+if(bonus&&bonus.x===c.x&&bonus.y===c.y)bad=true;
+if(!bad)obs.push(c)}}
+function onObs(x,y){for(var i=0;i<obs.length;i++)if(obs[i].x===x&&obs[i].y===y)return true;return false}
+function free(x,y){for(var i=0;i<snake.length;i++)if(snake[i].x===x&&snake[i].y===y)return false;
+if(onObs(x,y))return false;return true}
+function place(){while(true){var f={x:(Math.random()*N)|0,y:(Math.random()*N)|0};
+if(free(f.x,f.y)&&!(bonus&&bonus.x===f.x&&bonus.y===f.y)&&!(food&&food.x===f.x&&food.y===f.y))return f}}
+function show(){info.textContent="スコア: "+score+"　ベスト: "+best+"　レベル: "+lv}
+function start(){snake=[{x:9,y:14},{x:8,y:14},{x:7,y:14}];dir={x:1,y:0};queue=[];
+score=0;eaten=0;lv=1;speed=160;bonus=null;food=null;buildObs();food=place();
+run=true;paused=false;msg.textContent="";show();setTimer();draw()}
+function setTimer(){clearInterval(timer);timer=setInterval(tick,speed)}
+function tick(){if(queue.length){var d=queue.shift();
+if(!(d.x===-dir.x&&d.y===-dir.y))dir=d}
+var h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+if(h.x<0||h.y<0||h.x>=N||h.y>=N||onObs(h.x,h.y))return over();
+for(var i=0;i<snake.length;i++)if(snake[i].x===h.x&&snake[i].y===h.y)return over();
+snake.unshift(h);
+if(food&&h.x===food.x&&h.y===food.y){score+=10;eaten++;beep(660,0.08);food=place();
+if(eaten%6===3&&!bonus){bonus=place();bonus.left=45}
+if(eaten%5===0){lv++;speed=Math.max(70,speed-9);buildObs();setTimer();msg.textContent="レベル "+lv+"!";beep(880,0.12)}
+else msg.textContent=""}
+else if(bonus&&h.x===bonus.x&&h.y===bonus.y){score+=50;bonus=null;beep(1200,0.15);msg.textContent="ボーナス +50!"}
+else snake.pop();
+if(bonus){bonus.left--;if(bonus.left<=0)bonus=null}
+show();draw()}
+function over(){run=false;clearInterval(timer);beep(160,0.35);
+if(score>best){best=score;try{localStorage.setItem("snakeDXbest",""+best)}catch(e){}}
+show();msg.textContent="ゲームオーバー! スコア "+score;draw()}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function draw(){ctx.fillStyle="#061206";ctx.fillRect(0,0,400,400);
+ctx.fillStyle="#0e2a0e";for(var y=0;y<N;y++)for(var x=0;x<N;x++)if((x+y)%2===0)ctx.fillRect(x*S,y*S,S,S);
+ctx.fillStyle="#5a6e5a";for(var i=0;i<obs.length;i++)ctx.fillRect(obs[i].x*S+1,obs[i].y*S+1,S-2,S-2);
+if(food){circle(food.x*S+10,food.y*S+11,7,"#e33");ctx.fillStyle="#4c4";ctx.fillRect(food.x*S+9,food.y*S+1,3,5)}
+if(bonus){circle(bonus.x*S+10,bonus.y*S+10,8,"#fc3");circle(bonus.x*S+10,bonus.y*S+10,5,"#ffe98a");
+ctx.fillStyle="#000";ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.fillText(Math.ceil(bonus.left/6),bonus.x*S+10,bonus.y*S+24)}
+for(var i=snake.length-1;i>=0;i--){var s=snake[i];
+if(i===0){circle(s.x*S+10,s.y*S+10,9,"#8f8");
+ctx.fillStyle="#000";var ex=dir.x*3,ey=dir.y*3;
+circle(s.x*S+7+ex,s.y*S+8+ey,2,"#000");circle(s.x*S+13+ex,s.y*S+8+ey,2,"#000")}
+else{var t=i/snake.length;ctx.fillStyle="rgb("+((76+60*(1-t))|0)+","+((204-40*t)|0)+",76)";
+ctx.fillRect(s.x*S+2,s.y*S+2,S-4,S-4)}}}
+function setD(x,y){if(!run||paused)return;var last=queue.length?queue[queue.length-1]:dir;
+if(last.x===-x&&last.y===-y)return;if(last.x===x&&last.y===y)return;
+if(queue.length<3)queue.push({x:x,y:y})}
+function togglePause(){if(!run)return;paused=!paused;
+if(paused){clearInterval(timer);msg.textContent="一時停止中"}else{msg.textContent="";setTimer()}}
+document.addEventListener("keydown",function(e){var k=e.key;
+if(k==="ArrowUp"){setD(0,-1);e.preventDefault()}else if(k==="ArrowDown"){setD(0,1);e.preventDefault()}
+else if(k==="ArrowLeft"){setD(-1,0);e.preventDefault()}else if(k==="ArrowRight"){setD(1,0);e.preventDefault()}
+else if(k==="p"||k==="P")togglePause()});
+var bs=document.querySelectorAll(".pad button[data-d]");
+for(var i=0;i<bs.length;i++){(function(b){b.addEventListener("click",function(){var d=b.getAttribute("data-d");
+if(d==="u")setD(0,-1);else if(d==="d")setD(0,1);else if(d==="l")setD(-1,0);else setD(1,0)})})(bs[i])}
+var tx=0,ty=0;
+cv.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+cv.addEventListener("touchmove",function(e){var dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;
+if(Math.abs(dx)<24&&Math.abs(dy)<24)return;
+if(Math.abs(dx)>Math.abs(dy))setD(dx>0?1:-1,0);else setD(0,dy>0?1:-1);
+tx=e.touches[0].clientX;ty=e.touches[0].clientY;e.preventDefault()},{passive:false});
+document.getElementById("start").addEventListener("click",start);
+document.getElementById("pause").addEventListener("click",togglePause);
+document.getElementById("sound").addEventListener("click",function(){snd=!snd;this.textContent="音: "+(snd?"オン":"オフ")});
+snake=[{x:9,y:14},{x:8,y:14},{x:7,y:14}];dir={x:1,y:0};queue=[];obs=[];food={x:14,y:14};bonus=null;show();draw();
+</script>
+<script defer src="/assets/pare-analytics.js"></script>
+</body>
+</html>
