@@ -15,6 +15,8 @@ h1{font-size:24px;margin:10px 0 4px}
 .btns button{font-size:15px;padding:8px 16px;margin:0 3px;background:#4db8ff;color:#000;border:0;border-radius:8px;font-weight:bold}
 .btns button.sub{background:#2a2a2a;color:#eee;border:1px solid #4db8ff}
 .btns button.on{background:#4db8ff;color:#000}
+.btns.diff{display:flex;justify-content:center;gap:6px;max-width:372px;padding:0 4px;box-sizing:border-box}
+.btns.diff button{flex:1;margin:0;padding:9px 2px;font-size:13px;white-space:nowrap}
 </style>
 </head>
 <body data-game="kuuki-tube-sort">
@@ -28,10 +30,23 @@ h1{font-size:24px;margin:10px 0 4px}
 <div class="btns">
 <button id="undo" class="sub">もどす</button><button id="restart" class="sub">やり直し</button><button id="newBtn">新しい問題</button>
 </div>
-<div class="btns">
-<button id="d0" class="sub">やさしい(6色)</button><button id="d1" class="sub on">ふつう(8色)</button><button id="d2" class="sub">むずかしい(10色)</button>
+<div class="btns diff">
+<button id="d0" class="sub">やさしい6色</button><button id="d1" class="sub on">ふつう8色</button><button id="d2" class="sub">むずかしい10色</button>
 </div>
-<p style="font-size:13px;color:#bbb">試験管をタップして選び、移したい先をタップすると上にたまった色の水を注げます。注げるのは先のてっぺんが同じ色か、空の試験管のときだけです<br>1本が1色で4段いっぱいになると回収されて+100点、全部の色を回収できればクリアです。色には模様も付いているので色以外でも見分けられます</p>
+<p style="font-size:13px;color:#bbb">試験管をタップして選び、移したい先をタップすると上にたまった色の水を注げます。注げるのは先のてっぺんが同じ色か、空の試験管のときだけで、入り切る分だけ注ぎます<br>1本が1色で4段いっぱいになると回収されて+100点、全部の色を回収できればクリアです。回収した試験管にはもう注げません。色には模様も付いているので色以外でも見分けられます</p>
+
+<div id="rankBox" style="max-width:520px;margin:16px auto;padding:10px 12px;border:2px solid #f2b134;border-radius:10px;background:rgba(255,248,225,0.08);font-size:14px;line-height:1.6">
+<div style="font-weight:bold;font-size:16px;margin-bottom:4px">みんなのランキング</div>
+<div id="rankForm" style="display:none;margin:6px 0">
+<div id="rankResult" style="font-weight:bold;margin-bottom:6px"></div>
+<input id="rankName" type="text" maxlength="12" placeholder="名前（12文字まで）" style="font-size:15px;padding:6px;border-radius:6px;border:1px solid #888;width:55%;max-width:230px">
+<button id="rankSend" type="button" style="font-size:15px;padding:6px 14px;border-radius:6px;border:0;background:#f2b134;color:#000;font-weight:bold">ランキングに送信</button>
+<div id="rankMsg" style="min-height:20px;color:#fc6;margin-top:2px"></div>
+</div>
+<div id="rankTabs" style="margin:4px 0"></div>
+<div id="rankList" style="text-align:left;display:inline-block;margin-top:2px">読み込み中…</div>
+<div style="margin-top:6px;font-size:12px"><a href="../ranking/" style="color:#9cf">全部のゲームの総合ランキングを見る</a></div>
+</div>
 <script>
 var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 var TW=46,TH=150,LH=29;
@@ -39,16 +54,16 @@ var COLS=["#e53935","#1e6fd9","#2e9e4f","#f0b90b","#8e44ad","#ef7d1a","#0ea5a5",
 var DARKPAT=[0,0,0,1,0,0,0,0,1,0];
 var DIFFN=[6,8,10],DIFFL=["やさしい","ふつう","むずかしい"];
 var N=8,curDiff=1,tubes=[],gotFlags=[],pos=[],sel=-1,moves=0,score=0,got=0;
-var hist=[],initSnap=null,playing=false,cleared=false,startStamp=0,elapsed=0,bestT=0;
+var hist=[],initSnap=null,playing=false,cleared=false,startStamp=0,elapsed=0,bestT=-1;
 var floats=[],parts=[],shakeI=-1,shakeT0=0,loopOn=false;
 var sc=document.getElementById("score"),inf=document.getElementById("info"),msg=document.getElementById("msg");
 var AC=null;
 function beep(f){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.value=0.05;o.start();g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.07);o.stop(AC.currentTime+0.07)}catch(e){}}
 function fmtTime(s){var m=(s/60)|0,ss=s%60;return m+":"+(ss<10?"0":"")+ss}
-function loadBest(){try{bestT=parseInt(localStorage.getItem("tsBest"+N))||0}catch(e){bestT=0}}
+function loadBest(){try{var v=localStorage.getItem("tsBest"+N);bestT=(v===null||v===undefined)?-1:(parseInt(v)||0)}catch(e){bestT=-1}}
 function saveBest(){try{localStorage.setItem("tsBest"+N,""+bestT)}catch(e){}}
 function showScore(){sc.textContent="時間 "+fmtTime(elapsed)+"　手数 "+moves+"　回収 "+got+"/"+N+"　スコア "+score;
-inf.textContent="ベスト("+DIFFL[curDiff]+"): "+(bestT?fmtTime(bestT):"---")}
+inf.textContent="ベスト("+DIFFL[curDiff]+"): "+(bestT>=0?fmtTime(bestT):"---")}
 function topC(t){return t[t.length-1]}
 function runLen(t){var c=topC(t),n=0,i;for(i=t.length-1;i>=0;i--){if(t[i]===c)n++;else break}return n}
 function isUni(t){if(!t.length)return true;for(var i=1;i<t.length;i++)if(t[i]!==t[0])return false;return true}
@@ -93,17 +108,25 @@ var bad=false;for(i=0;i<n;i++)if(isFullUni(t[i])){bad=true;break}
 if(bad)continue;
 var sol=solve(t,30000);
 if(sol&&sol.length>=n+2)return t}
+return seedPuzzle(n)}
+var SEEDS={6:[[3,1,2,0],[1,4,5,5],[5,1,0,4],[3,1,5,2],[0,0,4,4],[2,3,3,2],[],[]],8:[[3,7,3,6],[1,5,7,6],[4,1,0,4],[5,5,0,7],[7,0,2,6],[2,3,3,6],[2,5,0,4],[1,2,1,4],[],[]],10:[[3,0,0,9],[8,1,3,0],[1,4,9,2],[9,0,2,9],[8,6,7,8],[3,5,2,6],[5,1,2,6],[7,3,1,7],[4,4,8,6],[7,5,4,5],[],[]]};
+function seedPuzzle(n){var base=SEEDS[n],perm=[],t=[],i,j,tmp;
+for(i=0;i<n;i++)perm.push(i);
+for(i=n-1;i>0;i--){j=(Math.random()*(i+1))|0;tmp=perm[i];perm[i]=perm[j];perm[j]=tmp}
+for(i=0;i<base.length;i++){var tube=[];for(j=0;j<base[i].length;j++)tube.push(perm[base[i][j]]);t.push(tube)}
+for(i=t.length-1;i>0;i--){j=(Math.random()*(i+1))|0;tmp=t[i];t[i]=t[j];t[j]=tmp}
 return t}
 function snapshot(){var t=[],i;for(i=0;i<tubes.length;i++)t.push(tubes[i].slice());
 return{t:t,g:gotFlags.slice(),got:got,m:moves,s:score,e:elapsed,p:playing}}
-function restore(s){tubes=s.t;gotFlags=s.g;got=s.got;moves=s.m;score=s.s;elapsed=s.e;playing=s.p;cleared=false;sel=-1;
+function restore(s){tubes=s.t.map(function(t){return t.slice()});gotFlags=s.g.slice();got=s.got;moves=s.m;score=s.s;elapsed=s.e;playing=s.p;cleared=false;sel=-1;floats=[];parts=[];shakeI=-1;
 if(playing)startStamp=Date.now()-elapsed*1000}
 function layout(){var perRow=tubes.length<=8?4:(tubes.length===10?5:6);
 var gapX=(360-perRow*TW)/(perRow+1);pos=[];
 for(var i=0;i<tubes.length;i++)pos.push({x:gapX+(i%perRow)*(TW+gapX),y:24+(((i/perRow)|0)*172)})}
-function newGame(d){curDiff=d;N=DIFFN[d];tubes=genPuzzle(N);gotFlags=[];
+function newGame(d){rankHide();curDiff=d;N=DIFFN[d];tubes=genPuzzle(N);gotFlags=[];
 for(var i=0;i<tubes.length;i++)gotFlags.push(false);
-sel=-1;moves=0;score=0;got=0;hist=[];playing=false;cleared=false;elapsed=0;floats=[];parts=[];
+sel=-1;moves=0;score=0;got=0;hist=[];playing=false;cleared=false;elapsed=0;floats=[];parts=[];shakeI=-1;
+document.getElementById("newBtn").textContent="新しい問題";
 layout();loadBest();initSnap=snapshot();
 for(i=0;i<3;i++)document.getElementById("d"+i).className="sub"+(i===d?" on":"");
 msg.textContent="試験管をタップして選ぼう";showScore();draw()}
@@ -120,7 +143,8 @@ draw();
 if(need)requestAnimationFrame(frame);else loopOn=false}
 function drawPattern(c,lx,ly){var pc=DARKPAT[c]?"rgba(0,0,0,0.30)":"rgba(255,255,255,0.45)",gx,gy;
 ctx.fillStyle=pc;ctx.strokeStyle=pc;
-if(c===1){for(gx=lx+6;gx<lx+34;gx+=11)for(gy=ly+6;gy<ly+26;gy+=11){ctx.beginPath();ctx.arc(gx,gy,2.4,0,7);ctx.fill()}}
+if(c===0){ctx.lineWidth=2.5;ctx.beginPath();for(gx=lx+8;gx<lx+34;gx+=13)for(gy=ly+8;gy<ly+26;gy+=13){ctx.moveTo(gx-4,gy-4);ctx.lineTo(gx+4,gy+4);ctx.moveTo(gx+4,gy-4);ctx.lineTo(gx-4,gy+4)}ctx.stroke()}
+else if(c===1){for(gx=lx+6;gx<lx+34;gx+=11)for(gy=ly+6;gy<ly+26;gy+=11){ctx.beginPath();ctx.arc(gx,gy,2.4,0,7);ctx.fill()}}
 else if(c===2){for(gy=ly+4;gy<ly+28;gy+=9)ctx.fillRect(lx,gy,36,3)}
 else if(c===3){ctx.lineWidth=3;ctx.beginPath();for(var d=-28;d<40;d+=10){ctx.moveTo(lx+d,ly+28);ctx.lineTo(lx+d+28,ly)}ctx.stroke()}
 else if(c===4){for(gx=lx+4;gx<lx+34;gx+=9)ctx.fillRect(gx,ly,3,28)}
@@ -131,6 +155,7 @@ else if(c===8){for(gx=lx+8;gx<lx+34;gx+=15)for(gy=ly+8;gy<ly+26;gy+=15){ctx.begi
 else if(c===9){for(gx=lx+4;gx<lx+34;gx+=9)ctx.fillRect(gx,ly,2,28);for(gy=ly+4;gy<ly+28;gy+=9)ctx.fillRect(lx,gy,36,2)}}
 function drawTube(i){var p=pos[i],t=tubes[i],x=p.x,y=p.y;
 if(i===sel)y-=12;
+if(sel>=0&&i!==sel&&canPour(sel,i)){ctx.strokeStyle="rgba(140,255,150,0.55)";ctx.lineWidth=2;ctx.strokeRect(x-2,y+4,TW+4,TH+2)}
 if(i===shakeI){var dt=Date.now()-shakeT0;if(dt<300)x+=Math.sin(dt/20)*3*(1-dt/300)}
 ctx.fillStyle="rgba(200,220,255,0.06)";ctx.fillRect(x+3,y+10,TW-6,TH-12);
 var bot=y+TH-8,j;
@@ -168,11 +193,12 @@ ctx.fillText("ベスト("+DIFFL[curDiff]+"): "+fmtTime(bestT),180,258)}}
 function tubeAt(x,y){for(var i=0;i<tubes.length;i++){var p=pos[i];
 if(x>=p.x-6&&x<=p.x+TW+6&&y>=p.y-16&&y<=p.y+TH+4)return i}return -1}
 function doClear(){cleared=true;
-if(!bestT||elapsed<bestT){bestT=elapsed;saveBest()}
+if(bestT<0||elapsed<bestT){bestT=elapsed;saveBest()}
+document.getElementById("newBtn").textContent="次の問題";
 showScore();
 for(var i=0;i<40;i++)parts.push({x:40+Math.random()*280,y:30+Math.random()*60,vx:(Math.random()-0.5)*2,vy:Math.random()*1.5,t:0,c:COLS[(Math.random()*N)|0]});
 ensureLoop();
-msg.textContent="クリア! お見事です";
+msg.textContent="クリア! お見事です";rankShow([{board:"time"+N,value:elapsed,text:"タイム "+fmtTime(elapsed)}]);
 beep(660);setTimeout(function(){beep(990)},130)}
 function doPour(a,b){hist.push(snapshot());
 var amt=pourAmt(a,b),c=topC(tubes[a]),i;
@@ -185,17 +211,18 @@ if(isFullUni(tubes[b])){gotFlags[b]=true;got++;score+=100;
 addFloat(pos[b].x+TW/2,pos[b].y-14,"+100");
 beep(880);showScore();
 if(got>=N){doClear();draw();return}
-msg.textContent="回収! あと"+(N-got)+"色"}
+if(!anyMove()){msg.textContent="詰んでしまいました。もどすか、やり直しが使えます";beep(140)}
+else msg.textContent="回収! あと"+(N-got)+"色"}
 else if(!anyMove()){msg.textContent="詰んでしまいました。もどすか、やり直しが使えます";beep(140)}
 else msg.textContent="";
 showScore();draw()}
 function handleTap(i){if(cleared)return;
 if(i<0){sel=-1;draw();return}
-if(gotFlags[i]){shake(i);beep(140);return}
+if(gotFlags[i]){shake(i);beep(140);msg.textContent="その試験管は回収済みです";return}
 if(sel===-1){if(tubes[i].length){sel=i;beep(600);draw()}return}
 if(sel===i){sel=-1;draw();return}
 if(canPour(sel,i)){doPour(sel,i)}
-else{shake(i);beep(140);if(tubes[i].length)sel=i;draw()}}
+else{shake(i);beep(140);msg.textContent=tubes[i].length>=4?"満杯で注げません":"色が違うので注げません";if(tubes[i].length)sel=i;draw()}}
 function undo(){if(!hist.length){msg.textContent="これ以上もどせません";return}
 restore(hist.pop());msg.textContent="1手もどしました";showScore();draw();
 document.getElementById("undo").blur()}
@@ -208,12 +235,32 @@ document.addEventListener("keydown",function(e){if(e.key==="u"||e.key==="U"){und
 document.addEventListener("visibilitychange",function(){if(document.hidden&&playing&&!cleared){elapsed=((Date.now()-startStamp)/1000)|0;startStamp=Date.now()-elapsed*1000}});
 document.getElementById("undo").addEventListener("click",undo);
 document.getElementById("restart").addEventListener("click",restart);
-document.getElementById("newBtn").addEventListener("click",function(){newGame(curDiff);document.getElementById("newBtn").blur()});
-document.getElementById("d0").addEventListener("click",function(){newGame(0)});
-document.getElementById("d1").addEventListener("click",function(){newGame(1)});
-document.getElementById("d2").addEventListener("click",function(){newGame(2)});
+document.getElementById("newBtn").addEventListener("click",function(){if(moves>0&&!cleared&&!confirm("今の問題をやめて、新しい問題にしますか?"))return;newGame(curDiff);document.getElementById("newBtn").blur()});
+function diffBtn(d){if(d===curDiff)return;if(moves>0&&!cleared&&!confirm("今の問題をやめて、難易度を変えますか?"))return;newGame(d)}
+document.getElementById("d0").addEventListener("click",function(){diffBtn(0)});
+document.getElementById("d1").addEventListener("click",function(){diffBtn(1)});
+document.getElementById("d2").addEventListener("click",function(){diffBtn(2)});
 setInterval(function(){if(playing&&!cleared){elapsed=((Date.now()-startStamp)/1000)|0;showScore()}},250);
 newGame(1);
+
+// ===== みんなのランキング（kuuki-ranking） =====
+var RANK_API="https://kuuki-ranking.puzzle-hub-4826.workers.dev";
+var RANK_GAME="tube-sort";
+var RANK_BOARDS=[{key:"time6",label:"やさしい（6色）",kind:"sec"},{key:"time8",label:"ふつう（8色）",kind:"sec"},{key:"time10",label:"むずかしい（10色）",kind:"sec"}];
+var rankCur=RANK_BOARDS[0].key,rankPend=null,rankSent=false,rankCbN=0;
+function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";return v+"点"}
+function rankEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function rankDef(key){for(var i=0;i<RANK_BOARDS.length;i++)if(RANK_BOARDS[i].key===key)return RANK_BOARDS[i];return RANK_BOARDS[0]}
+function rankJsonp(path,cb){try{rankCbN++;var name="rankCb"+rankCbN+"x"+Date.now();var sc=document.createElement("script");window[name]=function(d){try{cb(d)}catch(e){}try{delete window[name]}catch(e){}if(sc&&sc.parentNode)sc.parentNode.removeChild(sc)};sc.onerror=function(){cb(null)};sc.src=RANK_API+path+(path.indexOf("?")>=0?"&":"?")+"callback="+name;document.body.appendChild(sc)}catch(e){cb(null)}}
+function rankGet(path,cb){if(window.fetch){fetch(RANK_API+path).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankJsonp(path,cb)})}else rankJsonp(path,cb)}
+function rankPostJ(body,cb){var q="game="+encodeURIComponent(body.game)+"&board="+encodeURIComponent(body.board)+"&name="+encodeURIComponent(body.name||"")+"&value="+encodeURIComponent(body.value);rankJsonp("/api/register?"+q,cb)}
+function rankPost(body,cb){if(window.fetch){fetch(RANK_API+"/api/records",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankPostJ(body,cb)})}else rankPostJ(body,cb)}
+function rankTabs(){try{var t=document.getElementById("rankTabs");if(!t)return;if(RANK_BOARDS.length<2){t.style.display="none";return}t.style.display="";var h="";for(var i=0;i<RANK_BOARDS.length;i++){var b=RANK_BOARDS[i];var on=b.key===rankCur;h+='<button type="button" data-rb="'+b.key+'" style="font-size:13px;padding:5px 10px;margin:2px;border-radius:6px;border:1px solid #f2b134;'+(on?"background:#f2b134;color:#000;font-weight:bold":"background:transparent;color:inherit")+'">'+b.label+"</button>"}t.innerHTML=h}catch(e){}}
+function rankLoad(){try{var el=document.getElementById("rankList");if(!el)return;var def=rankDef(rankCur);el.textContent="読み込み中…";rankGet("/api/ranking?game="+RANK_GAME+"&board="+rankCur,function(d){try{var e2=document.getElementById("rankList");if(!e2)return;if(!d||!d.ok){e2.textContent="読み込めませんでした";return}if(!d.records||!d.records.length){e2.textContent="まだ記録がありません。一番乗りを目指そう！";return}var h="";var n=Math.min(10,d.records.length);for(var i=0;i<n;i++){var r=d.records[i];h+=(i+1)+"位　"+rankEsc(r.name)+"　"+rankFmt(def.kind,r.value)+"<br>"}e2.innerHTML=h}catch(e){}})}catch(e){}}
+function rankShow(list,board){try{rankPend=list;rankSent=false;if(board)rankCur=board;else if(list&&list.length)rankCur=list[0].board;var f=document.getElementById("rankForm");if(f){if(list&&list.length){var rs=document.getElementById("rankResult");if(rs){var t="";for(var i=0;i<list.length;i++){if(i)t+="　";t+=list[i].text}rs.textContent=t}var nm=document.getElementById("rankName");if(nm){try{var sv=localStorage.getItem("kuukiRankName");if(sv)nm.value=sv}catch(e){}}var m=document.getElementById("rankMsg");if(m)m.textContent="";var btn=document.getElementById("rankSend");if(btn)btn.disabled=false;f.style.display=""}else f.style.display="none"}rankTabs();rankLoad()}catch(e){}}
+function rankHide(){try{var f=document.getElementById("rankForm");if(f)f.style.display="none";rankPend=null}catch(e){}}
+function rankSendAll(){try{if(!rankPend||!rankPend.length||rankSent)return;rankSent=true;var btn=document.getElementById("rankSend");if(btn)btn.disabled=true;var nm=document.getElementById("rankName");var name=nm?nm.value:"";try{localStorage.setItem("kuukiRankName",name)}catch(e){}var m=document.getElementById("rankMsg");if(m)m.textContent="送信中…";var items=rankPend.slice();var done=0,oks=0;for(var i=0;i<items.length;i++){(function(it){rankPost({game:RANK_GAME,board:it.board,name:name,value:it.value},function(d){done++;if(d&&d.ok)oks++;if(done===items.length){var m2=document.getElementById("rankMsg");if(m2)m2.textContent=oks===items.length?"登録しました！":(oks>0?"一部だけ登録しました":"登録できませんでした。時間をおいて試してね");rankCur=items[0].board;rankTabs();rankLoad()}})})(items[i])}}catch(e){}}
+try{var rtb=document.getElementById("rankTabs");if(rtb)rtb.addEventListener("click",function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute("data-rb")){rankCur=b.getAttribute("data-rb");rankTabs();rankLoad()}});var rsb=document.getElementById("rankSend");if(rsb)rsb.addEventListener("click",rankSendAll);rankTabs();rankLoad()}catch(e){}
 </script>
 <script defer src="/assets/pare-analytics.js"></script>
 </body>
