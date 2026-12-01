@@ -13,6 +13,8 @@ h1{font-size:24px;margin:10px 0 4px}
 #msg{font-size:16px;font-weight:bold;min-height:20px;color:#fc6}
 #start{font-size:16px;padding:8px 22px;background:#4cf;color:#000;border:0;border-radius:8px;font-weight:bold}
 .hide{visibility:hidden}
+.gone{display:none}
+@media (max-height:700px){#cv{width:min(90vw,250px)}h1{font-size:20px;margin:6px 0 2px}}
 </style>
 </head>
 <body data-game="kuuki-breakout">
@@ -24,7 +26,7 @@ h1{font-size:24px;margin:10px 0 4px}
 <canvas id="cv" width="300" height="420"></canvas>
 <div id="msg">スタートを押してね</div>
 <button id="start">スタート</button>
-<p style="font-size:13px;color:#bbb">パドルでボールを打ち返して、ブロックを全部消すと次の面へ。面ごとに速くなります<br>ブロック1個10点、面クリアでボーナス（速く消すほど高い）<br>PC: マウスか←→キー、クリックで発射、Pで一時停止　スマホ: 指でドラッグ、タップで発射と一時停止</p>
+<p id="desc" style="font-size:13px;color:#bbb">パドルでボールを打ち返して、ブロックを全部消すと次の面へ。面ごとに速くなります<br>ブロック1個10点、面クリアでボーナス（速く消すほど高い）<br>PC: マウスか←→キー、クリックで発射、Pで一時停止　スマホ: 指でドラッグ、タップで発射と一時停止</p>
 <script>
 var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 var W=300,H=420,PW=56,PH=10,PY=394,R=5,COLS=8,BW=34,BH=14,BG=3,BT=44,BL=4;
@@ -34,8 +36,8 @@ var PAT=[["11111111","22222222","33333333","44444444","55555555"],
 ["...11...","..2222..",".333333.","44444444","55555555"],
 ["66666666","6......6","6..11..6","6......6","66666666"],
 ["12345612","23456123","34561234","45612345","56123456","61234561"]];
-var px,paddle,bx,by,vx,vy,spd,bricks,left,score=0,best=0,lives,level,ltick,timer,run=false,paused=false,wait=false,keyL=false,keyR=false;
-var sc=document.getElementById("score"),inf=document.getElementById("info"),msg=document.getElementById("msg");
+var px,paddle,bx,by,vx,vy,spd,bricks,left,btot,score=0,best=0,lives,level,lms,lastT,timer,run=false,paused=false,wait=false,keyL=false,keyR=false;
+var sc=document.getElementById("score"),inf=document.getElementById("info"),msg=document.getElementById("msg"),desc=document.getElementById("desc");
 var startBtn=document.getElementById("start");
 try{best=parseInt(localStorage.getItem("breakBest"))||0}catch(e){}
 function saveBest(){try{localStorage.setItem("breakBest",""+best)}catch(e){}}
@@ -44,27 +46,27 @@ function beep(f){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioConte
 function showScore(){sc.textContent="スコア: "+score+"　ベスト: "+best;inf.textContent="レベル "+level+"　のこり "+lives}
 function build(n){bricks=[];left=0;var p=PAT[(n-1)%PAT.length];
 for(var r=0;r<p.length;r++)for(var c=0;c<COLS;c++){var ch=p[r].charAt(c);if(ch===".")continue;
-bricks.push({x:BL+c*(BW+BG),y:BT+r*(BH+BG),c:COLSOR[(parseInt(ch,10)-1)%6]});left++}}
+bricks.push({x:BL+c*(BW+BG),y:BT+r*(BH+BG),c:COLSOR[(parseInt(ch,10)-1)%6]});left++}btot=left}
 function resetBall(){paddle=(W-PW)/2;bx=paddle+PW/2;by=PY-R-1;vx=0;vy=0;wait=true}
-function start(){score=0;lives=3;level=1;spd=3;ltick=0;build(1);resetBall();run=true;paused=false;showScore();msg.textContent="クリックかタップで発射";startBtn.classList.add("hide");clearInterval(timer);timer=setInterval(tick,16);draw();startBtn.blur()}
+function start(){score=0;lives=3;level=1;spd=3;lms=0;lastT=Date.now();build(1);resetBall();run=true;paused=false;showScore();msg.textContent="クリックかタップで発射";startBtn.classList.add("hide");desc.classList.add("gone");clearInterval(timer);timer=setInterval(tick,16);draw();startBtn.blur()}
 function launch(){if(!run||paused||!wait)return;wait=false;vx=spd*0.4*(Math.random()<0.5?-1:1);vy=-Math.sqrt(spd*spd-vx*vx);msg.textContent="";beep(660)}
 function pauseGame(){if(!run||paused)return;paused=true;msg.textContent="一時停止中";draw()}
 function resumeGame(){if(!paused)return;paused=false;msg.textContent=wait?"クリックかタップで発射":""}
 function togglePause(){if(paused)resumeGame();else pauseGame()}
-function finish(){var nb=score>best;if(nb){best=score;saveBest()}showScore();msg.textContent=nb?"ベスト更新!":"";startBtn.textContent="もう一度遊ぶ";startBtn.classList.remove("hide")}
+function finish(){var nb=score>best;if(nb){best=score;saveBest()}showScore();msg.textContent=nb?"ベスト更新!":"";startBtn.textContent="もう一度遊ぶ";startBtn.classList.remove("hide");desc.classList.remove("gone")}
 function over(){run=false;clearInterval(timer);finish();banner("ゲームオーバー");beep(160)}
-function nextLevel(){var sec=Math.floor(ltick/60),bonus=100+Math.max(0,200-sec);score+=bonus;level++;spd=Math.min(3+(level-1)*0.35,6.5);ltick=0;build(level);resetBall();showScore();msg.textContent="面クリア! ボーナス"+bonus+"点　発射してね";beep(880)}
+function nextLevel(){var sec=Math.floor(lms/1000),bonus=100+Math.max(0,btot*5-sec)*2;score+=bonus;level++;spd=Math.min(3+(level-1)*0.35,6.5);lms=0;lastT=Date.now();build(level);resetBall();showScore();msg.textContent="面クリア! ボーナス"+bonus+"点　発射してね";beep(880)}
 function lose(){lives--;beep(200);if(lives<=0){showScore();over();return}resetBall();showScore();msg.textContent="ミス! クリックかタップで発射"}
-function tick(){if(!run||paused)return;
+function tick(){var now=Date.now(),dt=now-lastT;lastT=now;if(!run||paused)return;
 if(keyL)paddle-=5;if(keyR)paddle+=5;
 if(paddle<0)paddle=0;if(paddle>W-PW)paddle=W-PW;
 if(wait){bx=paddle+PW/2;by=PY-R-1;draw();return}
-ltick++;
+if(dt>0&&dt<200)lms+=dt;
 var ox=bx,oy=by;bx+=vx;by+=vy;
 if(bx<R){bx=R;vx=Math.abs(vx);beep(300)}if(bx>W-R){bx=W-R;vx=-Math.abs(vx);beep(300)}
 if(by<R){by=R;vy=Math.abs(vy);beep(300)}
-if(by-R>H){lose();draw();return}
-if(vy>0&&oy+R<=PY+PH&&by+R>=PY&&bx>paddle-R&&bx<paddle+PW+R){var rel=(bx-(paddle+PW/2))/(PW/2);if(rel>1)rel=1;if(rel<-1)rel=-1;var ang=rel*1.05;vx=spd*Math.sin(ang);vy=-spd*Math.cos(ang);by=PY-R;beep(440)}
+if(by-R>H){lose();if(run)draw();return}
+if(vy>0&&oy+R<=PY&&by+R>=PY&&bx>paddle-R&&bx<paddle+PW+R){var rel=(bx-(paddle+PW/2))/(PW/2);if(rel>1)rel=1;if(rel<-1)rel=-1;var ang=rel*1.05;vx=spd*Math.sin(ang);vy=-spd*Math.cos(ang);var mn=spd*0.15;if(Math.abs(vx)<mn){vx=(rel<0||vx<0)?-mn:mn;vy=-Math.sqrt(spd*spd-vx*vx)}by=PY-R;beep(440)}
 for(var i=0;i<bricks.length;i++){var b=bricks[i];if(!b)continue;
 if(bx+R>b.x&&bx-R<b.x+BW&&by+R>b.y&&by-R<b.y+BH){bricks[i]=null;left--;score+=10;showScore();
 if(oy+R<=b.y||oy-R>=b.y+BH)vy=-vy;else if(ox+R<=b.x||ox-R>=b.x+BW)vx=-vx;else vy=-vy;
@@ -83,15 +85,18 @@ function toX(clientX){var r=cv.getBoundingClientRect();return (clientX-r.left)*W
 document.addEventListener("keydown",function(e){var k=e.key;
 if(k==="ArrowLeft"){keyL=true;e.preventDefault()}else if(k==="ArrowRight"){keyR=true;e.preventDefault()}
 else if(k===" "||k==="Enter"){if(!run&&!e.repeat)start();else launch();e.preventDefault()}
-else if(k==="p"||k==="P"){if(run)togglePause();e.preventDefault()}});
+else if(k==="p"||k==="P"){if(run&&!e.repeat)togglePause();e.preventDefault()}});
 document.addEventListener("keyup",function(e){if(e.key==="ArrowLeft")keyL=false;if(e.key==="ArrowRight")keyR=false});
 document.addEventListener("visibilitychange",function(){if(document.hidden)pauseGame()});
+window.addEventListener("blur",function(){keyL=false;keyR=false;pauseGame()});
 cv.addEventListener("mousemove",function(e){if(run&&!paused)paddle=Math.max(0,Math.min(W-PW,toX(e.clientX)-PW/2))});
-cv.addEventListener("click",function(){if(!run)return;if(wait)launch();else togglePause()});
+var lastTouch=0;
+function tapAct(){if(!run)return;if(paused){resumeGame();return}if(wait)launch();else togglePause()}
+cv.addEventListener("click",function(){if(Date.now()-lastTouch<700)return;tapAct()});
 var tsX=0,tsT=0,tsM=false;
 cv.addEventListener("touchstart",function(e){var t=e.touches[0];tsX=t.clientX;tsT=Date.now();tsM=false;if(run&&!paused)paddle=Math.max(0,Math.min(W-PW,toX(t.clientX)-PW/2))},{passive:true});
 cv.addEventListener("touchmove",function(e){var t=e.touches[0];if(Math.abs(t.clientX-tsX)>10)tsM=true;if(run&&!paused)paddle=Math.max(0,Math.min(W-PW,toX(t.clientX)-PW/2));e.preventDefault()},{passive:false});
-cv.addEventListener("touchend",function(e){if(!run)return;if(!tsM&&Date.now()-tsT<300){if(wait)launch();else togglePause()}});
+cv.addEventListener("touchend",function(e){if(!run)return;e.preventDefault();lastTouch=Date.now();if(!tsM&&Date.now()-tsT<300)tapAct()},{passive:false});
 startBtn.addEventListener("click",start);
 level=1;lives=3;paddle=(W-PW)/2;build(1);resetBall();showScore();draw();
 </script>
