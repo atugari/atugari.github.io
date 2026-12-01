@@ -23,6 +23,15 @@ for(const [sizes,links] of [[[9,9],[{parent:0,dx:0,dy:6}]],[[4,9],[{parent:0,dx:
  const wrong=values.slice();wrong[layout.boards[0].map[0]]=26;assert.throws(()=>model.encode(wrong,layout));
  checked++;
 }
+// Single-board layouts (the daily-four share links) round-trip, rule included.
+const singleCells=Array.from({length:81},(_,i)=>({x:i%9,y:Math.floor(i/9)}));
+const singleLayout=rule=>{const board={x:0,y:0,n:9,blockRows:3,blockCols:3,map:Array.from({length:81},(_,i)=>i)};if(rule)board.rule=rule;return {width:9,height:9,cells:singleCells,boards:[board]};};
+for(const rule of [null,'diagonal','hyper','antiknight','antiking','disjoint']){
+ const hash=model.encode(clues,singleLayout(rule));assert(hash.startsWith('#m='));
+ const decoded=plain(model.decode(hash));assert.deepEqual(decoded.clues,clues);
+ assert.equal(decoded.layout.boards.length,1);assert.equal(decoded.layout.boards[0].rule,rule||undefined);
+}
+assert.throws(()=>model.encode(clues,{width:9,height:9,cells:[],boards:[]}));
 const url='https://atugari.github.io/nanpure/share.html'+fragment,text='問題です！ & # ? 😀',links=model.links(text,url);
 assert.equal(new URL(links.x).origin,'https://x.com');assert.equal(new URL(links.x).searchParams.get('text'),text);assert.equal(new URL(links.x).searchParams.get('url'),url);
 assert.equal(new URL(links.line).origin,'https://line.me');assert.equal(new URL(links.line).searchParams.get('text'),text+'\n'+url);

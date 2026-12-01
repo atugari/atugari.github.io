@@ -15,7 +15,7 @@
  }
  function layoutOf(spec,version=2){
   const legacy=version===1,extent=legacy?256:7500;
-  if(!Array.isArray(spec)||spec.length<2||spec.length>(legacy?8:300))throw Error('Invalid boards');
+  if(!Array.isArray(spec)||spec.length<1||spec.length>(legacy?8:300))throw Error('Invalid boards');
   const positions=new Map();let width=0,height=0;
   const boards=spec.map(b=>{
    if(!Array.isArray(b)||(b.length!==5&&(legacy||b.length!==6))||b.slice(0,5).some(v=>!Number.isInteger(v)))throw Error('Invalid board');
