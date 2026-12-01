@@ -1,1 +1,73 @@
-LyogUG9ydGFibGUgbGlua3MgY29udGFpbiB0aGUgZ2l2ZW5zLCBib2FyZCBnZW9tZXRyeSwgYW5kIHRoZSBydWxlcyBuZWVkZWQgdG8gcGxheS4gKi8KKGZ1bmN0aW9uKHJvb3QpewogJ3VzZSBzdHJpY3QnOwogY29uc3QgZGlnaXRzPScwMTIzNDU2Nzg5YWJjZGVmZ2hpamtsbW5vcCc7CiBjb25zdCBydWxlcz1PYmplY3QuZnJlZXplKHtkaWFnb25hbDon5a++6KeS57ea44OK44Oz44OX44OsJyxoeXBlcjon44OP44Kk44OR44O844OK44Oz44OX44OsJyxhbnRpa25pZ2h0OifjgqLjg7Pjg4Hjg4rjgqTjg4jjg4rjg7Pjg5fjg6wnLGFudGlraW5nOifjgqLjg7Pjg4Hjgq3jg7PjgrDjg4rjg7Pjg5fjg6wnLGRpc2pvaW50Oifjg4fjgqPjgrnjgrjjg6fjgqTjg7Pjg4jjg4rjg7Pjg5fjg6wnfSk7CiBjb25zdCBtYXhGcmFnbWVudD0xNDAwMDsKIGZ1bmN0aW9uIGJvYXJkUnVsZShydWxlLG4pewogIGlmKHJ1bGU9PT11bmRlZmluZWR8fHJ1bGU9PT0nbm9ybWFsJylyZXR1cm4gdW5kZWZpbmVkOwogIGlmKG4hPT05fHx0eXBlb2YgcnVsZSE9PSdzdHJpbmcnfHwhT2JqZWN0Lmhhc093bihydWxlcyxydWxlKSl0aHJvdyBFcnJvcignSW52YWxpZCBib2FyZCBydWxlJyk7CiAgcmV0dXJuIHJ1bGU7CiB9CiBmdW5jdGlvbiBjbHVlc09mKHZhbHVlLGxlbmd0aCxtYXgpewogIGlmKCFBcnJheS5pc0FycmF5KHZhbHVlKXx8dmFsdWUubGVuZ3RoIT09bGVuZ3RofHxBcnJheS5mcm9tKHZhbHVlKS5zb21lKG49PiFOdW1iZXIuaXNJbnRlZ2VyKG4pfHxuPDB8fG4+bWF4KSl0aHJvdyBFcnJvcignSW52YWxpZCBjbHVlcycpOwogIHJldHVybiB2YWx1ZS5zbGljZSgpOwogfQogZnVuY3Rpb24gbGF5b3V0T2Yoc3BlYyx2ZXJzaW9uPTIpewogIGNvbnN0IGxlZ2FjeT12ZXJzaW9uPT09MSxleHRlbnQ9bGVnYWN5PzI1Njo3NTAwOwogIGlmKCFBcnJheS5pc0FycmF5KHNwZWMpfHxzcGVjLmxlbmd0aDwxfHxzcGVjLmxlbmd0aD4obGVnYWN5Pzg6MzAwKSl0aHJvdyBFcnJvcignSW52YWxpZCBib2FyZHMnKTsKICBjb25zdCBwb3NpdGlvbnM9bmV3IE1hcCgpO2xldCB3aWR0aD0wLGhlaWdodD0wOwogIGNvbnN0IGJvYXJkcz1zcGVjLm1hcChiPT57CiAgIGlmKCFBcnJheS5pc0FycmF5KGIpfHwoYi5sZW5ndGghPT01JiYobGVnYWN5fHxiLmxlbmd0aCE9PTYpKXx8Yi5zbGljZSgwLDUpLnNvbWUodj0+IU51bWJlci5pc0ludGVnZXIodikpKXRocm93IEVycm9yKCdJbnZhbGlkIGJvYXJkJyk7CiAgIGNvbnN0IFt4LHksbixibG9ja1Jvd3MsYmxvY2tDb2xzLHJhd1J1bGVdPWIscnVsZT1ib2FyZFJ1bGUocmF3UnVsZSxuKTsKICAgaWYoeDwwfHx5PDB8fG48NHx8bj4yNXx8YmxvY2tSb3dzPDF8fGJsb2NrQ29sczwxfHxibG9ja1Jvd3MqYmxvY2tDb2xzIT09bnx8eCtuPmV4dGVudHx8eStuPmV4dGVudHx8cnVsZSYmKGJsb2NrUm93cyE9PTN8fGJsb2NrQ29scyE9PTMpKXRocm93IEVycm9yKCdJbnZhbGlkIGJvYXJkJyk7CiAgIHdpZHRoPU1hdGgubWF4KHdpZHRoLHgrbik7aGVpZ2h0PU1hdGgubWF4KGhlaWdodCx5K24pOwogICBmb3IobGV0IHI9MDtyPG47cisrKWZvcihsZXQgYz0wO2M8bjtjKyspcG9zaXRpb25zLnNldCgoeCtjKSsnLCcrKHkrcikse3g6eCtjLHk6eStyfSk7CiAgIHJldHVybiB7eCx5LG4sYmxvY2tSb3dzLGJsb2NrQ29scywuLi4ocnVsZT97cnVsZX06e30pfTsKICB9KTsKICBpZihwb3NpdGlvbnMuc2l6ZT4obGVnYWN5PzUwMDA6MTg3NTAwKSl0aHJvdyBFcnJvcignVG9vIG1hbnkgY2VsbHMnKTsKICBjb25zdCBjZWxscz1bLi4ucG9zaXRpb25zLnZhbHVlcygpXS5zb3J0KChhLGIpPT5hLnktYi55fHxhLngtYi54KSxpbmRpY2VzPW5ldyBNYXAoY2VsbHMubWFwKChjLGkpPT5bYy54KycsJytjLnksaV0pKTsKICBmb3IoY29uc3QgYiBvZiBib2FyZHMpYi5tYXA9QXJyYXkuZnJvbSh7bGVuZ3RoOmIubipiLm59LChfLGkpPT5pbmRpY2VzLmdldCgoYi54K2klYi5uKSsnLCcrKGIueStNYXRoLmZsb29yKGkvYi5uKSkpKTsKICByZXR1cm4ge3dpZHRoLGhlaWdodCxjZWxscyxib2FyZHN9OwogfQogZnVuY3Rpb24gYm9hcmRTcGVjKGJvYXJkKXsKICBjb25zdCB7eCx5LG49OSxibG9ja1Jvd3M9MyxibG9ja0NvbHM9M309Ym9hcmQscnVsZT1ib2FyZFJ1bGUoYm9hcmQucnVsZSxuKTsKICByZXR1cm4gW3gseSxuLGJsb2NrUm93cyxibG9ja0NvbHMsLi4uKHJ1bGU/W3J1bGVdOltdKV07CiB9CiBmdW5jdGlvbiB2YWxpZGF0ZU11bHRpKGNsdWVzLGxheW91dCl7CiAgaWYoIWxheW91dHx8IUFycmF5LmlzQXJyYXkobGF5b3V0LmNlbGxzKXx8IUFycmF5LmlzQXJyYXkobGF5b3V0LmJvYXJkcykpdGhyb3cgRXJyb3IoJ0ludmFsaWQgbGF5b3V0Jyk7CiAgY29uc3QgbGlua2VkPWxheW91dE9mKGxheW91dC5ib2FyZHMubWFwKGJvYXJkU3BlYykpLHZhbHVlcz1jbHVlc09mKGNsdWVzLGxpbmtlZC5jZWxscy5sZW5ndGgsMjUpOwogIGlmKGxheW91dC53aWR0aCE9PWxpbmtlZC53aWR0aHx8bGF5b3V0LmhlaWdodCE9PWxpbmtlZC5oZWlnaHR8fGxheW91dC5jZWxscy5sZW5ndGghPT1saW5rZWQuY2VsbHMubGVuZ3RoKXRocm93IEVycm9yKCdJbnZhbGlkIGRpbWVuc2lvbnMnKTsKICBjb25zdCBieVBvc2l0aW9uPW5ldyBNYXAoKTsKICBsYXlvdXQuY2VsbHMuZm9yRWFjaCgoYyxpKT0+e2lmKCFjfHwhTnVtYmVyLmlzSW50ZWdlcihjLngpfHwhTnVtYmVyLmlzSW50ZWdlcihjLnkpfHxieVBvc2l0aW9uLmhhcyhjLngrJywnK2MueSkpdGhyb3cgRXJyb3IoJ0ludmFsaWQgY2VsbHMnKTtieVBvc2l0aW9uLnNldChjLngrJywnK2MueSx2YWx1ZXNbaV0pO30pOwogIGNvbnN0IGNhbm9uaWNhbD1saW5rZWQuY2VsbHMubWFwKGM9Pntjb25zdCB2PWJ5UG9zaXRpb24uZ2V0KGMueCsnLCcrYy55KTtpZih2PT09dW5kZWZpbmVkKXRocm93IEVycm9yKCdNaXNzaW5nIGNlbGwnKTtyZXR1cm4gdjt9KTsKICBsaW5rZWQuYm9hcmRzLmZvckVhY2goKGIsYXQpPT57Y29uc3Qgb3JpZ2luYWw9bGF5b3V0LmJvYXJkc1thdF07aWYoIUFycmF5LmlzQXJyYXkob3JpZ2luYWwubWFwKXx8b3JpZ2luYWwubWFwLmxlbmd0aCE9PWIubipiLm4pdGhyb3cgRXJyb3IoJ0ludmFsaWQgbWFwJyk7Yi5tYXAuZm9yRWFjaCgoaSxrKT0+e2NvbnN0IGM9bGlua2VkLmNlbGxzW2ldLG9sZD1vcmlnaW5hbC5tYXBba107aWYoIU51bWJlci5pc0ludGVnZXIob2xkKXx8bGF5b3V0LmNlbGxzW29sZF0/LnghPT1jLnh8fGxheW91dC5jZWxsc1tvbGRdPy55IT09Yy55fHxjYW5vbmljYWxbaV0+Yi5uKXRocm93IEVycm9yKCdJbnZhbGlkIG1hcCBvciBkaWdpdCcpO30pO30pOwogIHJldHVybiB7Y2x1ZXM6Y2Fub25pY2FsLGxheW91dDpsaW5rZWR9OwogfQogZnVuY3Rpb24gZW5jb2RlKGNsdWVzLGxheW91dD1udWxsKXsKICBpZighbGF5b3V0KXJldHVybiAnI3A9JytjbHVlc09mKGNsdWVzLDgxLDkpLmpvaW4oJycpOwogIGlmKEFycmF5LmlzQXJyYXkoY2x1ZXMpJiY0Kk1hdGguY2VpbChjbHVlcy5sZW5ndGgvMykrMz5tYXhGcmFnbWVudCl0aHJvdyBPYmplY3QuYXNzaWduKEVycm9yKCdUaGUgc2hhcmUgbGluayBpcyB0b28gbG9uZy4nKSx7Y29kZTonTlBfU0hBUkVfVE9PX0xPTkcnfSk7CiAgY29uc3QgY2xlYW49dmFsaWRhdGVNdWx0aShjbHVlcyxsYXlvdXQpLHt3aWR0aCxoZWlnaHQsY2VsbHMsYm9hcmRzfT1jbGVhbi5sYXlvdXQ7CiAgY29uc3QgbGVnYWN5PWJvYXJkcy5sZW5ndGg8PTgmJndpZHRoPD0yNTYmJmhlaWdodDw9MjU2JiZjZWxscy5sZW5ndGg8PTUwMDAmJmJvYXJkcy5ldmVyeShiPT4hYi5ydWxlKTsKICBjb25zdCBkYXRhPXt2OmxlZ2FjeT8xOjIsYjpib2FyZHMubWFwKGJvYXJkU3BlYyksZDpjbGVhbi5jbHVlcy5tYXAobj0+ZGlnaXRzW25dKS5qb2luKCcnKX07CiAgY29uc3QgZnJhZ21lbnQ9JyNtPScrYnRvYShKU09OLnN0cmluZ2lmeShkYXRhKSkucmVwbGFjZUFsbCgnKycsJy0nKS5yZXBsYWNlQWxsKCcvJywnXycpLnJlcGxhY2UoLz0rJC8sJycpOwogIGlmKGZyYWdtZW50Lmxlbmd0aD5tYXhGcmFnbWVudCl0aHJvdyBPYmplY3QuYXNzaWduKEVycm9yKCdUaGUgc2hhcmUgbGluayBpcyB0b28gbG9uZy4nKSx7Y29kZTonTlBfU0hBUkVfVE9PX0xPTkcnfSk7CiAgcmV0dXJuIGZyYWdtZW50OwogfQogZnVuY3Rpb24gZGVjb2RlKGZyYWdtZW50KXsKICBpZih0eXBlb2YgZnJhZ21lbnQhPT0nc3RyaW5nJ3x8ZnJhZ21lbnQubGVuZ3RoPm1heEZyYWdtZW50KXRocm93IEVycm9yKCdJbnZhbGlkIHByb2JsZW0gbGluaycpOwogIGlmKC9eI3A9WzAtOV17ODF9JC8udGVzdChmcmFnbWVudCkpcmV0dXJuIHtjbHVlczpmcmFnbWVudC5zbGljZSgzKS5zcGxpdCgnJykubWFwKE51bWJlciksbGF5b3V0Om51bGx9OwogIGlmKCEvXiNtPVtBLVphLXowLTlfLV0rJC8udGVzdChmcmFnbWVudCkpdGhyb3cgRXJyb3IoJ0ludmFsaWQgcHJvYmxlbSBsaW5rJyk7CiAgY29uc3QgZW5jb2RlZD1mcmFnbWVudC5zbGljZSgzKS5yZXBsYWNlQWxsKCctJywnKycpLnJlcGxhY2VBbGwoJ18nLCcvJyksZGF0YT1KU09OLnBhcnNlKGF0b2IoZW5jb2RlZCsnPScucmVwZWF0KCg0LWVuY29kZWQubGVuZ3RoJTQpJTQpKSk7CiAgaWYoIVsxLDJdLmluY2x1ZGVzKGRhdGE/LnYpfHx0eXBlb2YgZGF0YS5kIT09J3N0cmluZyd8fCEvXlswLTlhLXBdKyQvLnRlc3QoZGF0YS5kKSl0aHJvdyBFcnJvcignSW52YWxpZCBwcm9ibGVtIGRhdGEnKTsKICBjb25zdCBsYXlvdXQ9bGF5b3V0T2YoZGF0YS5iLGRhdGEudiksY2x1ZXM9Y2x1ZXNPZihkYXRhLmQuc3BsaXQoJycpLm1hcChuPT5kaWdpdHMuaW5kZXhPZihuKSksbGF5b3V0LmNlbGxzLmxlbmd0aCwyNSk7CiAgZm9yKGNvbnN0IGIgb2YgbGF5b3V0LmJvYXJkcylpZihiLm1hcC5zb21lKGk9PmNsdWVzW2ldPmIubikpdGhyb3cgRXJyb3IoJ0ludmFsaWQgZGlnaXQnKTsKICByZXR1cm4ge2NsdWVzLGxheW91dH07CiB9CiBmdW5jdGlvbiBsaW5rcyh0ZXh0LHVybCl7CiAgY29uc3QgeD1uZXcgVVJMKCdodHRwczovL3guY29tL2ludGVudC90d2VldCcpO2lmKHRleHQpeC5zZWFyY2hQYXJhbXMuc2V0KCd0ZXh0Jyx0ZXh0KTt4LnNlYXJjaFBhcmFtcy5zZXQoJ3VybCcsdXJsKTsKICBjb25zdCBsaW5lPW5ldyBVUkwoJ2h0dHBzOi8vbGluZS5tZS9SL3NoYXJlJyk7bGluZS5zZWFyY2hQYXJhbXMuc2V0KCd0ZXh0JyxbdGV4dCx1cmxdLmZpbHRlcihCb29sZWFuKS5qb2luKCdcbicpKTsKICByZXR1cm4ge3g6eC5ocmVmLGxpbmU6bGluZS5ocmVmfTsKIH0KIHJvb3QuTlBTaGFyZU1vZGVsPXtlbmNvZGUsZGVjb2RlLGxpbmtzLHZhbGlkYXRlTXVsdGkscnVsZUxhYmVsOnJ1bGU9Pk9iamVjdC5oYXNPd24ocnVsZXMscnVsZSk/cnVsZXNbcnVsZV06J+OBteOBpOOBhuOBruODiuODs+ODl+ODrCd9Owp9KSh0eXBlb2Ygd2luZG93IT09J3VuZGVmaW5lZCc/d2luZG93Omdsb2JhbFRoaXMpOwo=
+/* Portable links contain the givens, board geometry, and the rules needed to play. */
+(function(root){
+ 'use strict';
+ const digits='0123456789abcdefghijklmnop';
+ const rules=Object.freeze({diagonal:'対角線ナンプレ',hyper:'ハイパーナンプレ',antiknight:'アンチナイトナンプレ',antiking:'アンチキングナンプレ',disjoint:'ディスジョイントナンプレ'});
+ const maxFragment=14000;
+ function boardRule(rule,n){
+  if(rule===undefined||rule==='normal')return undefined;
+  if(n!==9||typeof rule!=='string'||!Object.hasOwn(rules,rule))throw Error('Invalid board rule');
+  return rule;
+ }
+ function cluesOf(value,length,max){
+  if(!Array.isArray(value)||value.length!==length||Array.from(value).some(n=>!Number.isInteger(n)||n<0||n>max))throw Error('Invalid clues');
+  return value.slice();
+ }
+ function layoutOf(spec,version=2){
+  const legacy=version===1,extent=legacy?256:7500;
+  if(!Array.isArray(spec)||spec.length<1||spec.length>(legacy?8:300))throw Error('Invalid boards');
+  const positions=new Map();let width=0,height=0;
+  const boards=spec.map(b=>{
+   if(!Array.isArray(b)||(b.length!==5&&(legacy||b.length!==6))||b.slice(0,5).some(v=>!Number.isInteger(v)))throw Error('Invalid board');
+   const [x,y,n,blockRows,blockCols,rawRule]=b,rule=boardRule(rawRule,n);
+   if(x<0||y<0||n<4||n>25||blockRows<1||blockCols<1||blockRows*blockCols!==n||x+n>extent||y+n>extent||rule&&(blockRows!==3||blockCols!==3))throw Error('Invalid board');
+   width=Math.max(width,x+n);height=Math.max(height,y+n);
+   for(let r=0;r<n;r++)for(let c=0;c<n;c++)positions.set((x+c)+','+(y+r),{x:x+c,y:y+r});
+   return {x,y,n,blockRows,blockCols,...(rule?{rule}:{})};
+  });
+  if(positions.size>(legacy?5000:187500))throw Error('Too many cells');
+  const cells=[...positions.values()].sort((a,b)=>a.y-b.y||a.x-b.x),indices=new Map(cells.map((c,i)=>[c.x+','+c.y,i]));
+  for(const b of boards)b.map=Array.from({length:b.n*b.n},(_,i)=>indices.get((b.x+i%b.n)+','+(b.y+Math.floor(i/b.n))));
+  return {width,height,cells,boards};
+ }
+ function boardSpec(board){
+  const {x,y,n=9,blockRows=3,blockCols=3}=board,rule=boardRule(board.rule,n);
+  return [x,y,n,blockRows,blockCols,...(rule?[rule]:[])];
+ }
+ function validateMulti(clues,layout){
+  if(!layout||!Array.isArray(layout.cells)||!Array.isArray(layout.boards))throw Error('Invalid layout');
+  const linked=layoutOf(layout.boards.map(boardSpec)),values=cluesOf(clues,linked.cells.length,25);
+  if(layout.width!==linked.width||layout.height!==linked.height||layout.cells.length!==linked.cells.length)throw Error('Invalid dimensions');
+  const byPosition=new Map();
+  layout.cells.forEach((c,i)=>{if(!c||!Number.isInteger(c.x)||!Number.isInteger(c.y)||byPosition.has(c.x+','+c.y))throw Error('Invalid cells');byPosition.set(c.x+','+c.y,values[i]);});
+  const canonical=linked.cells.map(c=>{const v=byPosition.get(c.x+','+c.y);if(v===undefined)throw Error('Missing cell');return v;});
+  linked.boards.forEach((b,at)=>{const original=layout.boards[at];if(!Array.isArray(original.map)||original.map.length!==b.n*b.n)throw Error('Invalid map');b.map.forEach((i,k)=>{const c=linked.cells[i],old=original.map[k];if(!Number.isInteger(old)||layout.cells[old]?.x!==c.x||layout.cells[old]?.y!==c.y||canonical[i]>b.n)throw Error('Invalid map or digit');});});
+  return {clues:canonical,layout:linked};
+ }
+ function encode(clues,layout=null){
+  if(!layout)return '#p='+cluesOf(clues,81,9).join('');
+  if(Array.isArray(clues)&&4*Math.ceil(clues.length/3)+3>maxFragment)throw Object.assign(Error('The share link is too long.'),{code:'NP_SHARE_TOO_LONG'});
+  const clean=validateMulti(clues,layout),{width,height,cells,boards}=clean.layout;
+  const legacy=boards.length<=8&&width<=256&&height<=256&&cells.length<=5000&&boards.every(b=>!b.rule);
+  const data={v:legacy?1:2,b:boards.map(boardSpec),d:clean.clues.map(n=>digits[n]).join('')};
+  const fragment='#m='+btoa(JSON.stringify(data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  if(fragment.length>maxFragment)throw Object.assign(Error('The share link is too long.'),{code:'NP_SHARE_TOO_LONG'});
+  return fragment;
+ }
+ function decode(fragment){
+  if(typeof fragment!=='string'||fragment.length>maxFragment)throw Error('Invalid problem link');
+  if(/^#p=[0-9]{81}$/.test(fragment))return {clues:fragment.slice(3).split('').map(Number),layout:null};
+  if(!/^#m=[A-Za-z0-9_-]+$/.test(fragment))throw Error('Invalid problem link');
+  const encoded=fragment.slice(3).replaceAll('-','+').replaceAll('_','/'),data=JSON.parse(atob(encoded+'='.repeat((4-encoded.length%4)%4)));
+  if(![1,2].includes(data?.v)||typeof data.d!=='string'||!/^[0-9a-p]+$/.test(data.d))throw Error('Invalid problem data');
+  const layout=layoutOf(data.b,data.v),clues=cluesOf(data.d.split('').map(n=>digits.indexOf(n)),layout.cells.length,25);
+  for(const b of layout.boards)if(b.map.some(i=>clues[i]>b.n))throw Error('Invalid digit');
+  return {clues,layout};
+ }
+ function links(text,url){
+  const x=new URL('https://x.com/intent/tweet');if(text)x.searchParams.set('text',text);x.searchParams.set('url',url);
+  const line=new URL('https://line.me/R/share');line.searchParams.set('text',[text,url].filter(Boolean).join('\n'));
+  return {x:x.href,line:line.href};
+ }
+ root.NPShareModel={encode,decode,links,validateMulti,ruleLabel:rule=>Object.hasOwn(rules,rule)?rules[rule]:'ふつうのナンプレ'};
+})(typeof window!=='undefined'?window:globalThis);
