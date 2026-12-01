@@ -20,25 +20,83 @@
       header { padding: 28px 16px 8px; }
       h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: 0.04em; }
       .back { display: inline-block; margin: 10px 0 4px; font-size: 16px; color: #7a4d00; }
-      main { max-width: 560px; margin: 0 auto; padding: 12px 16px 40px; }
+      main { max-width: 1080px; margin: 0 auto; padding: 12px 16px 40px; }
+      .filter-bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #fdf6e3;
+        padding: 10px 0 12px;
+      }
+      .search {
+        width: 100%;
+        max-width: 520px;
+        font-size: 17px;
+        font-weight: 700;
+        font-family: inherit;
+        padding: 12px 16px;
+        border: 3px solid #33302a;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #33302a;
+      }
+      .search::placeholder { color: #9a917e; }
+      .cats { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+      .cat-btn {
+        font-size: 16px;
+        font-weight: 700;
+        font-family: inherit;
+        padding: 8px 18px;
+        border: 3px solid #33302a;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #33302a;
+        cursor: pointer;
+      }
+      .cat-btn[aria-pressed="true"] { background: #33302a; color: #fdf6e3; }
+      .count { margin: 10px 0 0; font-size: 14px; color: #7a7261; }
+      .no-result { display: none; font-size: 18px; padding: 36px 0; color: #7a7261; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-top: 14px;
+      }
+      @media (min-width: 700px) {
+        .grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      }
+      @media (min-width: 1024px) {
+        .grid { grid-template-columns: repeat(4, 1fr); }
+      }
       .game-card {
         display: block;
-        margin: 16px 0;
-        padding: 22px 16px;
         border: 3px solid #33302a;
         border-radius: 18px;
         background: #ffffff;
         color: #33302a;
         text-decoration: none;
         box-shadow: 0 4px 0 #33302a;
+        overflow: hidden;
       }
       .game-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #33302a; }
-      .game-card .name { font-size: 26px; }
-      .game-card.c1 { background: #e3f6e3; }
-      .game-card.c2 { background: #e3ecf9; }
-      .game-card.c3 { background: #fdeeda; }
-      .game-card.c4 { background: #f3e8fd; }
-      .game-desc { font-size: 15px; font-weight: 700; margin: 8px 0 0; min-height: 1em; }
+      .game-card[hidden] { display: none; }
+      .game-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        background: #22201c;
+      }
+      .game-card .name {
+        display: block;
+        font-size: 20px;
+        padding: 10px 6px 12px;
+      }
+      .game-card.c1 .name { background: #e3f6e3; }
+      .game-card.c2 .name { background: #e3ecf9; }
+      .game-card.c3 .name { background: #fdeeda; }
+      .game-card.c4 .name { background: #f3e8fd; }
     </style>
   </head>
   <body data-game="kuuki">
@@ -47,40 +105,85 @@
       <a class="back" href="/">← パレあそびへ戻る</a>
     </header>
     <main>
-      <!-- 説明文はパレード本人が書く決まりのため、各カードの .game-desc は空欄（プレースホルダ）にしてある -->
-      <a class="game-card c1" href="snake/">
-        <span class="name">スネーク</span>
-        <p class="game-desc"><!-- 説明文：パレード記入 --></p>
-      </a>
-      <a class="game-card c2" href="ochimono/">
-        <span class="name">おちもの</span>
-        <p class="game-desc"><!-- 説明文：パレード記入 --></p>
-      </a>
-      <a class="game-card c3" href="snake-dx/">
-        <span class="name">スネークDX</span>
-        <p class="game-desc"><!-- 説明文：パレード記入 --></p>
-      </a>
-      <a class="game-card c4" href="ochimono-dx/">
-        <span class="name">おちものDX</span>
-        <p class="game-desc"><!-- 説明文：パレード記入 --></p>
-      </a>
-      <a class="game-card c1" href="breakout/">
-        <span class="name">ブロック崩し</span>
-        <p class="game-desc">パドルでボールを打ち返してブロックを全部消す、昔ながらのブロック崩し</p>
-      </a>
-      <a class="game-card c2" href="2048/">
-        <span class="name">2048</span>
-        <p class="game-desc">数字のタイルを滑らせて、同じ数字同士を合わせて大きくしていくパズル</p>
-      </a>
-      <a class="game-card c3" href="merge-catch/">
-        <span class="name">マージキャッチ</span>
-        <p class="game-desc">落ちてくるモノを受け皿でキャッチして、同じモノを3つ集めて消していくゲーム</p>
-      </a>
-      <a class="game-card c4" href="tube-sort/">
-        <span class="name">試験管ソート</span>
-        <p class="game-desc">色の付いた水が入った試験管を移し替えて、同じ色同士をそろえていくパズル</p>
-      </a>
+      <!-- カードは「サムネイル画像＋ゲーム名」の構成。説明文はパレード本人が書く決まりのため付けていない -->
+      <!-- ゲームが増えても探せるよう、検索窓とカテゴリ絞り込みを付けている。ゲーム追加時は .game-card の data-name / data-cat を増やす -->
+      <div class="filter-bar">
+        <input class="search" id="search" type="search" placeholder="ゲーム名でさがす" aria-label="ゲーム名でさがす" />
+        <div class="cats" role="group" aria-label="カテゴリで絞り込み">
+          <button class="cat-btn" type="button" data-cat="all" aria-pressed="true">すべて</button>
+          <button class="cat-btn" type="button" data-cat="action" aria-pressed="false">アクション</button>
+          <button class="cat-btn" type="button" data-cat="puzzle" aria-pressed="false">パズル</button>
+        </div>
+        <p class="count" id="count"></p>
+      </div>
+      <div class="grid" id="grid">
+        <a class="game-card c1" href="snake/" data-name="スネーク すねーく snake" data-cat="action">
+          <img src="img/snake.svg" alt="スネーク" width="800" height="600" loading="lazy" />
+          <span class="name">スネーク</span>
+        </a>
+        <a class="game-card c2" href="ochimono/" data-name="おちもの 落ちもの ochimono" data-cat="puzzle">
+          <img src="img/ochimono.svg" alt="おちもの" width="800" height="600" loading="lazy" />
+          <span class="name">おちもの</span>
+        </a>
+        <a class="game-card c3" href="snake-dx/" data-name="スネークDX すねーく snake dx" data-cat="action">
+          <img src="img/snake-dx.svg" alt="スネークDX" width="800" height="600" loading="lazy" />
+          <span class="name">スネークDX</span>
+        </a>
+        <a class="game-card c4" href="ochimono-dx/" data-name="おちものDX 落ちもの ochimono dx" data-cat="puzzle">
+          <img src="img/ochimono-dx.svg" alt="おちものDX" width="800" height="600" loading="lazy" />
+          <span class="name">おちものDX</span>
+        </a>
+        <a class="game-card c1" href="breakout/" data-name="ブロック崩し ブロックくずし breakout" data-cat="action">
+          <img src="img/breakout.svg" alt="ブロック崩し" width="800" height="600" loading="lazy" />
+          <span class="name">ブロック崩し</span>
+        </a>
+        <a class="game-card c2" href="2048/" data-name="2048" data-cat="puzzle">
+          <img src="img/2048.svg" alt="2048" width="800" height="600" loading="lazy" />
+          <span class="name">2048</span>
+        </a>
+        <a class="game-card c3" href="merge-catch/" data-name="マージキャッチ merge catch" data-cat="action">
+          <img src="img/merge-catch.svg" alt="マージキャッチ" width="800" height="600" loading="lazy" />
+          <span class="name">マージキャッチ</span>
+        </a>
+        <a class="game-card c4" href="tube-sort/" data-name="試験管ソート しけんかん tube sort" data-cat="puzzle">
+          <img src="img/tube-sort.svg" alt="試験管ソート" width="800" height="600" loading="lazy" />
+          <span class="name">試験管ソート</span>
+        </a>
+      </div>
+      <p class="no-result" id="no-result">見つかりませんでした。別の言葉でさがしてみてください。</p>
     </main>
+    <script>
+      (function () {
+        var search = document.getElementById('search');
+        var count = document.getElementById('count');
+        var noResult = document.getElementById('no-result');
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
+        var btns = Array.prototype.slice.call(document.querySelectorAll('.cat-btn'));
+        var cat = 'all';
+        function apply() {
+          var q = search.value.trim().toLowerCase();
+          var shown = 0;
+          cards.forEach(function (card) {
+            var okCat = cat === 'all' || card.getAttribute('data-cat') === cat;
+            var okName = !q || card.getAttribute('data-name').toLowerCase().indexOf(q) !== -1;
+            var show = okCat && okName;
+            card.hidden = !show;
+            if (show) shown++;
+          });
+          count.textContent = shown + ' / ' + cards.length + ' ゲーム';
+          noResult.style.display = shown === 0 ? 'block' : 'none';
+        }
+        search.addEventListener('input', apply);
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            cat = btn.getAttribute('data-cat');
+            btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+            apply();
+          });
+        });
+        apply();
+      })();
+    </script>
     <script defer src="/assets/pare-analytics.js"></script>
   </body>
 </html>
