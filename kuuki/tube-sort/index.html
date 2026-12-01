@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>試験管ソート｜空気ゲーム集</title>
+<style>
+body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
+h1{font-size:24px;margin:10px 0 4px}
+#score{font-size:17px;font-weight:bold;margin:4px}
+#info{font-size:14px;font-weight:bold;margin:2px;color:#9cf}
+#cv{background:#181818;border:2px solid #4db8ff;touch-action:none;display:block;margin:0 auto;width:min(94vw,360px);height:auto}
+#msg{font-size:16px;font-weight:bold;min-height:20px;color:#fc6;margin:4px}
+.btns{margin:6px auto}
+.btns button{font-size:15px;padding:8px 16px;margin:0 3px;background:#4db8ff;color:#000;border:0;border-radius:8px;font-weight:bold}
+.btns button.sub{background:#2a2a2a;color:#eee;border:1px solid #4db8ff}
+.btns button.on{background:#4db8ff;color:#000}
+</style>
+</head>
+<body data-game="kuuki-tube-sort">
+<div style="background:#fff8e1;border-bottom:3px solid #f2b134;padding:10px 8px;text-align:center"><a href="../" style="color:#7a4d00;font-weight:bold;font-size:16px;text-decoration:none">← 空気ゲーム集の一覧へ戻る</a></div>
+
+<h1>試験管ソート</h1>
+<div id="score">時間 0:00　手数 0　回収 0/8　スコア 0</div>
+<div id="info">ベスト(ふつう): ---</div>
+<canvas id="cv" width="360" height="380"></canvas>
+<div id="msg">試験管をタップして選ぼう</div>
+<div class="btns">
+<button id="undo" class="sub">もどす</button><button id="restart" class="sub">やり直し</button><button id="newBtn">新しい問題</button>
+</div>
+<div class="btns">
+<button id="d0" class="sub">やさしい(6色)</button><button id="d1" class="sub on">ふつう(8色)</button><button id="d2" class="sub">むずかしい(10色)</button>
+</div>
+<p style="font-size:13px;color:#bbb">試験管をタップして選び、移したい先をタップすると上にたまった色の水を注げます。注げるのは先のてっぺんが同じ色か、空の試験管のときだけです<br>1本が1色で4段いっぱいになると回収されて+100点、全部の色を回収できればクリアです。色には模様も付いているので色以外でも見分けられます</p>
+<script>
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var TW=46,TH=150,LH=29;
+var COLS=["#e53935","#1e6fd9","#2e9e4f","#f0b90b","#8e44ad","#ef7d1a","#0ea5a5","#ec5f9e","#9ccc3c","#7a4a21"];
+var DARKPAT=[0,0,0,1,0,0,0,0,1,0];
+var DIFFN=[6,8,10],DIFFL=["やさしい","ふつう","むずかしい"];
+var N=8,curDiff=1,tubes=[],gotFlags=[],pos=[],sel=-1,moves=0,score=0,got=0;
+var hist=[],initSnap=null,playing=false,cleared=false,startStamp=0,elapsed=0,bestT=0;
+var floats=[],parts=[],shakeI=-1,shakeT0=0,loopOn=false;
+var sc=document.getElementById("score"),inf=document.getElementById("info"),msg=document.getElementById("msg");
+var AC=null;
+function beep(f){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.value=0.05;o.start();g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.07);o.stop(AC.currentTime+0.07)}catch(e){}}
+function fmtTime(s){var m=(s/60)|0,ss=s%60;return m+":"+(ss<10?"0":"")+ss}
+function loadBest(){try{bestT=parseInt(localStorage.getItem("tsBest"+N))||0}catch(e){bestT=0}}
+function saveBest(){try{localStorage.setItem("tsBest"+N,""+bestT)}catch(e){}}
+function showScore(){sc.textContent="時間 "+fmtTime(elapsed)+"　手数 "+moves+"　回収 "+got+"/"+N+"　スコア "+score;
+inf.textContent="ベスト("+DIFFL[curDiff]+"): "+(bestT?fmtTime(bestT):"---")}
+function topC(t){return t[t.length-1]}
+function runLen(t){var c=topC(t),n=0,i;for(i=t.length-1;i>=0;i--){if(t[i]===c)n++;else break}return n}
+function isUni(t){if(!t.length)return true;for(var i=1;i<t.length;i++)if(t[i]!==t[0])return false;return true}
+function isFullUni(t){return t.length===4&&isUni(t)}
+function canPour(a,b){if(a===b||gotFlags[a]||gotFlags[b])return false;
+var ta=tubes[a],tb=tubes[b];
+if(!ta.length||tb.length>=4)return false;
+return tb.length===0||topC(tb)===topC(ta)}
+function pourAmt(a,b){if(!canPour(a,b))return 0;return Math.min(runLen(tubes[a]),4-tubes[b].length)}
+function anyMove(){for(var a=0;a<tubes.length;a++)for(var b=0;b<tubes.length;b++)if(canPour(a,b))return true;return false}
+function solve(t,cap){var seen={},nodes=0,path=[];
+function goal(s){for(var i=0;i<s.length;i++){var u=s[i];if(u.length&&!isFullUni(u))return false}return true}
+function key(s){var a=[];for(var i=0;i<s.length;i++)a.push(s[i].join(","));a.sort();return a.join("|")}
+function dfs(s){if(goal(s))return true;if(++nodes>cap)return false;
+var k=key(s);if(seen[k])return false;seen[k]=1;
+var m=s.length,a,b,pass,i;
+for(pass=0;pass<2;pass++){
+for(a=0;a<m;a++){var ta=s[a];if(!ta.length||isFullUni(ta))continue;
+var ca=topC(ta),ra=runLen(ta),dseen={};
+for(b=0;b<m;b++){if(b===a)continue;var tb=s[b];if(tb.length>=4)continue;
+if(tb.length&&topC(tb)!==ca)continue;
+if(!tb.length&&isUni(ta))continue;
+if(pass===0&&!tb.length)continue;
+if(pass===1&&tb.length)continue;
+var dk=tb.join(",");if(dseen[dk])continue;dseen[dk]=1;
+var amt=Math.min(ra,4-tb.length),ns=[];
+for(i=0;i<m;i++)ns.push(s[i].slice());
+for(i=0;i<amt;i++)ns[b].push(ns[a].pop());
+path.push([a,b]);
+if(dfs(ns))return true;
+path.pop();
+if(nodes>cap)return false;
+}}}
+return false}
+return dfs(t)?path:null}
+function deal(n){var units=[],c,i,k;for(c=0;c<n;c++)for(i=0;i<4;i++)units.push(c);
+for(i=units.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,tmp=units[i];units[i]=units[j];units[j]=tmp}
+var t=[];for(k=0;k<n;k++)t.push(units.slice(k*4,k*4+4));t.push([]);t.push([]);return t}
+function genPuzzle(n){var att,t,i;
+for(att=0;att<300;att++){t=deal(n);
+var bad=false;for(i=0;i<n;i++)if(isFullUni(t[i])){bad=true;break}
+if(bad)continue;
+var sol=solve(t,30000);
+if(sol&&sol.length>=n+2)return t}
+return t}
+function snapshot(){var t=[],i;for(i=0;i<tubes.length;i++)t.push(tubes[i].slice());
+return{t:t,g:gotFlags.slice(),got:got,m:moves,s:score,e:elapsed,p:playing}}
+function restore(s){tubes=s.t;gotFlags=s.g;got=s.got;moves=s.m;score=s.s;elapsed=s.e;playing=s.p;cleared=false;sel=-1;
+if(playing)startStamp=Date.now()-elapsed*1000}
+function layout(){var perRow=tubes.length<=8?4:(tubes.length===10?5:6);
+var gapX=(360-perRow*TW)/(perRow+1);pos=[];
+for(var i=0;i<tubes.length;i++)pos.push({x:gapX+(i%perRow)*(TW+gapX),y:24+(((i/perRow)|0)*172)})}
+function newGame(d){curDiff=d;N=DIFFN[d];tubes=genPuzzle(N);gotFlags=[];
+for(var i=0;i<tubes.length;i++)gotFlags.push(false);
+sel=-1;moves=0;score=0;got=0;hist=[];playing=false;cleared=false;elapsed=0;floats=[];parts=[];
+layout();loadBest();initSnap=snapshot();
+for(i=0;i<3;i++)document.getElementById("d"+i).className="sub"+(i===d?" on":"");
+msg.textContent="試験管をタップして選ぼう";showScore();draw()}
+function addFloat(x,y,txt){floats.push({x:x,y:y,txt:txt,t:0});ensureLoop()}
+function splash(x,y,c){for(var i=0;i<9;i++){var a=Math.random()*Math.PI*2,sp=0.5+Math.random()*1.4;parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.2,t:0,c:COLS[c]})}ensureLoop()}
+function shake(i){shakeI=i;shakeT0=Date.now();ensureLoop()}
+function ensureLoop(){if(loopOn)return;loopOn=true;requestAnimationFrame(frame)}
+function frame(){var need=false,i;
+for(i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.t++;if(p.t>30)parts.splice(i,1)}
+for(i=floats.length-1;i>=0;i--){var f=floats[i];f.y-=0.8;f.t++;if(f.t>55)floats.splice(i,1)}
+if(parts.length||floats.length)need=true;
+if(shakeI>=0){if(Date.now()-shakeT0<300)need=true;else shakeI=-1}
+draw();
+if(need)requestAnimationFrame(frame);else loopOn=false}
+function drawPattern(c,lx,ly){var pc=DARKPAT[c]?"rgba(0,0,0,0.30)":"rgba(255,255,255,0.45)",gx,gy;
+ctx.fillStyle=pc;ctx.strokeStyle=pc;
+if(c===1){for(gx=lx+6;gx<lx+34;gx+=11)for(gy=ly+6;gy<ly+26;gy+=11){ctx.beginPath();ctx.arc(gx,gy,2.4,0,7);ctx.fill()}}
+else if(c===2){for(gy=ly+4;gy<ly+28;gy+=9)ctx.fillRect(lx,gy,36,3)}
+else if(c===3){ctx.lineWidth=3;ctx.beginPath();for(var d=-28;d<40;d+=10){ctx.moveTo(lx+d,ly+28);ctx.lineTo(lx+d+28,ly)}ctx.stroke()}
+else if(c===4){for(gx=lx+4;gx<lx+34;gx+=9)ctx.fillRect(gx,ly,3,28)}
+else if(c===5){for(gx=lx+8;gx<lx+34;gx+=14)for(gy=ly+7;gy<ly+26;gy+=14){ctx.fillRect(gx-4,gy-1.5,9,3);ctx.fillRect(gx-1.5,gy-4,3,9)}}
+else if(c===6){ctx.lineWidth=2;for(gx=lx+9;gx<lx+34;gx+=17)for(gy=ly+8;gy<ly+26;gy+=16){ctx.beginPath();ctx.arc(gx,gy,4.5,0,7);ctx.stroke()}}
+else if(c===7){ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lx,ly+19);for(var x=0;x<=36;x+=9)ctx.lineTo(lx+x,ly+(x%18===0?19:9));ctx.stroke()}
+else if(c===8){for(gx=lx+8;gx<lx+34;gx+=15)for(gy=ly+8;gy<ly+26;gy+=15){ctx.beginPath();ctx.moveTo(gx,gy-5);ctx.lineTo(gx+5,gy);ctx.lineTo(gx,gy+5);ctx.lineTo(gx-5,gy);ctx.closePath();ctx.fill()}}
+else if(c===9){for(gx=lx+4;gx<lx+34;gx+=9)ctx.fillRect(gx,ly,2,28);for(gy=ly+4;gy<ly+28;gy+=9)ctx.fillRect(lx,gy,36,2)}}
+function drawTube(i){var p=pos[i],t=tubes[i],x=p.x,y=p.y;
+if(i===sel)y-=12;
+if(i===shakeI){var dt=Date.now()-shakeT0;if(dt<300)x+=Math.sin(dt/20)*3*(1-dt/300)}
+ctx.fillStyle="rgba(200,220,255,0.06)";ctx.fillRect(x+3,y+10,TW-6,TH-12);
+var bot=y+TH-8,j;
+for(j=0;j<t.length;j++){var ly=bot-(j+1)*LH;
+ctx.save();ctx.beginPath();ctx.rect(x+5,ly+1,TW-10,LH-1);ctx.clip();
+ctx.fillStyle=COLS[t[j]];ctx.fillRect(x+5,ly+1,TW-10,LH-1);
+drawPattern(t[j],x+5,ly+1);
+ctx.restore()}
+ctx.strokeStyle=i===sel?"#ffe94a":"#aebfd0";ctx.lineWidth=i===sel?3:2;
+ctx.beginPath();
+ctx.moveTo(x,y+10);ctx.lineTo(x,y+TH-14);ctx.quadraticCurveTo(x,y+TH,x+14,y+TH);
+ctx.lineTo(x+TW-14,y+TH);ctx.quadraticCurveTo(x+TW,y+TH,x+TW,y+TH-14);ctx.lineTo(x+TW,y+10);
+ctx.stroke();
+ctx.fillStyle="#77879a";ctx.fillRect(x-3,y+2,TW+6,8);
+if(gotFlags[i]){ctx.fillStyle="#e8c832";ctx.fillRect(x-3,y-4,TW+6,11);
+ctx.strokeStyle="#a8860a";ctx.lineWidth=1;ctx.strokeRect(x-3,y-4,TW+6,11);
+var cx=x+TW/2,cy=y+TH/2;
+ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(cx,cy,14,0,7);ctx.fill();
+ctx.strokeStyle="#2e9e4f";ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,14,0,7);ctx.stroke();
+ctx.beginPath();ctx.moveTo(cx-7,cy);ctx.lineTo(cx-2,cy+6);ctx.lineTo(cx+8,cy-6);ctx.stroke()}}
+function draw(){ctx.fillStyle="#181818";ctx.fillRect(0,0,360,380);
+var i;for(i=0;i<tubes.length;i++)drawTube(i);
+for(i=0;i<parts.length;i++){var p=parts[i];ctx.globalAlpha=1-p.t/30;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill()}
+ctx.globalAlpha=1;ctx.textAlign="center";
+for(i=0;i<floats.length;i++){var f=floats[i];ctx.globalAlpha=1-f.t/55;ctx.fillStyle="#ffe94a";ctx.font="bold 18px sans-serif";ctx.fillText(f.txt,f.x,f.y)}
+ctx.globalAlpha=1;
+if(cleared){ctx.fillStyle="rgba(0,0,0,0.62)";ctx.fillRect(0,0,360,380);
+ctx.fillStyle="#fff";ctx.font="bold 34px sans-serif";ctx.textAlign="center";
+ctx.fillText("クリア!",180,140);
+ctx.font="bold 20px sans-serif";
+ctx.fillText("タイム "+fmtTime(elapsed),180,190);
+ctx.fillText("手数 "+moves+"　スコア "+score,180,224);
+ctx.font="bold 15px sans-serif";ctx.fillStyle="#ffe94a";
+ctx.fillText("ベスト("+DIFFL[curDiff]+"): "+fmtTime(bestT),180,258)}}
+function tubeAt(x,y){for(var i=0;i<tubes.length;i++){var p=pos[i];
+if(x>=p.x-6&&x<=p.x+TW+6&&y>=p.y-16&&y<=p.y+TH+4)return i}return -1}
+function doClear(){cleared=true;
+if(!bestT||elapsed<bestT){bestT=elapsed;saveBest()}
+showScore();
+for(var i=0;i<40;i++)parts.push({x:40+Math.random()*280,y:30+Math.random()*60,vx:(Math.random()-0.5)*2,vy:Math.random()*1.5,t:0,c:COLS[(Math.random()*N)|0]});
+ensureLoop();
+msg.textContent="クリア! お見事です";
+beep(660);setTimeout(function(){beep(990)},130)}
+function doPour(a,b){hist.push(snapshot());
+var amt=pourAmt(a,b),c=topC(tubes[a]),i;
+for(i=0;i<amt;i++)tubes[b].push(tubes[a].pop());
+moves++;
+if(!playing){playing=true;startStamp=Date.now()}
+sel=-1;beep(440);
+splash(pos[b].x+TW/2,pos[b].y+16,c);
+if(isFullUni(tubes[b])){gotFlags[b]=true;got++;score+=100;
+addFloat(pos[b].x+TW/2,pos[b].y-14,"+100");
+beep(880);showScore();
+if(got>=N){doClear();draw();return}
+msg.textContent="回収! あと"+(N-got)+"色"}
+else if(!anyMove()){msg.textContent="詰んでしまいました。もどすか、やり直しが使えます";beep(140)}
+else msg.textContent="";
+showScore();draw()}
+function handleTap(i){if(cleared)return;
+if(i<0){sel=-1;draw();return}
+if(gotFlags[i]){shake(i);beep(140);return}
+if(sel===-1){if(tubes[i].length){sel=i;beep(600);draw()}return}
+if(sel===i){sel=-1;draw();return}
+if(canPour(sel,i)){doPour(sel,i)}
+else{shake(i);beep(140);if(tubes[i].length)sel=i;draw()}}
+function undo(){if(!hist.length){msg.textContent="これ以上もどせません";return}
+restore(hist.pop());msg.textContent="1手もどしました";showScore();draw();
+document.getElementById("undo").blur()}
+function restart(){restore(initSnap);hist=[];msg.textContent="同じ問題でやり直し";showScore();draw();
+document.getElementById("restart").blur()}
+function toXY(cx,cy){var r=cv.getBoundingClientRect();return{x:(cx-r.left)*360/r.width,y:(cy-r.top)*380/r.height}}
+cv.addEventListener("click",function(e){var p=toXY(e.clientX,e.clientY);handleTap(tubeAt(p.x,p.y))});
+cv.addEventListener("touchend",function(e){e.preventDefault();var t=e.changedTouches[0];var p=toXY(t.clientX,t.clientY);handleTap(tubeAt(p.x,p.y))},{passive:false});
+document.addEventListener("keydown",function(e){if(e.key==="u"||e.key==="U"){undo();e.preventDefault()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&playing&&!cleared){elapsed=((Date.now()-startStamp)/1000)|0;startStamp=Date.now()-elapsed*1000}});
+document.getElementById("undo").addEventListener("click",undo);
+document.getElementById("restart").addEventListener("click",restart);
+document.getElementById("newBtn").addEventListener("click",function(){newGame(curDiff);document.getElementById("newBtn").blur()});
+document.getElementById("d0").addEventListener("click",function(){newGame(0)});
+document.getElementById("d1").addEventListener("click",function(){newGame(1)});
+document.getElementById("d2").addEventListener("click",function(){newGame(2)});
+setInterval(function(){if(playing&&!cleared){elapsed=((Date.now()-startStamp)/1000)|0;showScore()}},250);
+newGame(1);
+</script>
+<script defer src="/assets/pare-analytics.js"></script>
+</body>
+</html>
