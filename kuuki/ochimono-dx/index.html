@@ -45,7 +45,7 @@ h1{font-size:22px;margin:10px 0 2px}
 <canvas id="cv" width="200" height="400"></canvas>
 <div id="over">
 <h2>おちものDX</h2>
-<p class="tonly">落ちてくるブロックを並べて、<br>横1列そろえると消えるパズルです。<br>スペースか「一気に落とす」ボタンで一気に落とせます。</p>
+<p class="tonly">落ちてくるブロックを並べて、<br>横1列そろえると消えるパズルです。<br><span style="font-size:12px">テトリス（4ライン消し）や連続消しで点数が大きく増えます。</span><br>スペースか「一気に落とす」ボタンで一気に落とせます。</p>
 <div class="sel tonly"><span>モード</span><button data-g="mode" data-v="0" class="on">通常</button><button data-g="mode" data-v="1">2分タイムアタック</button><button data-g="mode" data-v="2">40ライン競争</button></div>
 <div class="sel tonly"><span>わくの色</span><button data-g="th" data-v="0" class="on">あお</button><button data-g="th" data-v="1">みどり</button><button data-g="th" data-v="2">あか</button><button data-g="th" data-v="3">むらさき</button></div>
 <p class="rec" id="rec"></p>
@@ -61,7 +61,7 @@ h1{font-size:22px;margin:10px 0 2px}
 <button data-d="l">◀</button><button data-d="r">▶</button><button data-d="t">↻</button><button data-d="h">キープ</button>
 <button data-d="d">▼</button><button data-d="x" style="font-size:13px">一気に落とす</button><button class="e" style="visibility:hidden"></button><button class="e" style="visibility:hidden"></button>
 </div>
-<p style="font-size:13px;color:#9cf">PC: ←→移動 / ↑回転 / ↓早く落とす / スペース: 一気に落とす / C: キープ / P: 一時停止<br>スマホ: ボタンかスワイプ（タップで回転、下フリックで一気に落とす）</p>
+<p style="font-size:13px;color:#9cf">PC: ←→移動 / ↑回転 / ↓早く落とす / スペース: 一気に落とす / C: キープ / P: 一時停止<br>スマホ: ボタンかスワイプ（左右で移動、タップで回転、下に大きくスワイプで一気に落とす）</p>
 <script>
 var W=10,H=20,S=20;
 var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
@@ -261,6 +261,7 @@ function mv(dx){if(state!=="run"||paused||!cur)return;
 if(!hit(cells(cur.p,cur.x+dx,cur.y))){cur.x+=dx;groundReset();beep(420,0.02,"square",0.015)}}
 function turn(){if(state!=="run"||paused)return;rot()}
 function togglePause(){if(state!=="run")return;paused=!paused;
+if(!paused)softOn=false;
 document.getElementById("pause").textContent=paused?"再開":"一時停止";
 msg.textContent=paused?"一時停止中":""}
 document.addEventListener("keydown",function(e){var k=e.key;
