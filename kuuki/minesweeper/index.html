@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>マインスイーパー｜空気ゲーム集</title>
+<style>
+body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1{font-size:24px;margin:10px 0 4px}
+#score{font-size:17px;font-weight:bold;margin:4px}
+#info{font-size:14px;font-weight:bold;margin:2px;color:#9cf}
+#cv{background:#181818;border:2px solid #4db8ff;touch-action:none;display:block;margin:0 auto;width:min(96vw,360px);height:auto}
+#msg{font-size:16px;font-weight:bold;min-height:20px;color:#fc6;margin:4px}
+.btns{margin:6px auto}
+.btns button{font-size:15px;padding:8px 16px;margin:0 3px;background:#4db8ff;color:#000;border:0;border-radius:8px;font-weight:bold}
+.btns button.sub{background:#2a2a2a;color:#eee;border:1px solid #4db8ff}
+.btns button.on{background:#ff5252;color:#fff;border:1px solid #ff5252}
+.btns.diff{display:flex;justify-content:center;gap:6px;max-width:372px;padding:0 4px;box-sizing:border-box}
+.btns.diff button{flex:1;margin:0;padding:9px 2px;font-size:13px;white-space:nowrap}
+</style>
+</head>
+<body data-game="kuuki-minesweeper">
+<div style="background:#fff8e1;border-bottom:3px solid #f2b134;padding:10px 8px;text-align:center"><a href="../" style="color:#7a4d00;font-weight:bold;font-size:16px;text-decoration:none">← 空気ゲーム集の一覧へ戻る</a></div>
+
+<h1>マインスイーパー</h1>
+<div id="score">残り地雷 10　旗 0　時間 0:00</div>
+<div id="info">ベスト(初級): ---</div>
+<canvas id="cv" width="360" height="360"></canvas>
+<div id="msg">マスをタップして開こう</div>
+<div class="btns">
+<button id="flagBtn" class="sub">旗モード: OFF</button><button id="newBtn">新しいゲーム</button>
+</div>
+<div class="btns diff">
+<button id="d0" class="sub on">初級 9×9</button><button id="d1" class="sub">中級 16×16</button><button id="d2" class="sub">上級 16×30</button>
+</div>
+<p style="font-size:13px;color:#bbb">マスを開いて、地雷を全部避けて開けきればクリアです。数字は周り8マスにある地雷の数です<br>地雷だと思うマスには旗を立てましょう。旗モードをONにしてタップするか、マスを長押しするか、PCでは右クリックで旗が立てられます。開いた数字のマスは、周りの旗の数が数字と合っているときにタップすると、残りのマスをまとめて開けます<br>最初の1マスで地雷を踏むことはありません</p>
+
+<div id="rankBox" style="max-width:520px;margin:16px auto;padding:10px 12px;border:2px solid #29a3d8;border-radius:12px;background:linear-gradient(180deg,#dff4ff,#ffffff);color:#17384a;font-size:14px;line-height:1.6;box-shadow:0 2px 8px rgba(0,60,100,0.25)">
+<div style="font-weight:bold;font-size:16px;margin-bottom:4px">みんなのランキング</div>
+<div id="rankForm" style="display:none;margin:6px 0">
+<div id="rankResult" style="font-weight:bold;margin-bottom:6px"></div>
+<input id="rankName" type="text" maxlength="12" placeholder="名前（12文字まで）" style="font-size:15px;padding:6px;border-radius:6px;border:1px solid #888;width:55%;max-width:230px">
+<button id="rankSend" type="button" style="font-size:15px;padding:6px 14px;border-radius:6px;border:0;background:#29a3d8;color:#fff;font-weight:bold">ランキングに送信</button>
+<div id="rankMsg" style="min-height:20px;color:#a35b00;margin-top:2px"></div>
+</div>
+<div id="rankTabs" style="margin:4px 0"></div>
+<div id="rankList" style="text-align:left;display:inline-block;margin-top:2px">読み込み中…</div>
+<div style="margin-top:6px;font-size:12px"><a href="../ranking/" style="color:#0b6fa4;font-weight:bold">全部のゲームの総合ランキングを見る</a></div>
+</div>
+<script>
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var DIFFS=[{w:9,h:9,m:10,cs:40,label:"初級"},{w:16,h:16,m:40,cs:22,label:"中級"},{w:16,h:30,m:99,cs:22,label:"上級"}];
+var W=9,H=9,MINES=10,CS=40,curDiff=0;
+var mine=[],cnt=[],rev=[],flg=[];
+var placed=false,playing=false,over=false,cleared=false,boomIdx=-1;
+var flagsUsed=0,opened=0,startStamp=0,elapsed=0,bestT=-1,flagMode=false;
+var gameSeed=0,rngS=0,PLAY_LOG=null;
+function rnd(){rngS=(rngS*1664525+1013904223)>>>0;return rngS/4294967296}
+function nowMs(){return playing?Date.now()-startStamp:0}
+function logMove(a,x,y){if(PLAY_LOG)PLAY_LOG.moves.push([a,x,y,nowMs()])}
+function getPlayLog(){if(!PLAY_LOG)return null;return{game:PLAY_LOG.game,diff:PLAY_LOG.diff,seed:PLAY_LOG.seed,moves:PLAY_LOG.moves.map(function(m){return m.slice()})}}
+function savePlayLog(){try{var l=getPlayLog();if(l)localStorage.setItem("msLastLog",JSON.stringify(l))}catch(e){}}
+var sc=document.getElementById("score"),inf=document.getElementById("info"),msg=document.getElementById("msg");
+var AC=null;
+function beep(f){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.value=0.05;o.start();g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.07);o.stop(AC.currentTime+0.07)}catch(e){}}
+function fmtTime(s){var m=(s/60)|0,ss=s%60;return m+":"+(ss<10?"0":"")+ss}
+function loadBest(){try{var v=localStorage.getItem("msBest"+curDiff);bestT=(v===null||v===undefined)?-1:(parseInt(v)||0)}catch(e){bestT=-1}}
+function saveBest(){try{localStorage.setItem("msBest"+curDiff,""+bestT)}catch(e){}}
+function showScore(){sc.textContent="残り地雷 "+(MINES-flagsUsed)+"　旗 "+flagsUsed+"　時間 "+fmtTime(elapsed);
+inf.textContent="ベスト("+DIFFS[curDiff].label+"): "+(bestT>=0?fmtTime(bestT):"---")}
+function idx(x,y){return y*W+x}
+function inB(x,y){return x>=0&&x<W&&y>=0&&y<H}
+function nbs(x,y){var r=[],dx,dy;for(dy=-1;dy<=1;dy++)for(dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(inB(x+dx,y+dy))r.push([x+dx,y+dy])}return r}
+function computeCounts(){var x,y,i;for(y=0;y<H;y++)for(x=0;x<W;x++){i=idx(x,y);if(mine[i]){cnt[i]=-1;continue}var n=0,ns=nbs(x,y),k;for(k=0;k<ns.length;k++)if(mine[idx(ns[k][0],ns[k][1])])n++;cnt[i]=n}}
+function placeMines(sx,sy){var safe={},ns=nbs(sx,sy),i;
+safe[idx(sx,sy)]=1;for(i=0;i<ns.length;i++)safe[idx(ns[i][0],ns[i][1])]=1;
+var cand=[];for(i=0;i<W*H;i++)if(!safe[i])cand.push(i);
+if(cand.length<MINES){cand=[];for(i=0;i<W*H;i++)if(i!==idx(sx,sy))cand.push(i)}
+for(i=cand.length-1;i>0;i--){var j=(rnd()*(i+1))|0,tmp=cand[i];cand[i]=cand[j];cand[j]=tmp}
+for(i=0;i<W*H;i++)mine[i]=false;
+for(i=0;i<MINES&&i<cand.length;i++)mine[cand[i]]=true;
+computeCounts();placed=true}
+function startBoard(){var d=DIFFS[curDiff];W=d.w;H=d.h;MINES=d.m;CS=d.cs;
+mine=[];cnt=[];rev=[];flg=[];
+for(var i=0;i<W*H;i++){mine.push(false);cnt.push(0);rev.push(false);flg.push(false)}
+placed=false;playing=false;over=false;cleared=false;boomIdx=-1;
+flagsUsed=0;opened=0;elapsed=0;
+gameSeed=(Math.random()*4294967296)>>>0;rngS=gameSeed;
+PLAY_LOG={game:"minesweeper",diff:curDiff,seed:gameSeed,moves:[]};
+cv.width=W*CS;cv.height=H*CS;
+loadBest();showScore();draw()}
+function newGame(d){rankHide();curDiff=d;
+document.getElementById("newBtn").textContent="新しいゲーム";
+for(var i=0;i<3;i++)document.getElementById("d"+i).className="sub"+(i===d?" on":"");
+msg.textContent="マスをタップして開こう";startBoard()}
+function boardKey(){return ["time-easy","time-normal","time-hard"][curDiff]}
+function doWin(){cleared=true;
+for(var i=0;i<W*H;i++)if(mine[i]&&!flg[i]){flg[i]=true;flagsUsed++}
+if(bestT<0||elapsed<bestT){bestT=elapsed;saveBest()}
+document.getElementById("newBtn").textContent="もう一度遊ぶ";
+showScore();draw();
+msg.textContent="クリア! お見事です";
+rankShow([{board:boardKey(),value:elapsed,text:"タイム "+fmtTime(elapsed)}]);
+savePlayLog();
+beep(660);setTimeout(function(){beep(990)},130)}
+function doLose(bx,by){over=true;boomIdx=idx(bx,by);
+for(var i=0;i<W*H;i++)if(mine[i]&&!flg[i])rev[i]=true;
+document.getElementById("newBtn").textContent="もう一度遊ぶ";
+showScore();draw();
+msg.textContent="地雷を踏んでしまいました…";
+savePlayLog();
+beep(140)}
+function openCell(x,y){var st=[[x,y]];
+while(st.length){var c=st.pop(),cx=c[0],cy=c[1],i=idx(cx,cy);
+if(rev[i]||flg[i])continue;
+rev[i]=true;opened++;
+if(cnt[i]===0){var ns=nbs(cx,cy),k;for(k=0;k<ns.length;k++){var nx=ns[k][0],ny=ns[k][1],ni=idx(nx,ny);if(!rev[ni]&&!flg[ni]&&!mine[ni])st.push([nx,ny])}}}}
+function reveal(x,y){if(over||cleared)return;
+var i=idx(x,y);
+if(flg[i]||rev[i])return;
+logMove("r",x,y);
+if(!placed)placeMines(x,y);
+if(!playing){playing=true;startStamp=Date.now()-elapsed*1000}
+if(mine[i]){rev[i]=true;opened++;doLose(x,y);return}
+openCell(x,y);beep(600);
+if(opened>=W*H-MINES){doWin();return}
+msg.textContent="";showScore();draw()}
+function toggleFlag(x,y){if(over||cleared)return;
+var i=idx(x,y);
+if(rev[i])return;
+logMove("f",x,y);
+flg[i]=!flg[i];flagsUsed+=flg[i]?1:-1;
+beep(flg[i]?520:420);showScore();draw()}
+function chord(x,y){if(over||cleared||!placed)return;
+var i=idx(x,y);
+if(!rev[i]||cnt[i]<=0)return;
+var ns=nbs(x,y),k,f=0;
+for(k=0;k<ns.length;k++)if(flg[idx(ns[k][0],ns[k][1])])f++;
+if(f!==cnt[i])return;
+logMove("c",x,y);
+if(!playing){playing=true;startStamp=Date.now()-elapsed*1000}
+for(k=0;k<ns.length;k++){var nx=ns[k][0],ny=ns[k][1],ni=idx(nx,ny);
+if(rev[ni]||flg[ni])continue;
+if(mine[ni]){rev[ni]=true;opened++;doLose(nx,ny);return}
+openCell(nx,ny)}
+beep(600);
+if(opened>=W*H-MINES){doWin();return}
+showScore();draw()}
+function handleTap(x,y){if(!inB(x,y))return;
+if(over||cleared)return;
+var i=idx(x,y);
+if(flagMode){toggleFlag(x,y);return}
+if(rev[i]){chord(x,y);return}
+reveal(x,y)}
+function setFlagMode(on){flagMode=on;
+var b=document.getElementById("flagBtn");
+b.textContent="旗モード: "+(on?"ON":"OFF");b.className=on?"on":"sub";
+msg.textContent=on?"旗モード: タップで旗を立てます":""}
+var NUMCOL=["","#4db8ff","#7dd069","#ff5252","#b388ff","#ffab40","#4dd0e1","#f48fb1","#bdbdbd"];
+function drawMine(px,py,boom){var cx=px+CS/2,cy=py+CS/2,r=CS*0.24,k;
+ctx.strokeStyle="#e8e8e8";ctx.lineWidth=Math.max(2,CS*0.07);
+ctx.beginPath();
+for(k=0;k<4;k++){var a=k*Math.PI/4;
+ctx.moveTo(cx-Math.cos(a)*r*1.35,cy-Math.sin(a)*r*1.35);
+ctx.lineTo(cx+Math.cos(a)*r*1.35,cy+Math.sin(a)*r*1.35)}
+ctx.stroke();
+ctx.fillStyle="#e8e8e8";ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+ctx.fillStyle="#888";ctx.beginPath();ctx.arc(cx-r*0.35,cy-r*0.35,r*0.28,0,7);ctx.fill()}
+function drawFlag(px,py){var cx=px+CS/2;
+ctx.fillStyle="#ddd";ctx.fillRect(cx-1,py+CS*0.18,2,CS*0.58);
+ctx.fillStyle="#3a3a3a";ctx.fillRect(px+CS*0.28,py+CS*0.78,CS*0.44,Math.max(2,CS*0.09));
+ctx.fillStyle="#ff5252";ctx.beginPath();
+ctx.moveTo(cx+1,py+CS*0.18);ctx.lineTo(cx+CS*0.30,py+CS*0.33);ctx.lineTo(cx+1,py+CS*0.48);
+ctx.closePath();ctx.fill()}
+function drawCell(x,y){var px=x*CS,py=y*CS,i=idx(x,y);
+if(rev[i]){
+ctx.fillStyle=(i===boomIdx)?"#a02727":"#20232a";
+ctx.fillRect(px,py,CS,CS);
+ctx.strokeStyle="#111";ctx.lineWidth=1;ctx.strokeRect(px+0.5,py+0.5,CS-1,CS-1);
+if(mine[i])drawMine(px,py,i===boomIdx);
+else if(cnt[i]>0){ctx.fillStyle=NUMCOL[cnt[i]];ctx.font="bold "+((CS*0.58)|0)+"px sans-serif";ctx.textAlign="center";ctx.fillText(""+cnt[i],px+CS/2,py+CS*0.70)}
+}else{
+ctx.fillStyle="#33608f";ctx.fillRect(px,py,CS,CS);
+ctx.fillStyle="rgba(255,255,255,0.28)";ctx.fillRect(px,py,CS,2);ctx.fillRect(px,py,2,CS);
+ctx.fillStyle="rgba(0,0,0,0.35)";ctx.fillRect(px,py+CS-2,CS,2);ctx.fillRect(px+CS-2,py,2,CS);
+if(flg[i])drawFlag(px,py)}
+if(over&&flg[i]&&!mine[i]){ctx.strokeStyle="#ff2222";ctx.lineWidth=Math.max(2,CS*0.09);
+ctx.beginPath();ctx.moveTo(px+CS*0.22,py+CS*0.22);ctx.lineTo(px+CS*0.78,py+CS*0.78);
+ctx.moveTo(px+CS*0.78,py+CS*0.22);ctx.lineTo(px+CS*0.22,py+CS*0.78);ctx.stroke()}}
+function draw(){ctx.fillStyle="#181818";ctx.fillRect(0,0,cv.width,cv.height);
+var x,y;for(y=0;y<H;y++)for(x=0;x<W;x++)drawCell(x,y);
+if(cleared||over){ctx.fillStyle="rgba(0,0,0,0.55)";
+var oy=Math.max(0,Math.min(cv.height/2-52,cv.height-104));
+ctx.fillRect(0,oy,cv.width,104);
+ctx.fillStyle="#fff";ctx.font="bold 30px sans-serif";ctx.textAlign="center";
+ctx.fillText(cleared?"クリア!":"ゲームオーバー",cv.width/2,oy+42);
+ctx.font="bold 18px sans-serif";
+ctx.fillText("タイム "+fmtTime(elapsed),cv.width/2,oy+76)}}
+function toXY(cx,cy){var r=cv.getBoundingClientRect();return{x:((cx-r.left)*cv.width/r.width/CS)|0,y:((cy-r.top)*cv.height/r.height/CS)|0}}
+var LP_MS=450,lpTimer=null,lpCell=null,lpFiredAt=0,lpFiredCell=null;
+function lpClear(){if(lpTimer!==null){clearTimeout(lpTimer);lpTimer=null}lpCell=null}
+function lpFire(){lpTimer=null;if(!lpCell)return;var c=lpCell;lpCell=null;if(over||cleared||!inB(c.x,c.y))return;toggleFlag(c.x,c.y);lpFiredAt=Date.now();lpFiredCell=c}
+function lpSupp(x,y){return !!lpFiredCell&&x===lpFiredCell.x&&y===lpFiredCell.y&&(Date.now()-lpFiredAt)<800}
+cv.addEventListener("pointerdown",function(e){if(typeof e.button==="number"&&e.button!==0)return;lpClear();var p=toXY(e.clientX,e.clientY);if(!inB(p.x,p.y))return;lpCell=p;lpTimer=setTimeout(lpFire,LP_MS)});
+cv.addEventListener("pointerup",lpClear);
+cv.addEventListener("pointercancel",lpClear);
+cv.addEventListener("pointerleave",lpClear);
+cv.addEventListener("pointermove",function(e){if(!lpCell)return;var p=toXY(e.clientX,e.clientY);if(p.x!==lpCell.x||p.y!==lpCell.y)lpClear()});
+cv.addEventListener("click",function(e){var p=toXY(e.clientX,e.clientY);if(lpSupp(p.x,p.y))return;handleTap(p.x,p.y)});
+cv.addEventListener("touchend",function(e){e.preventDefault();var t=e.changedTouches[0];var p=toXY(t.clientX,t.clientY);if(lpSupp(p.x,p.y))return;handleTap(p.x,p.y)},{passive:false});
+cv.addEventListener("contextmenu",function(e){e.preventDefault();var p=toXY(e.clientX,e.clientY);if(lpSupp(p.x,p.y))return;if(inB(p.x,p.y))toggleFlag(p.x,p.y)});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&playing&&!over&&!cleared){elapsed=((Date.now()-startStamp)/1000)|0;startStamp=Date.now()-elapsed*1000}});
+document.getElementById("flagBtn").addEventListener("click",function(){setFlagMode(!flagMode);document.getElementById("flagBtn").blur()});
+function inProgress(){return placed&&!over&&!cleared}
+document.getElementById("newBtn").addEventListener("click",function(){if(inProgress()&&!confirm("今のゲームをやめて、新しく始めますか?"))return;newGame(curDiff);document.getElementById("newBtn").blur()});
+function diffBtn(d){if(d===curDiff)return;if(inProgress()&&!confirm("今のゲームをやめて、難易度を変えますか?"))return;newGame(d)}
+document.getElementById("d0").addEventListener("click",function(){diffBtn(0)});
+document.getElementById("d1").addEventListener("click",function(){diffBtn(1)});
+document.getElementById("d2").addEventListener("click",function(){diffBtn(2)});
+setInterval(function(){if(playing&&!over&&!cleared){elapsed=((Date.now()-startStamp)/1000)|0;showScore()}},250);
+newGame(0);
+
+// ===== みんなのランキング（kuuki-ranking） =====
+var RANK_API="https://kuuki-ranking.puzzle-hub-4826.workers.dev";
+var RANK_GAME="minesweeper";
+var RANK_BOARDS=[{key:"time-easy",label:"初級（9×9）",kind:"sec"},{key:"time-normal",label:"中級（16×16）",kind:"sec"},{key:"time-hard",label:"上級（16×30）",kind:"sec"}];
+var rankCur=RANK_BOARDS[0].key,rankPend=null,rankSent=false,rankCbN=0;
+function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";return v+"点"}
+function rankEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function rankDef(key){for(var i=0;i<RANK_BOARDS.length;i++)if(RANK_BOARDS[i].key===key)return RANK_BOARDS[i];return RANK_BOARDS[0]}
+function rankJsonp(path,cb){try{rankCbN++;var name="rankCb"+rankCbN+"x"+Date.now();var sc=document.createElement("script");window[name]=function(d){try{cb(d)}catch(e){}try{delete window[name]}catch(e){}if(sc&&sc.parentNode)sc.parentNode.removeChild(sc)};sc.onerror=function(){cb(null)};sc.src=RANK_API+path+(path.indexOf("?")>=0?"&":"?")+"callback="+name;document.body.appendChild(sc)}catch(e){cb(null)}}
+function rankGet(path,cb){if(window.fetch){fetch(RANK_API+path).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankJsonp(path,cb)})}else rankJsonp(path,cb)}
+function rankPostJ(body,cb){var q="game="+encodeURIComponent(body.game)+"&board="+encodeURIComponent(body.board)+"&name="+encodeURIComponent(body.name||"")+"&value="+encodeURIComponent(body.value);rankJsonp("/api/register?"+q,cb)}
+function rankPost(body,cb){if(window.fetch){fetch(RANK_API+"/api/records",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankPostJ(body,cb)})}else rankPostJ(body,cb)}
+function rankTabs(){try{var t=document.getElementById("rankTabs");if(!t)return;if(RANK_BOARDS.length<2){t.style.display="none";return}t.style.display="";var h="";for(var i=0;i<RANK_BOARDS.length;i++){var b=RANK_BOARDS[i];var on=b.key===rankCur;h+='<button type="button" data-rb="'+b.key+'" style="font-size:13px;padding:5px 10px;margin:2px;border-radius:6px;border:1px solid #29a3d8;'+(on?"background:#29a3d8;color:#fff;font-weight:bold":"background:#ffffff;color:#0b6fa4")+'">'+b.label+"</button>"}t.innerHTML=h}catch(e){}}
+function rankLoad(){try{var el=document.getElementById("rankList");if(!el)return;var def=rankDef(rankCur);el.textContent="読み込み中…";rankGet("/api/ranking?game="+RANK_GAME+"&board="+rankCur,function(d){try{var e2=document.getElementById("rankList");if(!e2)return;if(!d||!d.ok){e2.textContent="読み込めませんでした";return}if(!d.records||!d.records.length){e2.textContent="まだ記録がありません。一番乗りを目指そう！";return}var h="";var n=Math.min(10,d.records.length);for(var i=0;i<n;i++){var r=d.records[i];h+=(i+1)+"位　"+rankEsc(r.name)+"　"+rankFmt(def.kind,r.value)+"<br>"}e2.innerHTML=h}catch(e){}})}catch(e){}}
+function rankShow(list,board){try{rankPend=list;rankSent=false;if(board)rankCur=board;else if(list&&list.length)rankCur=list[0].board;var f=document.getElementById("rankForm");if(f){if(list&&list.length){var rs=document.getElementById("rankResult");if(rs){var t="";for(var i=0;i<list.length;i++){if(i)t+="　";t+=list[i].text}rs.textContent=t}var nm=document.getElementById("rankName");if(nm){try{var sv=localStorage.getItem("kuukiRankName");if(sv)nm.value=sv}catch(e){}}var m=document.getElementById("rankMsg");if(m)m.textContent="";var btn=document.getElementById("rankSend");if(btn)btn.disabled=false;f.style.display=""}else f.style.display="none"}rankTabs();rankLoad()}catch(e){}}
+function rankHide(){try{var f=document.getElementById("rankForm");if(f)f.style.display="none";rankPend=null}catch(e){}}
+function rankSendAll(){try{if(!rankPend||!rankPend.length||rankSent)return;rankSent=true;var btn=document.getElementById("rankSend");if(btn)btn.disabled=true;var nm=document.getElementById("rankName");var name=nm?nm.value:"";try{localStorage.setItem("kuukiRankName",name)}catch(e){}var m=document.getElementById("rankMsg");if(m)m.textContent="送信中…";var items=rankPend.slice();var done=0,oks=0;for(var i=0;i<items.length;i++){(function(it){rankPost({game:RANK_GAME,board:it.board,name:name,value:it.value},function(d){done++;if(d&&d.ok)oks++;if(done===items.length){var m2=document.getElementById("rankMsg");if(m2)m2.textContent=oks===items.length?"登録しました！":(oks>0?"一部だけ登録しました":"登録できませんでした。時間をおいて試してね");rankCur=items[0].board;rankTabs();rankLoad()}})})(items[i])}}catch(e){}}
+try{var rtb=document.getElementById("rankTabs");if(rtb)rtb.addEventListener("click",function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute("data-rb")){rankCur=b.getAttribute("data-rb");rankTabs();rankLoad()}});var rsb=document.getElementById("rankSend");if(rsb)rsb.addEventListener("click",rankSendAll);rankTabs();rankLoad()}catch(e){}
+</script>
+<script defer src="/assets/pare-analytics.js"></script>
+</body>
+</html>
