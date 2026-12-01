@@ -1,1 +1,69 @@
-LyogRGFpbHktZm91ciBzdW1tYXJ5IHBhZ2U6IGRyYXcgdGhlIGdpdmVucyBvZiB0b2RheSdzIGZvdXIgcXVlc3Rpb25zIGFuZCBoYW5kCiAgIGVhY2ggb25lIHRvIHRoZSBub3RlYm9vayB0aHJvdWdoIHRoZSBzYW1lIGxvY2FsU3RvcmFnZSBib3ggYXMgc2hhcmUgbGlua3MuICovCihmdW5jdGlvbigpewogJ3VzZSBzdHJpY3QnOwogY29uc3Qgc3RhdHVzPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWZvdXItc3RhdHVzXScpLGxpc3Q9ZG9jdW1lbnQucXVlcnlTZWxlY3RvcignW2RhdGEtZm91ci1saXN0XScpLAogIGRhdGVMYWJlbD1kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1mb3VyLWRhdGVdJyk7CiBpZighc3RhdHVzfHwhbGlzdClyZXR1cm47CiBjb25zdCBlc2M9cz0+U3RyaW5nKHMpLnJlcGxhY2UoL1smPD4iJ10vZyxjPT4oeycmJzonJmFtcDsnLCc8JzonJmx0OycsJz4nOicmZ3Q7JywnIic6JyZxdW90OycsIiciOicmIzM5Oyd9W2NdKSk7CiBmdW5jdGlvbiBib2FyZFN2ZyhxKXsKICBjb25zdCBsYXlvdXQ9cS5sYXlvdXR8fHt3aWR0aDo5LGhlaWdodDo5LGNlbGxzOkFycmF5LmZyb20oe2xlbmd0aDo4MX0sKF8saSk9Pih7eDppJTkseTpNYXRoLmZsb29yKGkvOSl9KSksCiAgIGJvYXJkczpbe3g6MCx5OjAsbjo5LGJsb2NrUm93czozLGJsb2NrQ29sczozLG1hcDpBcnJheS5mcm9tKHtsZW5ndGg6ODF9LChfLGkpPT5pKX1dfTsKICBjb25zdCBjZWxsPTQwLFc9bGF5b3V0LndpZHRoKmNlbGwsSD1sYXlvdXQuaGVpZ2h0KmNlbGwscGFydHM9W107CiAgY29uc3QgaHlwZXJDZWxscz1uZXcgU2V0KCk7CiAgZm9yKGNvbnN0IGIgb2YgbGF5b3V0LmJvYXJkcylpZihiLnJ1bGU9PT0naHlwZXInKWZvcihjb25zdCByIG9mIFsxLDVdKWZvcihjb25zdCBjIG9mIFsxLDVdKQogICBmb3IobGV0IGRyPTA7ZHI8MztkcisrKWZvcihsZXQgZGM9MDtkYzwzO2RjKyspaHlwZXJDZWxscy5hZGQoKGIueCtjK2RjKSsnLCcrKGIueStyK2RyKSk7CiAgbGF5b3V0LmNlbGxzLmZvckVhY2goKGMsaSk9PnsKICAgcGFydHMucHVzaCgnPHJlY3QgeD0iJytjLngqY2VsbCsnIiB5PSInK2MueSpjZWxsKyciIHdpZHRoPSInK2NlbGwrJyIgaGVpZ2h0PSInK2NlbGwrJyIgZmlsbD0iJysKICAgIChoeXBlckNlbGxzLmhhcyhjLngrJywnK2MueSk/JyNlZWY0ZTgnOicjZmZmJykrJyIgc3Ryb2tlPSIjYjBiNGIxIiBzdHJva2Utd2lkdGg9IjAuNyIvPicpOwogIH0pOwogIGZvcihjb25zdCBiIG9mIGxheW91dC5ib2FyZHMpewogICBpZihiLnJ1bGU9PT0nZGlhZ29uYWwnKXsKICAgIHBhcnRzLnB1c2goJzxwYXRoIGQ9Ik0nK2IueCpjZWxsKycgJytiLnkqY2VsbCsnTCcrKGIueCtiLm4pKmNlbGwrJyAnKyhiLnkrYi5uKSpjZWxsKwogICAgICdNJysoYi54K2IubikqY2VsbCsnICcrYi55KmNlbGwrJ0wnK2IueCpjZWxsKycgJysoYi55K2IubikqY2VsbCsnIiBzdHJva2U9IiNjOGEyNGEiIHN0cm9rZS13aWR0aD0iMS42Ii8+Jyk7CiAgIH0KICAgZm9yKGxldCBpPTA7aTw9Yi5uO2krKyl7CiAgICBjb25zdCBib2xkPWklYi5ibG9ja0NvbHM9PT0wLHZlcnRpY2FsPSc8cGF0aCBkPSJNJysoYi54K2kpKmNlbGwrJyAnK2IueSpjZWxsKydWJysoYi55K2IubikqY2VsbCsnIiBzdHJva2U9IiMyNjNlMzUiIHN0cm9rZS13aWR0aD0iJysoYm9sZD8yLjE6MCkrJyIgZmlsbD0ibm9uZSIvPic7CiAgICBpZihib2xkKXBhcnRzLnB1c2godmVydGljYWwpOwogICAgY29uc3QgYm9sZFJvdz1pJWIuYmxvY2tSb3dzPT09MDsKICAgIGlmKGJvbGRSb3cpcGFydHMucHVzaCgnPHBhdGggZD0iTScrYi54KmNlbGwrJyAnKyhiLnkraSkqY2VsbCsnSCcrKGIueCtiLm4pKmNlbGwrJyIgc3Ryb2tlPSIjMjYzZTM1IiBzdHJva2Utd2lkdGg9IjIuMSIgZmlsbD0ibm9uZSIvPicpOwogICB9CiAgIHBhcnRzLnB1c2goJzxyZWN0IHg9IicrYi54KmNlbGwrJyIgeT0iJytiLnkqY2VsbCsnIiB3aWR0aD0iJytiLm4qY2VsbCsnIiBoZWlnaHQ9IicrYi5uKmNlbGwrJyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjYzZTM1IiBzdHJva2Utd2lkdGg9IjIuMSIvPicpOwogIH0KICBsYXlvdXQuY2VsbHMuZm9yRWFjaCgoYyxpKT0+ewogICBpZihxLmNsdWVzW2ldKXBhcnRzLnB1c2goJzx0ZXh0IHg9IicrKGMueCpjZWxsK2NlbGwvMikrJyIgeT0iJysoYy55KmNlbGwrY2VsbC8yKzgpKyciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmaWxsPSIjMjAyODIzIj4nK3EuY2x1ZXNbaV0rJzwvdGV4dD4nKTsKICB9KTsKICByZXR1cm4gJzxzdmcgdmlld0JveD0iLTIgLTIgJysoVys0KSsnICcrKEgrNCkrJyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSInK2VzYyhxLnRpdGxlKSsn44Gu5ZWP6aGMIj4nK3BhcnRzLmpvaW4oJycpKyc8L3N2Zz4nOwogfQogZnVuY3Rpb24gcGxheShxKXsKICB0cnl7bG9jYWxTdG9yYWdlLnNldEl0ZW0oJ25wLXNoYXJlZC1wbGF5LXYxJyxKU09OLnN0cmluZ2lmeSh7djoxLGNsdWVzOnEuY2x1ZXMsbGF5b3V0OnEubGF5b3V0fHxudWxsLGxldmVsOnEubGV2ZWx9KSk7fQogIGNhdGNoKF8pe3N0YXR1cy50ZXh0Q29udGVudD0n5ZWP6aGM44KS5rih44Gb44G+44Gb44KT44Gn44GX44Gf44CC44OW44Op44Km44K244O844Gu5L+d5a2Y6Kit5a6a44KS56K66KqN44GX44Gm44GP44Gg44GV44GE44CCJztyZXR1cm47fQogIGNvbnN0IGZhbGxiYWNrPSgpPT57bG9jYXRpb24uaHJlZj0nL25hbnB1cmUvJzt9OwogIGZldGNoKCcvbmFucHVyZS92ZXJzaW9uLmpzb24nKS50aGVuKHI9PnIub2s/ci5qc29uKCk6UHJvbWlzZS5yZWplY3QoRXJyb3IoJ3ZlcnNpb24nKSkpLnRoZW4oaW5mbz0+ewogICBpZighaW5mb3x8dHlwZW9mIGluZm8udmVyc2lvbiE9PSdzdHJpbmcnKXJldHVybiBmYWxsYmFjaygpOwogICBsb2NhdGlvbi5ocmVmPScvbmFucHVyZS9yZWxlYXNlcy8nK2luZm8udmVyc2lvbisnL25vdGVib29rL2luZGV4Lmh0bWwnOwogIH0pLmNhdGNoKGZhbGxiYWNrKTsKIH0KIGZ1bmN0aW9uIHJlbmRlcihkYXRhKXsKICBpZihkYXRlTGFiZWwpZGF0ZUxhYmVsLnRleHRDb250ZW50PWRhdGEuZGF0ZT8oJ++8iCcrZGF0YS5kYXRlKyfvvIknKTonJzsKICBzdGF0dXMudGV4dENvbnRlbnQ9Jyc7CiAgZm9yKGNvbnN0IHEgb2YgZGF0YS5xdWVzdGlvbnMpewogICBjb25zdCBzZWN0aW9uPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3NlY3Rpb24nKTtzZWN0aW9uLmNsYXNzTmFtZT0ncXVlc3Rpb24nOwogICBsZXQgaHRtbD0nPGgyPicrZXNjKHEudGl0bGUpKyc8L2gyPjxwIGNsYXNzPSJtZXRhIj7pm6PmmJPluqbvvJonK2VzYyhxLmRpZmZpY3VsdHl8fCcnKSsn77yITHYuJytlc2MocS5sZXZlbCkrJ++8iTwvcD4nOwogICBpZihxLnNoYXJlJiZxLmNsdWVzKXsKICAgIGh0bWwrPWJvYXJkU3ZnKHEpKyc8ZGl2IGNsYXNzPSJhY3Rpb25zIj48YnV0dG9uIHR5cGU9ImJ1dHRvbiI+44GT44Gu5ZWP6aGM44Gn6YGK44G2PC9idXR0b24+JysKICAgICAnPGEgY2xhc3M9InNoYXJlIiBocmVmPSIvbmFucHVyZS9zaGFyZS5odG1sJytlc2MocS5zaGFyZSkrJyI+5YWx5pyJ44Oq44Oz44Kv44KS6ZaL44GPPC9hPjwvZGl2Pic7CiAgIH1lbHNlewogICAgaHRtbCs9JzxwIGNsYXNzPSJub3RlIj7jgZPjga7llY/poYzjga/jgb7jgaDjg6rjg7Pjgq/lhYjjgafpgYrjgbnjgb7jgZvjgpPjgIJY44Gu55S75YOP44Gn44GK5qW944GX44G/44GP44Gg44GV44GE44CCPC9wPic7CiAgIH0KICAgc2VjdGlvbi5pbm5lckhUTUw9aHRtbDsKICAgY29uc3QgYnV0dG9uPXNlY3Rpb24ucXVlcnlTZWxlY3RvcignYnV0dG9uJyk7CiAgIGlmKGJ1dHRvbilidXR0b24ub25jbGljaz0oKT0+cGxheShxKTsKICAgbGlzdC5hcHBlbmRDaGlsZChzZWN0aW9uKTsKICB9CiB9CiBjb25zdCByZXF1ZXN0ZWQ9bmV3IFVSTFNlYXJjaFBhcmFtcyhsb2NhdGlvbi5zZWFyY2gpLmdldCgnZGF0ZScpOwogY29uc3QgZmlsZT0vXlxkezR9LVxkezJ9LVxkezJ9JC8udGVzdChyZXF1ZXN0ZWR8fCcnKT8nZGF0YS8nK3JlcXVlc3RlZCsnLmpzb24nOidkYXRhLmpzb24nOwogZmV0Y2goZmlsZSkudGhlbihyPT5yLm9rP3IuanNvbigpOlByb21pc2UucmVqZWN0KEVycm9yKCdsb2FkJykpKS50aGVuKHJlbmRlcikKICAuY2F0Y2goKCk9PntzdGF0dXMudGV4dENvbnRlbnQ9J+S7iuaXpeOBruWVj+mhjOOCkuiqreOBv+i+vOOCgeOBvuOBm+OCk+OBp+OBl+OBn+OAguaZgumWk+OCkuOBiuOBhOOBpumWi+OBjeebtOOBl+OBpuOBj+OBoOOBleOBhOOAgic7fSk7Cn0pKCk7Cg==
+/* Daily-four summary page: draw the givens of today's four questions and hand
+   each one to the notebook through the same localStorage box as share links. */
+(function(){
+ 'use strict';
+ const status=document.querySelector('[data-four-status]'),list=document.querySelector('[data-four-list]'),
+  dateLabel=document.querySelector('[data-four-date]');
+ if(!status||!list)return;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function boardSvg(q){
+  const layout=q.layout||{width:9,height:9,cells:Array.from({length:81},(_,i)=>({x:i%9,y:Math.floor(i/9)})),
+   boards:[{x:0,y:0,n:9,blockRows:3,blockCols:3,map:Array.from({length:81},(_,i)=>i)}]};
+  const cell=40,W=layout.width*cell,H=layout.height*cell,parts=[];
+  const hyperCells=new Set();
+  for(const b of layout.boards)if(b.rule==='hyper')for(const r of [1,5])for(const c of [1,5])
+   for(let dr=0;dr<3;dr++)for(let dc=0;dc<3;dc++)hyperCells.add((b.x+c+dc)+','+(b.y+r+dr));
+  layout.cells.forEach((c,i)=>{
+   parts.push('<rect x="'+c.x*cell+'" y="'+c.y*cell+'" width="'+cell+'" height="'+cell+'" fill="'+
+    (hyperCells.has(c.x+','+c.y)?'#eef4e8':'#fff')+'" stroke="#b0b4b1" stroke-width="0.7"/>');
+  });
+  for(const b of layout.boards){
+   if(b.rule==='diagonal'){
+    parts.push('<path d="M'+b.x*cell+' '+b.y*cell+'L'+(b.x+b.n)*cell+' '+(b.y+b.n)*cell+
+     'M'+(b.x+b.n)*cell+' '+b.y*cell+'L'+b.x*cell+' '+(b.y+b.n)*cell+'" stroke="#c8a24a" stroke-width="1.6"/>');
+   }
+   for(let i=0;i<=b.n;i++){
+    const bold=i%b.blockCols===0,vertical='<path d="M'+(b.x+i)*cell+' '+b.y*cell+'V'+(b.y+b.n)*cell+'" stroke="#263e35" stroke-width="'+(bold?2.1:0)+'" fill="none"/>';
+    if(bold)parts.push(vertical);
+    const boldRow=i%b.blockRows===0;
+    if(boldRow)parts.push('<path d="M'+b.x*cell+' '+(b.y+i)*cell+'H'+(b.x+b.n)*cell+'" stroke="#263e35" stroke-width="2.1" fill="none"/>');
+   }
+   parts.push('<rect x="'+b.x*cell+'" y="'+b.y*cell+'" width="'+b.n*cell+'" height="'+b.n*cell+'" fill="none" stroke="#263e35" stroke-width="2.1"/>');
+  }
+  layout.cells.forEach((c,i)=>{
+   if(q.clues[i])parts.push('<text x="'+(c.x*cell+cell/2)+'" y="'+(c.y*cell+cell/2+8)+'" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#202823">'+q.clues[i]+'</text>');
+  });
+  return '<svg viewBox="-2 -2 '+(W+4)+' '+(H+4)+'" role="img" aria-label="'+esc(q.title)+'の問題">'+parts.join('')+'</svg>';
+ }
+ function play(q){
+  try{localStorage.setItem('np-shared-play-v1',JSON.stringify({v:1,clues:q.clues,layout:q.layout||null,level:q.level}));}
+  catch(_){status.textContent='問題を渡せませんでした。ブラウザーの保存設定を確認してください。';return;}
+  const fallback=()=>{location.href='/nanpure/';};
+  fetch('/nanpure/version.json').then(r=>r.ok?r.json():Promise.reject(Error('version'))).then(info=>{
+   if(!info||typeof info.version!=='string')return fallback();
+   location.href='/nanpure/releases/'+info.version+'/notebook/index.html';
+  }).catch(fallback);
+ }
+ function render(data){
+  if(dateLabel)dateLabel.textContent=data.date?('（'+data.date+'）'):'';
+  status.textContent='';
+  for(const q of data.questions){
+   const section=document.createElement('section');section.className='question';
+   let html='<h2>'+esc(q.title)+'</h2><p class="meta">難易度：'+esc(q.difficulty||'')+'（Lv.'+esc(q.level)+'）</p>';
+   if(q.share&&q.clues){
+    html+=boardSvg(q)+'<div class="actions"><button type="button">この問題で遊ぶ</button>'+
+     '<a class="share" href="/nanpure/share.html'+esc(q.share)+'">共有リンクを開く</a></div>';
+   }else{
+    html+='<p class="note">この問題はまだリンク先で遊べません。Xの画像でお楽しみください。</p>';
+   }
+   section.innerHTML=html;
+   const button=section.querySelector('button');
+   if(button)button.onclick=()=>play(q);
+   list.appendChild(section);
+  }
+ }
+ const requested=new URLSearchParams(location.search).get('date');
+ const file=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?'data/'+requested+'.json':'data.json';
+ fetch(file).then(r=>r.ok?r.json():Promise.reject(Error('load'))).then(render)
+  .catch(()=>{status.textContent='今日の問題を読み込めませんでした。時間をおいて開き直してください。';});
+})();
