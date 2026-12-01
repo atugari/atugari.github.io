@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="google-adsense-account" content="ca-pub-5560584474086870" />
+    <!-- meta description は下書き（パレード確認待ち） -->
+    <meta name="description" content="空気ゲーム集は、スマホでもPCでもブラウザですぐに遊べる小さなゲームを集めたページです。スネークやおちもの、2048、試験管ソートなど、短い時間で遊べるゲームを検索やジャンルから探せます。" />
     <link rel="canonical" href="https://pareasobi.com/kuuki/" />
     <link rel="icon" href="data:," />
     <title>空気ゲーム集｜パレあそび</title>
@@ -13,54 +16,108 @@
         margin: 0;
         font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
         font-weight: 700;
-        background: #fdf6e3;
-        color: #33302a;
+        background: linear-gradient(165deg, #8fe0d6 0%, #b8f0e6 45%, #e2fbf3 100%);
+        background-attachment: fixed;
+        color: #173a3f;
         text-align: center;
       }
-      header { padding: 28px 16px 8px; }
-      h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: 0.04em; }
-      .back { display: inline-block; margin: 10px 0 4px; font-size: 16px; color: #7a4d00; }
-      main { max-width: 1080px; margin: 0 auto; padding: 12px 16px 40px; }
+      header { padding: 30px 16px 4px; }
+      h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: 0.06em; color: #0f3236; }
+      .back { display: inline-block; margin: 8px 0 4px; font-size: 15px; color: #0f5e55; }
+      main { max-width: 1080px; margin: 0 auto; padding: 8px 16px 48px; text-align: left; }
+      /* 検索窓とジャンルチップはスクロールしても上に残す */
       .filter-bar {
         position: sticky;
         top: 0;
         z-index: 10;
-        background: #fdf6e3;
-        padding: 10px 0 12px;
+        background: rgba(168, 236, 224, 0.94);
+        backdrop-filter: blur(6px);
+        padding: 12px 2px 10px;
+        border-radius: 0 0 18px 18px;
       }
       .search {
         width: 100%;
-        max-width: 520px;
         font-size: 17px;
         font-weight: 700;
         font-family: inherit;
-        padding: 12px 16px;
-        border: 3px solid #33302a;
+        padding: 13px 20px;
+        border: none;
         border-radius: 999px;
         background: #ffffff;
-        color: #33302a;
+        color: #173a3f;
+        box-shadow: 0 4px 12px rgba(15, 60, 60, 0.18);
+        outline: none;
       }
-      .search::placeholder { color: #9a917e; }
-      .cats { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-      .cat-btn {
-        font-size: 16px;
+      .search::placeholder { color: #8aa5a1; }
+      .search:focus { box-shadow: 0 4px 12px rgba(15, 60, 60, 0.18), 0 0 0 3px #0e7a6d; }
+      /* ジャンルチップは横スライド。右端を薄く消して続きがあることを示す */
+      .chip-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 2px 2px 6px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 30px), transparent 100%);
+        mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 30px), transparent 100%);
+      }
+      .chip-row::-webkit-scrollbar { display: none; }
+      .chip-row.expanded {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      .chip {
+        flex: 0 0 auto;
+        font-size: 15px;
         font-weight: 700;
         font-family: inherit;
-        padding: 8px 18px;
-        border: 3px solid #33302a;
+        padding: 8px 16px;
+        border: none;
         border-radius: 999px;
         background: #ffffff;
-        color: #33302a;
+        color: #173a3f;
+        box-shadow: 0 3px 8px rgba(15, 60, 60, 0.15);
         cursor: pointer;
       }
-      .cat-btn[aria-pressed="true"] { background: #33302a; color: #fdf6e3; }
-      .count { margin: 10px 0 0; font-size: 14px; color: #7a7261; }
-      .no-result { display: none; font-size: 18px; padding: 36px 0; color: #7a7261; }
+      .chip[aria-pressed="true"] { background: #0e7a6d; color: #ffffff; }
+      .chip-more-row { text-align: right; }
+      .chip-more {
+        font-size: 14px;
+        font-weight: 700;
+        font-family: inherit;
+        padding: 4px 8px;
+        border: none;
+        background: none;
+        color: #0f5e55;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .count { margin: 6px 2px 0; font-size: 13px; color: #3c5a5e; text-align: left; }
+      /* ジャンルごとの棚 */
+      .shelf { margin-top: 26px; }
+      .shelf[hidden] { display: none; }
+      .shelf h2 {
+        font-size: 22px;
+        margin: 0 2px 12px;
+        color: #0f3236;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .shelf h2::before {
+        content: "";
+        width: 10px;
+        height: 24px;
+        border-radius: 5px;
+        background: #0e7a6d;
+      }
       .grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 14px;
-        margin-top: 14px;
       }
       @media (min-width: 700px) {
         .grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -70,15 +127,14 @@
       }
       .game-card {
         display: block;
-        border: 3px solid #33302a;
-        border-radius: 18px;
+        border-radius: 20px;
         background: #ffffff;
-        color: #33302a;
+        color: #173a3f;
         text-decoration: none;
-        box-shadow: 0 4px 0 #33302a;
+        box-shadow: 0 6px 14px rgba(15, 60, 60, 0.18);
         overflow: hidden;
       }
-      .game-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #33302a; }
+      .game-card:active { transform: translateY(2px); box-shadow: 0 2px 6px rgba(15, 60, 60, 0.2); }
       .game-card[hidden] { display: none; }
       .game-card img {
         display: block;
@@ -90,13 +146,35 @@
       }
       .game-card .name {
         display: block;
-        font-size: 20px;
-        padding: 10px 6px 12px;
+        font-size: 19px;
+        padding: 10px 12px 12px;
+        text-align: left;
       }
-      .game-card.c1 .name { background: #e3f6e3; }
-      .game-card.c2 .name { background: #e3ecf9; }
-      .game-card.c3 .name { background: #fdeeda; }
-      .game-card.c4 .name { background: #f3e8fd; }
+      .no-result { font-size: 17px; padding: 36px 0; color: #3c5a5e; text-align: center; }
+      .no-result[hidden] { display: none; }
+      /* 説明エリア：要約だけ見せて、詳しい説明は折りたたむ */
+      .about {
+        margin-top: 40px;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 6px 14px rgba(15, 60, 60, 0.18);
+        padding: 22px 22px 10px;
+        text-align: left;
+      }
+      .about h2 { font-size: 22px; margin: 0 0 10px; color: #0f3236; }
+      .about p { font-size: 15px; line-height: 1.9; margin: 0 0 12px; }
+      .about details {
+        border-top: 2px solid #d9f2ec;
+        padding: 12px 0 4px;
+        margin-top: 4px;
+      }
+      .about summary {
+        font-size: 17px;
+        color: #0f5e55;
+        cursor: pointer;
+        padding-bottom: 8px;
+      }
+      .about details p { margin-top: 6px; }
     </style>
   </head>
   <body data-game="kuuki">
@@ -106,78 +184,130 @@
     </header>
     <main>
       <!-- カードは「サムネイル画像＋ゲーム名」の構成。説明文はパレード本人が書く決まりのため付けていない -->
-      <!-- ゲームが増えても探せるよう、検索窓とカテゴリ絞り込みを付けている。ゲーム追加時は .game-card の data-name / data-cat を増やす -->
+      <!-- ゲーム追加時は、対応するジャンルの棚（.shelf）に .game-card を増やす。新しいジャンルは棚とチップを1つずつ増やす -->
       <div class="filter-bar">
         <input class="search" id="search" type="search" placeholder="ゲーム名でさがす" aria-label="ゲーム名でさがす" />
-        <div class="cats" role="group" aria-label="カテゴリで絞り込み">
-          <button class="cat-btn" type="button" data-cat="all" aria-pressed="true">すべて</button>
-          <button class="cat-btn" type="button" data-cat="action" aria-pressed="false">アクション</button>
-          <button class="cat-btn" type="button" data-cat="puzzle" aria-pressed="false">パズル</button>
+        <div class="chip-row" id="chip-row" role="group" aria-label="ジャンルで絞り込み">
+          <button class="chip" type="button" data-cat="all" aria-pressed="true">すべて</button>
+          <button class="chip" type="button" data-cat="action" aria-pressed="false">アクション</button>
+          <button class="chip" type="button" data-cat="puzzle" aria-pressed="false">パズル</button>
+        </div>
+        <div class="chip-more-row">
+          <button class="chip-more" id="chip-more" type="button" hidden>全部見る</button>
         </div>
         <p class="count" id="count"></p>
       </div>
-      <div class="grid" id="grid">
-        <a class="game-card c1" href="snake/" data-name="スネーク すねーく snake" data-cat="action">
-          <img src="img/snake.svg" alt="スネーク" width="800" height="600" loading="lazy" />
-          <span class="name">スネーク</span>
-        </a>
-        <a class="game-card c2" href="ochimono/" data-name="おちもの 落ちもの ochimono" data-cat="puzzle">
-          <img src="img/ochimono.svg" alt="おちもの" width="800" height="600" loading="lazy" />
-          <span class="name">おちもの</span>
-        </a>
-        <a class="game-card c3" href="snake-dx/" data-name="スネークDX すねーく snake dx" data-cat="action">
-          <img src="img/snake-dx.svg" alt="スネークDX" width="800" height="600" loading="lazy" />
-          <span class="name">スネークDX</span>
-        </a>
-        <a class="game-card c4" href="ochimono-dx/" data-name="おちものDX 落ちもの ochimono dx" data-cat="puzzle">
-          <img src="img/ochimono-dx.svg" alt="おちものDX" width="800" height="600" loading="lazy" />
-          <span class="name">おちものDX</span>
-        </a>
-        <a class="game-card c1" href="breakout/" data-name="ブロック崩し ブロックくずし breakout" data-cat="action">
-          <img src="img/breakout.svg" alt="ブロック崩し" width="800" height="600" loading="lazy" />
-          <span class="name">ブロック崩し</span>
-        </a>
-        <a class="game-card c2" href="2048/" data-name="2048" data-cat="puzzle">
-          <img src="img/2048.svg" alt="2048" width="800" height="600" loading="lazy" />
-          <span class="name">2048</span>
-        </a>
-        <a class="game-card c3" href="merge-catch/" data-name="マージキャッチ merge catch" data-cat="action">
-          <img src="img/merge-catch.svg" alt="マージキャッチ" width="800" height="600" loading="lazy" />
-          <span class="name">マージキャッチ</span>
-        </a>
-        <a class="game-card c4" href="tube-sort/" data-name="試験管ソート しけんかん tube sort" data-cat="puzzle">
-          <img src="img/tube-sort.svg" alt="試験管ソート" width="800" height="600" loading="lazy" />
-          <span class="name">試験管ソート</span>
-        </a>
-      </div>
-      <p class="no-result" id="no-result">見つかりませんでした。別の言葉でさがしてみてください。</p>
+
+      <section class="shelf" data-shelf="action">
+        <h2>アクション</h2>
+        <div class="grid">
+          <a class="game-card" href="snake/" data-name="スネーク すねーく snake" data-cat="action">
+            <img src="img/snake.svg" alt="スネーク" width="800" height="600" loading="lazy" />
+            <span class="name">スネーク</span>
+          </a>
+          <a class="game-card" href="snake-dx/" data-name="スネークDX すねーく snake dx" data-cat="action">
+            <img src="img/snake-dx.svg" alt="スネークDX" width="800" height="600" loading="lazy" />
+            <span class="name">スネークDX</span>
+          </a>
+          <a class="game-card" href="breakout/" data-name="ブロック崩し ブロックくずし ぶろっくくずし breakout" data-cat="action">
+            <img src="img/breakout.svg" alt="ブロック崩し" width="800" height="600" loading="lazy" />
+            <span class="name">ブロック崩し</span>
+          </a>
+          <a class="game-card" href="merge-catch/" data-name="マージキャッチ まーじきゃっち merge catch" data-cat="action">
+            <img src="img/merge-catch.svg" alt="マージキャッチ" width="800" height="600" loading="lazy" />
+            <span class="name">マージキャッチ</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="shelf" data-shelf="puzzle">
+        <h2>パズル</h2>
+        <div class="grid">
+          <a class="game-card" href="ochimono/" data-name="おちもの 落ちもの ochimono" data-cat="puzzle">
+            <img src="img/ochimono.svg" alt="おちもの" width="800" height="600" loading="lazy" />
+            <span class="name">おちもの</span>
+          </a>
+          <a class="game-card" href="ochimono-dx/" data-name="おちものDX 落ちもの ochimono dx" data-cat="puzzle">
+            <img src="img/ochimono-dx.svg" alt="おちものDX" width="800" height="600" loading="lazy" />
+            <span class="name">おちものDX</span>
+          </a>
+          <a class="game-card" href="2048/" data-name="2048" data-cat="puzzle">
+            <img src="img/2048.svg" alt="2048" width="800" height="600" loading="lazy" />
+            <span class="name">2048</span>
+          </a>
+          <a class="game-card" href="tube-sort/" data-name="試験管ソート しけんかんそーと tube sort" data-cat="puzzle">
+            <img src="img/tube-sort.svg" alt="試験管ソート" width="800" height="600" loading="lazy" />
+            <span class="name">試験管ソート</span>
+          </a>
+        </div>
+      </section>
+
+      <p class="no-result" id="no-result" hidden>見つかりませんでした。別の言葉でさがしてみてください。</p>
+
+      <!-- 説明文は下書き（パレードの確認待ち）。最終文面が決まったら差し替える -->
+      <section class="about">
+        <h2>空気ゲーム集とは</h2>
+        <p>空気ゲーム集は、すきま時間にさっと遊べる小さなゲームを集めたページです。どのゲームもブラウザですぐに始めることができ、アプリのインストールや会員登録はいりません。スマホでもPCでも遊べます。</p>
+        <details>
+          <summary>空気ゲーム集について詳しく</summary>
+          <p>集めているのは、短い時間で一区切りつくゲームです。ヘビを操るスネーク、ブロックを積むおちもの、数字を合わせる2048、色をそろえる試験管ソートなど、昔ながらの定番を小さくまとめたものと、パズル系のゲームを置いています。</p>
+          <p>ゲームによっては、得点やクリアタイムの自分のベストが残ります。前の記録を更新するつもりで繰り返し遊ぶのも楽しみ方の一つです。ゲームは少しずつ増やしていく予定で、数が増えても探しやすいように、検索とジャンル分けを用意しています。</p>
+        </details>
+        <details>
+          <summary>ゲームの探し方・遊び方</summary>
+          <p>探し方は3つあります。上の検索窓にゲーム名を入れる方法（ひらがなでも探せます）、ジャンルのボタンを押して絞り込む方法、そして下のジャンルごとの棚を眺めて選ぶ方法です。</p>
+          <p>遊びたいゲームが見つかったら、そのゲームの画像を押してください。そのゲームのページが開きます。操作方法は各ゲームのページに書いてあります。</p>
+        </details>
+      </section>
     </main>
     <script>
       (function () {
         var search = document.getElementById('search');
         var count = document.getElementById('count');
         var noResult = document.getElementById('no-result');
+        var chipRow = document.getElementById('chip-row');
+        var chipMore = document.getElementById('chip-more');
         var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
-        var btns = Array.prototype.slice.call(document.querySelectorAll('.cat-btn'));
+        var shelves = Array.prototype.slice.call(document.querySelectorAll('.shelf'));
+        var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
         var cat = 'all';
+
+        // ジャンルが10個を超えたら「全部見る」でチップ行を展開できるようにする
+        var genreCount = chips.filter(function (c) { return c.getAttribute('data-cat') !== 'all'; }).length;
+        if (genreCount > 10) chipMore.hidden = false;
+        chipMore.addEventListener('click', function () {
+          var expanded = chipRow.classList.toggle('expanded');
+          chipMore.textContent = expanded ? '閉じる' : '全部見る';
+        });
+
+        function norm(str) {
+          return str.toLowerCase().replace(/[\u30a1-\u30f6]/g, function (ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - 0x60);
+          });
+        }
         function apply() {
-          var q = search.value.trim().toLowerCase();
+          var q = norm(search.value.trim());
           var shown = 0;
-          cards.forEach(function (card) {
-            var okCat = cat === 'all' || card.getAttribute('data-cat') === cat;
-            var okName = !q || card.getAttribute('data-name').toLowerCase().indexOf(q) !== -1;
-            var show = okCat && okName;
-            card.hidden = !show;
-            if (show) shown++;
+          shelves.forEach(function (shelf) {
+            var shelfShown = 0;
+            Array.prototype.forEach.call(shelf.querySelectorAll('.game-card'), function (card) {
+              var okCat = cat === 'all' || card.getAttribute('data-cat') === cat;
+              var okName = !q || norm(card.getAttribute('data-name')).indexOf(q) !== -1;
+              var show = okCat && okName;
+              card.hidden = !show;
+              if (show) shelfShown++;
+            });
+            shelf.hidden = shelfShown === 0;
+            shown += shelfShown;
           });
           count.textContent = shown + ' / ' + cards.length + ' ゲーム';
-          noResult.style.display = shown === 0 ? 'block' : 'none';
+          noResult.hidden = shown !== 0;
         }
         search.addEventListener('input', apply);
-        btns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            cat = btn.getAttribute('data-cat');
-            btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        chips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            cat = chip.getAttribute('data-cat');
+            chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
             apply();
           });
         });
