@@ -1,1 +1,184 @@
-Ly8gQnJvd3NlciBjaGVjazogYSBzaGFyZSBsaW5rIG9yIHRoZSBkYWlseS1mb3VyIHBhZ2UgaGFuZHMgaXRzIHB1enpsZSB0byB0aGUKLy8gbm90ZWJvb2ssIHdoaWNoIHN0b3JlcyBpdCAod2l0aCBhIHJlY29tcHV0ZWQgYW5zd2VyKSBhbmQgb3BlbnMgaXQgZm9yIHBsYXkuCi8vIFJ1biBhZ2FpbnN0IGEgdHJlZSB3aGVyZSB0aGUgc2hhcmVkLXBsYXkgcmVsZWFzZSBzdGVwcyBoYXZlIGJlZW4gYXBwbGllZCB0bwovLyB0aGUgY3VycmVudCByZWxlYXNlICh0aGUgcHJlcGFyZSBzY3JpcHQgZG9lcyB0aGlzIGF0IHJlbGVhc2UgdGltZSkuCmNvbnN0IGFzc2VydCA9IHJlcXVpcmUoJ25vZGU6YXNzZXJ0L3N0cmljdCcpOwpjb25zdCBmcyA9IHJlcXVpcmUoJ25vZGU6ZnMnKTsKY29uc3QgaHR0cCA9IHJlcXVpcmUoJ25vZGU6aHR0cCcpOwpjb25zdCBwYXRoID0gcmVxdWlyZSgnbm9kZTpwYXRoJyk7Cgpjb25zdCByb290ID0gcGF0aC5yZXNvbHZlKHByb2Nlc3MuYXJndlsyXSB8fCAnX3NpdGUnKTsKY29uc3QgcGxheXdyaWdodFBhdGggPSBwcm9jZXNzLmVudi5QTEFZV1JJR0hUX01PRFVMRTsKaWYgKCFwbGF5d3JpZ2h0UGF0aCkgdGhyb3cgRXJyb3IoJ1BMQVlXUklHSFRfTU9EVUxFIGlzIHJlcXVpcmVkJyk7CmNvbnN0IHtjaHJvbWl1bX0gPSByZXF1aXJlKHBsYXl3cmlnaHRQYXRoKTsKY29uc3QgdmVyc2lvbiA9IEpTT04ucGFyc2UoZnMucmVhZEZpbGVTeW5jKHBhdGguam9pbihyb290LCAnbmFucHVyZS92ZXJzaW9uLmpzb24nKSwgJ3V0ZjgnKSkudmVyc2lvbjsKY29uc3Qgbm90ZWJvb2tQYXRoID0gYC9uYW5wdXJlL3JlbGVhc2VzLyR7dmVyc2lvbn0vbm90ZWJvb2svaW5kZXguaHRtbGA7CmNvbnN0IGRhdGEgPSBKU09OLnBhcnNlKGZzLnJlYWRGaWxlU3luYyhwYXRoLmpvaW4ocm9vdCwgJ2ZvdXIvZGF0YS5qc29uJyksICd1dGY4JykpOwpjb25zdCBwbGF5YWJsZSA9IGRhdGEucXVlc3Rpb25zLmZpbHRlcihxID0+IHEuc2hhcmUgJiYgcS5jbHVlcyk7CmFzc2VydChwbGF5YWJsZS5sZW5ndGggPj0gNCwgJ3NhbXBsZSBkYXRhIG11c3QgY29udGFpbiB0aGUgZm91ciBzdWRva3Uga2luZHMnKTsKCi8vIEJ1aWxkIGEgY2xhc3NpYyB0d28tYm9hcmQgc2hhcmUgZnJhZ21lbnQgKGJhY2t3YXJkIGNvbXBhdGliaWxpdHkpLiBUaGlzIHJ1bnMKLy8gaW4gYSBjaGlsZCBwcm9jZXNzOiB0aGUgcHV6emxlIGVuZ2luZXMgYXJlIGhlYXZ5IGFuZCBtdXN0IG5vdCBzaGFyZSB0aGUKLy8gcHJvY2VzcyAob3IgQ1BVKSB3aXRoIHRoZSBicm93c2VyIHVuZGVyIHRlc3QuCmNvbnN0IHtleGVjRmlsZVN5bmN9ID0gcmVxdWlyZSgnbm9kZTpjaGlsZF9wcm9jZXNzJyk7CmNvbnN0IGJ1aWxkZXIgPSBgCmNvbnN0IGZzID0gcmVxdWlyZSgnbm9kZTpmcycpLCB2bSA9IHJlcXVpcmUoJ25vZGU6dm0nKTsKY29uc3Qge2N9ID0gcmVxdWlyZSgke0pTT04uc3RyaW5naWZ5KHBhdGguam9pbihfX2Rpcm5hbWUsICdjb2xsZWN0aW9uLTEwMGsvZW5naW5lcy5janMnKSl9KS5sb2FkKCk7Ck9iamVjdC5hc3NpZ24oYywge1VSTCwgYnRvYSwgYXRvYn0pOwp2bS5ydW5JbkNvbnRleHQoZnMucmVhZEZpbGVTeW5jKCR7SlNPTi5zdHJpbmdpZnkocGF0aC5qb2luKF9fZGlybmFtZSwgJ2NsaWVudC1vdmVycmlkZXMvcHVibGljL25vdGVib29rL3BhdHRlcm4tc2hhcmUtbW9kZWwuanMnKSl9LCAndXRmOCcpLCBjKTsKY29uc3QgcGF0dGVybiA9ICh4LCB5KSA9PiAoKCgoeSAlIDkpICogMyArIE1hdGguZmxvb3IoKHkgJSA5KSAvIDMpICsgeCkgJSA5KSArIDEpOwpjb25zdCBsYXlvdXQgPSBKU09OLnBhcnNlKEpTT04uc3RyaW5naWZ5KGMuTmFucHVyZU11bHRpLm1peGVkTGF5b3V0KCdjdXN0b20nLCBbOSwgOV0sIFt7cGFyZW50OiAwLCBkeDogMCwgZHk6IDZ9XSkpKTsKY29uc3QgY2x1ZXMgPSBsYXlvdXQuY2VsbHMubWFwKChjZWxsLCBpKSA9PiAoY2VsbC54ICogNyArIGNlbGwueSAqIDEzICsgaSkgJSAxMCA8IDQgPyBwYXR0ZXJuKGNlbGwueCwgY2VsbC55KSA6IDApOwpwcm9jZXNzLnN0ZG91dC53cml0ZShKU09OLnN0cmluZ2lmeSh7ZnJhZ21lbnQ6IGMuTlBTaGFyZU1vZGVsLmVuY29kZShjbHVlcywgbGF5b3V0KSwgY2x1ZXMsIGNlbGxzOiBsYXlvdXQuY2VsbHMubGVuZ3RofSkpOwpgOwpjb25zdCBtdWx0aSA9IEpTT04ucGFyc2UoZXhlY0ZpbGVTeW5jKHByb2Nlc3MuZXhlY1BhdGgsIFsnLWUnLCBidWlsZGVyXSwge2VuY29kaW5nOiAndXRmOCcsIG1heEJ1ZmZlcjogMSA8PCAyNH0pKTsKY29uc3QgbXVsdGlGcmFnbWVudCA9IG11bHRpLmZyYWdtZW50LCBtdWx0aUNsdWVzID0gbXVsdGkuY2x1ZXMsIG11bHRpQ2VsbENvdW50ID0gbXVsdGkuY2VsbHM7CmNvbnN0IGNsYXNzaWNGcmFnbWVudCA9IHBsYXlhYmxlLmZpbmQocSA9PiBxLnJ1bGUgPT09ICdub3JtYWwnKS5zaGFyZTsKCmNvbnN0IHR5cGVzID0geycuaHRtbCc6ICd0ZXh0L2h0bWw7IGNoYXJzZXQ9dXRmLTgnLCAnLmpzJzogJ3RleHQvamF2YXNjcmlwdDsgY2hhcnNldD11dGYtOCcsICcuY3NzJzogJ3RleHQvY3NzOyBjaGFyc2V0PXV0Zi04JywgJy5qc29uJzogJ2FwcGxpY2F0aW9uL2pzb247IGNoYXJzZXQ9dXRmLTgnLCAnLnN2Zyc6ICdpbWFnZS9zdmcreG1sJywgJy5wbmcnOiAnaW1hZ2UvcG5nJywgJy5qcGcnOiAnaW1hZ2UvanBlZycsICcubXAzJzogJ2F1ZGlvL21wZWcnLCAnLndvZmYyJzogJ2ZvbnQvd29mZjInfTsKY29uc3Qgc2VydmVyID0gaHR0cC5jcmVhdGVTZXJ2ZXIoKHJlcSwgcmVzKSA9PiB7CiAgY29uc3QgdXJsID0gbmV3IFVSTChyZXEudXJsLCAnaHR0cHM6Ly9hdHVnYXJpLmdpdGh1Yi5pbycpOwogIGxldCBmaWxlID0gcGF0aC5qb2luKHJvb3QsIGRlY29kZVVSSUNvbXBvbmVudCh1cmwucGF0aG5hbWUpKTsKICBpZiAodXJsLnBhdGhuYW1lLmVuZHNXaXRoKCcvJykpIGZpbGUgPSBwYXRoLmpvaW4oZmlsZSwgJ2luZGV4Lmh0bWwnKTsKICBpZiAoIWZpbGUuc3RhcnRzV2l0aChyb290KSB8fCAhZnMuZXhpc3RzU3luYyhmaWxlKSB8fCBmcy5zdGF0U3luYyhmaWxlKS5pc0RpcmVjdG9yeSgpKSB7IHJlcy53cml0ZUhlYWQoNDA0KTsgcmVzLmVuZCgpOyByZXR1cm47IH0KICByZXMud3JpdGVIZWFkKDIwMCwgeydjb250ZW50LXR5cGUnOiB0eXBlc1twYXRoLmV4dG5hbWUoZmlsZSldIHx8ICdhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW0nLCAnY2FjaGUtY29udHJvbCc6ICduby1zdG9yZSd9KTsKICBmcy5jcmVhdGVSZWFkU3RyZWFtKGZpbGUpLnBpcGUocmVzKTsKfSk7CgooYXN5bmMgKCkgPT4gewogIGF3YWl0IG5ldyBQcm9taXNlKHJlc29sdmUgPT4gc2VydmVyLmxpc3RlbigwLCAnMTI3LjAuMC4xJywgcmVzb2x2ZSkpOwogIGNvbnN0IG9yaWdpbiA9IGBodHRwOi8vMTI3LjAuMC4xOiR7c2VydmVyLmFkZHJlc3MoKS5wb3J0fWA7CiAgY29uc3QgYnJvd3NlciA9IGF3YWl0IGNocm9taXVtLmxhdW5jaCh7ZXhlY3V0YWJsZVBhdGg6IHByb2Nlc3MuZW52LkNIUk9NRV9CSU4gfHwgdW5kZWZpbmVkLCBhcmdzOiBbJy0tbm8tc2FuZGJveCddfSk7CiAgY29uc3QgcmVzdWx0cyA9IFtdOwogIGFzeW5jIGZ1bmN0aW9uIG9wZW5Ob3RlYm9va0Zyb20ocGFnZSwgdHJpZ2dlcikgewogICAgYXdhaXQgdHJpZ2dlcigpOwogICAgYXdhaXQgcGFnZS53YWl0Rm9yVVJMKHVybCA9PiB1cmwucGF0aG5hbWUgPT09IG5vdGVib29rUGF0aCwge3RpbWVvdXQ6IDMwMDAwfSk7CiAgICB0cnkgewogICAgICBhd2FpdCBwYWdlLndhaXRGb3JGdW5jdGlvbigoKSA9PiB3aW5kb3cuTmFucHVyZUFwcFRlc3QgJiYgd2luZG93Lk5hbnB1cmVBcHBUZXN0LmdldEN1cnJlbnQoKSwgbnVsbCwge3RpbWVvdXQ6IDYwMDAwfSk7CiAgICB9IGNhdGNoIChlcnJvcikgewogICAgICBjb25zdCBzdGF0ZSA9IGF3YWl0IHBhZ2UuZXZhbHVhdGUoKCkgPT4gKHsKICAgICAgICB1cmw6IGxvY2F0aW9uLnBhdGhuYW1lLCBrZXk6IGxvY2FsU3RvcmFnZS5nZXRJdGVtKCducC1zaGFyZWQtcGxheS12MScpID8gJ3ByZXNlbnQnIDogJ2dvbmUnLAogICAgICAgIHRlc3Q6ICEhd2luZG93Lk5hbnB1cmVBcHBUZXN0LAogICAgICAgIGxpYjogd2luZG93Lk5hbnB1cmVBcHBUZXN0ID8gd2luZG93Lk5hbnB1cmVBcHBUZXN0LmdldExpYnJhcnkoKS5tYXAociA9PiByLmtpbmQgKyAnLycgKyByLnVpZCkgOiBudWxsLAogICAgICAgIGFjdHM6IEFycmF5LmZyb20oZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtYWN0aW9uXScpKS5zbGljZSgwLCA4KS5tYXAoYiA9PiBiLmRhdGFzZXQuYWN0aW9uKSwKICAgICAgICBzcExvZzogd2luZG93Ll9fc3BMb2cgfHwgJ21pc3NpbmcnLAogICAgICAgIHRleHQ6IGRvY3VtZW50LmJvZHkuaW5uZXJUZXh0LnNsaWNlKDAsIDEyMCksCiAgICAgIH0pKS5jYXRjaChlID0+IFN0cmluZyhlKSk7CiAgICAgIGNvbnNvbGUuZXJyb3IoJ0lOVEFLRSBTVEFURSBPTiBGQUlMVVJFOicsIEpTT04uc3RyaW5naWZ5KHN0YXRlKSk7CiAgICAgIHRocm93IGVycm9yOwogICAgfQogICAgYXdhaXQgcGFnZS53YWl0Rm9yU2VsZWN0b3IoJ1tkYXRhLWFjdGlvbj0iY2VsbCJdJywge3RpbWVvdXQ6IDMwMDAwfSk7CiAgICBjb25zdCBsZWZ0ID0gYXdhaXQgcGFnZS5ldmFsdWF0ZSgoKSA9PiBsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnbnAtc2hhcmVkLXBsYXktdjEnKSk7CiAgICBhc3NlcnQuZXF1YWwobGVmdCwgbnVsbCwgJ2hhbmRvZmYga2V5IG11c3QgYmUgY29uc3VtZWQnKTsKICAgIHJldHVybiBwYWdlLmV2YWx1YXRlKCgpID0+IHsKICAgICAgY29uc3Qgcm93ID0gd2luZG93Lk5hbnB1cmVBcHBUZXN0LmdldEN1cnJlbnQoKTsKICAgICAgcmV0dXJuIHtraW5kOiByb3cua2luZCwgcHV6emxlOiBBcnJheS5mcm9tKHJvdy5wdXp6bGUpLCBzb2x1dGlvbjogQXJyYXkuZnJvbShyb3cuc29sdXRpb24pLAogICAgICAgIHZhbGlkOiB3aW5kb3cuTmFucHVyZUFwcFRlc3QudmFsaWRhdGUoSlNPTi5wYXJzZShKU09OLnN0cmluZ2lmeShyb3cpKSl9OwogICAgfSk7CiAgfQogIGFzeW5jIGZ1bmN0aW9uIHBsYXlPbmVDb3JyZWN0KHBhZ2UsIGN1cnJlbnQpIHsKICAgIGNvbnN0IGluZGV4ID0gY3VycmVudC5wdXp6bGUuZmluZEluZGV4KHYgPT4gIXYpOwogICAgYXNzZXJ0KGluZGV4ID49IDAsICdwdXp6bGUgbXVzdCBoYXZlIGFuIGVtcHR5IGNlbGwnKTsKICAgIGF3YWl0IHBhZ2UuY2xpY2soYFtkYXRhLWFjdGlvbj0iY2VsbCJdW2RhdGEtY2VsbD0iJHtpbmRleH0iXWApOwogICAgYXdhaXQgcGFnZS5jbGljayhgW2RhdGEtYWN0aW9uPSJudW1iZXIiXVtkYXRhLW51bWJlcj0iJHtjdXJyZW50LnNvbHV0aW9uW2luZGV4XX0iXWApOwogICAgYXdhaXQgcGFnZS53YWl0Rm9yRnVuY3Rpb24oaSA9PiB3aW5kb3cuTmFucHVyZUFwcFRlc3QuZ2V0Q3VycmVudCgpLmdyaWRbaV0gIT09IDAsIGluZGV4LCB7dGltZW91dDogMTAwMDB9KTsKICAgIGNvbnN0IGdyaWRWYWx1ZSA9IGF3YWl0IHBhZ2UuZXZhbHVhdGUoaSA9PiB3aW5kb3cuTmFucHVyZUFwcFRlc3QuZ2V0Q3VycmVudCgpLmdyaWRbaV0sIGluZGV4KTsKICAgIGFzc2VydC5lcXVhbChncmlkVmFsdWUsIGN1cnJlbnQuc29sdXRpb25baW5kZXhdLCAnZW50ZXJlZCBkaWdpdCBtdXN0IGJlIHN0b3JlZCcpOwogICAgY29uc3Qgd3JvbmcgPSBhd2FpdCBwYWdlLmV2YWx1YXRlKGkgPT4gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihgW2RhdGEtYWN0aW9uPSJjZWxsIl1bZGF0YS1jZWxsPSIke2l9Il1gKS5jbGFzc0xpc3QuY29udGFpbnMoJ3dyb25nJyksIGluZGV4KTsKICAgIGFzc2VydC5lcXVhbCh3cm9uZywgZmFsc2UsICdhIGNvcnJlY3QgZGlnaXQgbXVzdCBub3QgYmUgbWFya2VkIHdyb25nJyk7CiAgICByZXR1cm4gaW5kZXg7CiAgfQogIHRyeSB7CiAgICAvLyAxKSBEYWlseS1mb3VyIHBhZ2UgLT4gbm90ZWJvb2ssIGZvciBlYWNoIHN1ZG9rdSBraW5kIGluIHRoZSBzYW1wbGUgZGF0YS4KICAgIGZvciAoY29uc3QgcSBvZiBwbGF5YWJsZSkgewogICAgICBjb25zdCBjb250ZXh0ID0gYXdhaXQgYnJvd3Nlci5uZXdDb250ZXh0KHt2aWV3cG9ydDoge3dpZHRoOiAxMjgwLCBoZWlnaHQ6IDkwMH19KTsKICAgICAgY29uc3QgcGFnZSA9IGF3YWl0IGNvbnRleHQubmV3UGFnZSgpOwogICAgICBhd2FpdCBwYWdlLmdvdG8ob3JpZ2luICsgJy9mb3VyLycsIHt3YWl0VW50aWw6ICdkb21jb250ZW50bG9hZGVkJ30pOwogICAgICBhd2FpdCBwYWdlLndhaXRGb3JTZWxlY3Rvcignc2VjdGlvbi5xdWVzdGlvbiBidXR0b24nLCB7dGltZW91dDogMTUwMDB9KTsKICAgICAgY29uc3Qgc2VjdGlvbnMgPSBhd2FpdCBwYWdlLiQkKCdzZWN0aW9uLnF1ZXN0aW9uJyk7CiAgICAgIGNvbnN0IGluZGV4ID0gZGF0YS5xdWVzdGlvbnMuaW5kZXhPZihxKTsKICAgICAgY29uc3QgY3VycmVudCA9IGF3YWl0IG9wZW5Ob3RlYm9va0Zyb20ocGFnZSwgYXN5bmMgKCkgPT4geyBhd2FpdCBzZWN0aW9uc1tpbmRleF0uJCgnYnV0dG9uJykudGhlbihiID0+IGIuY2xpY2soKSk7IH0pOwogICAgICBhc3NlcnQuZXF1YWwoY3VycmVudC5raW5kLCBxLnJ1bGUgPT09ICdub3JtYWwnID8gJ25vcm1hbCcgOiBxLnJ1bGUsIHEucnVsZSArICc6IGtpbmQnKTsKICAgICAgYXNzZXJ0LmRlZXBFcXVhbChjdXJyZW50LnB1enpsZSwgcS5jbHVlcywgcS5ydWxlICsgJzogZ2l2ZW5zIG11c3QgbWF0Y2ggdGhlIHN1bW1hcnkgcGFnZScpOwogICAgICBhc3NlcnQoY3VycmVudC5zb2x1dGlvbi5ldmVyeSh2ID0+IHYgPj0gMSksIHEucnVsZSArICc6IGEgZnVsbCBhbnN3ZXIgbXVzdCBiZSByZWNvbXB1dGVkJyk7CiAgICAgIGFzc2VydC5lcXVhbChjdXJyZW50LnZhbGlkLCB0cnVlLCBxLnJ1bGUgKyAnOiBpbXBvcnRlZCByb3cgbXVzdCB2YWxpZGF0ZScpOwogICAgICBhd2FpdCBwbGF5T25lQ29ycmVjdChwYWdlLCBjdXJyZW50KTsKICAgICAgcmVzdWx0cy5wdXNoKHEucnVsZSArICc6IHN1bW1hcnkgcGFnZSAtPiBub3RlYm9vayBvcGVucyB0aGUgc2FtZSBwdXp6bGUsIHBsYXlhYmxlJyk7CiAgICAgIGlmIChxLnJ1bGUgPT09ICdub3JtYWwnKSB7CiAgICAgICAgLy8gTWlzdGFrZSBtYXJraW5nIGFuZCBoaW50cyByZWx5IG9uIHRoZSBhbnN3ZXI6IGJvdGggbXVzdCB3b3JrLgogICAgICAgIGNvbnN0IHVzZWQgPSBjdXJyZW50LnB1enpsZS5maW5kSW5kZXgodiA9PiAhdik7CiAgICAgICAgY29uc3QgY2VsbCA9IGN1cnJlbnQucHV6emxlLmZpbmRJbmRleCgodiwgaSkgPT4gIXYgJiYgaSAhPT0gdXNlZCk7CiAgICAgICAgY29uc3Qgd3JvbmdEaWdpdCA9IGN1cnJlbnQuc29sdXRpb25bY2VsbF0gJSA5ICsgMTsKICAgICAgICBhd2FpdCBwYWdlLmNsaWNrKGBbZGF0YS1hY3Rpb249ImNlbGwiXVtkYXRhLWNlbGw9IiR7Y2VsbH0iXWApOwogICAgICAgIGF3YWl0IHBhZ2UuY2xpY2soYFtkYXRhLWFjdGlvbj0ibnVtYmVyIl1bZGF0YS1udW1iZXI9IiR7d3JvbmdEaWdpdH0iXWApOwogICAgICAgIGF3YWl0IHBhZ2Uud2FpdEZvckZ1bmN0aW9uKGkgPT4gd2luZG93Lk5hbnB1cmVBcHBUZXN0LmdldEN1cnJlbnQoKS5ncmlkW2ldICE9PSAwLCBjZWxsLCB7dGltZW91dDogMTAwMDB9KTsKICAgICAgICBhd2FpdCBwYWdlLmV2YWx1YXRlKCgpID0+IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWFjdGlvbj0iY2hlY2siXScpLmNsaWNrKCkpOwogICAgICAgIGF3YWl0IHBhZ2Uud2FpdEZvckZ1bmN0aW9uKGkgPT4gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihgW2RhdGEtYWN0aW9uPSJjZWxsIl1bZGF0YS1jZWxsPSIke2l9Il1gKS5jbGFzc0xpc3QuY29udGFpbnMoJ3dyb25nJyksIGNlbGwsIHt0aW1lb3V0OiAxMDAwMH0pOwogICAgICAgIGNvbnN0IG1hcmtlZCA9IGF3YWl0IHBhZ2UuZXZhbHVhdGUoaSA9PiBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBbZGF0YS1hY3Rpb249ImNlbGwiXVtkYXRhLWNlbGw9IiR7aX0iXWApLmNsYXNzTGlzdC5jb250YWlucygnd3JvbmcnKSwgY2VsbCk7CiAgICAgICAgYXNzZXJ0LmVxdWFsKG1hcmtlZCwgdHJ1ZSwgJ3RoZSBjaGVjayBhY3Rpb24gbXVzdCBtYXJrIHRoZSB3cm9uZyBkaWdpdCAoYW5zd2VyLWJhc2VkIGNoZWNrKScpOwogICAgICAgIHJlc3VsdHMucHVzaCgnbm9ybWFsOiB0aGUgY2hlY2sgYWN0aW9uIG1hcmtzIGEgd3JvbmcgZW50cnkgYWdhaW5zdCB0aGUgcmVjb21wdXRlZCBhbnN3ZXInKTsKICAgICAgfQogICAgICBhd2FpdCBjb250ZXh0LmNsb3NlKCk7CiAgICB9CiAgICAvLyAxYikgSGludHMgb24gYW4gaW1wb3J0ZWQgcHV6emxlOiB0aGUgdGVjaG5pcXVlIHBhbmVsIG9wZW5zIHdpdGggY29udGVudC4KICAgIHsKICAgICAgY29uc3QgcSA9IHBsYXlhYmxlLmZpbmQoaXRlbSA9PiBpdGVtLnJ1bGUgPT09ICdub3JtYWwnKTsKICAgICAgY29uc3QgY29udGV4dCA9IGF3YWl0IGJyb3dzZXIubmV3Q29udGV4dCh7dmlld3BvcnQ6IHt3aWR0aDogMTI4MCwgaGVpZ2h0OiA5MDB9fSk7CiAgICAgIGNvbnN0IHBhZ2UgPSBhd2FpdCBjb250ZXh0Lm5ld1BhZ2UoKTsKICAgICAgYXdhaXQgcGFnZS5nb3RvKG9yaWdpbiArICcvZm91ci8nLCB7d2FpdFVudGlsOiAnZG9tY29udGVudGxvYWRlZCd9KTsKICAgICAgYXdhaXQgcGFnZS53YWl0Rm9yU2VsZWN0b3IoJ3NlY3Rpb24ucXVlc3Rpb24gYnV0dG9uJywge3RpbWVvdXQ6IDE1MDAwfSk7CiAgICAgIGNvbnN0IHNlY3Rpb25zID0gYXdhaXQgcGFnZS4kJCgnc2VjdGlvbi5xdWVzdGlvbicpOwogICAgICBhd2FpdCBvcGVuTm90ZWJvb2tGcm9tKHBhZ2UsIGFzeW5jICgpID0+IHsgYXdhaXQgc2VjdGlvbnNbZGF0YS5xdWVzdGlvbnMuaW5kZXhPZihxKV0uJCgnYnV0dG9uJykudGhlbihiID0+IGIuY2xpY2soKSk7IH0pOwogICAgICBhd2FpdCBwYWdlLmV2YWx1YXRlKCgpID0+IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLWFjdGlvbj0ib3Blbi1oaW50cyJdJykuY2xpY2soKSk7CiAgICAgIHRyeSB7CiAgICAgICAgYXdhaXQgcGFnZS53YWl0Rm9yRnVuY3Rpb24oKCkgPT4geyBjb25zdCBlbCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJyNoaW50LXBhbmVsJyk7IHJldHVybiBlbCAmJiAhZWwuaGlkZGVuICYmIGVsLmlubmVyVGV4dC50cmltKCkubGVuZ3RoID4gMDsgfSwgbnVsbCwge3RpbWVvdXQ6IDQ1MDAwfSk7CiAgICAgIH0gY2F0Y2ggKGVycm9yKSB7CiAgICAgICAgY29uc3Qgc3RhdGUgPSBhd2FpdCBwYWdlLmV2YWx1YXRlKCgpID0+ICh7CiAgICAgICAgICBoaW50UGFuZWw6ICgoKSA9PiB7IGNvbnN0IGVsID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcignI2hpbnQtcGFuZWwnKTsgcmV0dXJuIGVsID8gZWwuaW5uZXJUZXh0LnNsaWNlKDAsIDEwMCkgOiBudWxsOyB9KSgpLAogICAgICAgICAgY2FwdGlvbnM6IEFycmF5LmZyb20oZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLnBsYXktY2FwdGlvbicpKS5tYXAoZSA9PiBlLmlubmVyVGV4dCkuZmlsdGVyKEJvb2xlYW4pLAogICAgICAgICAgY3VycmVudDogKCgpID0+IHsgY29uc3QgciA9IHdpbmRvdy5OYW5wdXJlQXBwVGVzdC5nZXRDdXJyZW50KCk7IHJldHVybiByID8ge2tpbmQ6IHIua2luZCwgbWlzdGFrZXM6IHIubWlzdGFrZUNvdW50LCBncmlkOiByLmdyaWQuZmlsdGVyKEJvb2xlYW4pLmxlbmd0aH0gOiBudWxsOyB9KSgpLAogICAgICAgICAgdGV4dDogZG9jdW1lbnQuYm9keS5pbm5lclRleHQuc2xpY2UoLTMwMCksCiAgICAgICAgfSkpLmNhdGNoKGUgPT4gU3RyaW5nKGUpKTsKICAgICAgICBjb25zb2xlLmVycm9yKCdISU5UIFNUQVRFIE9OIEZBSUxVUkU6JywgSlNPTi5zdHJpbmdpZnkoc3RhdGUpKTsKICAgICAgICB0aHJvdyBlcnJvcjsKICAgICAgfQogICAgICByZXN1bHRzLnB1c2goJ25vcm1hbDogaGludCBwYW5lbCBvcGVucyB3aXRoIHRlY2huaXF1ZSBjb250ZW50IG9uIGFuIGltcG9ydGVkIHB1enpsZScpOwogICAgICBhd2FpdCBjb250ZXh0LmNsb3NlKCk7CiAgICB9CiAgICAvLyAyKSBDbGFzc2ljICNwPSBzaGFyZSBsaW5rIGtlZXBzIHdvcmtpbmcsIG5vdyB3aXRoIHRoZSBwbGF5IGJ1dHRvbi4KICAgIHsKICAgICAgY29uc3QgY29udGV4dCA9IGF3YWl0IGJyb3dzZXIubmV3Q29udGV4dCh7dmlld3BvcnQ6IHt3aWR0aDogMTI4MCwgaGVpZ2h0OiA5MDB9fSk7CiAgICAgIGNvbnN0IHBhZ2UgPSBhd2FpdCBjb250ZXh0Lm5ld1BhZ2UoKTsKICAgICAgYXdhaXQgcGFnZS5nb3RvKG9yaWdpbiArICcvbmFucHVyZS9zaGFyZS5odG1sJyArIGNsYXNzaWNGcmFnbWVudCwge3dhaXRVbnRpbDogJ2RvbWNvbnRlbnRsb2FkZWQnfSk7CiAgICAgIGF3YWl0IHBhZ2Uud2FpdEZvclNlbGVjdG9yKCdbZGF0YS1zaGFyZWQtaW1hZ2VdOm5vdChbaGlkZGVuXSknLCB7dGltZW91dDogMTUwMDB9KTsKICAgICAgYXdhaXQgcGFnZS53YWl0Rm9yU2VsZWN0b3IoJ1tkYXRhLXNoYXJlZC1wbGF5XTpub3QoW2hpZGRlbl0pJywge3RpbWVvdXQ6IDE1MDAwfSk7CiAgICAgIGNvbnN0IGV4cGVjdGVkID0gcGxheWFibGUuZmluZChxID0+IHEucnVsZSA9PT0gJ25vcm1hbCcpOwogICAgICBjb25zdCBjdXJyZW50ID0gYXdhaXQgb3Blbk5vdGVib29rRnJvbShwYWdlLCBhc3luYyAoKSA9PiB7IGF3YWl0IHBhZ2UuY2xpY2soJ1tkYXRhLXNoYXJlZC1wbGF5XScpOyB9KTsKICAgICAgYXNzZXJ0LmVxdWFsKGN1cnJlbnQua2luZCwgJ25vcm1hbCcpOwogICAgICBhc3NlcnQuZGVlcEVxdWFsKGN1cnJlbnQucHV6emxlLCBleHBlY3RlZC5jbHVlcyk7CiAgICAgIGF3YWl0IHBsYXlPbmVDb3JyZWN0KHBhZ2UsIGN1cnJlbnQpOwogICAgICByZXN1bHRzLnB1c2goJyNwPSBzaGFyZSBsaW5rOiBpbWFnZSByZW5kZXJzIGFuZCB0aGUgcGxheSBidXR0b24gb3BlbnMgdGhlIHNhbWUgcHV6emxlJyk7CiAgICAgIGF3YWl0IGNvbnRleHQuY2xvc2UoKTsKICAgIH0KICAgIC8vIDMpIFR3by1ib2FyZCAjbT0gc2hhcmUgbGluazogdGhlIGltcG9ydGVkIG11bHRpIHB1enpsZSBvcGVucyBhbmQgcGxheXMuCiAgICB7CiAgICAgIGNvbnN0IGNvbnRleHQgPSBhd2FpdCBicm93c2VyLm5ld0NvbnRleHQoe3ZpZXdwb3J0OiB7d2lkdGg6IDEyODAsIGhlaWdodDogOTAwfX0pOwogICAgICBjb25zdCBwYWdlID0gYXdhaXQgY29udGV4dC5uZXdQYWdlKCk7CiAgICAgIGF3YWl0IHBhZ2UuZ290byhvcmlnaW4gKyAnL25hbnB1cmUvc2hhcmUuaHRtbCcgKyBtdWx0aUZyYWdtZW50LCB7d2FpdFVudGlsOiAnZG9tY29udGVudGxvYWRlZCd9KTsKICAgICAgYXdhaXQgcGFnZS53YWl0Rm9yU2VsZWN0b3IoJ1tkYXRhLXNoYXJlZC1pbWFnZV06bm90KFtoaWRkZW5dKScsIHt0aW1lb3V0OiAxNTAwMH0pOwogICAgICBhd2FpdCBwYWdlLndhaXRGb3JTZWxlY3RvcignW2RhdGEtc2hhcmVkLXBsYXldOm5vdChbaGlkZGVuXSknLCB7dGltZW91dDogMTUwMDB9KTsKICAgICAgY29uc3QgY3VycmVudCA9IGF3YWl0IG9wZW5Ob3RlYm9va0Zyb20ocGFnZSwgYXN5bmMgKCkgPT4geyBhd2FpdCBwYWdlLmNsaWNrKCdbZGF0YS1zaGFyZWQtcGxheV0nKTsgfSk7CiAgICAgIGFzc2VydC5lcXVhbChjdXJyZW50LmtpbmQsICdtdWx0aScpOwogICAgICBhc3NlcnQuZXF1YWwoY3VycmVudC5wdXp6bGUubGVuZ3RoLCBtdWx0aUNlbGxDb3VudCk7CiAgICAgIGFzc2VydC5kZWVwRXF1YWwoY3VycmVudC5wdXp6bGUsIG11bHRpQ2x1ZXMsICdtdWx0aSBnaXZlbnMgbXVzdCBzdXJ2aXZlIHRoZSBsYXlvdXQgcmVidWlsZCcpOwogICAgICBhc3NlcnQuZXF1YWwoY3VycmVudC52YWxpZCwgdHJ1ZSwgJ211bHRpIHJvdyBtdXN0IHZhbGlkYXRlJyk7CiAgICAgIGF3YWl0IHBsYXlPbmVDb3JyZWN0KHBhZ2UsIGN1cnJlbnQpOwogICAgICByZXN1bHRzLnB1c2goJyNtPSB0d28tYm9hcmQgc2hhcmUgbGluazogaW1wb3J0ZWQgYXMgbXVsdGksIHNhbWUgZ2l2ZW5zLCBwbGF5YWJsZScpOwogICAgICBhd2FpdCBjb250ZXh0LmNsb3NlKCk7CiAgICB9CiAgICBjb25zb2xlLmxvZygnUEFTUyBzaGFyZWQtcGxheSBicm93c2VyOicsIHJlc3VsdHMuam9pbignOyAnKSk7CiAgfSBmaW5hbGx5IHsKICAgIGF3YWl0IGJyb3dzZXIuY2xvc2UoKTsKICAgIHNlcnZlci5jbG9zZSgpOwogIH0KfSkoKS5jYXRjaChlcnJvciA9PiB7IGNvbnNvbGUuZXJyb3IoZXJyb3IpOyBwcm9jZXNzLmV4aXQoMSk7IH0pOwo=
+// Browser check: a share link or the daily-four page hands its puzzle to the
+// notebook, which stores it (with a recomputed answer) and opens it for play.
+// Run against a tree where the shared-play release steps have been applied to
+// the current release (the prepare script does this at release time).
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+
+const root = path.resolve(process.argv[2] || '_site');
+const playwrightPath = process.env.PLAYWRIGHT_MODULE;
+if (!playwrightPath) throw Error('PLAYWRIGHT_MODULE is required');
+const {chromium} = require(playwrightPath);
+const version = JSON.parse(fs.readFileSync(path.join(root, 'nanpure/version.json'), 'utf8')).version;
+const notebookPath = `/nanpure/releases/${version}/notebook/index.html`;
+const data = JSON.parse(fs.readFileSync(path.join(root, 'four/data.json'), 'utf8'));
+const playable = data.questions.filter(q => q.share && q.clues);
+assert(playable.length >= 4, 'sample data must contain the four sudoku kinds');
+
+// Build a classic two-board share fragment (backward compatibility). This runs
+// in a child process: the puzzle engines are heavy and must not share the
+// process (or CPU) with the browser under test.
+const {execFileSync} = require('node:child_process');
+const builder = `
+const fs = require('node:fs'), vm = require('node:vm');
+const {c} = require(${JSON.stringify(path.join(__dirname, 'collection-100k/engines.cjs'))}).load();
+Object.assign(c, {URL, btoa, atob});
+vm.runInContext(fs.readFileSync(${JSON.stringify(path.join(__dirname, 'client-overrides/public/notebook/pattern-share-model.js'))}, 'utf8'), c);
+const pattern = (x, y) => ((((y % 9) * 3 + Math.floor((y % 9) / 3) + x) % 9) + 1);
+const layout = JSON.parse(JSON.stringify(c.NanpureMulti.mixedLayout('custom', [9, 9], [{parent: 0, dx: 0, dy: 6}])));
+const clues = layout.cells.map((cell, i) => (cell.x * 7 + cell.y * 13 + i) % 10 < 4 ? pattern(cell.x, cell.y) : 0);
+process.stdout.write(JSON.stringify({fragment: c.NPShareModel.encode(clues, layout), clues, cells: layout.cells.length}));
+`;
+const multi = JSON.parse(execFileSync(process.execPath, ['-e', builder], {encoding: 'utf8', maxBuffer: 1 << 24}));
+const multiFragment = multi.fragment, multiClues = multi.clues, multiCellCount = multi.cells;
+const classicFragment = playable.find(q => q.rule === 'normal').share;
+
+const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2'};
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'https://atugari.github.io');
+  let file = path.join(root, decodeURIComponent(url.pathname));
+  if (url.pathname.endsWith('/')) file = path.join(file, 'index.html');
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, {'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store'});
+  fs.createReadStream(file).pipe(res);
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch({executablePath: process.env.CHROME_BIN || undefined, args: ['--no-sandbox']});
+  const results = [];
+  async function openNotebookFrom(page, trigger) {
+    await trigger();
+    await page.waitForURL(url => url.pathname === notebookPath, {timeout: 30000});
+    try {
+      await page.waitForFunction(() => window.NanpureAppTest && window.NanpureAppTest.getCurrent(), null, {timeout: 60000});
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        url: location.pathname, key: localStorage.getItem('np-shared-play-v1') ? 'present' : 'gone',
+        test: !!window.NanpureAppTest,
+        lib: window.NanpureAppTest ? window.NanpureAppTest.getLibrary().map(r => r.kind + '/' + r.uid) : null,
+        acts: Array.from(document.querySelectorAll('[data-action]')).slice(0, 8).map(b => b.dataset.action),
+        spLog: window.__spLog || 'missing',
+        text: document.body.innerText.slice(0, 120),
+      })).catch(e => String(e));
+      console.error('INTAKE STATE ON FAILURE:', JSON.stringify(state));
+      throw error;
+    }
+    await page.waitForSelector('[data-action="cell"]', {timeout: 30000});
+    const left = await page.evaluate(() => localStorage.getItem('np-shared-play-v1'));
+    assert.equal(left, null, 'handoff key must be consumed');
+    return page.evaluate(() => {
+      const row = window.NanpureAppTest.getCurrent();
+      return {kind: row.kind, puzzle: Array.from(row.puzzle), solution: Array.from(row.solution),
+        valid: window.NanpureAppTest.validate(JSON.parse(JSON.stringify(row)))};
+    });
+  }
+  async function playOneCorrect(page, current) {
+    const index = current.puzzle.findIndex(v => !v);
+    assert(index >= 0, 'puzzle must have an empty cell');
+    await page.click(`[data-action="cell"][data-cell="${index}"]`);
+    await page.click(`[data-action="number"][data-number="${current.solution[index]}"]`);
+    await page.waitForFunction(i => window.NanpureAppTest.getCurrent().grid[i] !== 0, index, {timeout: 10000});
+    const gridValue = await page.evaluate(i => window.NanpureAppTest.getCurrent().grid[i], index);
+    assert.equal(gridValue, current.solution[index], 'entered digit must be stored');
+    const wrong = await page.evaluate(i => document.querySelector(`[data-action="cell"][data-cell="${i}"]`).classList.contains('wrong'), index);
+    assert.equal(wrong, false, 'a correct digit must not be marked wrong');
+    return index;
+  }
+  try {
+    // 1) Daily-four page -> notebook, for each sudoku kind in the sample data.
+    for (const q of playable) {
+      const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+      const page = await context.newPage();
+      await page.goto(origin + '/four/', {waitUntil: 'domcontentloaded'});
+      await page.waitForSelector('section.question button', {timeout: 15000});
+      const sections = await page.$$('section.question');
+      const index = data.questions.indexOf(q);
+      const current = await openNotebookFrom(page, async () => { await sections[index].$('button').then(b => b.click()); });
+      assert.equal(current.kind, q.rule === 'normal' ? 'normal' : q.rule, q.rule + ': kind');
+      assert.deepEqual(current.puzzle, q.clues, q.rule + ': givens must match the summary page');
+      assert(current.solution.every(v => v >= 1), q.rule + ': a full answer must be recomputed');
+      assert.equal(current.valid, true, q.rule + ': imported row must validate');
+      await playOneCorrect(page, current);
+      results.push(q.rule + ': summary page -> notebook opens the same puzzle, playable');
+      if (q.rule === 'normal') {
+        // Mistake marking and hints rely on the answer: both must work.
+        const used = current.puzzle.findIndex(v => !v);
+        const cell = current.puzzle.findIndex((v, i) => !v && i !== used);
+        const wrongDigit = current.solution[cell] % 9 + 1;
+        await page.click(`[data-action="cell"][data-cell="${cell}"]`);
+        await page.click(`[data-action="number"][data-number="${wrongDigit}"]`);
+        await page.waitForFunction(i => window.NanpureAppTest.getCurrent().grid[i] !== 0, cell, {timeout: 10000});
+        await page.evaluate(() => document.querySelector('[data-action="check"]').click());
+        await page.waitForFunction(i => document.querySelector(`[data-action="cell"][data-cell="${i}"]`).classList.contains('wrong'), cell, {timeout: 10000});
+        const marked = await page.evaluate(i => document.querySelector(`[data-action="cell"][data-cell="${i}"]`).classList.contains('wrong'), cell);
+        assert.equal(marked, true, 'the check action must mark the wrong digit (answer-based check)');
+        results.push('normal: the check action marks a wrong entry against the recomputed answer');
+      }
+      await context.close();
+    }
+    // 1b) Hints on an imported puzzle: the technique panel opens with content.
+    {
+      const q = playable.find(item => item.rule === 'normal');
+      const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+      const page = await context.newPage();
+      await page.goto(origin + '/four/', {waitUntil: 'domcontentloaded'});
+      await page.waitForSelector('section.question button', {timeout: 15000});
+      const sections = await page.$$('section.question');
+      await openNotebookFrom(page, async () => { await sections[data.questions.indexOf(q)].$('button').then(b => b.click()); });
+      await page.evaluate(() => document.querySelector('[data-action="open-hints"]').click());
+      try {
+        await page.waitForFunction(() => { const el = document.querySelector('#hint-panel'); return el && !el.hidden && el.innerText.trim().length > 0; }, null, {timeout: 45000});
+      } catch (error) {
+        const state = await page.evaluate(() => ({
+          hintPanel: (() => { const el = document.querySelector('#hint-panel'); return el ? el.innerText.slice(0, 100) : null; })(),
+          captions: Array.from(document.querySelectorAll('.play-caption')).map(e => e.innerText).filter(Boolean),
+          current: (() => { const r = window.NanpureAppTest.getCurrent(); return r ? {kind: r.kind, mistakes: r.mistakeCount, grid: r.grid.filter(Boolean).length} : null; })(),
+          text: document.body.innerText.slice(-300),
+        })).catch(e => String(e));
+        console.error('HINT STATE ON FAILURE:', JSON.stringify(state));
+        throw error;
+      }
+      results.push('normal: hint panel opens with technique content on an imported puzzle');
+      await context.close();
+    }
+    // 2) Classic #p= share link keeps working, now with the play button.
+    {
+      const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+      const page = await context.newPage();
+      await page.goto(origin + '/nanpure/share.html' + classicFragment, {waitUntil: 'domcontentloaded'});
+      await page.waitForSelector('[data-shared-image]:not([hidden])', {timeout: 15000});
+      await page.waitForSelector('[data-shared-play]:not([hidden])', {timeout: 15000});
+      const expected = playable.find(q => q.rule === 'normal');
+      const current = await openNotebookFrom(page, async () => { await page.click('[data-shared-play]'); });
+      assert.equal(current.kind, 'normal');
+      assert.deepEqual(current.puzzle, expected.clues);
+      await playOneCorrect(page, current);
+      results.push('#p= share link: image renders and the play button opens the same puzzle');
+      await context.close();
+    }
+    // 3) Two-board #m= share link: the imported multi puzzle opens and plays.
+    {
+      const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+      const page = await context.newPage();
+      await page.goto(origin + '/nanpure/share.html' + multiFragment, {waitUntil: 'domcontentloaded'});
+      await page.waitForSelector('[data-shared-image]:not([hidden])', {timeout: 15000});
+      await page.waitForSelector('[data-shared-play]:not([hidden])', {timeout: 15000});
+      const current = await openNotebookFrom(page, async () => { await page.click('[data-shared-play]'); });
+      assert.equal(current.kind, 'multi');
+      assert.equal(current.puzzle.length, multiCellCount);
+      assert.deepEqual(current.puzzle, multiClues, 'multi givens must survive the layout rebuild');
+      assert.equal(current.valid, true, 'multi row must validate');
+      await playOneCorrect(page, current);
+      results.push('#m= two-board share link: imported as multi, same givens, playable');
+      await context.close();
+    }
+    console.log('PASS shared-play browser:', results.join('; '));
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });
