@@ -1,1 +1,36 @@
-KGZ1bmN0aW9uKCl7CiAndXNlIHN0cmljdCc7CiBjb25zdCBpbWFnZT1kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS1zaGFyZWQtaW1hZ2VdJyksc3RhdHVzPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNoYXJlZC1zdGF0dXNdJyksYnV0dG9uPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXNoYXJlZC1zaGFyZV0nKTsKIGlmKCFpbWFnZXx8IXN0YXR1c3x8IWJ1dHRvbilyZXR1cm47CiBjb25zdCB0PXRleHQ9PndpbmRvdy5OUEkxOG4/LnQodGV4dCl8fHRleHQ7CiBsZXQgdXJsPW51bGw7CiB0cnl7CiAgY29uc3Qge2NsdWVzLGxheW91dH09d2luZG93Lk5QU2hhcmVNb2RlbC5kZWNvZGUobG9jYXRpb24uaGFzaCksY2FudmFzPXdpbmRvdy5OUFBhdHRlcm5TaGFyZS5jYW52YXNGb3IoY2x1ZXMsbGF5b3V0KTsKICBjb25zdCBhY3Rpb25zPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJy5zaGFyZWQtcHV6emxlLWFjdGlvbnMnKTtsZXQgcGxheT1udWxsOwogIGlmKGFjdGlvbnMpewogICBwbGF5PWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpOwogICBwbGF5LnR5cGU9J2J1dHRvbic7cGxheS5kYXRhc2V0LnNoYXJlZFBsYXk9Jyc7cGxheS50ZXh0Q29udGVudD10KCfjgZPjga7llY/poYzjgafpgYrjgbYnKTtwbGF5LmhpZGRlbj10cnVlOwogICBwbGF5Lm9uY2xpY2s9KCk9PnsKICAgIHRyeXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgnbnAtc2hhcmVkLXBsYXktdjEnLEpTT04uc3RyaW5naWZ5KHt2OjEsY2x1ZXMsbGF5b3V0fSkpO30KICAgIGNhdGNoKF8pe3N0YXR1cy50ZXh0Q29udGVudD10KCfllY/poYzjgpLmuKHjgZvjgb7jgZvjgpPjgafjgZfjgZ/jgILjg5bjg6njgqbjgrbjg7zjga7kv53lrZjoqK3lrprjgpLnorroqo3jgZfjgabjgY/jgaDjgZXjgYTjgIInKTtyZXR1cm47fQogICAgY29uc3QgZmFsbGJhY2s9KCk9Pntsb2NhdGlvbi5ocmVmPScvbmFucHVyZS8nO307CiAgICBmZXRjaCgnL25hbnB1cmUvdmVyc2lvbi5qc29uJykudGhlbihyZXNwb25zZT0+cmVzcG9uc2Uub2s/cmVzcG9uc2UuanNvbigpOlByb21pc2UucmVqZWN0KEVycm9yKCd2ZXJzaW9uJykpKS50aGVuKGluZm89PnsKICAgICBpZighaW5mb3x8dHlwZW9mIGluZm8udmVyc2lvbiE9PSdzdHJpbmcnKXJldHVybiBmYWxsYmFjaygpOwogICAgIC8vIFRlbXBsYXRlIGxpdGVyYWwgb24gcHVycG9zZTogcmVsZWFzZSBmaWxlcyBtdXN0IG5vdCBjb250YWluIGEgcXVvdGVkCiAgICAgLy8gc2xhc2gtbm90ZWJvb2stc2xhc2ggbGl0ZXJhbCAodGhlIHJlbGVhc2UgcGF0aCByZW1hcCBhbmQgdGhlIGVuaGFuY2UKICAgICAvLyBzdGVwIHdvdWxkIHJld3JpdGUgb3IgcmVqZWN0IGl0KSwgc28gYnVpbGQgdGhlIFVSTCBieSBpbnRlcnBvbGF0aW9uLgogICAgIGxvY2F0aW9uLmhyZWY9YC9uYW5wdXJlL3JlbGVhc2VzLyR7aW5mby52ZXJzaW9ufS9ub3RlYm9vay9pbmRleC5odG1sYDsKICAgIH0pLmNhdGNoKGZhbGxiYWNrKTsKICAgfTsKICAgYWN0aW9ucy5pbnNlcnRCZWZvcmUocGxheSxhY3Rpb25zLmZpcnN0Q2hpbGQpOwogIH0KICBjYW52YXMudG9CbG9iKGJsb2I9PnsKICAgaWYoIWJsb2Ipe3N0YXR1cy50ZXh0Q29udGVudD10KCfnlLvlg4/jgpLkvZzjgozjgb7jgZvjgpPjgafjgZfjgZ/jgILplonjgZjjgabjgIHjgoLjgYbkuIDluqbjgYroqabjgZfjgY/jgaDjgZXjgYTjgIInKTtyZXR1cm47fQogICB1cmw9VVJMLmNyZWF0ZU9iamVjdFVSTChibG9iKTtpbWFnZS5zcmM9dXJsO2ltYWdlLmhpZGRlbj1mYWxzZTsKICAgc3RhdHVzLnRleHRDb250ZW50PXQoJ+ODquODs+OCr+OBq+WQq+OBvuOCjOOCi+WIneacn+aVsOWtl+OBoOOBkeOCkuihqOekuuOBl+OBpuOBhOOBvuOBmeOAgueUu+WDj+OCkuS/neWtmOOBl+OBpuino+OBhOOBn+OCiuOAgeOBu+OBi+OBruS6uuOBq+WFseacieOBp+OBjeOBvuOBmeOAgicpOwogICBidXR0b24uaGlkZGVuPWZhbHNlO2J1dHRvbi5vbmNsaWNrPSgpPT53aW5kb3cuTlBQYXR0ZXJuU2hhcmUub3BlbihjbHVlcyxsYXlvdXQpOwogICBpZihwbGF5KXBsYXkuaGlkZGVuPWZhbHNlOwogIH0sJ2ltYWdlL3BuZycpOwogfWNhdGNoKF8pe3N0YXR1cy50ZXh0Q29udGVudD10KCfllY/poYzjg6rjg7Pjgq/jgYzmraPjgZfjgY/jgYLjgorjgb7jgZvjgpPjgILpgIHjgaPjgabjgY/jgozjgZ/kurrjgavjgIHjgoLjgYbkuIDluqbjg6rjg7Pjgq/jgpLnorroqo3jgZfjgabjgoLjgonjgaPjgabjgY/jgaDjgZXjgYTjgIInKTt9CiB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigncGFnZWhpZGUnLGV2ZW50PT57aWYoIWV2ZW50LnBlcnNpc3RlZCYmdXJsKVVSTC5yZXZva2VPYmplY3RVUkwodXJsKTt9KTsKfSkoKTsK
+(function(){
+ 'use strict';
+ const image=document.querySelector('[data-shared-image]'),status=document.querySelector('[data-shared-status]'),button=document.querySelector('[data-shared-share]');
+ if(!image||!status||!button)return;
+ const t=text=>window.NPI18n?.t(text)||text;
+ let url=null;
+ try{
+  const {clues,layout}=window.NPShareModel.decode(location.hash),canvas=window.NPPatternShare.canvasFor(clues,layout);
+  const actions=document.querySelector('.shared-puzzle-actions');let play=null;
+  if(actions){
+   play=document.createElement('button');
+   play.type='button';play.dataset.sharedPlay='';play.textContent=t('この問題で遊ぶ');play.hidden=true;
+   play.onclick=()=>{
+    try{localStorage.setItem('np-shared-play-v1',JSON.stringify({v:1,clues,layout}));}
+    catch(_){status.textContent=t('問題を渡せませんでした。ブラウザーの保存設定を確認してください。');return;}
+    const fallback=()=>{location.href='/nanpure/';};
+    fetch('/nanpure/version.json').then(response=>response.ok?response.json():Promise.reject(Error('version'))).then(info=>{
+     if(!info||typeof info.version!=='string')return fallback();
+     // Template literal on purpose: release files must not contain a quoted
+     // slash-notebook-slash literal (the release path remap and the enhance
+     // step would rewrite or reject it), so build the URL by interpolation.
+     location.href=`/nanpure/releases/${info.version}/notebook/index.html`;
+    }).catch(fallback);
+   };
+   actions.insertBefore(play,actions.firstChild);
+  }
+  canvas.toBlob(blob=>{
+   if(!blob){status.textContent=t('画像を作れませんでした。閉じて、もう一度お試しください。');return;}
+   url=URL.createObjectURL(blob);image.src=url;image.hidden=false;
+   status.textContent=t('リンクに含まれる初期数字だけを表示しています。画像を保存して解いたり、ほかの人に共有できます。');
+   button.hidden=false;button.onclick=()=>window.NPPatternShare.open(clues,layout);
+   if(play)play.hidden=false;
+  },'image/png');
+ }catch(_){status.textContent=t('問題リンクが正しくありません。送ってくれた人に、もう一度リンクを確認してもらってください。');}
+ window.addEventListener('pagehide',event=>{if(!event.persisted&&url)URL.revokeObjectURL(url);});
+})();
