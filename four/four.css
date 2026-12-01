@@ -14,3 +14,185 @@ section.question svg{width:100%;height:auto;display:block;background:#fff}
 .note{color:#8a6d1a;font-size:14px;margin:10px 0 0}
 .foot{margin-top:28px;font-size:14px}
 .foot a{color:#285849}
+
+/* ===== ミニプレイヤー（トップ「今日の問題」と daily.html の各プレイヤーからコピー） ===== */
+    .daily-head { display: flex; justify-content: space-between; align-items: baseline; font-size: min(21px, 5.5cqw); }
+    .daily-diff { font-size: 1em; font-weight: 800; color: #9C6B1E; white-space: nowrap; }
+    .daily-title { margin: 0; font-size: 1em; font-weight: 800; color: #BB5568; letter-spacing: 0.04em; line-height: 1.1; white-space: nowrap; }
+    .daily-date { font-size: 1em; font-weight: 700; color: #3d2f2b; white-space: nowrap; }
+    .daily-stamp {
+      font-size: 12.5px; font-weight: 700; color: #177245; background: #DFF5E3;
+      border: 1.5px solid #93C09F; border-radius: 999px; padding: 2px 10px;
+    }
+    .daily-stamp[hidden] { display: none; }
+    .daily-type { margin: 8px 0 2px; font-size: 16px; font-weight: 700; color: #3d2f2b; }
+    .daily-how { margin: 0 auto 12px; max-width: 520px; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: #5a4a42; }
+    .daily-msg { min-height: 24px; margin: 12px 0 0; font-size: 15px; font-weight: 700; color: #3d2f2b; }
+    .daily-msg-clear { color: #177245; font-size: 18px; }
+    .daily-actions { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .daily-btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 4px;
+      border-radius: 999px; border: 2px solid #d8cfc4; background: #fff; color: #3d2f2b;
+      font-size: clamp(14px, 4.55vw, 17px); font-weight: 700; cursor: pointer; text-decoration: none;
+      flex: 1 1 0; min-width: 0; white-space: nowrap; touch-action: manipulation; letter-spacing: -0.02em;
+    }
+    .fp-reset { flex-grow: 1.18; }
+    @media (max-width: 330px) { .daily-actions { gap: 6px; } .daily-btn { padding: 0 2px; } }
+    @media (max-width: 300px) { .daily-btn { font-size: 13px; } }
+    .daily-btn[hidden] { display: none; }
+    .daily-btn:active { background: #EAF3FB; }
+    .daily-btn-main { background: #1565A8; border-color: #0D4A7A; color: #fff; }
+    .daily-btn-main:active { background: #0D4A7A; }
+    .daily-btn-more { border-color: #E37689; color: #BB5568; background: #fff; flex: 1 1 100%; padding: 0 14px; }
+    @media (min-width: 560px) { .daily-btn-more { flex: 0 1 auto; } }
+    .daily-btn-more:active { background: #FDECEF; }
+    /* ナンプレ */
+    .daily-sudoku {
+      display: grid; grid-template-columns: repeat(9, 1fr);
+      width: min(340px, 100%); margin: 0 auto; background: #fff;
+      border: 3px solid #3d2f2b; border-radius: 6px; overflow: hidden;
+    }
+    .daily-cell {
+      aspect-ratio: 1; border: 0; border-right: 1px solid #D8CFC2; border-bottom: 1px solid #D8CFC2;
+      background: #fff; color: #1E88D6; font-size: 23px; font-weight: 700; padding: 0; cursor: pointer;
+    }
+    .daily-cell:nth-child(9n) { border-right: 0; }
+    .daily-cell:nth-child(n+73) { border-bottom: 0; }
+    .fp-hyper { background: #EEF4E8; }
+    .daily-b3r { border-right: 2.5px solid #3d2f2b; }
+    .daily-b3b { border-bottom: 2.5px solid #3d2f2b; }
+    .daily-given { color: #3d2f2b; font-weight: 800; background: #D9EAF7; }
+    .daily-peer { background: #FFF3D0; }
+    .daily-sel { background: #FFA726; }
+    .daily-given.daily-peer { background: #D9EAF7; }
+    .daily-given.daily-sel { background: #D9EAF7; box-shadow: inset 0 0 0 3px #E8A33D; }
+    .daily-wrong { color: #D92B2B; background: #FFE3E3; }
+    .daily-pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+    .daily-padbtn {
+      width: 44px; height: 44px; padding: 0; border-radius: 10px;
+      border: 2px solid #E1C781; background: #fff; color: #3d2f2b;
+      font-size: 26px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+    }
+    .daily-padbtn:active { background: #BDDCF5; }
+    .daily-padbtn-erase { border-color: #d8cfc4; font-size: 16px; }
+    /* ルール別の盤面 */
+    .daily-boardwrap { position: relative; width: min(340px, 100%); margin: 0 auto; }
+    .daily-boardwrap .daily-sudoku { width: 100%; }
+    .daily-cell { position: relative; }
+    .daily-t0 { background: #EEF4EF; }
+    .daily-t1 { background: #F9ECDF; }
+    .daily-t2 { background: #EDF0FA; }
+    .daily-jbr { border-right: 2.5px solid #3d2f2b; }
+    .daily-jbb { border-bottom: 2.5px solid #3d2f2b; }
+    .daily-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+
+  /* 和同開珎（本編ページの今日の問題と同じ見た目） */
+  .wd-head{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:2px 0 0}
+  .wd-label{font-size:19px;font-weight:800;color:#23403a}
+  .wd-level{font-size:19px;font-weight:700;color:#5b7267}
+  .wd-q{font-size:clamp(20px,5.5vw,26px);text-align:center;margin:8px 0 14px;color:#23403a;font-weight:700}
+  .wd-board{display:grid;grid-template-columns:auto auto auto auto auto;grid-template-rows:auto auto auto auto auto;justify-content:center;justify-items:center;align-items:center;gap:2px;max-width:340px;margin:0 auto}
+  .wd-cell{width:64px;height:64px;border:2px solid #5b7267;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;font-weight:700;color:#23403a}
+  .wd-cell.wd-center{background:#e7f2e9;border-color:#285849;color:#285849}
+  .wd-cell.wd-center.wd-solved{background:#dcefe2}
+  .wd-arrow{font-size:24px;color:#5b7267;line-height:1;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+  .wd-pos-top{grid-column:3;grid-row:1}.wd-pos-atop{grid-column:3;grid-row:2}
+  .wd-pos-left{grid-column:1;grid-row:3}.wd-pos-aleft{grid-column:2;grid-row:3}
+  .wd-pos-center{grid-column:3;grid-row:3}
+  .wd-pos-aright{grid-column:4;grid-row:3}.wd-pos-right{grid-column:5;grid-row:3}
+  .wd-pos-abottom{grid-column:3;grid-row:4}.wd-pos-bottom{grid-column:3;grid-row:5}
+  .wd-answer-row{display:flex;gap:8px;max-width:340px;margin:18px auto 0}
+  .wd-answer-row input{flex:1;min-width:0;height:52px;border:2px solid #5b7267;border-radius:12px;font-size:22px;text-align:center;background:#fff;color:#23403a}
+  .wd-primary{background:#285849;color:#fff;border:0;border-radius:12px;min-height:52px;padding:0 22px;font-size:17px;font-weight:700;cursor:pointer}
+  .wd-feedback{text-align:center;font-weight:700;min-height:24px;margin:12px 0 0}
+  .wd-feedback.ok{color:#1d7a4f}.wd-feedback.ng{color:#c0392b}
+  .wd-alt-note{text-align:center;color:#5b7267;font-size:13px;line-height:1.6;margin:10px auto 0;max-width:420px}
+  .wd-example{max-width:420px;margin:16px auto 0;border:1px solid #acbdb0;border-radius:12px;background:#fffefa;padding:12px 18px}
+  .wd-example h3{margin:4px 0 8px;color:#23403a}
+  .wd-example ul{margin:0;padding-left:20px;line-height:1.9;color:#23403a;font-size:18px}
+  /* クロスワード（本編の盤面・カギ・ボタンの見た目） */
+  .cw-play{max-width:484px;margin:0 auto}
+  .cw-play-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;margin:4px 0 10px;color:#273d3b}
+  .cw-play-head small{font-size:12px;font-weight:500;margin-left:4px}
+  .cw-play-head output{min-height:0;font-size:13px;color:#526557}
+  .cw-play-head output.is-complete{font-weight:800;color:#215d41}
+  .cw-board{display:grid;border:2px solid #273d3b;background:#273d3b;gap:1px;width:100%;margin:0 auto}
+  .cw-cell{aspect-ratio:1;position:relative;background:#fffefa}
+  .cw-cell.cw-block{background:#273d3b}
+  .cw-cell button{display:block;width:100%;height:100%;min-height:0;padding:10% 0 0;border:0;border-radius:0;background:transparent;font-size:clamp(16px,5vw,25px);font-weight:600;color:#273d3b;cursor:pointer}
+  .cw-cell small{position:absolute;left:2px;top:0;font-size:clamp(8px,2.2vw,11px);pointer-events:none;line-height:1.15;color:#273d3b;z-index:1}
+  .cw-cell.cw-active{background:#dcebd6}
+  .cw-cell.cw-error{background:#ffe1d9}
+  .cw-entry{border:1px solid #bdcbb8;border-radius:12px;background:#fffef8;padding:9px;margin-top:12px}
+  .cw-clue-row{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+  .cw-clue-copy{flex:1;min-width:0;line-height:1.5;font-size:14px;color:#273d3b}
+  .cw-badge{background:#285849;color:#fff;border-radius:8px;padding:3px 8px;white-space:nowrap;font-weight:700;margin-right:7px;display:inline-block;font-size:13px}
+  .cw-clue-copy small{font-size:12px;color:#526557;white-space:nowrap;margin-left:6px}
+  .cw-arrow{min-height:44px;min-width:38px;flex:0 0 38px;padding:0;border:1px solid #cbd8ce;border-radius:8px;font-size:25px;line-height:1.2;color:#245a43;background:#edf2e6;cursor:pointer}
+  .cw-form{display:block;margin:0}
+  .cw-input-row{display:flex;gap:7px;align-items:stretch;width:100%}
+  .cw-input-row input{flex:1;min-width:0;min-height:48px;font-size:20px;letter-spacing:.08em;padding:8px 9px;border:1px solid #a4b69c;border-radius:8px;background:#fff;color:#273d3b}
+  .cw-input-row button{min-height:48px;padding:8px 16px;font-size:15px}
+  .cw-primary{background:#285849;color:#fff;border:1px solid #285849;border-radius:12px;font-weight:700;cursor:pointer;min-height:48px;padding:8px 14px}
+  .cw-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .cw-actions button{flex:1 1 30%;min-height:44px;padding:7px 5px;font-size:13px;font-weight:700;border:1px solid #cbd8ce;border-radius:9px;background:#fffdf7;color:#273d3b;cursor:pointer}
+  .cw-actions button.cw-primary{background:#285849;color:#fff;border-color:#285849}
+  .cw-live{font-size:13px;line-height:1.5;color:#7b3b23;margin:8px 0 0;min-height:1.5em}
+  .cw-cluelist{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  @media(max-width:480px){.cw-cluelist{grid-template-columns:1fr}}
+  .cw-cluelist h3{font-size:16px;margin:8px 0 4px;color:#273d3b}
+  .cw-cluelist button{display:block;width:100%;text-align:left;margin:6px 0;font-size:14px;line-height:1.6;min-height:44px;border:1px solid #cbd8ce;border-radius:12px;padding:10px 12px;background:#fffefa;color:#273d3b;cursor:pointer}
+  .cw-cluelist button[aria-pressed="true"]{background:#e1ecdf;border-color:#285849}
+  /* 今日の問題ウィジェットの調整（このページの共通スタイルとの競合回避） */
+  .daily-cell{min-height:0;border-radius:0}
+  #sudoku{font-family:'Noto Serif JP',serif;color:#1a1a1a;line-height:normal}
+  section.daily-sec{scroll-margin:12px}
+/* ===== 今日の問題 (2026-11-22) ===== */
+    .daily-sec {
+      background: #FFFDF7; border: 2px solid #EDD9B1; border-radius: 20px;
+
+  .sp-play{max-width:510px;margin:0 auto}
+  .sp-rule{text-align:center;font-size:14px;letter-spacing:.04em;margin:18px 0 20px;color:#5d6c60}
+  .sp-rule b{color:#273d35}
+  .sp-board{position:relative;width:100%;border:3px solid #344d40;border-radius:5px;background:#fffef9;box-shadow:0 8px 28px rgba(57,74,53,.06);container-type:inline-size}
+  .sp-cell{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;min-width:0;min-height:0;border:0;border-right:1px solid #d7ddd1;border-bottom:1px solid #d7ddd1;border-radius:0;background:transparent;color:#273d35;font-family:serif;font-size:clamp(16px,calc(100cqw / var(--sp-columns,6) * .62),36px);cursor:pointer}
+  .sp-cell:disabled{cursor:default;opacity:1}
+  .sp-color-1{background:#f2cbd0}.sp-color-2{background:#c5e0ec}.sp-color-3{background:#f3e3a5}.sp-color-4{background:#cfe1c0}
+  .sp-edge{position:absolute;background:transparent;border:0;border-radius:0;padding:0;z-index:2;min-width:0;min-height:0;cursor:pointer;color:inherit}
+  .sp-edge:disabled{cursor:default;opacity:1}
+  .sp-edge.v{width:24px;transform:translateX(-50%)}
+  .sp-edge.h{height:24px;transform:translateY(-50%)}
+  .sp-edge:before{content:"";position:absolute;background:#294f40;pointer-events:none;border-radius:2px;display:none}
+  .sp-edge.v:before{width:4px;left:calc(50% - 2px);top:0;bottom:0}
+  .sp-edge.h:before{height:4px;top:calc(50% - 2px);left:0;right:0}
+  .sp-edge.on:before{display:block}
+  .sp-join{position:absolute;background:#497392;border-radius:4px;box-shadow:0 0 0 2px #fffef9;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .sp-edge.v .sp-join{width:21px;height:5px}
+  .sp-edge.h .sp-join{width:5px;height:21px}
+  .sp-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:24px;background:#e9ede3;padding:5px;border-radius:14px}
+  .sp-modes button{min-height:46px;padding:0;border:0;border-radius:10px;background:transparent;color:#20372d;font-size:14px;cursor:pointer}
+  .sp-modes button.active{background:#fffdf8;color:#28594e;box-shadow:0 2px 6px rgba(38,62,53,.08);font-weight:700}
+  .sp-tool-note{text-align:center;color:#788575;font-size:12px;line-height:1.65;margin:11px 0;min-height:20px}
+  .sp-palette{display:flex;justify-content:center;gap:12px;padding:4px 0 8px}
+  .sp-palette button{border:2px solid transparent;width:37px;height:37px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 3px #fffdf7;font-size:11px;cursor:pointer;color:#273d35;background:#fffefa}
+  .sp-palette button.active{border-color:#273d35}
+  .sp-palette .sp-ink-0{border:1px solid #d8dece;border-radius:10px;width:48px}
+  .sp-palette .sp-ink-0.active{border:2px solid #273d35}
+  .sp-palette .sp-ink-1{background:#f2cbd0}.sp-palette .sp-ink-2{background:#c5e0ec}.sp-palette .sp-ink-3{background:#f3e3a5}.sp-palette .sp-ink-4{background:#cfe1c0}
+  .sp-bottom{display:flex;justify-content:space-between;align-items:center;margin:21px 0 10px}
+  .sp-undo{background:transparent;border:1px solid #d5ddcd;color:#20372d;padding:10px 16px;border-radius:12px;font-size:13px;min-height:44px;cursor:pointer}
+  .sp-undo:disabled{opacity:.38;cursor:default}
+  .sp-quiet{background:transparent;border:0;color:#788575;font-size:12px;padding:12px;min-height:44px;cursor:pointer}
+  .sp-check-form{justify-items:center;text-align:center}
+  .sp-primary{background:#28594e;color:#fff;border:0;padding:14px 28px;border-radius:14px;font-weight:700;letter-spacing:.04em;min-height:52px;box-shadow:0 4px 0 rgba(23,61,52,.13);cursor:pointer}
+  .sp-primary:hover{background:#204d43}
+  .sp-status{font-size:14px;color:#51654d}
+  .sp-status.is-clear{color:#1d7a4f;font-size:17px}
+.sp-play{max-width:510px;margin:0 auto}
+
+/* four ページ側の調整：対角線オーバーレイは盤面に重ねるため透明にし、
+   クリア印は操作行の中に収める */
+section.question svg.daily-overlay{background:transparent;height:100%}
+.daily-actions .daily-stamp{flex:0 0 auto;align-self:center}
+.play-mount{margin-top:4px}

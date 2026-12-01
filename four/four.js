@@ -1,5 +1,8 @@
-/* Daily-four summary page: draw the givens of today's four questions and hand
-   each one to the notebook through the same localStorage box as share links. */
+/* Daily-four summary page: today's four X questions, each playable on this
+   page through a mini player fed with the puzzle payload in data.json.
+   Sudoku questions additionally keep the older handoff: a button that passes
+   the puzzle to the notebook through the same localStorage box as share
+   links (the share format has no jigsaw encoding, so jigsaw is inline-only). */
 (function(){
  'use strict';
  const status=document.querySelector('[data-four-status]'),list=document.querySelector('[data-four-list]'),
@@ -35,7 +38,7 @@
   });
   return '<svg viewBox="-2 -2 '+(W+4)+' '+(H+4)+'" role="img" aria-label="'+esc(q.title)+'の問題">'+parts.join('')+'</svg>';
  }
- function play(q){
+ function openInNotebook(q){
   try{localStorage.setItem('np-shared-play-v1',JSON.stringify({v:1,clues:q.clues,layout:q.layout||null,level:q.level}));}
   catch(_){status.textContent='問題を渡せませんでした。ブラウザーの保存設定を確認してください。';return;}
   const fallback=()=>{location.href='/nanpure/';};
@@ -50,15 +53,42 @@
   for(const q of data.questions){
    const section=document.createElement('section');section.className='question';
    let html='<h2>'+esc(q.title)+'</h2><p class="meta">難易度：'+esc(q.difficulty||'')+'（Lv.'+esc(q.level)+'）</p>';
-   if(q.share&&q.clues){
-    html+=boardSvg(q)+'<div class="actions"><button type="button">この問題で遊ぶ</button>'+
-     '<a class="share" href="/nanpure/share.html'+esc(q.share)+'">共有リンクを開く</a></div>';
-   }else{
-    html+='<p class="note">この問題はまだリンク先で遊べません。Xの画像でお楽しみください。</p>';
-   }
    section.innerHTML=html;
-   const button=section.querySelector('button');
-   if(button)button.onclick=()=>play(q);
+   const keyBase=data.publicationId+':'+q.slot;
+   if(q.play&&q.family==='sudoku'&&window.FourSudoku){
+    const mount=document.createElement('div');mount.className='play-mount';
+    section.appendChild(mount);
+    window.FourSudoku.mount(mount,q.play,{saveKey:'pareFourSudoku:'+keyBase});
+    if(q.share&&q.clues){
+     const actions=document.createElement('div');actions.className='actions';
+     actions.innerHTML='<button type="button">ナンプレ帳で開く</button>'+
+      '<a class="share" href="/nanpure/share.html'+esc(q.share)+'">共有リンクを開く</a>';
+     actions.querySelector('button').onclick=()=>openInNotebook(q);
+     section.appendChild(actions);
+    }
+   }else if(q.play&&q.family==='wado'&&window.FourWado){
+    const mount=document.createElement('div');mount.className='play-mount';
+    section.appendChild(mount);
+    window.FourWado.mount(mount,q.play,{saveKey:'pareFourWado:'+keyBase});
+   }else if(q.play&&q.family==='crossword'&&window.FourCrossword){
+    const mount=document.createElement('div');mount.className='play-mount';
+    section.appendChild(mount);
+    window.FourCrossword.mount(mount,q.play,{saveKey:'pareFourCrossword:'+keyBase});
+   }else if(q.play&&q.family==='shirupure'&&window.FourShirupure){
+    const mount=document.createElement('div');mount.className='play-mount sp-play';
+    section.appendChild(mount);
+    window.FourShirupure.mount(mount,q.play,{saveKey:'pareFourShirupure:'+keyBase});
+   }else if(q.share&&q.clues){
+    const wrap=document.createElement('div');
+    wrap.innerHTML=boardSvg(q)+'<div class="actions"><button type="button">この問題で遊ぶ</button>'+
+     '<a class="share" href="/nanpure/share.html'+esc(q.share)+'">共有リンクを開く</a></div>';
+    wrap.querySelector('button').onclick=()=>openInNotebook(q);
+    section.appendChild(wrap);
+   }else{
+    const note=document.createElement('p');note.className='note';
+    note.textContent='この問題はまだリンク先で遊べません。Xの画像でお楽しみください。';
+    section.appendChild(note);
+   }
    list.appendChild(section);
   }
  }
