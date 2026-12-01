@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ランキング｜空気ゲーム集</title>
+<style>
+body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
+h1{font-size:24px;margin:14px 0 4px}
+h2{font-size:19px;margin:22px 0 6px;color:#f2b134}
+h3{font-size:15px;margin:14px 0 4px;color:#9cf}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 24px}
+#hero{border:2px solid #f2b134;border-radius:12px;background:rgba(255,248,225,0.08);padding:14px 10px;margin:12px 0}
+#hero .cap{font-size:14px;color:#fc6;font-weight:bold}
+#heroName{font-size:36px;font-weight:bold;color:#ffe94a;margin:4px 0;word-break:break-all}
+#heroSub{font-size:14px;color:#ddd}
+.list{display:inline-block;text-align:left;line-height:1.8;font-size:15px;min-width:260px}
+.note{font-size:13px;color:#bbb;line-height:1.7;text-align:left;max-width:520px;margin:8px auto}
+.gameLink{font-size:13px;color:#9cf}
+</style>
+</head>
+<body data-game="kuuki-ranking">
+<div style="background:#fff8e1;border-bottom:3px solid #f2b134;padding:10px 8px;text-align:center"><a href="../" style="color:#7a4d00;font-weight:bold;font-size:16px;text-decoration:none">← 空気ゲーム集の一覧へ戻る</a></div>
+
+<h1>空気ゲーム集 ランキング</h1>
+<div class="wrap">
+<div id="hero">
+<div class="cap">総合ランキング 1位</div>
+<div id="heroName">読み込み中…</div>
+<div id="heroSub"></div>
+</div>
+<h2>総合ランキング</h2>
+<div id="overallList" class="list">読み込み中…</div>
+<p class="note">総合ランキングの決め方：全部のゲーム・全部門のランキングで5位までに入ると、順位に応じて点が入ります（1位＝10点、2位＝7点、3位＝5点、4位＝3点、5位＝1点）。同じ部門に同じ名前の記録が複数あるときは、一番良い順位だけを数えます。点の合計が多い人が上で、同点のときは1位の数が多い方が上になります。いろいろなゲームで上位に入るほど、総合で上に行けます。</p>
+<div id="boardsWrap"></div>
+<p style="font-size:13px;color:#bbb">記録は各ゲームのページから送信できます。名前は12文字までです。</p>
+</div>
+<script>
+var RANK_API="https://kuuki-ranking.puzzle-hub-4826.workers.dev";
+var POINTS=[0,10,7,5,3,1];
+function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";return v+"点"}
+function rankEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+var rankCbN=0;
+function rankJsonp(path,cb){rankCbN++;var name="rkpCb"+rankCbN+"x"+Date.now();var sc=document.createElement("script");window[name]=function(d){try{cb(d)}catch(e){}try{delete window[name]}catch(e){}if(sc&&sc.parentNode)sc.parentNode.removeChild(sc)};sc.onerror=function(){cb(null)};sc.src=RANK_API+path+(path.indexOf("?")>=0?"&":"?")+"callback="+name;document.body.appendChild(sc)}
+function rankGet(path,cb){if(window.fetch){fetch(RANK_API+path).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankJsonp(path,cb)})}else rankJsonp(path,cb)}
+// 総合集計：boardsData = [{game, gameLabel, board, boardLabel, kind, records:[{rank,name,value}]}]
+// 部門ごとに、名前ごとの一番良い順位だけを見て、5位までに点を付ける。
+function computeOverall(boardsData){
+  var agg={};
+  for(var i=0;i<boardsData.length;i++){
+    var recs=boardsData[i].records||[];
+    var seen={};
+    for(var j=0;j<recs.length&&j<5;j++){
+      var r=recs[j];
+      if(seen[r.name])continue;
+      seen[r.name]=1;
+      var a=agg[r.name]||(agg[r.name]={name:r.name,pts:0,places:[0,0,0,0,0,0]});
+      a.pts+=POINTS[r.rank]||0;
+      a.places[r.rank]++;
+    }
+  }
+  var arr=[];
+  for(var k in agg)arr.push(agg[k]);
+  arr.sort(function(a,b){
+    if(b.pts!==a.pts)return b.pts-a.pts;
+    for(var p=1;p<=5;p++){if(b.places[p]!==a.places[p])return b.places[p]-a.places[p]}
+    return a.name<b.name?-1:(a.name>b.name?1:0);
+  });
+  return arr;
+}
+function renderOverall(boardsData){
+  var arr=computeOverall(boardsData);
+  var hn=document.getElementById("heroName"),hs=document.getElementById("heroSub"),ol=document.getElementById("overallList");
+  if(!arr.length){hn.textContent="まだ記録がありません";hs.textContent="";ol.textContent="まだ記録がありません。一番乗りを目指そう！";return}
+  var top=arr[0];
+  hn.textContent=top.name;
+  hs.textContent="合計 "+top.pts+"点（1位 "+top.places[1]+"回）";
+  var h="";
+  var n=Math.min(10,arr.length);
+  for(var i=0;i<n;i++){var a=arr[i];h+=(i+1)+"位　"+rankEsc(a.name)+"　"+a.pts+"点（1位"+a.places[1]+"回）<br>"}
+  ol.innerHTML=h;
+}
+function renderBoards(boardsData){
+  var w=document.getElementById("boardsWrap");
+  var h="";
+  var curGame="";
+  for(var i=0;i<boardsData.length;i++){
+    var b=boardsData[i];
+    if(b.game!==curGame){curGame=b.game;h+="<h2>"+rankEsc(b.gameLabel)+"</h2>"}
+    h+="<h3>"+rankEsc(b.boardLabel)+"</h3>";
+    if(!b.records||!b.records.length){h+='<div class="list">まだ記録がありません</div>'}
+    else{
+      h+='<div class="list">';
+      var n=Math.min(10,b.records.length);
+      for(var j=0;j<n;j++){var r=b.records[j];h+=(j+1)+"位　"+rankEsc(r.name)+"　"+rankFmt(b.kind,r.value)+"<br>"}
+      h+="</div>";
+    }
+  }
+  w.innerHTML=h;
+}
+function loadAll(){
+  rankGet("/api/boards",function(def){
+    if(!def||!def.ok){document.getElementById("heroName").textContent="読み込めませんでした";document.getElementById("overallList").textContent="読み込めませんでした";return}
+    var jobs=[];
+    for(var g in def.games){var gd=def.games[g];for(var i=0;i<gd.boards.length;i++){jobs.push({game:g,gameLabel:gd.label,board:gd.boards[i].key,boardLabel:gd.boards[i].label,kind:gd.boards[i].kind})}}
+    var data=new Array(jobs.length),done=0;
+    for(var j=0;j<jobs.length;j++){(function(idx,job){
+      rankGet("/api/ranking?game="+job.game+"&board="+job.board,function(d){
+        job.records=(d&&d.ok&&d.records)?d.records:[];
+        data[idx]=job;done++;
+        if(done===jobs.length){renderOverall(data);renderBoards(data)}
+      });
+    })(j,jobs[j])}
+  });
+}
+loadAll();
+</script>
+<script defer src="/assets/pare-analytics.js"></script>
+</body>
+</html>
