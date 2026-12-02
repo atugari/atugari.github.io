@@ -179,3 +179,58 @@ if(notes.some(n=>n.version===nextVersion3)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest3,null,2)+'\n');
  console.log('Prepared four-button release',nextVersion3,Object.keys(files3).length,'verified files');
 }
+// Chain the pattern-fit release on top of the four-button one: on small
+// landscape screens the pattern editor's footer actions overflowed their
+// row (the ready-state primary button label wrapped and pushed the footer
+// past its fit workspace, which check-nanpure-pattern-browser.cjs rejects).
+// The fix lives in the notebook pattern stylesheet, so this step copies
+// pattern.css from the client overrides into the new release; everything
+// else is carried forward unchanged. Internal release (no public note, no
+// announcement). Runs only when the pattern-fit note is present; it
+// consumes the release the four-button chain has just prepared
+// (previous4 must equal nextVersion3).
+const patternVersion='2026.12.02.113';
+if(notes.some(n=>n.version===patternVersion)){
+ const previous4=nextVersion3,oldBase4=`/nanpure/releases/${previous4}/`,base4=`/nanpure/releases/${patternVersion}/`;
+ const out4=path.join(root,base4),prior4=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior4.version!==previous4)throw Error('Unexpected release before pattern-fit');
+ fs.cpSync(path.join(root,oldBase4),out4,{recursive:true});
+ fs.copyFileSync(path.join(root,'scripts/client-overrides/public/notebook/pattern.css'),path.join(out4,'notebook/pattern.css'));
+ for(const file of walk(out4).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase4))fs.writeFileSync(file,text.replaceAll(oldBase4,base4));}
+ const shellFile4=path.join(out4,'shell/main.js');let shell4=fs.readFileSync(shellFile4,'utf8');
+ const oldMarker4=`var ka="${previous4}",wS=`,marker4=`var ka="${patternVersion}",wS=`;
+ if(shell4.split(oldMarker4).length!==2)throw Error('Shell version anchor changed (pattern-fit)');
+ shell4=shell4.replace(oldMarker4,marker4);const start4=shell4.indexOf(marker4)+marker4.length,end4=shell4.indexOf(';',start4);
+ shell4=shell4.slice(0,start4)+JSON.stringify(publicReleases(notes))+shell4.slice(end4);
+ if(shell4.split('let p="').length!==2)throw Error('Shell announcement anchor changed (pattern-fit)');
+ shell4=shell4.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile4,shell4);
+ const home4=path.join(root,'nanpure/index.html');fs.writeFileSync(home4,fs.readFileSync(home4,'utf8').replaceAll(oldBase4,base4).replaceAll(previous4,patternVersion));
+ const changedRootPages4=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase4,base4).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base4+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages4.push(path.relative(root,f));}
+ }
+ const digest4=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info4={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:patternVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest4,baseRelease:previous4};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info4));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:patternVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:patternVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio4=path.join(root,'nanpure-audio',patternVersion);fs.cpSync(path.join(root,'nanpure-audio',previous4),audio4,{recursive:true});
+ const ai4=JSON.parse(fs.readFileSync(path.join(audio4,'index.json')));ai4.version=patternVersion;fs.writeFileSync(path.join(audio4,'index.json'),JSON.stringify(ai4,null,2)+'\n');
+ const touchedFiles4=[...walk(out4).map(f=>path.relative(root,f)),...changedRootPages4,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json'];
+ const files4={...prior4.files};
+ for(const f of touchedFiles4)files4[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the four-button step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned4=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV4=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions4=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV4);
+ const keep4=new Set([...versions4.slice(-10),...pinned4]);
+ for(const f of Object.keys(files4)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep4.has(mm[1]))delete files4[f];}
+ const manifest4={...prior4,...info4,base:base4,files:files4};
+ for(const file of Object.keys(manifest4.pareasobiNavigation?.sources||{}))manifest4.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest4,null,2)+'\n');
+ console.log('Prepared pattern-fit release',patternVersion,Object.keys(files4).length,'verified files');
+}

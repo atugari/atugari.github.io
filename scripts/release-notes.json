@@ -22,6 +22,18 @@
   "notify": true
  },
  {
+  "version": "2026.12.02.113",
+  "date": "2026-12-02",
+  "type": "improvement",
+  "title": "模様作り画面の表示を小さい画面に合わせて調整",
+  "items": [
+   "横向きの小さい画面で、模様作り画面の下のボタンがはみ出さないようにしました。"
+  ],
+  "visibility": "internal",
+  "notify": false,
+  "scope": "pattern"
+ },
+ {
   "version": "2026.12.01.111",
   "date": "2026-12-01",
   "type": "improvement",
