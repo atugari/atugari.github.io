@@ -1,4 +1,5 @@
 'use client';
+// CI control: comment-only change to select the notebook check scope.
 // Play-first home: the daily set and the ready-made collection lead. Creation
 // stays available inside the notebook (pattern and multi-sudoku creation).
 export default function GroupedHome({t,onPractice,onDaily,onPanel,markRead,unread,resume,Theme,Intro}:any){
