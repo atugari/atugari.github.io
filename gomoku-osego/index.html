@@ -1434,6 +1434,27 @@
         <p>「取る」と「返す」が同時に起きるときは、取る方が先です。囲んでもいるし挟んでもいる石は、裏返らずに取れます。</p>
         <p>前に出たことのある盤面とまったく同じ形になる手は置けません。同じ形の繰り返しで対戦が止まることはありません。</p>
 
+        <h3>判定が重なる手の例</h3>
+        <p>五目オセ碁では、1つの手で「囲んで取る」「挟んで返す」「5つ並ぶ」が重なることがあります。図の場面がその例です。黒の番で、黒は星の場所（5行目・6列目）に打ちます。</p>
+        <style>
+        .exb-wrap{max-width:320px;margin:12px auto}
+        .exb{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:var(--board-line,#8a6d3b);border:3px solid var(--board-line,#8a6d3b);border-radius:8px;overflow:hidden}
+        .exb-cell{position:relative;aspect-ratio:1/1;background:var(--board,#e3c98f);display:flex;align-items:center;justify-content:center}
+        .exb-cell.exb-win{background:var(--win-cell,#ffe9a8)}
+        .exb-cell .disc{width:82%;height:82%}
+        .exb-star{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd94d;font-size:1.15rem;line-height:1;text-shadow:0 0 3px rgba(0,0,0,.65);pointer-events:none}
+        .exb-mark{box-shadow:0 0 0 3px var(--gold-bright,#f5b301),0 2px 4px rgba(0,0,0,.3)}
+        </style>
+        <figure class="exb-wrap" role="img" aria-label="8×8の盤面の図。黒石は5行目の2列から5列、3行目6列、6行目5列と7列、7行目6列。白石は4行目6列と6行目6列で、金の輪で示しています。打つ場所は5行目6列で、星の印が付いています。">
+        <div class="exb"><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"><span class="disc b"></span></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"><span class="disc w exb-mark"></span></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell exb-win"><span class="disc b"></span></div><div class="exb-cell exb-win"><span class="disc b"></span></div><div class="exb-cell exb-win"><span class="disc b"></span></div><div class="exb-cell exb-win"><span class="disc b"></span></div><div class="exb-cell exb-win"><span class="disc b"></span><span class="exb-star">★</span></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"><span class="disc b"></span></div><div class="exb-cell"><span class="disc w exb-mark"></span></div><div class="exb-cell"><span class="disc b"></span></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"><span class="disc b"></span></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div><div class="exb-cell"></div></div>
+        </figure>
+        <ul>
+          <li><strong>横の並び</strong>：5行目には黒が4つ並んでいて、この手で5つ並びます。</li>
+          <li><strong>挟んで返す</strong>：縦を見ると、4行目・6列目の白を、3行目・6列目の黒と挟む形になり、この白が黒に返ります。</li>
+          <li><strong>囲んで取る</strong>：6行目・6列目の白は、この手で上下左右の全部が黒に囲まれ、取れます。</li>
+        </ul>
+        <p>判定は「囲んで取る → 挟んで返す → 5つ並び」の順に行われます。この手の場合は、まず囲んだ白が取れ、次に挟んだ白が返り、最後に5つ並んだことが判定されて黒の勝ちになります。1手で盤面が大きく変わるので、打つ前に「取る・返す・並ぶ」の3つが重ならないか確かめるのが大切です。</p>
+
         <h3>盤の下のボタン</h3>
         <ul>
           <li><strong>音のオンオフ（♫）</strong>：石を置く音や勝ったときの音を出すかどうかを切り替えます。</li>
