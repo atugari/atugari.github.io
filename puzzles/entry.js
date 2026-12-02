@@ -20,6 +20,87 @@ function launch(w){
 function wire(w){
  const d=w.document;if(d.documentElement.dataset.pareEntry)return;d.documentElement.dataset.pareEntry=game;
  if(game==='wado'){const st=w.document.createElement('style');st.textContent='.play-header .back,.play-header strong{display:none!important}.play-header .header-tools{margin-left:auto}#play-settings label:has(>#play-count),#play-settings label:has(>#play-size){display:none!important}.setting-shortcut{display:none!important}.setting-shortcut{border:1px solid #acbdb0!important;background:#fffefa!important;border-radius:12px;padding:11px 15px;min-height:48px;color:#285849;justify-content:space-between;font-size:.92em}';(w.document.head||w.document.documentElement).append(st);for(const id of['play-count','play-size']){const sel=w.document.getElementById(id),lab=sel&&sel.closest('label');if(lab)lab.style.display='none'}}
+ if(game==='crossword'){
+  // Crossword home rework (2026-12-02): trim the header (in-app
+  // back/help bar, tagline, big title, subtitle, profiles / people
+  // entry buttons) and replace the settings card with one-tap
+  // combination buttons, one per size x word level x clue level x
+  // genre. Display and wiring only: the app's own controls stay in
+  // the DOM and each combination button drives them exactly like a
+  // user would (size button, selects, then the generate button), so
+  // stored settings, profiles, people and play records keep loading
+  // and saving as before. The black-cell count setting is gone:
+  // every combination clears it, so puzzles are generated with the
+  // automatic count, same as an untouched form. Generation itself
+  // can stochastically fail for narrow word pools (the app's own
+  // message asks the user to try again), so a combination tap
+  // retries the generate button up to two extra times when a
+  // failure notice appears, still with the same settings.
+  if(!d.getElementById('pare-cw-cleanup')){
+   const cst=d.createElement('style');cst.id='pare-cw-cleanup';
+   cst.textContent='.pare-home-top,#app>.eyebrow,#app>h1,#app>h1+.muted,#app [data-action="profiles"],#app [data-recovery="people"],#app>section.card{display:none!important}'
+    +'.pare-combos{display:grid;gap:12px;margin:0 0 14px}.pare-combos h2{margin:6px 0 0;font-size:1.05em}'
+    +'.pare-combo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}'
+    +'.pare-combo-grid button{min-height:52px;padding:9px 10px;border:1px solid #bbcfc1;border-radius:10px;background:#fffefa;color:#285849;font:inherit;font-size:.92em;line-height:1.45;cursor:pointer}'
+    +'.pare-combo-grid button:active{background:#dcefe2}';
+   (d.head||d.documentElement).append(cst);
+  }
+  let pendingCombo=null;
+  const applyCombo=ds=>{
+   const sizeBtn=d.querySelector('#app [data-action="size"][data-size="'+ds.size+'"]');
+   const pressed=d.querySelector('#app [data-action="size"][aria-pressed="true"]');
+   if(sizeBtn&&pressed!==sizeBtn)sizeBtn.click();
+   const bc=d.getElementById('black-count');if(bc)bc.value='';
+   const wl=d.getElementById('word-level'),cl=d.getElementById('clue-level'),wg=d.getElementById('word-genre');
+   if(wl)wl.value=ds.level;if(cl)cl.value=ds.clue;if(wg)wg.value=ds.genre;
+   (wg||wl||cl)?.dispatchEvent(new w.Event('change',{bubbles:true}));
+   pendingCombo={tries:1,until:Date.now()+120000,status:(d.getElementById('status')||{}).textContent||''};
+   const nb=d.querySelector('#app [data-action="new"]');
+   if(nb&&!nb.disabled)nb.click();else pendingCombo=null;
+  };
+  const retryCombo=()=>{
+   if(!pendingCombo)return;
+   if(d.getElementById('cw-play')){pendingCombo=null;return}
+   if(Date.now()>pendingCombo.until){pendingCombo=null;return}
+   const st=(d.getElementById('status')||{}).textContent||'';
+   if(st===pendingCombo.status||!/作れませんでした|見つけられませんでした/.test(st))return;
+   if(pendingCombo.tries>=3){pendingCombo=null;return}
+   const nb=d.querySelector('#app [data-action="new"]');
+   if(!nb||nb.disabled)return;
+   pendingCombo.tries++;pendingCombo.status=st;
+   nb.click();
+  };
+  const tidyHome=()=>{
+   const app=d.getElementById('app');if(!app)return;
+   const exitBtn=app.querySelector('[data-action="exit"]');
+   const top=exitBtn&&exitBtn.closest('.top');
+   if(top)top.classList.add('pare-home-top');
+   if(app.querySelector('.pare-combos'))return;
+   const card=app.querySelector(':scope>section.card');if(!card)return;
+   const sizes=[...card.querySelectorAll('[data-action="size"]')].map(b=>({i:b.dataset.size,name:(b.querySelector('b')||{}).textContent||'',dim:(b.querySelector('small')||{}).textContent||''}));
+   const opts=id=>{const sel=card.querySelector('#'+id);return sel?[...sel.options].map(o=>({v:o.value,t:o.textContent})):[]};
+   const levels=opts('word-level'),clues=opts('clue-level'),genres=opts('word-genre');
+   if(!sizes.length||!levels.length||!clues.length||!genres.length)return;
+   const wrap=d.createElement('div');wrap.className='pare-combos';
+   for(const sz of sizes){
+    const hd=d.createElement('h2');hd.textContent=(sz.name+' '+sz.dim).trim()+'の問題';wrap.append(hd);
+    const grid=d.createElement('div');grid.className='pare-combo-grid';
+    for(const lv of levels)for(const cl of clues)for(const gn of genres){
+     const b=d.createElement('button');b.type='button';
+     b.textContent=lv.t+'／'+cl.t+'／'+gn.t;
+     b.dataset.size=sz.i;b.dataset.level=lv.v;b.dataset.clue=cl.v;b.dataset.genre=gn.v;
+     b.setAttribute('aria-label',(sz.name+' '+sz.dim).trim()+'・'+lv.t+'・'+cl.t+'・'+gn.t+'で問題を作る');
+     b.addEventListener('click',()=>applyCombo(b.dataset));
+     grid.append(b);
+    }
+    wrap.append(grid);
+   }
+   card.after(wrap);
+  };
+  let comboQueued=false;
+  new w.MutationObserver(()=>{if(comboQueued)return;comboQueued=true;w.requestAnimationFrame(()=>{comboQueued=false;tidyHome();retryCombo()})}).observe(d.body,{childList:true,subtree:true});
+  tidyHome();
+ }
  const levelNames=['とても簡単','かなり簡単','簡単','少し簡単','普通','少し難しい','難しい','かなり難しい','とても難しい','激ムズ'];
  const renameLevels=()=>{const sel=w.document.getElementById('play-level');if(!sel||!sel.options.length)return false;[...sel.options].forEach((o,i)=>{if(levelNames[i])o.textContent=(i+1)+' · '+levelNames[i]});return true};
  const pd=w.document;
