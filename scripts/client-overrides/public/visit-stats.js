@@ -1,7 +1,7 @@
 /* Aggregate visits only. No page content, account, IP or referrer is sent. */
 (function(){
  'use strict';
- if(location.origin!=='https://atugari.github.io'||window.top!==window||new URLSearchParams(location.search).get('view')==='manage'||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.globalPrivacyControl===true)return;
+ if(location.origin!=='https://pareasobi.com'||window.top!==window||new URLSearchParams(location.search).get('view')==='manage'||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.globalPrivacyControl===true)return;
  const endpoint='https://puzzle-api.puzzle-hub-4826.workers.dev/api/visits';
  const browserKey='np-visit-day-v1',sessionKey='np-visit-session-v1';
  let pending=false,completed='';

@@ -3,7 +3,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'client-overrid
 function make(options={}){
  const browser=options.browser||new Map(),session=options.session||new Map(),sent=[],listeners={};
  const storage=values=>({getItem:k=>values.get(k)||null,setItem:(k,v)=>{if(options.blocked)throw Error('blocked');values.set(k,v)}});
- const w={location:{origin:options.origin||'https://atugari.github.io',search:options.search||''},navigator:{doNotTrack:options.dnt?'1':null,globalPrivacyControl:!!options.gpc},document:{hidden:false,readyState:'complete',addEventListener:(name,fn)=>listeners[name]=fn},localStorage:storage(browser),sessionStorage:storage(session),crypto:webcrypto,URLSearchParams,AbortSignal,Date,Uint8Array,fetch:async(url,init)=>{sent.push({url,...init});return{ok:options.ok!==false}}};
+ const w={location:{origin:options.origin||'https://pareasobi.com',search:options.search||''},navigator:{doNotTrack:options.dnt?'1':null,globalPrivacyControl:!!options.gpc},document:{hidden:false,readyState:'complete',addEventListener:(name,fn)=>listeners[name]=fn},localStorage:storage(browser),sessionStorage:storage(session),crypto:webcrypto,URLSearchParams,AbortSignal,Date,Uint8Array,fetch:async(url,init)=>{sent.push({url,...init});return{ok:options.ok!==false}}};
  w.window=w;w.top=options.frame?{}:w;w.addEventListener=(name,fn)=>listeners[name]=fn;
  vm.runInNewContext(source,w);return{w,browser,session,sent,listeners};
 }

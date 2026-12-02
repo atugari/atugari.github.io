@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(process.argv[2] || '.');
-const production = 'https://atugari.github.io';
+const production = 'https://pareasobi.com';
 const loader = '/nanpure/assets/guide-banner.js';
 const source = fs.readFileSync(path.join(root, loader), 'utf8');
 const client = 'ca-pub-5560584474086870';
@@ -137,6 +137,11 @@ async function checkNoBanner(page, unit, requests) {
     await render(browser, testSlot, production, '/nanpure/share.html', checkPlaced('main > aside.guide-banner:last-child'));
     await render(browser, testSlot, production, '/plaza.html', checkPlaced('aside.guide-banner + footer'));
     await render(browser, testSlot, production, '/dungeon.html', checkNoBanner);
+    // A page whose display language AdSense does not support must stay
+    // disabled even on the production origin with a slot set.
+    await render(browser, testSlot, production, '/eo/', async (page, unit, requests) => {
+      await assertDisabled(page, unit, requests);
+    });
     console.log('Banner passed: disabled, simulated active, origin guard, repeat execution, unfilled, print and page scope (guide, home, share, plaza, dungeon has no banner).');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

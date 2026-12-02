@@ -2,7 +2,18 @@
   // Banner ads for the whole site (Nanpure pages and Pareasobi pages).
   // Set the issued display ad unit ID only after site approval and review of Auto ads and consent settings.
   const slot = '';
-  if (!/^\d+$/.test(slot) || location.origin !== 'https://atugari.github.io') return;
+  if (!/^\d+$/.test(slot) || location.origin !== 'https://pareasobi.com') return;
+  // Load only when the display language is one AdSense supports.
+  // Same 49-language list as the Morris page (AD_LANGS).
+  const AD_LANGS = ["ja","en","zh-Hans","zh-Hant","ko","es","fr","de","pt","it","nl","sv","pl","cs","ru","id","vi","th","hi","ar","da","no","fi","el","hu","ro","bg","uk","hr","sr","sk","sl","et","lv","lt","ca","tr","ur","he","bn","pa","ta","te","ml","kn","mr","gu","ms","fil"];
+  const rawLang = (document.documentElement.getAttribute('lang') || 'ja').trim();
+  let lang;
+  if (/^zh/i.test(rawLang)) lang = /hant|tw|hk|mo/i.test(rawLang) ? 'zh-Hant' : 'zh-Hans';
+  else {
+    lang = rawLang.split('-')[0].toLowerCase();
+    if (lang === 'nb' || lang === 'nn') lang = 'no';
+  }
+  if (AD_LANGS.indexOf(lang) < 0) return;
   if (document.querySelector('.guide-banner')) return;
 
   // Guide: keep the existing placement between section 3 and section 4.

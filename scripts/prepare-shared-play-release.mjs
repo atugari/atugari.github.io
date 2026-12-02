@@ -234,3 +234,71 @@ if(notes.some(n=>n.version===patternVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest4,null,2)+'\n');
  console.log('Prepared pattern-fit release',patternVersion,Object.keys(files4).length,'verified files');
 }
+// Chain the AdSense-audit alignment release on top of the pattern-fit one:
+// the app privacy view is synced with its reviewed source (the cloud-save
+// section now states the service has ended, and the advertising section is
+// added), the menu and privacy links point at pareasobi.com instead of the
+// retired plaza address, and the visitor counter script is refreshed from
+// the client overrides so its production origin matches the current
+// domain. Runs only when the 2026-12-03 alignment note is present.
+const auditVersion='2026.12.03.114';
+if(notes.some(n=>n.version===auditVersion)){
+ const previous5=patternVersion,oldBase5=`/nanpure/releases/${previous5}/`,base5=`/nanpure/releases/${auditVersion}/`;
+ const out5=path.join(root,base5),prior5=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior5.version!==previous5)throw Error('Unexpected release before audit alignment');
+ fs.cpSync(path.join(root,oldBase5),out5,{recursive:true});
+ fs.copyFileSync(path.join(root,'scripts/client-overrides/public/visit-stats.js'),path.join(out5,'visit-stats.js'));
+ for(const file of walk(out5).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase5))fs.writeFileSync(file,text.replaceAll(oldBase5,base5));}
+ const shellFile5=path.join(out5,'shell/main.js');let shell5=fs.readFileSync(shellFile5,'utf8');
+ const oldMarker5=`var ka="${previous5}",wS=`,marker5=`var ka="${auditVersion}",wS=`;
+ if(shell5.split(oldMarker5).length!==2)throw Error('Shell version anchor changed (audit alignment)');
+ shell5=shell5.replace(oldMarker5,marker5);const start5=shell5.indexOf(marker5)+marker5.length,end5=shell5.indexOf(';',start5);
+ shell5=shell5.slice(0,start5)+JSON.stringify(publicReleases(notes))+shell5.slice(end5);
+ if(shell5.split('let p="').length!==2)throw Error('Shell announcement anchor changed (audit alignment)');
+ shell5=shell5.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ // Menu and privacy links leave the retired plaza address for pareasobi.com.
+ if(shell5.split('https://atugari.github.io/plaza.html').length!==3)throw Error('Plaza link count changed (audit alignment)');
+ shell5=shell5.replaceAll('https://atugari.github.io/plaza.html','https://pareasobi.com/');
+ // Sync the privacy view with scripts/client-overrides/app/privacy/page.tsx:
+ // the carried-forward shell still describes the retired cloud service as
+ // running, and the advertising section is missing.
+ const esc5=text=>text.replace(/[^\x00-\x7F]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
+ const oldCloud5='クラウド保存は引き継ぎコードで保護します。コードを知っている人は、問題・途中経過・設定・個人記録を読み書きできます。コードは公開しないでください。保存先はCloudflareです。保存・読み込みを押したときだけ更新し、ChatGPTへのログインは必要ありません。';
+ const newCloud5='クラウド保存・同期は2026年11月9日0時（日本時間）に終了しました。終了時に、クラウドへ保存されていたデータは削除しました。現在は、このブラウザへの保存と、引き継ぎファイルによるバックアップ・移行を利用できます。';
+ if(shell5.split(esc5(oldCloud5)).length!==2)throw Error('Privacy cloud anchor changed (audit alignment)');
+ shell5=shell5.replace(esc5(oldCloud5),()=>newCloud5);
+ const visit5='サイトの改善と運営状況の確認のため、日ごとに変わるランダムな識別子で訪問数を集計します。氏名、メールアドレス、閲覧内容は送信しません。ブラウザの追跡拒否設定が有効な場合は集計しません。';
+ const adSection5=',(0,Ae.jsx)("section",{id:"advertising",children:[(0,Ae.jsx)("h2",{children:e("広告とCookie")}),(0,Ae.jsx)("p",{children:e("Google AdSenseで広告を配信する場合、Googleや提携する第三者の広告配信事業者はCookieを利用します。このサイトやほかのサイトへの過去のアクセスに基づいて、興味に合った広告を表示することがあります。")}),(0,Ae.jsx)("p",{children:e("広告タグが読み込まれると、閲覧ページのURLやIPアドレスなどがGoogleや提携先に送信されることがあります。これらの事業者はCookieの保存・読み取りやウェブビーコン（計測用の小さな画像など）を使い、端末やブラウザの識別子などを収集することがあります。この情報は広告の配信、効果測定、不正防止のために利用され、提携先と共有されることがあります。")}),(0,Ae.jsx)("ul",{children:[(0,Ae.jsx)("li",{children:(0,Ae.jsx)("a",{href:"https://adssettings.google.com/",children:e("Googleの広告設定でパーソナライズド広告を無効にする")})}),(0,Ae.jsx)("li",{children:(0,Ae.jsx)("a",{href:"https://optout.aboutads.info/",children:e("WebChoicesで参加企業の広告のパーソナライズを無効にする")})}),(0,Ae.jsx)("li",{children:(0,Ae.jsx)("a",{href:"https://policies.google.com/technologies/partner-sites",children:e("Googleによるデータの利用について")})})]})]})';
+ const adAnchor5=esc5(visit5)+'")}),(0,Ae.jsx)("h2",{children:e("'+esc5('お問い合わせ')+'")})';
+ if(shell5.split(adAnchor5).length!==2)throw Error('Privacy advertising anchor changed (audit alignment)');
+ shell5=shell5.replace(adAnchor5,()=>esc5(visit5)+'")})'+adSection5+',(0,Ae.jsx)("h2",{children:e("'+esc5('お問い合わせ')+'")})');
+ fs.writeFileSync(shellFile5,shell5);
+ const home5=path.join(root,'nanpure/index.html');fs.writeFileSync(home5,fs.readFileSync(home5,'utf8').replaceAll(oldBase5,base5).replaceAll(previous5,auditVersion));
+ const changedRootPages5=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase5,base5).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base5+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages5.push(path.relative(root,f));}
+ }
+ const digest5=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info5={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:auditVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest5,baseRelease:previous5};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info5));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:auditVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:auditVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio5=path.join(root,'nanpure-audio',auditVersion);fs.cpSync(path.join(root,'nanpure-audio',previous5),audio5,{recursive:true});
+ const ai5=JSON.parse(fs.readFileSync(path.join(audio5,'index.json')));ai5.version=auditVersion;fs.writeFileSync(path.join(audio5,'index.json'),JSON.stringify(ai5,null,2)+'\n');
+ const touchedFiles5=[...walk(out5).map(f=>path.relative(root,f)),...changedRootPages5,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json'];
+ const files5={...prior5.files};
+ for(const f of touchedFiles5)files5[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the pattern-fit step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned5=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV5=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions5=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV5);
+ const keep5=new Set([...versions5.slice(-10),...pinned5]);
+ for(const f of Object.keys(files5)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep5.has(mm[1]))delete files5[f];}
+ const manifest5={...prior5,...info5,base:base5,files:files5};
+ for(const file of Object.keys(manifest5.pareasobiNavigation?.sources||{}))manifest5.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest5,null,2)+'\n');
+ console.log('Prepared audit alignment release',auditVersion,Object.keys(files5).length,'verified files');
+}

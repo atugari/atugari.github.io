@@ -29,6 +29,7 @@ module.exports = {
   ...require('./catalog-home-108.json'),
   ...require('./catalog-home-109.json'),
   ...require('./catalog-home-112.json'),
+  ...require('./catalog-home-115.json'),
 };
 // Additional languages are split by locale to keep updates reviewable.
 // Visitors receive one generated language pack, never this combined catalog.
