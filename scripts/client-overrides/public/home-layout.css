@@ -97,7 +97,7 @@
   border-color: var(--theme-accent, #3d7659);
 }
 
-/* All five home destinations share the same card layout. */
+/* All home destinations share the same card layout. */
 .np-stepped-home .start-choices {
   align-items: start;
   gap: var(--home-card-gap);
@@ -119,6 +119,7 @@
   --home-create-bg: #f5e1d8;
   --home-daily-bg: #faebbe;
   --home-daily-ink: #452c00;
+  --home-four-bg: #fbe7ee;
   --home-learn-bg: #dfedfa;
   --home-works-bg: #ece1f5;
   --home-collection-bg: #dff0e2;
@@ -145,6 +146,7 @@ html:is([data-site-theme="lounge"], [data-site-theme="contrast-dark"]) .np-stepp
   --home-vending-bg: #35472e;
   --home-create-bg: #493644;
   --home-daily-bg: #f1d9a0;
+  --home-four-bg: #4d2f3d;
   --home-learn-bg: #294869;
   --home-works-bg: #423654;
   --home-collection-bg: #2e4a3a;
@@ -170,6 +172,7 @@ html[data-site-theme="contrast-dark"] .np-stepped-home {
   --home-control-ink: var(--home-daily-ink);
 }
 .np-stepped-home .learn-choice { --home-control-bg: var(--home-learn-bg); }
+.np-stepped-home .four-choice { --home-control-bg: var(--home-four-bg); }
 .np-stepped-home .collection-choice { --home-control-bg: var(--home-collection-bg); }
 .np-stepped-home .works-choice {
   --home-control-bg: var(--home-works-bg);
