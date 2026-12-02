@@ -3,15 +3,6 @@
   // Set the issued display ad unit ID only after site approval and review of Auto ads and consent settings.
   const slot = '';
   if (!/^\d+$/.test(slot) || location.origin !== 'https://atugari.github.io') return;
-
-  // AdSense does not support every language this site is translated into,
-  // and ad code must not run on pages whose primary language is unsupported
-  // (Google Publisher Policies). Localized top pages live under /<language>/,
-  // so stop here on those languages. Supported languages and Japanese pages
-  // (no language segment) keep the existing behaviour.
-  const unsupportedTopLangs = new Set(['af','am','az','be','bs','ceb','cy','eo','eu','fa','ga','gl','ha','haw','ht','hy','ig','is','jv','ka','kk','km','ku','ky','lb','lo','mg','mi','mk','mn','mt','my','ne','ny','ps','qu','rw','si','sn','so','sq','st','su','sw','tg','tk','uz','xh','yi','yo','zu']);
-  const firstSegment = location.pathname.split('/').filter(Boolean)[0] || '';
-  if (unsupportedTopLangs.has(firstSegment)) return;
   if (document.querySelector('.guide-banner')) return;
 
   // Guide: keep the existing placement between section 3 and section 4.
