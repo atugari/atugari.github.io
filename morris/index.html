@@ -6,7 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="google-adsense-account" content="ca-pub-5560584474086870" />
 <meta name="description" content="ナインメンズモリス（9人版）とモラバラバ（12人版）が遊べる無料のボードゲーム。CPU対戦・2人対戦・オンライン対戦（通常／ゆっくり／手紙）に対応し、ルール説明つきで初めてでも遊べます。" />
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5560584474086870" crossorigin="anonymous"></script>
 <link rel="icon" href="data:," />
 <title>ナインメンズモリス｜9人・12人（モラバラバ）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1217,13 +1216,19 @@ var LATEST_UPDATE="v30";
 var updatesSeenVer=(savedSettings&&savedSettings.updatesSeen)||"";
 function detectLang(){var nav=(navigator.language||"en").toLowerCase();if(nav.indexOf("zh")===0){return /(tw|hk|mo|hant)/.test(nav)?"zh-Hant":"zh-Hans";}var p=nav.split("-")[0];p=({nb:"no",nn:"no",tl:"fil",iw:"he",in:"id"})[p]||p;for(var i=0;i<LANG_LIST.length;i++)if(LANG_LIST[i]===p)return p;for(var j=0;j<LANG_LIST.length;j++)if(LANG_LIST[j].split("-")[0]===p)return LANG_LIST[j];return "en";}
 var langCur=(savedSettings.lang&&LANG_LIST.indexOf(savedSettings.lang)>=0)?savedSettings.lang:detectLang();
+/* 広告ライブラリは、AdSenseが対応している言語で表示しているときだけ読み込む。
+   対応外の言語のページ・表示に広告コードを置くことはGoogleの決まりで認められていないため。 */
+var AD_LANGS=["ja","en","zh-Hans","zh-Hant","ko","es","fr","de","pt","it","nl","sv","pl","cs","ru","id","vi","th","hi","ar","da","no","fi","el","hu","ro","bg","uk","hr","sr","sk","sl","et","lv","lt","ca","tr","ur","he","bn","pa","ta","te","ml","kn","mr","gu","ms","fil"];
+function adsLangOk(){return AD_LANGS.indexOf(langCur)>=0;}
+function loadAdsLib(){if(!adsLangOk())return;if(document.querySelector('script[src*="adsbygoogle.js"]'))return;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5560584474086870";document.head.appendChild(s);}
+loadAdsLib();
 function t(k,v){var d=(window.I18N&&window.I18N[langCur])||{};var ja=(window.I18N&&window.I18N.ja)||{};var str=(k in d)?d[k]:(ja[k]||k);if(v)for(var key in v)str=str.split("{"+key+"}").join(String(v[key]));return str;}
 function applyLang(redraw){refreshMorrisLanguagePickers();if(window.NPFurigana)window.NPFurigana.beforeLanguageChange();document.documentElement.setAttribute("lang",langCur);document.documentElement.setAttribute("dir",window.GAME_RTL.indexOf(langCur)>=0?"rtl":"ltr");document.title=t("docTitle");
 document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
 document.querySelectorAll("[data-i18n-ph]").forEach(function(el){el.setAttribute("placeholder",t(el.getAttribute("data-i18n-ph")));});
 ["langSelDoor","langSelSettings"].forEach(function(id){var sel=document.getElementById(id);if(sel)sel.value=langCur;});
 if(redraw){buildSvg();render();buildDemos();drawPieceButtons();if(S)renderPanel();tutRefresh();renderTitles();renderRankingList();renderMyTurns();renderMyInq();paintOnlineCounts();if(serverSpectate)renderSpectateList();}}
-var languageRequest=0;function setLang(l){if(LANG_LIST.indexOf(l)<0)return;var token=++languageRequest;return window.ensureMorrisLanguage(l).then(function(){if(token!==languageRequest)return;langCur=l;saveSettings();applyLang(true);}).catch(function(e){console.warn(e);refreshMorrisLanguagePickers();});}
+var languageRequest=0;function setLang(l){if(LANG_LIST.indexOf(l)<0)return;var token=++languageRequest;return window.ensureMorrisLanguage(l).then(function(){if(token!==languageRequest)return;langCur=l;saveSettings();loadAdsLib();applyLang(true);}).catch(function(e){console.warn(e);refreshMorrisLanguagePickers();});}
 function saveSettings(){var o={lang:langCur,theme:curTheme(),piece:pieceStyle,updatesSeen:updatesSeenVer,bgm:{track:audioSet.bgmTrack,placeSe:audioSet.placeSe,bgmVol:audioSet.bgmVol,seVol:audioSet.seVol,bgmOn:audioSet.bgmOn,seOn:audioSet.seOn}};storeSet(o);savedSettings=o;}
 function loadSettings(){var o=savedSettings;if(!o||typeof o!=="object")return;
 if(o.theme&&THEME_PAINT[o.theme]){document.documentElement.setAttribute("data-theme",o.theme);document.querySelectorAll("[data-theme-set]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-theme-set")===o.theme?"true":"false");});}
@@ -1234,7 +1239,7 @@ var morrisLanguagePickers=[];function refreshMorrisLanguagePickers(){if(!morrisL
 ["langSelDoor","langSelSettings"].forEach(function(id){var sel=document.getElementById(id);if(!sel)return;var search=document.createElement('input');search.type='search';search.id=id+'Search';search.autocomplete='off';search.className='lang-search';var count=document.createElement('small');count.setAttribute('aria-live','polite');var wrap=document.createElement('span');wrap.className='language-picker';sel.replaceWith(wrap);wrap.append(search,sel,count);function render(){sel.innerHTML='';var n=0;LANG_LIST.forEach(function(l){if(!window.gameLanguageMatches(l,search.value))return;var option=document.createElement('option');option.value=l;option.textContent=window.GAME_LANG_NAMES[l];sel.appendChild(option);n++;});sel.value=langCur;count.textContent=n+' / '+LANG_LIST.length;}search.addEventListener('input',render);search.addEventListener('keydown',function(e){if(e.key==='Escape'){search.value='';render();}});sel.addEventListener('change',function(){setLang(sel.value);});morrisLanguagePickers.push({search:search,render:render});render();});
 window.addEventListener('load',function(){window.ensureMorrisLanguage(langCur).then(function(){applyLang(true);}).catch(function(e){console.warn(e);});});
 /* 広告枠：枠の番号（data-ad-slot）が空の間は表示しない。審査通過後に番号を設定すると表示される */
-function refreshAds(){document.querySelectorAll(".ad-slot").forEach(function(el){var slot=el.getAttribute("data-ad-slot");if(slot){el.hidden=false;}else{el.hidden=true;}});}
+function refreshAds(){if(!adsLangOk()){document.querySelectorAll(".ad-slot").forEach(function(el){el.hidden=true;});return;}document.querySelectorAll(".ad-slot").forEach(function(el){var slot=el.getAttribute("data-ad-slot");if(slot){el.hidden=false;}else{el.hidden=true;}});}
 /* お問い合わせの送り先（ナンプレ帳・オセロと同じ puzzle-api Worker＋D1 の /api/contact） */
 var CONTACT_ENDPOINT="https://puzzle-api.puzzle-hub-4826.workers.dev/api/contact";
 function refreshContactUI(){var ready=!!CONTACT_ENDPOINT;var scr=document.getElementById("screen-contact");if(scr)scr.classList.toggle("is-locked",!ready);var prep=document.getElementById("contactPrep");if(prep)prep.style.display=ready?"none":"";var mp=document.getElementById("contactMyPrep");if(mp)mp.style.display=ready?"none":"";["contactKind","contactTopic","contactBody","contactEmail","contactSend"].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=!ready;});}
