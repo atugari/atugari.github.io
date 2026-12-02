@@ -127,3 +127,55 @@ if(notes.some(n=>n.version===nextVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest2,null,2)+'\n');
  console.log('Prepared four-playable release',nextVersion,Object.keys(files2).length,'verified files');
 }
+// Chain the four-button release on top of the four-playable one: the
+// Nanpure home gains a button that leads to the daily-four page. The
+// client-side change is only the grouped-home component and
+// home-layout.css, which the grouped-home preparation above already
+// compiles/copies into the pending releases, so this step just carries
+// the release forward like the four-playable step. Runs only when the
+// four-button note is present; it consumes the release the chain above
+// has just prepared (previous3 must equal nextVersion).
+const nextVersion3='2026.12.02.112';
+if(notes.some(n=>n.version===nextVersion3)){
+ const previous3=nextVersion,oldBase3=`/nanpure/releases/${previous3}/`,base3=`/nanpure/releases/${nextVersion3}/`;
+ const out3=path.join(root,base3),prior3=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior3.version!==previous3)throw Error('Unexpected release before four-button');
+ fs.cpSync(path.join(root,oldBase3),out3,{recursive:true});
+ for(const file of walk(out3).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase3))fs.writeFileSync(file,text.replaceAll(oldBase3,base3));}
+ const shellFile3=path.join(out3,'shell/main.js');let shell3=fs.readFileSync(shellFile3,'utf8');
+ const oldMarker3=`var ka="${previous3}",wS=`,marker3=`var ka="${nextVersion3}",wS=`;
+ if(shell3.split(oldMarker3).length!==2)throw Error('Shell version anchor changed (four-button)');
+ shell3=shell3.replace(oldMarker3,marker3);const start3=shell3.indexOf(marker3)+marker3.length,end3=shell3.indexOf(';',start3);
+ shell3=shell3.slice(0,start3)+JSON.stringify(publicReleases(notes))+shell3.slice(end3);
+ if(shell3.split('let p="').length!==2)throw Error('Shell announcement anchor changed (four-button)');
+ shell3=shell3.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile3,shell3);
+ const home3=path.join(root,'nanpure/index.html');fs.writeFileSync(home3,fs.readFileSync(home3,'utf8').replaceAll(oldBase3,base3).replaceAll(previous3,nextVersion3));
+ const changedRootPages3=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase3,base3).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base3+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages3.push(path.relative(root,f));}
+ }
+ const digest3=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info3={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:nextVersion3,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest3,baseRelease:previous3};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info3));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:nextVersion3}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:nextVersion3,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio3=path.join(root,'nanpure-audio',nextVersion3);fs.cpSync(path.join(root,'nanpure-audio',previous3),audio3,{recursive:true});
+ const ai3=JSON.parse(fs.readFileSync(path.join(audio3,'index.json')));ai3.version=nextVersion3;fs.writeFileSync(path.join(audio3,'index.json'),JSON.stringify(ai3,null,2)+'\n');
+ const touchedFiles3=[...walk(out3).map(f=>path.relative(root,f)),...changedRootPages3,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json'];
+ const files3={...prior3.files};
+ for(const f of touchedFiles3)files3[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the four-playable step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned3=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV3=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions3=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV3);
+ const keep3=new Set([...versions3.slice(-10),...pinned3]);
+ for(const f of Object.keys(files3)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep3.has(mm[1]))delete files3[f];}
+ const manifest3={...prior3,...info3,base:base3,files:files3};
+ for(const file of Object.keys(manifest3.pareasobiNavigation?.sources||{}))manifest3.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest3,null,2)+'\n');
+ console.log('Prepared four-button release',nextVersion3,Object.keys(files3).length,'verified files');
+}
