@@ -50,6 +50,7 @@
  function render(data){
   if(dateLabel)dateLabel.textContent=data.date?('（'+data.date+'）'):'';
   status.textContent='';
+  list.innerHTML='';
   for(const q of data.questions){
    const section=document.createElement('section');section.className='question';
    let html='<h2>'+esc(q.title)+'</h2><p class="meta">難易度：'+esc(q.difficulty||'')+'（Lv.'+esc(q.level)+'）</p>';
@@ -93,7 +94,74 @@
   }
  }
  const requested=new URLSearchParams(location.search).get('date');
- const file=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?'data/'+requested+'.json':'data.json';
- fetch(file).then(r=>r.ok?r.json():Promise.reject(Error('load'))).then(render)
-  .catch(()=>{status.textContent='今日の問題を読み込めませんでした。時間をおいて開き直してください。';});
+ if(/^\d{4}-\d{2}-\d{2}$/.test(requested||'')){
+  fetch('data/'+requested+'.json').then(r=>r.ok?r.json():Promise.reject(Error('load'))).then(render)
+   .catch(()=>{status.textContent='今日の問題を読み込めませんでした。時間をおいて開き直してください。';});
+  return;
+ }
+ /* Schedule-driven selection: schedule.json maps 'YYYY-MM-DD' to
+    {'HHMM': 'data/<file>.json'}. The current set is chosen in the visitor's
+    browser from the Asia/Tokyo clock, so the page switches at the slot
+    boundary even when a site deploy is delayed. If anything in this path
+    fails, the page falls back to data.json exactly as before. */
+ const JST_MS=9*60*60*1000;
+ function jstNow(ms){
+  const d=new Date(ms+JST_MS),p=n=>String(n).padStart(2,'0');
+  return {date:d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate()),
+   time:p(d.getUTCHours())+p(d.getUTCMinutes())};
+ }
+ function slotStartMs(date,slot){
+  const a=date.split('-').map(Number);
+  return Date.UTC(a[0],a[1]-1,a[2],Number(slot.slice(0,2)),Number(slot.slice(2)))-JST_MS;
+ }
+ function pickSlot(schedule,nowMs){
+  const now=jstNow(nowMs);let best=null;
+  for(const date of Object.keys(schedule).sort()){
+   const slots=schedule[date];if(!slots||typeof slots!=='object')continue;
+   for(const slot of Object.keys(slots).sort()){
+    if(date<now.date||(date===now.date&&slot<=now.time)){
+     if(!best||date>best.date||(date===best.date&&slot>best.slot))best={date:date,slot:slot,file:slots[slot]};
+    }
+   }
+  }
+  return best;
+ }
+ function nextBoundaryMs(schedule,nowMs){
+  let best=null;
+  for(const date of Object.keys(schedule)){
+   const slots=schedule[date];if(!slots||typeof slots!=='object')continue;
+   for(const slot of Object.keys(slots)){
+    const ms=slotStartMs(date,slot);
+    if(ms>nowMs&&(best===null||ms<best))best=ms;
+   }
+  }
+  return best;
+ }
+ let currentKey=null,timer=null;
+ function showFallback(){
+  fetch('data.json').then(r=>r.ok?r.json():Promise.reject(Error('load'))).then(data=>{
+   currentKey='data.json';render(data);
+  }).catch(()=>{status.textContent='今日の問題を読み込めませんでした。時間をおいて開き直してください。';});
+ }
+ function armTimer(schedule){
+  if(timer)clearTimeout(timer);
+  const next=schedule?nextBoundaryMs(schedule,Date.now()):null;
+  /* No known future boundary (e.g. tomorrow's sets are not in the schedule
+     yet): re-check in 30 minutes so a page left open still picks them up. */
+  const delay=next===null?30*60*1000:Math.min(Math.max(1000,next-Date.now()+1000),30*60*1000);
+  timer=setTimeout(()=>load(true),delay);
+ }
+ function load(isRollover){
+  fetch('schedule.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(Error('schedule'))).then(schedule=>{
+   const pick=pickSlot(schedule,Date.now());
+   if(!pick){if(!isRollover&&!currentKey)showFallback();armTimer(schedule);return;}
+   const key=pick.date+'@'+pick.slot;
+   if(key===currentKey){armTimer(schedule);return;}
+   fetch(pick.file).then(r=>r.ok?r.json():Promise.reject(Error('load'))).then(data=>{
+    currentKey=key;render(data);armTimer(schedule);
+   }).catch(()=>{if(!isRollover&&!currentKey)showFallback();armTimer(schedule);});
+  }).catch(()=>{if(!currentKey)showFallback();else armTimer(null);});
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true);});
+ load(false);
 })();
