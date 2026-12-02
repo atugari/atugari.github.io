@@ -36,7 +36,7 @@ export default function SiteMenu({onOpen,daily,unread,newVersion}:{onOpen:(panel
     {item('faq','よくある質問','気になることを調べる',HelpCircle)}
     {item('support','制作を応援','OFUSEで応援する',Heart,'rose')}
     <button className="site-version-link" type="button" onClick={event=>onOpen('updates',event.currentTarget)}><span>{t('サイトのバージョン')}</span><code translate="no" data-i18n-skip="true">{currentVersion}</code><ChevronRight size={16} aria-hidden="true"/></button>
-    <footer className="menu-footer"><a href="/privacy"><Shield size={16} aria-hidden="true"/>{t('利用案内')}</a><a href="https://atugari.github.io/plaza.html">{t('ゲーム広場へ')}<ExternalLink size={15} aria-hidden="true"/></a></footer>
+    <footer className="menu-footer"><a href="/privacy"><Shield size={16} aria-hidden="true"/>{t('利用案内')}</a><a href="https://pareasobi.com/">{t('ゲーム広場へ')}<ExternalLink size={15} aria-hidden="true"/></a></footer>
    </>)}
   </div>
  </section>
