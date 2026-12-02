@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>もぐらたたき｜空気ゲーム集</title>
+<style>
+body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1{font-size:24px;margin:10px 0 4px}
+#score{font-size:17px;font-weight:bold;margin:4px}
+#info{font-size:14px;font-weight:bold;margin:2px;color:#9cf}
+#cv{background:#181818;border:2px solid #4db8ff;touch-action:none;display:block;margin:0 auto;width:min(96vw,360px);height:auto;border-radius:10px}
+#msg{font-size:16px;font-weight:bold;min-height:20px;color:#fc6;margin:4px}
+.btns{margin:6px auto}
+.btns button{font-size:15px;padding:8px 16px;margin:0 3px;background:#4db8ff;color:#000;border:0;border-radius:8px;font-weight:bold}
+.btns button.sub{background:#2a2a2a;color:#eee;border:1px solid #4db8ff}
+.btns button.on{background:#ff5252;color:#fff;border:1px solid #ff5252}
+.btns.diff{display:flex;justify-content:center;gap:6px;max-width:372px;padding:0 4px;box-sizing:border-box}
+.btns.diff button{flex:1;margin:0;padding:9px 2px;font-size:13px;white-space:nowrap}
+</style>
+</head>
+<body data-game="kuuki-mole">
+<div style="background:#fff8e1;border-bottom:3px solid #f2b134;padding:10px 8px;text-align:center"><a href="../" style="color:#7a4d00;font-weight:bold;font-size:16px;text-decoration:none">← 空気ゲーム集の一覧へ戻る</a></div>
+
+<h1>もぐらたたき</h1>
+<div id="score">スコア 0点　残り 0:45</div>
+<div id="info">ベスト(かんたん): ---</div>
+<canvas id="cv" width="360" height="400"></canvas>
+<div id="msg">スタートを押してね</div>
+<div class="btns">
+<button id="newBtn">スタート</button><button id="sound" class="sub">音: オン</button>
+</div>
+<div class="btns diff">
+<button id="d0" class="sub on">かんたん</button><button id="d1" class="sub">ふつう</button><button id="d2" class="sub">むずかしい</button>
+</div>
+<p style="font-size:13px;color:#bbb">9つの穴から顔を出すモグラをタップして叩く、定番のスコアアタックです<br>ふつうのモグラは10点、金色のモグラは30点。黒い爆弾を叩くと20点減って、残り時間も2秒減ります。制限時間内のスコアを競い、難易度ごとにベストが残ります。スコアはみんなのランキングに送れます</p>
+
+<div id="rankBox" style="max-width:520px;margin:16px auto;padding:10px 12px;border:2px solid #29a3d8;border-radius:12px;background:linear-gradient(180deg,#dff4ff,#ffffff);color:#17384a;font-size:14px;line-height:1.6;box-shadow:0 2px 8px rgba(0,60,100,0.25)">
+<div style="font-weight:bold;font-size:16px;margin-bottom:4px">みんなのランキング</div>
+<div id="rankForm" style="display:none;margin:6px 0">
+<div id="rankResult" style="font-weight:bold;margin-bottom:6px"></div>
+<input id="rankName" type="text" maxlength="12" placeholder="名前（12文字まで）" style="font-size:15px;padding:6px;border-radius:6px;border:1px solid #888;width:55%;max-width:230px">
+<button id="rankSend" type="button" style="font-size:15px;padding:6px 14px;border-radius:6px;border:0;background:#29a3d8;color:#fff;font-weight:bold">ランキングに送信</button>
+<div id="rankMsg" style="min-height:20px;color:#a35b00;margin-top:2px"></div>
+</div>
+<div id="rankTabs" style="margin:4px 0"></div>
+<div id="rankList" style="text-align:left;display:inline-block;margin-top:2px">読み込み中…</div>
+<div style="margin-top:6px;font-size:12px"><a href="../ranking/" style="color:#0b6fa4;font-weight:bold">全部のゲームの総合ランキングを見る</a></div>
+</div>
+<script>
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var LW=360,LH=400,TICK_MS=50,TICKS_PER_SEC=20;
+var DIFFS=[
+{label:"かんたん",secs:45,spawnEvery:16,upTicks:24,maxUp:2,goldP:0.08,bombP:0.10},
+{label:"ふつう",secs:40,spawnEvery:13,upTicks:20,maxUp:3,goldP:0.08,bombP:0.14},
+{label:"むずかしい",secs:35,spawnEvery:10,upTicks:16,maxUp:4,goldP:0.10,bombP:0.18}];
+var PTS={1:10,2:30,3:-20};
+var BOMB_TIME_PENALTY=40; // 2秒ぶんのtick
+var curDiff=0;
+var holes=[],score=0,tickCount=0,penaltyTicks=0;
+var playing=false,finished=false,paused=false;
+var hits=0,golds=0,bombs=0,escaped=0,best=-1;
+var floats=[],parts=[],loopOn=false,tickFrac=0,lastTickAt=0;
+var gameSeed=0,startSeq=0;
+var sc=document.getElementById("score"),inf=document.getElementById("info"),msg=document.getElementById("msg");
+// ===== 乱数（出現パターンは種つきにして再現できるようにする） =====
+var rngS=1;
+function rnd(){rngS|=0;rngS=rngS+0x6D2B79F5|0;var t=Math.imul(rngS^rngS>>>15,1|rngS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+// 演出専用の乱数（対局の再現には影響させない）
+var fxS=987643210;
+function fxRnd(){fxS=(Math.imul(fxS,1103515245)+12345)|0;return((fxS>>>0)%10000)/10000}
+// ===== 再生記録（種＋操作の記録で対局を再現できる） =====
+var replayLog=null,lastReplay=null;
+function getReplay(){return replayLog}
+function recEv(ev){if(replayLog)replayLog.moves.push(ev)}
+function syncReplay(res){if(!replayLog)return;replayLog.score=score;replayLog.hits=hits;replayLog.golds=golds;replayLog.bombs=bombs;replayLog.escaped=escaped;if(res)replayLog.result=res}
+// ===== 音（WebAudioの生成音。素材ファイルなし） =====
+var snd=true,sndBtn=document.getElementById("sound");
+try{if(localStorage.getItem("moleSnd")==="0")snd=false}catch(e){}
+var AC=null;
+function audio(){if(!snd)return null;if(!AC){try{var Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx)AC=new Ctx()}catch(e){}}if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}return AC}
+function tone(f,d,type,v,delay,slide){var ac=audio();if(!ac)return;try{var t=ac.currentTime+(delay||0);var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||0.05,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
+function jingle(){var ns=[523,659,784,1046];for(var i=0;i<ns.length;i++)tone(ns[i],0.14,"triangle",0.05,i*0.08)}
+var bgmTimer=null,bgmStep=0;
+var MEL=[659,784,880,784,659,587,659,784,1046,988,880,784,659,587,523,587];
+var BAS=[165,196,220,262];
+function bgmTick(){if(!snd||!playing||finished)return;var s=bgmStep++;tone(MEL[s%MEL.length],0.16,"sine",0.016);if(s%4===0)tone(BAS[((s/4)|0)%BAS.length],0.5,"triangle",0.02)}
+function bgmStart(){if(bgmTimer!==null)return;bgmStep=0;try{bgmTimer=setInterval(bgmTick,190)}catch(e){bgmTimer=null}}
+function bgmStop(){if(bgmTimer!==null){try{clearInterval(bgmTimer)}catch(e){}bgmTimer=null}}
+function markSnd(){if(sndBtn)sndBtn.textContent="音: "+(snd?"オン":"オフ")}
+function toggleSnd(){snd=!snd;try{localStorage.setItem("moleSnd",snd?"1":"0")}catch(e){}if(!snd)bgmStop();else if(playing&&!finished)bgmStart();markSnd()}
+function fmtTime(s){var m=(s/60)|0,ss=s%60;return m+":"+(ss<10?"0":"")+ss}
+function loadBest(){try{var v=localStorage.getItem("moleBest"+curDiff);best=(v===null||v===undefined)?-1:(parseInt(v)||0)}catch(e){best=-1}}
+function saveBest(){try{localStorage.setItem("moleBest"+curDiff,""+best)}catch(e){}}
+function timeLeftTicks(){return DIFFS[curDiff].secs*TICKS_PER_SEC-tickCount-penaltyTicks}
+function timeLeftSec(){var t=timeLeftTicks();return t>0?Math.ceil(t/TICKS_PER_SEC):0}
+function showScore(){sc.textContent="スコア "+score+"点　残り "+fmtTime(timeLeftSec());
+inf.textContent="ベスト("+DIFFS[curDiff].label+"): "+(best>=0?best+"点":"---")}
+function holePos(i){return{x:60+(i%3)*120,y:118+(((i/3)|0))*100}}
+function posAt(x,y){for(var i=0;i<9;i++){var p=holePos(i);if(x>=p.x-54&&x<=p.x+54&&y>=p.y-62&&y<=p.y+46)return i}return -1}
+function setupCanvas(){var dpr=1;try{dpr=Math.min(2,window.devicePixelRatio||1)}catch(e){}
+try{cv.width=LW*dpr;cv.height=LH*dpr;if(ctx.setTransform)ctx.setTransform(dpr,0,0,dpr,0,0)}catch(e){}}
+function newGame(d,seed){rankHide();curDiff=d;
+gameSeed=(typeof seed==="number"&&seed)?(seed|0):((((Date.now()%2147483646)+1)+(startSeq++%100000))|0);if(!gameSeed)gameSeed=1;
+rngS=gameSeed;
+holes=[];for(var i=0;i<9;i++)holes.push(null);
+score=0;tickCount=0;penaltyTicks=0;hits=0;golds=0;bombs=0;escaped=0;
+playing=false;finished=false;paused=false;floats=[];parts=[];replayLog=null;
+document.getElementById("newBtn").textContent="スタート";
+for(var i2=0;i2<3;i2++)document.getElementById("d"+i2).className="sub"+(i2===d?" on":"");
+setupCanvas();loadBest();
+msg.textContent="スタートを押してね";showScore();bgmStop();draw()}
+function startGame(){if(playing||finished)return;
+holes=[];for(var i=0;i<9;i++)holes.push(null);
+score=0;tickCount=0;penaltyTicks=0;hits=0;golds=0;bombs=0;escaped=0;paused=false;
+rngS=gameSeed;
+replayLog={v:1,game:"mole",seed:gameSeed,diff:curDiff,moves:[],score:0,hits:0,golds:0,bombs:0,escaped:0,result:null};
+playing=true;lastTickAt=Date.now();
+document.getElementById("newBtn").textContent="ゲーム中…";
+msg.textContent="モグラを叩こう! 爆弾は叩かないでね";showScore();bgmStop();bgmStart();ensureLoop();draw()}
+function activeCount(){var n=0;for(var i=0;i<9;i++)if(holes[i])n++;return n}
+function trySpawn(){var d=DIFFS[curDiff];
+if(activeCount()>=d.maxUp)return false;
+var empty=[];for(var i=0;i<9;i++)if(!holes[i])empty.push(i);
+if(!empty.length)return false;
+var idx=empty[(rnd()*empty.length)|0];
+var r=rnd();
+var type=r<d.bombP?3:(r<d.bombP+d.goldP?2:1);
+holes[idx]={type:type,age:0,up:d.upTicks};
+return true}
+function tick(){if(!playing||paused||finished)return;
+tickCount++;lastTickAt=Date.now();
+var i;
+for(i=0;i<9;i++){var h=holes[i];if(h){h.age++;if(h.age>=h.up){holes[i]=null;escaped++}}}
+if(tickCount%DIFFS[curDiff].spawnEvery===0)trySpawn();
+syncReplay();showScore();
+if(timeLeftTicks()<=0)doFinish();
+ensureLoop()}
+function addFloat(x,y,txt,c){floats.push({x:x,y:y,txt:txt,t:0,c:c||"#ffe94a"});ensureLoop()}
+function burst(x,y,cols){for(var i=0;i<10;i++){var a=fxRnd()*Math.PI*2,sp=0.6+fxRnd()*1.8;parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,t:0,c:cols[(fxRnd()*cols.length)|0]})}ensureLoop()}
+function boardKey(){return ["score-easy","score-normal","score-hard"][curDiff]}
+function doFinish(){if(finished)return;finished=true;playing=false;
+var newBest=false;
+if(score>best){best=score;newBest=true}
+saveBest();
+document.getElementById("newBtn").textContent="もう一度遊ぶ";
+syncReplay({score:score,hits:hits,golds:golds,bombs:bombs,escaped:escaped});lastReplay=replayLog;
+try{localStorage.setItem("moleLastReplay",JSON.stringify(replayLog))}catch(e){}
+bgmStop();
+msg.textContent=newBest?"終了! ベスト更新です":"終了! おつかれさま";showScore();
+rankShow([{board:boardKey(),value:score,text:"スコア "+score+"点"}]);
+jingle();ensureLoop();draw()}
+function whack(i){if(!playing||finished||i<0||i>8)return false;
+if(paused){paused=false;msg.textContent="モグラを叩こう! 爆弾は叩かないでね";ensureLoop();return false}
+var h=holes[i];if(!h)return false;
+holes[i]=null;
+var p=holePos(i),topY=p.y-24;
+if(h.type===3){bombs++;score=Math.max(0,score+PTS[3]);penaltyTicks+=BOMB_TIME_PENALTY;
+addFloat(p.x,topY,"-20点 -2秒","#ff8a80");
+burst(p.x,topY,["#555","#888","#ff5252"]);
+tone(160,0.25,"sawtooth",0.06,0,60)}
+else{if(h.type===2){golds++;tone(880,0.1,"triangle",0.05);tone(1318,0.16,"triangle",0.05,0.07)}
+else tone(620,0.07,"square",0.04);tone(930,0.08,"sine",0.04,0.04);
+hits++;score+=PTS[h.type];
+addFloat(p.x,topY,"+"+PTS[h.type]+"点",h.type===2?"#ffd94a":"#ffe94a");
+burst(p.x,topY,h.type===2?["#ffd94a","#fff2b0","#ffb300"]:["#c98d5e","#ffe94a","#7ee787"])}
+recEv(["H",tickCount,i]);syncReplay();showScore();ensureLoop();
+if(timeLeftTicks()<=0)doFinish();
+return true}
+function ensureLoop(){if(loopOn)return;loopOn=true;requestAnimationFrame(frame)}
+function frame(now){var need=false,i;
+if(typeof now==="number"&&lastTickAt)tickFrac=Math.min(1,Math.max(0,(now-lastTickAt)/TICK_MS));else tickFrac=0;
+for(i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.t++;if(p.t>32)parts.splice(i,1)}
+for(i=floats.length-1;i>=0;i--){var f=floats[i];f.y-=0.8;f.t++;if(f.t>55)floats.splice(i,1)}
+if(parts.length||floats.length||playing)need=true;
+draw();
+if(need)requestAnimationFrame(frame);else loopOn=false}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
+function drawMole(cx,gy,type,rise){var topY=gy-6-rise*50;
+ctx.save();
+ctx.beginPath();ctx.rect(cx-54,gy-72,108,78);ctx.clip();
+if(type===3){
+// 爆弾：黒い球と導火線
+ctx.fillStyle="#26262e";ctx.beginPath();ctx.arc(cx,topY+22,24,0,7);ctx.fill();
+ctx.fillStyle="#4a4a58";ctx.beginPath();ctx.arc(cx-8,topY+13,8,0,7);ctx.fill();
+ctx.strokeStyle="#c9a86a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,topY-2);ctx.quadraticCurveTo(cx+8,topY-14,cx+16,topY-12);ctx.stroke();
+ctx.fillStyle="#ffb300";ctx.beginPath();ctx.arc(cx+18,topY-13,4.5,0,7);ctx.fill();
+ctx.fillStyle="#ff5252";ctx.font="bold 22px sans-serif";ctx.textAlign="center";ctx.fillText("!",cx,topY+34);
+}else{
+var body=type===2?"#e8b93b":"#a5713f",belly=type===2?"#ffe89a":"#e8c9a0",ear=type===2?"#c9932a":"#7d4f27";
+// 耳
+ctx.fillStyle=ear;ctx.beginPath();ctx.arc(cx-17,topY+2,8,0,7);ctx.fill();ctx.beginPath();ctx.arc(cx+17,topY+2,8,0,7);ctx.fill();
+// 体と頭
+ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(cx,topY+30,26,30,0,0,7);ctx.fill();
+ctx.fillStyle=belly;ctx.beginPath();ctx.ellipse(cx,topY+38,15,17,0,0,7);ctx.fill();
+// 目
+ctx.fillStyle="#1c1c1c";ctx.beginPath();ctx.arc(cx-9,topY+16,3.4,0,7);ctx.fill();ctx.beginPath();ctx.arc(cx+9,topY+16,3.4,0,7);ctx.fill();
+// 鼻と歯
+ctx.fillStyle="#ff9eb0";ctx.beginPath();ctx.ellipse(cx,topY+24,5.5,4,0,0,7);ctx.fill();
+ctx.fillStyle="#fff";ctx.fillRect(cx-4,topY+29,8,7);
+if(type===2){ctx.fillStyle="#ff8f00";ctx.beginPath();ctx.moveTo(cx-13,topY-4);ctx.lineTo(cx-9,topY-14);ctx.lineTo(cx-3,topY-5);ctx.lineTo(cx+2,topY-15);ctx.lineTo(cx+7,topY-5);ctx.lineTo(cx+12,topY-14);ctx.lineTo(cx+13,topY-3);ctx.closePath();ctx.fill()}
+}
+ctx.restore()}
+function draw(){var g=ctx.createLinearGradient(0,0,0,LH);
+g.addColorStop(0,"#20303f");g.addColorStop(0.45,"#274435");g.addColorStop(1,"#3d5a34");
+ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH);
+var i,p,h;
+for(i=0;i<9;i++){p=holePos(i);
+// 土の盛り上がり
+ctx.fillStyle="#5d4225";ctx.beginPath();ctx.ellipse(p.x,p.y+30,52,14,0,0,7);ctx.fill();
+ctx.fillStyle="#2a1a0c";ctx.beginPath();ctx.ellipse(p.x,p.y+27,41,10,0,0,7);ctx.fill();
+h=holes[i];
+if(h){var da=h.age+tickFrac,rise;
+if(da<4){var e1=da/4;rise=e1*(2-e1)}
+else if(h.up-da<3){var e2=Math.max(0,(h.up-da)/3);rise=e2*(2-e2)}
+else rise=1;
+drawMole(p.x,p.y+30,h.type,rise)}
+// 穴の手前のふち
+ctx.fillStyle="#6d4e2c";ctx.beginPath();ctx.ellipse(p.x,p.y+30,52,14,0,0,Math.PI);ctx.fill();
+ctx.fillStyle="#7d5a33";ctx.beginPath();ctx.ellipse(p.x,p.y+33,52,11,0,0,Math.PI);ctx.fill()}
+for(i=0;i<parts.length;i++){var pt=parts[i];ctx.globalAlpha=1-pt.t/32;ctx.fillStyle=pt.c;ctx.beginPath();ctx.arc(pt.x,pt.y,3,0,7);ctx.fill()}
+ctx.globalAlpha=1;ctx.textAlign="center";
+for(i=0;i<floats.length;i++){var f=floats[i];ctx.globalAlpha=1-f.t/55;ctx.fillStyle=f.c;ctx.font="bold 17px sans-serif";ctx.fillText(f.txt,f.x,f.y)}
+ctx.globalAlpha=1;
+if(paused){ctx.fillStyle="rgba(0,0,0,0.55)";ctx.fillRect(0,0,LW,LH);
+ctx.fillStyle="#fff";ctx.font="bold 26px sans-serif";ctx.textAlign="center";
+ctx.fillText("一時停止中",LW/2,LH/2-8);
+ctx.font="bold 15px sans-serif";ctx.fillText("画面をタップすると再開します",LW/2,LH/2+22)}
+if(finished){ctx.fillStyle="rgba(0,0,0,0.62)";ctx.fillRect(0,0,LW,LH);
+ctx.fillStyle="#fff";ctx.font="bold 34px sans-serif";ctx.textAlign="center";
+ctx.fillText("終了!",LW/2,LH/2-44);
+ctx.font="bold 20px sans-serif";
+ctx.fillText("スコア "+score+"点",LW/2,LH/2);
+ctx.font="bold 16px sans-serif";
+ctx.fillText("叩いた数 "+hits+"（金 "+golds+"）",LW/2,LH/2+30);
+ctx.fillText("爆弾 "+bombs+"回　逃がした数 "+escaped,LW/2,LH/2+56);
+ctx.font="bold 15px sans-serif";ctx.fillStyle="#ffe94a";
+ctx.fillText("ベスト("+DIFFS[curDiff].label+"): "+best+"点",LW/2,LH/2+86)}}
+function handleTap(x,y){if(paused){whack(0);draw();return}
+var i=posAt(x,y);if(i>=0)whack(i)}
+function toXY(cx,cy){var r=cv.getBoundingClientRect();return{x:(cx-r.left)*LW/r.width,y:(cy-r.top)*LH/r.height}}
+cv.addEventListener("click",function(e){var p=toXY(e.clientX,e.clientY);handleTap(p.x,p.y)});
+cv.addEventListener("touchend",function(e){e.preventDefault();var t=e.changedTouches[0];var p=toXY(t.clientX,t.clientY);handleTap(p.x,p.y)},{passive:false});
+document.addEventListener("keydown",function(e){if(e.target&&e.target.tagName==="INPUT")return;
+if(e.key==="m"||e.key==="M"){toggleSnd();e.preventDefault()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&playing&&!finished){paused=true;msg.textContent="一時停止中。画面をタップすると再開します";draw()}});
+function inProgress(){return playing&&!finished}
+document.getElementById("newBtn").addEventListener("click",function(){var b=document.getElementById("newBtn");
+if(finished){newGame(curDiff);startGame()}
+else if(!playing){startGame()}
+b.blur()});
+function diffBtn(d){if(d===curDiff&&!finished)return;if(inProgress()&&!confirm("今のゲームをやめて、難易度を変えますか?"))return;newGame(d)}
+document.getElementById("d0").addEventListener("click",function(){diffBtn(0)});
+document.getElementById("d1").addEventListener("click",function(){diffBtn(1)});
+document.getElementById("d2").addEventListener("click",function(){diffBtn(2)});
+if(sndBtn)sndBtn.addEventListener("click",function(){toggleSnd();sndBtn.blur()});
+setInterval(function(){tick()},TICK_MS);
+markSnd();
+newGame(0);
+
+// ===== みんなのランキング（kuuki-ranking） =====
+var RANK_API="https://kuuki-ranking.puzzle-hub-4826.workers.dev";
+var RANK_GAME="mole";
+var RANK_BOARDS=[{key:"score-easy",label:"かんたん",kind:"score"},{key:"score-normal",label:"ふつう",kind:"score"},{key:"score-hard",label:"むずかしい",kind:"score"}];
+var rankCur=RANK_BOARDS[0].key,rankPend=null,rankSent=false,rankCbN=0;
+function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";return v+"点"}
+function rankEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function rankDef(key){for(var i=0;i<RANK_BOARDS.length;i++)if(RANK_BOARDS[i].key===key)return RANK_BOARDS[i];return RANK_BOARDS[0]}
+function rankJsonp(path,cb){try{rankCbN++;var name="rankCb"+rankCbN+"x"+Date.now();var sc=document.createElement("script");window[name]=function(d){try{cb(d)}catch(e){}try{delete window[name]}catch(e){}if(sc&&sc.parentNode)sc.parentNode.removeChild(sc)};sc.onerror=function(){cb(null)};sc.src=RANK_API+path+(path.indexOf("?")>=0?"&":"?")+"callback="+name;document.body.appendChild(sc)}catch(e){cb(null)}}
+function rankGet(path,cb){if(window.fetch){fetch(RANK_API+path).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankJsonp(path,cb)})}else rankJsonp(path,cb)}
+function rankPostJ(body,cb){var q="game="+encodeURIComponent(body.game)+"&board="+encodeURIComponent(body.board)+"&name="+encodeURIComponent(body.name||"")+"&value="+encodeURIComponent(body.value);rankJsonp("/api/register?"+q,cb)}
+function rankPost(body,cb){if(window.fetch){fetch(RANK_API+"/api/records",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankPostJ(body,cb)})}else rankPostJ(body,cb)}
+function rankTabs(){try{var t=document.getElementById("rankTabs");if(!t)return;if(RANK_BOARDS.length<2){t.style.display="none";return}t.style.display="";var h="";for(var i=0;i<RANK_BOARDS.length;i++){var b=RANK_BOARDS[i];var on=b.key===rankCur;h+='<button type="button" data-rb="'+b.key+'" style="font-size:13px;padding:5px 10px;margin:2px;border-radius:6px;border:1px solid #29a3d8;'+(on?"background:#29a3d8;color:#fff;font-weight:bold":"background:#ffffff;color:#0b6fa4")+'">'+b.label+"</button>"}t.innerHTML=h}catch(e){}}
+function rankLoad(){try{var el=document.getElementById("rankList");if(!el)return;var def=rankDef(rankCur);el.textContent="読み込み中…";rankGet("/api/ranking?game="+RANK_GAME+"&board="+rankCur,function(d){try{var e2=document.getElementById("rankList");if(!e2)return;if(!d||!d.ok){e2.textContent="読み込めませんでした";return}if(!d.records||!d.records.length){e2.textContent="まだ記録がありません。一番乗りを目指そう！";return}var h="";var n=Math.min(10,d.records.length);for(var i=0;i<n;i++){var r=d.records[i];h+=(i+1)+"位　"+rankEsc(r.name)+"　"+rankFmt(def.kind,r.value)+"<br>"}e2.innerHTML=h}catch(e){}})}catch(e){}}
+function rankShow(list,board){try{rankPend=list;rankSent=false;if(board)rankCur=board;else if(list&&list.length)rankCur=list[0].board;var f=document.getElementById("rankForm");if(f){if(list&&list.length){var rs=document.getElementById("rankResult");if(rs){var t="";for(var i=0;i<list.length;i++){if(i)t+="　";t+=list[i].text}rs.textContent=t}var nm=document.getElementById("rankName");if(nm){try{var sv=localStorage.getItem("kuukiRankName");if(sv)nm.value=sv}catch(e){}}var m=document.getElementById("rankMsg");if(m)m.textContent="";var btn=document.getElementById("rankSend");if(btn)btn.disabled=false;f.style.display=""}else f.style.display="none"}rankTabs();rankLoad()}catch(e){}}
+function rankHide(){try{var f=document.getElementById("rankForm");if(f)f.style.display="none";rankPend=null}catch(e){}}
+function rankSendAll(){try{if(!rankPend||!rankPend.length||rankSent)return;rankSent=true;var btn=document.getElementById("rankSend");if(btn)btn.disabled=true;var nm=document.getElementById("rankName");var name=nm?nm.value:"";try{localStorage.setItem("kuukiRankName",name)}catch(e){}var m=document.getElementById("rankMsg");if(m)m.textContent="送信中…";var items=rankPend.slice();var done=0,oks=0;for(var i=0;i<items.length;i++){(function(it){rankPost({game:RANK_GAME,board:it.board,name:name,value:it.value},function(d){done++;if(d&&d.ok)oks++;if(done===items.length){var m2=document.getElementById("rankMsg");if(m2)m2.textContent=oks===items.length?"登録しました！":(oks>0?"一部だけ登録しました":"登録できませんでした。時間をおいて試してね");rankCur=items[0].board;rankTabs();rankLoad()}})})(items[i])}}catch(e){}}
+try{var rtb=document.getElementById("rankTabs");if(rtb)rtb.addEventListener("click",function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute("data-rb")){rankCur=b.getAttribute("data-rb");rankTabs();rankLoad()}});var rsb=document.getElementById("rankSend");if(rsb)rsb.addEventListener("click",rankSendAll);rankTabs();rankLoad()}catch(e){}
+</script>
+<script defer src="/assets/pare-analytics.js"></script>
+</body>
+</html>
