@@ -104,9 +104,6 @@
         color: var(--ink);
         min-height: 100vh;
         -webkit-tap-highlight-color: transparent;
-        /* Room for the ad bar fixed to the top of the screen, so it
-           never covers the title or the board. */
-        padding-top: 108px;
       }
       main {
         max-width: 640px;
@@ -1300,53 +1297,6 @@
         line-height: 1.8;
       }
 
-      /* ---------- ad slot (fixed top) ----------
-         Fixed to the top of the screen so it stays visible while
-         playing and scrolling, instead of sitting below the footer
-         where it is rarely reached. It is fixed to the top rather
-         than the bottom so it can never cover the board or the game
-         buttons near the bottom of the screen; the body gets top
-         padding of the same height so the bar never covers the
-         title either. It is always labelled as advertising.
-         The AdSense client / slot IDs are intentionally left empty:
-         paste them into the <ins> tag after the site is approved and
-         the slot will start serving. Until then nothing is requested. */
-      .ad-slot {
-        position: fixed;
-        left: 0;
-        right: 0;
-        top: 0;
-        z-index: 60;
-        background: var(--bg);
-        border-bottom: 2px solid var(--panel-border);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, .12);
-        padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 8px;
-      }
-      .ad-slot .ad-label {
-        display: block;
-        text-align: center;
-        color: var(--ink-soft);
-        font-weight: 800;
-        font-size: .7rem;
-        letter-spacing: .25em;
-        margin-bottom: 4px;
-      }
-      .ad-slot .ad-box {
-        max-width: 640px;
-        margin: 0 auto;
-        border: 2px dashed var(--panel-border);
-        border-radius: 10px;
-        min-height: 64px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--ink-soft);
-        font-weight: 700;
-        font-size: .9rem;
-        background: var(--panel);
-        padding: 8px 12px;
-        text-align: center;
-      }
     </style>
   </head>
   <body data-game="gomoku-osego">
@@ -1608,16 +1558,6 @@
         <p>五目オセ碁 ― パレあそび</p>
       </footer>
 
-      <!-- AdSense 広告枠（画面上部に常時固定）：審査通過後、data-ad-client と
-           data-ad-slot に発行された番号を入れて AdSense のスクリプトを
-           読み込むと表示されます。現在は番号が未設定のため、広告は読み込まれません。 -->
-      <div class="ad-slot" aria-label="広告">
-        <span class="ad-label">広告</span>
-        <div class="ad-box">
-          <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins> -->
-          広告スペース
-        </div>
-      </div>
     </main>
 
     <script>

@@ -693,7 +693,7 @@ select.text-input{appearance:auto}
       <button type="button" class="menu-row ba ba-teal" id="menuContact"><span data-i18n="contact">お問い合わせ</span><span class="chev">›</span></button>
     </nav>
     <p class="menu-note" data-i18n="menuOnlineNote">オンライン対戦は「対戦する」から、観戦とランキングは「観戦・ランキング」から使えます</p>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
+    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== 対戦を選ぶ ===== -->
@@ -1069,7 +1069,7 @@ select.text-input{appearance:auto}
       <p class="online-status" id="myTurnsStatus" role="status" aria-live="polite"></p>
       <div id="myTurnsList"></div>
     </div>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
+    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== お問い合わせ ===== -->
@@ -1138,7 +1138,7 @@ select.text-input{appearance:auto}
       <div class="upd-row"><span class="upd-ver">v21</span><span class="upd-text" data-i18n="upd21">引き分け3種、モラバラバの作り直し禁止</span></div>
       <div class="upd-row"><span class="upd-ver">v20</span><span class="upd-text" data-i18n="upd20">音を4つずつ追加、駒デザインを8種類に、STARTの消え方、オンラインボタン</span></div>
     </div>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
+    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== ランキング ===== -->
@@ -1168,7 +1168,7 @@ select.text-input{appearance:auto}
         </select>
       </div>
     </div>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
+    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== 観戦 ===== -->
@@ -1238,8 +1238,14 @@ var bv=document.getElementById("bgmVol");if(bv)bv.value=audioSet.bgmVol;var sv=d
 var morrisLanguagePickers=[];function refreshMorrisLanguagePickers(){if(!morrisLanguagePickers)return;morrisLanguagePickers.forEach(function(p){p.search.placeholder=t('languageSearch');p.search.setAttribute('aria-label',t('languageSearch'));p.render();});}
 ["langSelDoor","langSelSettings"].forEach(function(id){var sel=document.getElementById(id);if(!sel)return;var search=document.createElement('input');search.type='search';search.id=id+'Search';search.autocomplete='off';search.className='lang-search';var count=document.createElement('small');count.setAttribute('aria-live','polite');var wrap=document.createElement('span');wrap.className='language-picker';sel.replaceWith(wrap);wrap.append(search,sel,count);function render(){sel.innerHTML='';var n=0;LANG_LIST.forEach(function(l){if(!window.gameLanguageMatches(l,search.value))return;var option=document.createElement('option');option.value=l;option.textContent=window.GAME_LANG_NAMES[l];sel.appendChild(option);n++;});sel.value=langCur;count.textContent=n+' / '+LANG_LIST.length;}search.addEventListener('input',render);search.addEventListener('keydown',function(e){if(e.key==='Escape'){search.value='';render();}});sel.addEventListener('change',function(){setLang(sel.value);});morrisLanguagePickers.push({search:search,render:render});render();});
 window.addEventListener('load',function(){window.ensureMorrisLanguage(langCur).then(function(){applyLang(true);}).catch(function(e){console.warn(e);});});
-/* 広告枠：枠の番号（data-ad-slot）が空の間は表示しない。審査通過後に番号を設定すると表示される */
-function refreshAds(){if(!adsLangOk()){document.querySelectorAll(".ad-slot").forEach(function(el){el.hidden=true;});return;}document.querySelectorAll(".ad-slot").forEach(function(el){var slot=el.getAttribute("data-ad-slot");if(slot){el.hidden=false;}else{el.hidden=true;}});}
+/* 広告枠の表示ルール：次の3つを全て満たす枠だけを表示する。
+   1. 表示言語がAdSense対応言語であること（adsLangOk）。
+   2. 枠の番号（data-ad-slot）が設定されていること（空の間は表示しない）。
+   3. 広告掲載可の画面の枠であること（data-ad-allow="1" が付いた枠だけ）。
+   掲載可は、メニュー・あなたの番の対戦一覧・アップデート・ランキングの各画面だけ。
+   設定・お問い合わせ・オンラインの待合せ・観戦・記録の枠と、対戦画面の枠
+   （待機・接続中・結果の状態が同じ画面に混ざるため）は、番号を設定しても表示しない。 */
+function refreshAds(){document.querySelectorAll(".ad-slot").forEach(function(el){var slot=el.getAttribute("data-ad-slot");el.hidden=!(adsLangOk()&&slot&&el.getAttribute("data-ad-allow")==="1");});}
 /* お問い合わせの送り先（ナンプレ帳・オセロと同じ puzzle-api Worker＋D1 の /api/contact） */
 var CONTACT_ENDPOINT="https://puzzle-api.puzzle-hub-4826.workers.dev/api/contact";
 function refreshContactUI(){var ready=!!CONTACT_ENDPOINT;var scr=document.getElementById("screen-contact");if(scr)scr.classList.toggle("is-locked",!ready);var prep=document.getElementById("contactPrep");if(prep)prep.style.display=ready?"none":"";var mp=document.getElementById("contactMyPrep");if(mp)mp.style.display=ready?"none":"";["contactKind","contactTopic","contactBody","contactEmail","contactSend"].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=!ready;});}
