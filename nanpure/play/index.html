@@ -650,9 +650,9 @@ function decoSvg(rec,layout,forPrint){
   for(const cage of cages){
    let minGi=cage.cells[0],minP=null;
    for(const gi of cage.cells){const p=posFn(gi);if(p&&(!minP||p.y<minP.y||(p.y===minP.y&&p.x<minP.x))){minP=p;minGi=gi;}}
-   if(!minP)continue;const label=String(cage.sum),w=.15*label.length+.05;
-   P.push(`<rect x="${minP.x+.075}" y="${minP.y+.075}" width="${w}" height=".275" fill="#fff"/>`);
-   P.push(`<text x="${minP.x+.1}" y="${minP.y+.3}" font-size=".25" fill="#55402e" font-family="sans-serif">${label}</text>`);
+   if(!minP)continue;const label=String(cage.sum),w=.16*label.length+.1;
+   P.push(`<rect x="${minP.x+.03}" y="${minP.y+.03}" width="${w}" height=".3" fill="#fff"/>`);
+   P.push(`<text x="${minP.x+.07}" y="${minP.y+.27}" font-size=".26" fill="#55402e" font-family="sans-serif">${label}</text>`);
   }
  };
  if(kind==='killer')cageSet(rec.cages,gi=>posOf(gi,0));
