@@ -302,3 +302,54 @@ if(notes.some(n=>n.version===auditVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest5,null,2)+'\n');
  console.log('Prepared audit alignment release',auditVersion,Object.keys(files5).length,'verified files');
 }
+// Chain the AdSense re-audit alignment release on top of the audit one:
+// the notebook itself is unchanged; the release carries the corrected
+// static pages whose pins were refreshed beforehand (the shirupure worked
+// example rebuilt to a solvable board, the puzzles index wording for the
+// daily four aligned with the real sets, and the daily-3,060 page gaining
+// footer links plus the same-day-only resume note). Runs only when the
+// 2026-12-03 re-audit note is present.
+const recheckVersion='2026.12.03.115';
+if(notes.some(n=>n.version===recheckVersion)){
+ const previous6=auditVersion,oldBase6=`/nanpure/releases/${previous6}/`,base6=`/nanpure/releases/${recheckVersion}/`;
+ const out6=path.join(root,base6),prior6=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior6.version!==previous6)throw Error('Unexpected release before re-audit alignment');
+ fs.cpSync(path.join(root,oldBase6),out6,{recursive:true});
+ for(const file of walk(out6).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase6))fs.writeFileSync(file,text.replaceAll(oldBase6,base6));}
+ const shellFile6=path.join(out6,'shell/main.js');let shell6=fs.readFileSync(shellFile6,'utf8');
+ const oldMarker6=`var ka="${previous6}",wS=`,marker6=`var ka="${recheckVersion}",wS=`;
+ if(shell6.split(oldMarker6).length!==2)throw Error('Shell version anchor changed (re-audit alignment)');
+ shell6=shell6.replace(oldMarker6,marker6);const start6=shell6.indexOf(marker6)+marker6.length,end6=shell6.indexOf(';',start6);
+ shell6=shell6.slice(0,start6)+JSON.stringify(publicReleases(notes))+shell6.slice(end6);
+ if(shell6.split('let p="').length!==2)throw Error('Shell announcement anchor changed (re-audit alignment)');
+ shell6=shell6.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile6,shell6);
+ const home6=path.join(root,'nanpure/index.html');fs.writeFileSync(home6,fs.readFileSync(home6,'utf8').replaceAll(oldBase6,base6).replaceAll(previous6,recheckVersion));
+ const changedRootPages6=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase6,base6).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base6+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages6.push(path.relative(root,f));}
+ }
+ const digest6=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info6={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:recheckVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest6,baseRelease:previous6};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info6));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:recheckVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:recheckVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio6=path.join(root,'nanpure-audio',recheckVersion);fs.cpSync(path.join(root,'nanpure-audio',previous6),audio6,{recursive:true});
+ const ai6=JSON.parse(fs.readFileSync(path.join(audio6,'index.json')));ai6.version=recheckVersion;fs.writeFileSync(path.join(audio6,'index.json'),JSON.stringify(ai6,null,2)+'\n');
+ const touchedFiles6=[...walk(out6).map(f=>path.relative(root,f)),...changedRootPages6,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json'];
+ const files6={...prior6.files};
+ for(const f of touchedFiles6)files6[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the audit-alignment step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned6=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV6=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions6=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV6);
+ const keep6=new Set([...versions6.slice(-10),...pinned6]);
+ for(const f of Object.keys(files6)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep6.has(mm[1]))delete files6[f];}
+ const manifest6={...prior6,...info6,base:base6,files:files6};
+ for(const file of Object.keys(manifest6.pareasobiNavigation?.sources||{}))manifest6.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest6,null,2)+'\n');
+ console.log('Prepared re-audit alignment release',recheckVersion,Object.keys(files6).length,'verified files');
+}
