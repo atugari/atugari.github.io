@@ -1121,7 +1121,7 @@
       <button type="button" class="daily-btn" id="daily-undo">一つ戻す</button>
       <button type="button" class="daily-btn daily-btn-main" id="daily-check">答え合わせ</button>
       <button type="button" class="daily-btn" id="daily-reset">全てリセット</button>
-      <a class="daily-btn daily-btn-more" id="daily-more" href="#">もっと遊ぶ</a>
+      <a class="daily-btn daily-btn-more" id="daily-more" href="/nanpure/">もっと遊ぶ</a>
     </div>
   </section>
 
@@ -1418,9 +1418,7 @@
   var checkBtn = document.getElementById('daily-check');
   var resetBtn = document.getElementById('daily-reset');
   var undoBtn = document.getElementById('daily-undo');
-  var moreEl = document.getElementById('daily-more');
   dateEl.textContent = (M + 1) + '月' + D + '日（' + '日月火水木金土'.charAt(now.getDay()) + '）';
-  moreEl.setAttribute('href', '/nanpure/');
   function stored(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function store(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
   if (stored('pareDailyCleared') === dateStr) stampEl.hidden = false;
