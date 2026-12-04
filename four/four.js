@@ -79,6 +79,20 @@
     const mount=document.createElement('div');mount.className='play-mount sp-play';
     section.appendChild(mount);
     window.FourShirupure.mount(mount,q.play,{saveKey:'pareFourShirupure:'+keyBase});
+   }else if(q.family==='puzzlebook'&&q.play&&q.play.slug&&q.play.id){
+    /* パズル帳 questions run the puzzle-books player itself, embedded via
+       pb-play.html (same stock/engine/game/addon files as the work pages). */
+    const mount=document.createElement('div');mount.className='play-mount';
+    const frame=document.createElement('iframe');
+    frame.className='pb-frame';
+    frame.src='pb-play.html?slug='+encodeURIComponent(q.play.slug)+'&id='+encodeURIComponent(q.play.id);
+    frame.title=q.title+'の問題';
+    frame.loading='lazy';
+    mount.appendChild(frame);
+    const link=document.createElement('p');link.className='note';
+    link.innerHTML='パズル帳の「<a href="/puzzle-books/'+esc(q.play.slug)+'/">'+esc(q.title)+'</a>」から出題しています。';
+    mount.appendChild(link);
+    section.appendChild(mount);
    }else if(q.share&&q.clues){
     const wrap=document.createElement('div');
     wrap.innerHTML=boardSvg(q)+'<div class="actions"><button type="button">この問題で遊ぶ</button>'+
@@ -93,6 +107,13 @@
    list.appendChild(section);
   }
  }
+ /* Embedded puzzle-books players (pb-play.html) report their content
+    height; resize the matching iframe so nothing scrolls inside it. */
+ window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||!e.data||typeof e.data.pbPlayHeight!=='number')return;
+  for(const f of document.querySelectorAll('iframe.pb-frame'))
+   if(f.contentWindow===e.source)f.style.height=Math.ceil(e.data.pbPlayHeight)+'px';
+ });
  const requested=new URLSearchParams(location.search).get('date');
  if(/^\d{4}-\d{2}-\d{2}$/.test(requested||'')){
   fetch('data/'+requested+'.json').then(r=>r.ok?r.json():Promise.reject(Error('load'))).then(render)

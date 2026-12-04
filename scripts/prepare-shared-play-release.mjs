@@ -353,3 +353,54 @@ if(notes.some(n=>n.version===recheckVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest6,null,2)+'\n');
  console.log('Prepared re-audit alignment release',recheckVersion,Object.keys(files6).length,'verified files');
 }
+// Chain the puzzlebook four release on top of the re-audit one: the
+// daily-four page gains an embedded puzzle-books player (four/pb-play.html),
+// so a set can include one puzzle-book question that plays in place on
+// /four/. The notebook itself is unchanged; this step just carries the
+// release forward like the re-audit step. Runs only when the puzzlebook
+// four note is present; it consumes the release the chain above has just
+// prepared (previous7 must equal recheckVersion).
+const puzzlebookVersion='2026.12.04.116';
+if(notes.some(n=>n.version===puzzlebookVersion)){
+ const previous7=recheckVersion,oldBase7=`/nanpure/releases/${previous7}/`,base7=`/nanpure/releases/${puzzlebookVersion}/`;
+ const out7=path.join(root,base7),prior7=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior7.version!==previous7)throw Error('Unexpected release before puzzlebook four');
+ fs.cpSync(path.join(root,oldBase7),out7,{recursive:true});
+ for(const file of walk(out7).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase7))fs.writeFileSync(file,text.replaceAll(oldBase7,base7));}
+ const shellFile7=path.join(out7,'shell/main.js');let shell7=fs.readFileSync(shellFile7,'utf8');
+ const oldMarker7=`var ka="${previous7}",wS=`,marker7=`var ka="${puzzlebookVersion}",wS=`;
+ if(shell7.split(oldMarker7).length!==2)throw Error('Shell version anchor changed (puzzlebook four)');
+ shell7=shell7.replace(oldMarker7,marker7);const start7=shell7.indexOf(marker7)+marker7.length,end7=shell7.indexOf(';',start7);
+ shell7=shell7.slice(0,start7)+JSON.stringify(publicReleases(notes))+shell7.slice(end7);
+ if(shell7.split('let p="').length!==2)throw Error('Shell announcement anchor changed (puzzlebook four)');
+ shell7=shell7.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile7,shell7);
+ const home7=path.join(root,'nanpure/index.html');fs.writeFileSync(home7,fs.readFileSync(home7,'utf8').replaceAll(oldBase7,base7).replaceAll(previous7,puzzlebookVersion));
+ const changedRootPages7=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase7,base7).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base7+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages7.push(path.relative(root,f));}
+ }
+ const digest7=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info7={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:puzzlebookVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest7,baseRelease:previous7};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info7));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:puzzlebookVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:puzzlebookVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio7=path.join(root,'nanpure-audio',puzzlebookVersion);fs.cpSync(path.join(root,'nanpure-audio',previous7),audio7,{recursive:true});
+ const ai7=JSON.parse(fs.readFileSync(path.join(audio7,'index.json')));ai7.version=puzzlebookVersion;fs.writeFileSync(path.join(audio7,'index.json'),JSON.stringify(ai7,null,2)+'\n');
+ const touchedFiles7=[...walk(out7).map(f=>path.relative(root,f)),...changedRootPages7,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json'];
+ const files7={...prior7.files};
+ for(const f of touchedFiles7)files7[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the re-audit alignment step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned7=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV7=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions7=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV7);
+ const keep7=new Set([...versions7.slice(-10),...pinned7]);
+ for(const f of Object.keys(files7)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep7.has(mm[1]))delete files7[f];}
+ const manifest7={...prior7,...info7,base:base7,files:files7};
+ for(const file of Object.keys(manifest7.pareasobiNavigation?.sources||{}))manifest7.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest7,null,2)+'\n');
+ console.log('Prepared puzzlebook four release',puzzlebookVersion,Object.keys(files7).length,'verified files');
+}
