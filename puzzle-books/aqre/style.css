@@ -28,3 +28,7 @@ button[disabled]{opacity:.4;cursor:default}
 .qnav{display:flex;gap:8px}
 .qnav button{flex:1;min-height:48px;border-radius:12px;font-weight:700}
 #status{font-size:16.5px}
+
+/* パズル帳へ戻るボタン */
+footer a.to-books{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;background:#17644f;border:2px solid #17644f;border-radius:12px;color:#fff;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 2px 5px rgba(23,61,53,.25)}
+footer a.to-books:active{background:#0f4c3a;border-color:#0f4c3a}
