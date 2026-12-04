@@ -21,7 +21,7 @@
     .section-label{font-size:11px;color:var(--text3);letter-spacing:0.06em;margin:20px 0 8px 2px;}
     .section-label:first-of-type{margin-top:0;}
     .faq-item{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:8px;}
-    .faq-q{padding:14px 16px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0.04);}
+    .faq-q{width:100%;background:transparent;border:0;font-family:inherit;text-align:left;padding:14px 16px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0.04);}
     .faq-q:active{background:var(--surface2);}
     .faq-arrow{font-size:11px;color:var(--text3);flex-shrink:0;transition:transform 0.2s;}
     .faq-arrow.open{transform:rotate(180deg);}
@@ -44,36 +44,36 @@
   <div class="section-label">パレあそびについて</div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>無料で遊べますか？</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">はい、すべてのゲームは無料で遊べます。登録や課金はありません。</div>
     </div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>アカウントや登録は必要ですか？</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">いいえ、登録は不要です。ブラウザーを開くだけでそのまま遊べます。オンライン対戦ではニックネームを任意で入力できます。</div>
     </div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>スマホで遊べますか？</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">はい、スマホでもパソコンでも遊べます。アプリのインストールは不要です。</div>
     </div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>問題を作ることはできますか？</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">はい、クロスワード、シルプレ、ナンプレ帳では自分で問題を作ることができます。作った問題は保存して遊べます。</div>
     </div>
@@ -82,27 +82,27 @@
   <div class="section-label">オンライン対戦について</div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>オンライン対戦はどうやるの？</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">オセロとナイン・メンズ・モリス、麻雀でオンライン対戦ができます。オセロとナイン・メンズ・モリスは「対戦する」、麻雀はタイトル画面の「オンライン対戦」を選ぶと、対戦相手を探します。</div>
     </div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>ニックネームはどうやって決めるの？</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">オンライン対戦の画面でニックネームを入力できます。入力しない場合は、ランダムなニックネームが自動で付きます。オセロとナイン・メンズ・モリスでは、ニックネームは対戦中に相手へ表示され、連勝記録などのハイライトで表示されることがあります。ランキング表には、ニックネームではなく、端末ごとの番号から作った短いIDが表示されます。麻雀にはランキングがなく、ニックネームは対戦中の部屋の中だけで使われます。五目オセ碁とリィフラーゲでは、結果画面で登録した名前がランキングに表示されます。</div>
     </div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>友だちとだけ対戦できますか？</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">はい、できます。ゲームの中で部屋を作り、部屋の番号を友だちに伝えると、その友だちと対戦できます。</div>
     </div>
@@ -111,9 +111,9 @@
   <div class="section-label">データについて</div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>データを消したい</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">端末内に保存した記録と設定は、ブラウザーのデータを消去することで削除できます。ただし、サーバーに登録したランキングの記録はブラウザーのデータを消しても残ります。サーバーのランキング記録の削除を希望する場合は、<a href="contact.html">お問い合わせ</a>からご連絡ください。</div>
     </div>
@@ -122,27 +122,27 @@
   <div class="section-label">その他</div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>不具合を見つけた</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner"><a href="contact.html">お問い合わせページ</a>から教えてください。発生した状況をできるだけ詳しく書いていただけると助かります。</div>
     </div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>広告について</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">サイトの運営のため、広告を表示することがあります。広告とCookieの取り扱いは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</div>
     </div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q" onclick="toggleFaq(this)">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>音を消したい</span><span class="faq-arrow">▼</span>
-    </div>
+    </button>
     <div class="faq-a">
       <div class="faq-a-inner">ゲームの設定画面で、BGMと効果音のオン・オフと音量を変えられます。設定の場所や変えられる項目はゲームごとに異なります。</div>
     </div>
@@ -166,6 +166,7 @@
     const ans   = el.nextElementSibling;
     const isOpen = ans.classList.contains('open');
     ans.classList.toggle('open', !isOpen);
+    el.setAttribute('aria-expanded', String(!isOpen));
     arrow.classList.toggle('open', !isOpen);
   }
 </script>
