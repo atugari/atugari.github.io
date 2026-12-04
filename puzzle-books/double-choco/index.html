@@ -1,2 +1,95 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ダブルチョコ｜パレあそび</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f6f4ea;color:#173d35;font:16px system-ui,sans-serif}main{max-width:730px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c4cebd;padding-bottom:12px;font-weight:750}h1{font-size:clamp(30px,7vw,54px);margin:24px 0 12px}small{color:#496657}section,details{background:#fffdf7;border:1px solid #cbd4c7;border-radius:16px;padding:16px;margin:12px 0}label{display:inline-grid;gap:4px;font-size:14px;margin:3px}select,button{font:inherit;padding:9px;border:1px solid #a1b3a6;border-radius:9px;background:white;color:inherit;min-height:42px}button{cursor:pointer}button[aria-pressed=true],.primary{background:#17644f;color:white}#board{width:100%;max-height:64vh;display:block;margin:auto}#tools{display:flex;flex-wrap:wrap;gap:4px}summary{cursor:pointer;font-weight:bold}svg text{pointer-events:none;font-family:system-ui}svg g[role=button]{cursor:pointer}#status{font-weight:bold;color:#18614e}p{line-height:1.65}a{color:inherit}footer{margin:22px 0}@media print{body{background:white}main{display:none}#paper{display:block}article{break-after:page}article:last-child{break-after:auto}article svg{width:100%;height:62vh}*{print-color-adjust:exact}}@media screen{#paper{display:none}}</style><link rel="stylesheet" href="style.css"><style id="pagesize"></style><main><header><span>◈ パレあそび</span><small>パズル帳</small></header><h1>ダブルチョコ</h1><div id="home"><section><label>難易度<select id="level"></select></label><label>大きさ<select id="size"></select></label><label>問題<select id="question"></select></label><p><button class="primary" id="start">▶ 遊ぶ</button></p></section></div><div id="game" hidden><button id="back">‹ 問題を選ぶ</button><section><b id="caption"></b><svg id="board" aria-label="問題盤"></svg><div id="tools"></div><p><button id="undo">↶ 戻す</button> <button id="check" class="primary">✓ 答え合わせ</button></p><output id="status" aria-live="polite"></output></section></div><section><button id="pdf">印刷・PDF保存</button></section><details><summary>遊び方・ルール</summary><p id="rules"></p><p id="action"></p></details><details><summary>この問題帳について</summary><p>用意された問題から難易度と大きさを選んで遊べます。途中の入力はこのブラウザに保存します。</p></details><footer><a href="/puzzle-books/">パズル一覧</a> <a href="https://pareasobi.com/">パレあそび</a><a href="https://pareasobi.com/privacy.html">プライバシー</a><a href="https://pareasobi.com/terms.html">利用規約</a><a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer></main><div id="paper"></div><script src="stock.js" onerror="document.body.insertAdjacentHTML('afterbegin','<p role=status>在庫を読み込めません。再読み込みしてください。</p>')"></script><script src="engine.js"></script><script src="ui-common.js"></script><script src="game.js"></script><script src="font.js"></script><script src="pdf-vector.js"></script><script src="addon.js"></script><script src="print.js"></script></html>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ea;color:#173d35;font:16px system-ui,sans-serif}main{max-width:730px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c4cebd;padding-bottom:12px;font-weight:750}h1{font-size:clamp(30px,7vw,54px);margin:24px 0 12px}small{color:#496657}section,details{background:#fffdf7;border:1px solid #cbd4c7;border-radius:16px;padding:16px;margin:12px 0}label{display:inline-grid;gap:4px;font-size:14px;margin:3px}select,button{font:inherit;padding:9px;border:1px solid #a1b3a6;border-radius:9px;background:white;color:inherit;min-height:42px}button{cursor:pointer}button[aria-pressed=true],.primary{background:#17644f;color:white}#board{width:100%;max-height:64vh;display:block;margin:auto}#tools{display:flex;flex-wrap:wrap;gap:4px}summary{cursor:pointer;font-weight:bold}svg text{pointer-events:none;font-family:system-ui}svg g[role=button]{cursor:pointer}#status{font-weight:bold;color:#18614e}p{line-height:1.65}a{color:inherit}footer{margin:22px 0}@media print{body{background:white}main{display:none}#paper{display:block}article{break-after:page}article:last-child{break-after:auto}article svg{width:100%;height:62vh}*{print-color-adjust:exact}}@media screen{#paper{display:none}}</style><link rel="stylesheet" href="style.css"><style id="pagesize"></style><main><header><span>◈ パレあそび</span><small>パズル帳</small></header><h1>ダブルチョコ</h1><div id="home"><section id="combo-picker"><p class="combo-lead">組み合わせのボタンを押すと、すぐに遊べます。</p><div id="combos"></div></section><section id="legacy-picker" hidden><label>難易度<select id="level"></select></label><label>大きさ<select id="size"></select></label><label>問題<select id="question"></select></label><p><button class="primary" id="start">遊ぶ</button></p></section></div><div id="game" hidden><button id="back">問題を選ぶ</button><section><b id="caption"></b><svg id="board" aria-label="問題盤"></svg><div id="tools"></div><p><button id="undo">一つ戻す</button> <button id="check" class="primary">答え合わせ</button></p><output id="status" aria-live="polite"></output><p class="qnav"><button id="prevq" type="button">前の問題へ</button> <button id="nextq" type="button">次の問題へ</button></p></section></div><section><button id="pdf">印刷・PDF保存</button></section><details><summary>遊び方・ルール</summary><p id="rules"></p><p id="action"></p></details><details><summary>この問題帳について</summary><p>用意された問題から難易度と大きさを選んで遊べます。途中の入力はこのブラウザに保存します。</p></details><footer><a href="/puzzle-books/">パズル一覧</a> <a href="https://pareasobi.com/">パレあそび</a><a href="https://pareasobi.com/privacy.html">プライバシー</a><a href="https://pareasobi.com/terms.html">利用規約</a><a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer></main><div id="paper"></div><script src="stock.js" onerror="document.body.insertAdjacentHTML('afterbegin','<p role=status>在庫を読み込めません。再読み込みしてください。</p>')"></script><script src="engine.js"></script><script src="ui-common.js"></script><script src="game.js"></script><script src="font.js"></script><script src="pdf-vector.js"></script><script src="addon.js"></script><script src="print.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var q=$('question');
+if(!$('combos')||typeof items==='undefined'||!q)return;
+var dimsOf=function(i){return i.p.width+'\u00d7'+i.p.height};
+var levelKeys=Object.keys(L);
+var groups=new Map();
+items.forEach(function(it,k){
+  var f=formatLabel(it.p),key=f+'\u0001'+it.level+'\u0001'+dimsOf(it);
+  if(!groups.has(key))groups.set(key,{format:f,level:it.level,size:dimsOf(it),idxs:[]});
+  groups.get(key).idxs.push(k);
+});
+var formats=[];
+groups.forEach(function(g){if(formats.indexOf(g.format)<0)formats.push(g.format)});
+var themes=[['#f9e7e7','#daa4a4','#702323'],['#f9f3e7','#dac9a4','#705823'],['#eef9e7','#badaa4','#437023'],['#e7f9f4','#a4dacb','#23705b'],['#e7f1f9','#a4c4da','#235170'],['#e8e7f9','#a9a4da','#2a2370'],['#f1e7f9','#c2a4da','#4d2370'],['#f9e7f9','#daa4da','#702370']];
+var host=$('combos');
+formats.forEach(function(f,fi){
+  var t=themes[fi%themes.length];
+  var card=document.createElement('div');card.className='combo-card';
+  card.style.background=t[0];card.style.borderColor=t[1];
+  var list=[];
+  groups.forEach(function(g){if(g.format===f)list.push(g)});
+  list.sort(function(a,b){
+    var d=levelKeys.indexOf(a.level)-levelKeys.indexOf(b.level);
+    if(d)return d;
+    var pa=a.size.split('\u00d7'),pb=b.size.split('\u00d7');
+    if(+pa[0]!==+pb[0])return +pa[0]-+pb[0];
+    return +pa[1]-+pb[1];
+  });
+  if(formats.length>1){
+    var head=document.createElement('div');head.className='combo-head';
+    var nm=document.createElement('span');nm.className='combo-name';nm.textContent=f;nm.style.color=t[2];
+    var chip=document.createElement('span');chip.className='combo-chip';chip.style.background=t[2];
+    chip.textContent='\u5168'+list.reduce(function(s,g){return s+g.idxs.length},0)+'\u554f';
+    head.appendChild(nm);head.appendChild(chip);card.appendChild(head);
+  }
+  var row=document.createElement('div');row.className='combo-row';
+  list.forEach(function(g){
+    var b=document.createElement('button');b.type='button';b.className='combo-btn';
+    b.style.borderColor=t[1];b.style.color=t[2];
+    b.textContent=(L[g.level]||g.level)+' '+g.size;
+    var sm=document.createElement('small');sm.textContent=g.idxs.length+'\u554f';b.appendChild(sm);
+    b.addEventListener('click',function(){startCombo(g)});
+    row.appendChild(b);
+  });
+  card.appendChild(row);host.appendChild(card);
+});
+function startCombo(g){
+  var prof=$('profile');
+  if(prof){for(var i=0;i<prof.options.length;i++)if(prof.options[i].value===g.format){prof.value=g.format;break}}
+  $('level').value=g.level;
+  sizes();
+  $('size').value=g.size;
+  questions();
+  q.value=String(g.idxs[0]);
+  $('start').click();
+}
+function nav(){
+  var n=q.options.length,i=q.selectedIndex;
+  var pv=$('prevq'),nx=$('nextq');
+  if(pv)pv.disabled=!(i>0);
+  if(nx)nx.disabled=!(i>=0&&i<n-1);
+}
+var open0=openGame;
+openGame=function(){
+  open0();
+  // Wall (blocked) cells must stay 0 for the checker; clear any stray marks
+  // left on them by older saved games (number mode, e.g. kakuro black cells).
+  if(mode==='number'&&typeof input!=='undefined'&&p){
+    var bl=p.blocked||[],bo=p.blocks||[],dirty=false;
+    for(var i2=0;i2<bl.length;i2++)if(input[bl[i2]]){input[bl[i2]]=0;dirty=true}
+    for(var j2=0;j2<bo.length;j2++)if(input[bo[j2].cell]){input[bo[j2].cell]=0;dirty=true}
+    if(dirty)draw();
+  }
+  nav();
+  var n=q.options.length,i=q.selectedIndex;
+  if(n&&i>=0)$('caption').textContent+='\u3000'+(i+1)+'\u554f\u76ee\uff0f'+n+'\u554f\u4e2d';
+};
+function step(d){
+  var n=q.options.length,i=q.selectedIndex+d;
+  if(!n||i<0||i>=n)return;
+  q.selectedIndex=i;openGame();
+}
+$('prevq').addEventListener('click',function(){step(-1)});
+$('nextq').addEventListener('click',function(){step(1)});
+// Button wording follows the nanpure notebook: short words that state the result.
+var rs=$('reset');if(rs)rs.textContent='全てリセット';
+if(location.hash==='#play')nav();
+})();
+</script>
+</html>
