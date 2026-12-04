@@ -34,9 +34,10 @@ header{padding-bottom:8px}
 <header><span>◈ パレあそび</span><small>パズル帳</small></header>
 <h1 id="work-name">パズル帳</h1>
 <p id="embed-status" role="status" hidden></p>
+<p id="embed-recovery" hidden><a href="/puzzle-books/" target="_top">パズル帳から問題を選ぶ</a></p>
 <div id="home"><section id="legacy-picker"><label>難易度<select id="level"></select></label><label>大きさ<select id="size"></select></label><label>問題<select id="question"></select></label><p><button class="primary" id="start">遊ぶ</button></p></section></div>
 <div id="game" hidden><button id="back">問題を選ぶ</button><section><b id="caption"></b><svg id="board" aria-label="問題盤"></svg><div id="tools"></div><p><button id="undo">一つ戻す</button> <button id="check" class="primary">答え合わせ</button></p><output id="status" aria-live="polite"></output></section></div>
-<section><button id="pdf">印刷・PDF保存</button></section>
+<section id="embed-print" hidden><button id="pdf">印刷・PDF保存</button></section>
 <details><summary>遊び方・ルール</summary><p id="rules"></p><p id="action"></p></details>
 </main>
 <div id="paper"></div>
@@ -46,14 +47,16 @@ header{padding-bottom:8px}
 var params=new URLSearchParams(location.search);
 var slug=params.get('slug')||'',pid=params.get('id')||'';
 var statusEl=document.getElementById('embed-status');
-function fail(msg){statusEl.textContent=msg;statusEl.hidden=false;}
+function fail(msg){statusEl.textContent=msg;statusEl.hidden=false;document.getElementById('embed-recovery').hidden=false;}
 if(!/^[a-z0-9][a-z0-9-]*$/.test(slug)||!pid){fail('問題の指定が正しくありません。');return;}
-var base='../puzzle-books/'+slug+'/';
-var css=document.createElement('link');css.rel='stylesheet';css.href=base+'style.css';document.head.appendChild(css);
+// Work scripts also load their answer sheet relative to the document.
+var workBase=document.createElement('base');
+workBase.href='/puzzle-books/'+slug+'/';document.head.prepend(workBase);
+var css=document.createElement('link');css.rel='stylesheet';css.href='style.css';document.head.appendChild(css);
 var files=['stock.js','engine.js','ui-common.js','game.js','font.js','pdf-vector.js','addon.js','print.js'];
 function load(i){
  if(i>=files.length){start();return;}
- var s=document.createElement('script');s.src=base+files[i];
+ var s=document.createElement('script');s.src=files[i];
  s.onload=function(){load(i+1);};
  s.onerror=function(){fail('問題を読み込めませんでした。');};
  document.body.appendChild(s);
@@ -88,6 +91,7 @@ function start(){
   }
  };
  document.getElementById('start').click();
+ document.getElementById('embed-print').hidden=false;
  reportHeight();
 }
 /* Tell the /four/ page how tall the embed really is so it can size the
