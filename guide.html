@@ -95,7 +95,7 @@
     <div class="step-num">5</div>
     <div class="step-body">
       <div class="step-title"><a href="/puzzles/wado/">和同開珎で遊ぶ</a></div>
-      <div class="step-desc">四つの熟語に共通する漢字を考えるパズル。四つの熟語のそれぞれに同じ漢字を当てはめます。たとえば「□校・□生・大□・見□」なら、答えは「学」です。学校・学生・大学・見学の4語ができます。画面で解くときは中央の漢字を入力して「答える」を押します。紙で解くときは<a href="/puzzles/wado/">和同開珎問題</a>を開き、印刷したい問題を選んで「印刷・PDF保存」に進みます。</div>
+      <div class="step-desc">四つの熟語に共通する漢字を考えるパズル。四つの熟語のそれぞれに同じ漢字を当てはめます。たとえば「□校・□生・大□・見□」なら、答えは「学」です。学校・学生・大学・見学の4語ができます。画面で解くときは中央の漢字を入力して「答える」を押します。紙で解くときは<a id="wado-print-guide-link" href="/nanpure/releases/2026.12.07.118/notebook/wado.html">和同開珎の印刷用ページ</a>を開きます。問題を用意したら「問題を選ぶ」で選択し、「用紙を確認」から「印刷・PDF保存」に進みます。</div>
     </div>
   </div>
 
@@ -167,5 +167,18 @@
   </footer>
 
 </div>
+<script>
+(() => {
+  const link = document.getElementById('wado-print-guide-link');
+  fetch('/nanpure/version.json', {cache:'no-cache'})
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      if (typeof data?.version === 'string' && /^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(data.version)) {
+        link.href = '/nanpure/releases/' + data.version + '/notebook/wado.html';
+      }
+    })
+    .catch(() => {}); // Keep the verified print-page link if the version cannot load.
+})();
+</script>
 </body>
 </html>
