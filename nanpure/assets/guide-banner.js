@@ -1,8 +1,11 @@
 (() => {
-  // Banner ads for the whole site (Nanpure pages and Pareasobi pages).
+  // Manual banners are allowed only on these editorial guide pages.
   // Set the issued display ad unit ID only after site approval and review of Auto ads and consent settings.
   const slot = '';
   if (!/^\d+$/.test(slot) || location.origin !== 'https://pareasobi.com') return;
+  const allowedGuidePaths = new Set(['/nanpure/guide/', '/nanpure/print/', '/nanpure/sudoku-types/']);
+  const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+  if (!allowedGuidePaths.has(path) || location.search || window.self !== window.top) return;
   // Load only when the display language is one AdSense supports.
   // Same 49-language list as the Morris page (AD_LANGS).
   const AD_LANGS = ["ja","en","zh-Hans","zh-Hant","ko","es","fr","de","pt","it","nl","sv","pl","cs","ru","id","vi","th","hi","ar","da","no","fi","el","hu","ro","bg","uk","hr","sr","sk","sl","et","lv","lt","ca","tr","ur","he","bn","pa","ta","te","ml","kn","mr","gu","ms","fil"];
@@ -16,21 +19,15 @@
   if (AD_LANGS.indexOf(lang) < 0) return;
   if (document.querySelector('.guide-banner')) return;
 
-  // Guide: keep the existing placement between section 3 and section 4.
-  // Other pages: show the banner just before the site footer.
-  // Pages without a footer (players and share pages): show it at the end of <main>.
-  // Game pages without a footer or <main>: show it at the end of <body>.
-  const nextSection = document.querySelector('main.guide-main article > #section-3 + #section-4');
-  const footer = document.querySelector('body > footer') || document.querySelector('footer');
-  const main = document.querySelector('main');
-  const target = nextSection || footer || main || document.body;
-  if (!target) return;
+  // Below the explanatory article and links, never next to game inputs.
+  const target = document.querySelector('main.guide-main');
+  if (!target || !target.querySelector(':scope > article')) return;
 
   const client = 'ca-pub-5560584474086870';
   if (!document.querySelector('style[data-nanpure-banner]')) {
     const style = document.createElement('style');
     style.setAttribute('data-nanpure-banner', '');
-    style.textContent = '.guide-banner{margin:0 0 2rem;text-align:center;color:var(--muted)}.guide-banner small{display:block;margin-bottom:.4rem}.guide-banner:has(>ins[data-ad-status="unfilled"]){display:none}@media print{.guide-banner{display:none}}';
+    style.textContent = '.guide-banner{margin:3rem 0 2rem;text-align:center;color:var(--muted)}.guide-banner small{display:block;margin-bottom:.4rem}.guide-banner:has(>ins[data-ad-status="unfilled"]){display:none}@media print{.guide-banner{display:none}}';
     document.head.append(style);
   }
   const banner = document.createElement('aside');
@@ -46,15 +43,7 @@
   unit.dataset.adFormat = 'horizontal';
   unit.dataset.fullWidthResponsive = 'false';
   banner.append(label, unit);
-  if (target === main || target === document.body) target.append(banner);
-  else target.before(banner);
-  // A fixed full-screen game has no scrollable flow, so a banner appended
-  // to <body> lands above the game instead of below it. There is no good
-  // place for it there without covering the game, so do not show it.
-  if (target === document.body && banner.getBoundingClientRect().top < 80 && document.body.scrollHeight <= window.innerHeight + 1) {
-    banner.remove();
-    return;
-  }
+  target.append(banner);
 
   // The AdSense verification script may already be in <head>; do not load
   // the library twice.
