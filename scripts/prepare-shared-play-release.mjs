@@ -457,3 +457,54 @@ if(notes.some(n=>n.version===recheck2Version)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest8,null,2)+'\n');
  console.log('Prepared re-audit v2 alignment release',recheck2Version,Object.keys(files8).length,'verified files');
 }
+// Chain the shirupure studio rules-table release on top of the re-audit v2
+// alignment one: the notebook itself is unchanged; the release carries the
+// updated studio page pushed with this step (the foldable "2つの版のルール表"
+// added to puzzles/studio/index.html). Its pin in the repository manifest
+// was refreshed beforehand. Runs only when the rules-table note is present;
+// it consumes the release the chain above has just prepared (previous9 must
+// equal recheck2Version).
+const rulesTableVersion='2026.12.07.118';
+if(notes.some(n=>n.version===rulesTableVersion)){
+ const previous9=recheck2Version,oldBase9=`/nanpure/releases/${previous9}/`,base9=`/nanpure/releases/${rulesTableVersion}/`;
+ const out9=path.join(root,base9),prior9=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior9.version!==previous9)throw Error('Unexpected release before studio rules table');
+ fs.cpSync(path.join(root,oldBase9),out9,{recursive:true});
+ for(const file of walk(out9).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase9))fs.writeFileSync(file,text.replaceAll(oldBase9,base9));}
+ const shellFile9=path.join(out9,'shell/main.js');let shell9=fs.readFileSync(shellFile9,'utf8');
+ const oldMarker9=`var ka="${previous9}",wS=`,marker9=`var ka="${rulesTableVersion}",wS=`;
+ if(shell9.split(oldMarker9).length!==2)throw Error('Shell version anchor changed (studio rules table)');
+ shell9=shell9.replace(oldMarker9,marker9);const start9=shell9.indexOf(marker9)+marker9.length,end9=shell9.indexOf(';',start9);
+ shell9=shell9.slice(0,start9)+JSON.stringify(publicReleases(notes))+shell9.slice(end9);
+ if(shell9.split('let p="').length!==2)throw Error('Shell announcement anchor changed (studio rules table)');
+ shell9=shell9.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile9,shell9);
+ const home9=path.join(root,'nanpure/index.html');fs.writeFileSync(home9,fs.readFileSync(home9,'utf8').replaceAll(oldBase9,base9).replaceAll(previous9,rulesTableVersion));
+ const changedRootPages9=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase9,base9).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base9+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages9.push(path.relative(root,f));}
+ }
+ const digest9=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info9={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:rulesTableVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest9,baseRelease:previous9};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info9));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:rulesTableVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:rulesTableVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio9=path.join(root,'nanpure-audio',rulesTableVersion);fs.cpSync(path.join(root,'nanpure-audio',previous9),audio9,{recursive:true});
+ const ai9=JSON.parse(fs.readFileSync(path.join(audio9,'index.json')));ai9.version=rulesTableVersion;fs.writeFileSync(path.join(audio9,'index.json'),JSON.stringify(ai9,null,2)+'\n');
+ const touchedFiles9=[...walk(out9).map(f=>path.relative(root,f)),...changedRootPages9,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json'];
+ const files9={...prior9.files};
+ for(const f of touchedFiles9)files9[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the re-audit v2 step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned9=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV9=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions9=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV9);
+ const keep9=new Set([...versions9.slice(-10),...pinned9]);
+ for(const f of Object.keys(files9)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep9.has(mm[1]))delete files9[f];}
+ const manifest9={...prior9,...info9,base:base9,files:files9};
+ for(const file of Object.keys(manifest9.pareasobiNavigation?.sources||{}))manifest9.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest9,null,2)+'\n');
+ console.log('Prepared studio rules-table release',rulesTableVersion,Object.keys(files9).length,'verified files');
+}
