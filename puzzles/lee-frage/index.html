@@ -729,11 +729,12 @@
             <div class="ranking-body" id="rankingBody" aria-label="ランキング">
             <p class="panel-summary">クリアした問題数が多い順です。</p>
             <div class="ranking-form">
-              <label for="rankingNameInput">名前（10文字まで）</label>
+              <label for="rankingNameInput">ランキングに公開する名前（12文字まで）</label>
               <div class="ranking-form-row">
-                <input type="text" id="rankingNameInput" class="ranking-name-input" maxlength="12" placeholder="名前を入れてね" autocomplete="off" />
+                <input type="text" id="rankingNameInput" aria-describedby="rankingPrivacyNote" class="ranking-name-input" maxlength="12" placeholder="名前を入れてね" autocomplete="off" />
                 <button type="button" class="ranking-register-btn" id="rankingRegisterBtn">登録する</button>
               </div>
+              <p class="panel-summary" id="rankingPrivacyNote">登録すると名前・クリア数・日付が公開されます。登録後は、初めてクリアした問題が増えると自動で更新されます。登録しなくても遊べます。<a href="/privacy.html" target="_blank" rel="noopener">記録の扱い（別タブ）</a></p>
               <p class="ranking-my-cleared">あなたのクリア数：<strong id="rankingMyCleared">0</strong> / 300 問</p>
               <p class="ranking-status" id="rankingRegisterStatus" role="status"></p>
             </div>

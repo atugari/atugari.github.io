@@ -13,3 +13,12 @@
 
 body[data-game="wado"] header a[data-hub]{background:#ffffff;border:2.5px solid #e8590c;border-radius:10px;padding:8px 14px;min-height:44px;color:#e8590c;font-size:16px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
 body[data-game="wado"] header h1{font-size:24px;white-space:nowrap;flex:none}
+
+/* Keep Shirupure help reachable while its player occupies the remaining viewport. */
+.shirupure-help{flex:0 0 auto;width:100%;background:#f7f7f2;border-bottom:1px solid #dfe4dc}
+.shirupure-help>summary{width:fit-content;max-width:100%;min-height:44px;padding:10px 14px;line-height:1.6;font-weight:700;cursor:pointer;color:#315e4f}
+.shirupure-help>summary:focus-visible{outline:3px solid #cf941d;outline-offset:-3px}
+.shirupure-help-body{max-height:38vh;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+.shirupure-help-body>nav{display:flex;flex-wrap:wrap;gap:2px 14px;padding:0 12px 4px}
+.shirupure-help-body>nav>a{display:inline-flex;align-items:center;min-height:36px;color:#315e4f;font-size:12px}
+@media print{.shirupure-help{display:none}}

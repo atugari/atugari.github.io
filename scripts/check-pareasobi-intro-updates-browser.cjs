@@ -31,9 +31,26 @@ async function contextFor(browser,width,height){
     await page.goto(site+'/puzzles/'+key+'/',{waitUntil:'domcontentloaded'});
     const intro=page.locator('details.game-intro'),summary=intro.locator('summary'),frame=page.locator('#game');
     if(key==='shirupure'){
-     // The shirupure intro is intentionally hidden by the reading controls (reading-tools.js),
-     // so the collapsible-intro checks do not apply to this page.
-     await page.waitForFunction(()=>{const el=document.querySelector('details.game-intro');return el&&getComputedStyle(el).display==='none';},null,{timeout:10000});
+     // Reading controls hide the original header. Detailed instructions must
+     // still be reachable from the compact disclosure next to the frame.
+     const help=page.locator('#shirupure-help'),toggle=help.locator(':scope > summary');
+     await frame.waitFor({state:'visible',timeout:30000});
+     await page.locator('body > header').waitFor({state:'hidden',timeout:10000});
+     assert.equal(await help.evaluate(e=>e.open),false,'shirupure starts with help collapsed');
+     await toggle.press('Enter');
+     assert.equal(await help.evaluate(e=>e.open),true,'shirupure help opens by keyboard');
+     const example=help.locator('details[aria-label="シルプレの解き方の実例"]');
+     await example.locator('summary').click();
+     assert.equal(await example.evaluate(e=>e.open),true,'shirupure worked example opens');
+     assert.equal(await example.locator('table').count(),3,'all three worked example boards are present');
+     for(const url of ['/privacy.html','/terms.html','/contact.html']){
+      const link=help.locator('nav a[href="'+url+'"]');
+      assert(await link.isVisible(),'shirupure policy link remains reachable: '+url);
+      assert.equal(await link.getAttribute('target'),'_blank','leaves the game open');
+     }
+     const expanded=await frame.boundingBox();assert(expanded&&expanded.height>120,'shirupure keeps a usable game area with help open');
+     await toggle.press('Enter');
+     assert.equal(await help.evaluate(e=>e.open),false,'shirupure help can be closed');
      continue;
     }
     if(key==='wado'){assert.equal(await intro.count(),0,'wado intro removed');assert.equal(await page.locator('#levels button').count(),10,'wado shows 10 difficulty buttons');const wbox=await page.locator('#levels').boundingBox();assert(wbox&&wbox.height>120,'wado has a usable play area');continue;}
@@ -65,6 +82,6 @@ async function contextFor(browser,width,height){
   assert.equal(await page.locator('.update-news').count(),0,'updates panel closes');
   assert.deepEqual(errors,[],'no home runtime errors');
   await context.close();
-  console.log('PASS collapsible introductions: 3 games × mobile/desktop, shirupure intro hidden as intended; PASS home updates: unread marker, open, mark-read persistence and close');
+  console.log('PASS collapsible introductions: 4 games × mobile/desktop, shirupure example and policy links reachable after startup; PASS home updates: unread marker, open, mark-read persistence and close');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
