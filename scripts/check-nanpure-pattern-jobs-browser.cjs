@@ -10,7 +10,7 @@ async function setup(browser,viewport){
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});try{
  for(const viewport of [{width:320,height:636},{width:1440,height:1000}]){
   const {context,page,errors}=await setup(browser,viewport);await page.goto(origin+'/nanpure/releases/'+version+'/notebook/index.html');await page.locator('[data-action="open-notebook"]').click();await page.locator('[data-action="pattern-open"]').click();
-  const editor=page.locator('#np-pattern-page'),tools=editor.locator('.pattern-tools-dialog:not(.pattern-jobs-dialog)'),jobs=editor.locator('.pattern-jobs-dialog');
+  const editor=page.locator('#np-pattern-page'),tools=editor.locator('.pattern-tools-dialog:not(.pattern-jobs-dialog):not(.pattern-job-remove-dialog)'),jobs=editor.locator('.pattern-jobs-dialog');
   const current=()=>page.evaluate(()=>NPPatternQueue.list().at(-1));
   const start=async level=>{await editor.locator('[data-pattern-difficulty]').selectOption(String(level));await editor.locator('[data-pattern-view="preview"]').click();return current();};
   const paint=async()=>{if(await editor.getAttribute('data-view')==='preview')await editor.locator('[data-pattern-close]').click();};
