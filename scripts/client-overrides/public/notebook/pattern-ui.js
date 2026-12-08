@@ -2,7 +2,8 @@
  'use strict';
  const model=window.NPPatternModel, draftKey='nanpure-pattern-draft-v1', viewKey='nanpure-pattern-workspace-v1';
  const t=(text,params)=>window.NPI18n?.t(text,params)||text;
- let page=null, dialog=null, jobsDialog=null, job=null, clock=null, saving=false, selectedId=null;
+ let page=null, dialog=null, jobsDialog=null, removeDialog=null, removeTarget=null, job=null, clock=null, saving=false, selectedId=null;
+ let dockSuppressed=false;
  let levelPolicy='exact',required=[],excluded=[],techniqueConditions=false;
  let storage;try{storage=window.localStorage;}catch(_){}
  const queue=window.NPPatternQueue||(window.NPPatternQueue=window.NPPatternJobsFactory.create({model,engine:(document.getElementById('core-normal')?.textContent||'')+'\n'+(document.getElementById('core-unique-solver')?.textContent||''),storage,Worker:window.Worker,Blob:window.Blob,URL:window.URL,setTimeout:window.setTimeout.bind(window),clearTimeout:window.clearTimeout.bind(window)}));
@@ -37,7 +38,7 @@
   try{localStorage.setItem(draftKey,JSON.stringify({mask:mask.map(Number),omit,symmetry,brush,drawTool,difficulty,levelPolicy,required,excluded,techniqueConditions}));}
   catch(_){$('[data-pattern-warning]').textContent=t('模様を端末に記憶できませんでした。この画面では続けて編集できます。');}
  }
- function closeTools(){if(jobsDialog?.open){jobsDialog.close();return true;}if(!dialog?.open)return false;dialog.close();return true;}
+ function closeTools(){if(removeDialog?.open){removeDialog.close();removeTarget=null;return true;}if(jobsDialog?.open){jobsDialog.close();return true;}if(!dialog?.open)return false;dialog.close();return true;}
  function openTools(area){
   if(saving||view!=='paint')return;
   page.dataset.dialog=area;
@@ -168,7 +169,7 @@
   if(!page)return true;if(saving&&!force)return false;
   window.NPPatternShare?.close();finish();closeTools();queue.persist();if(clock)clearInterval(clock);clock=null;
   window.removeEventListener('resize',sizeBoard);window.removeEventListener('pagehide',leaveHost);hostLayout(false);
-  page.remove();page=null;dialog=null;jobsDialog=null;saving=false;updateDock();
+  page.remove();page=null;dialog=null;jobsDialog=null;removeDialog=null;removeTarget=null;saving=false;updateDock();
   document.body.classList.remove('np-pattern-page-open','np-pattern-fit');document.documentElement.classList.remove('np-pattern-page-open','np-pattern-fit');return true;
  }
  function cellAt(x,y){const el=document.elementFromPoint(x,y)?.closest('[data-pixel]');return el&&page.contains(el)?Number(el.dataset.pixel):-1;}
@@ -211,12 +212,13 @@
   if(!page)return;const all=queue.list(),button=$('[data-pattern-jobs]');
   button.hidden=!all.length;
   const list=$('[data-pattern-job-list]');
+  for(const row of [...list.children])if(!all.some(item=>item.id===row.dataset.jobRow))row.remove();
   for(const item of all){
    let row=[...list.children].find(el=>el.dataset.jobRow===item.id);
    if(!row){
     row=document.createElement('article');row.className='pattern-job-row';row.dataset.jobRow=item.id;
-    row.innerHTML='<span class="pattern-mini" aria-hidden="true">'+item.mask.map(v=>'<i'+(v?' class="on"':'')+'></i>').join('')+'</span><div class="pattern-job-copy"><strong data-job-title></strong><p data-job-state></p><p data-job-conditions></p><p data-job-progress></p></div><div class="pattern-job-actions"><button type="button" data-job-open></button><button type="button" data-job-stop></button><button type="button" data-job-resume></button></div>';
-    for(const action of ['open','stop','resume'])row.querySelector('[data-job-'+action+']').dataset.jobId=item.id;
+    row.innerHTML='<span class="pattern-mini" aria-hidden="true">'+item.mask.map(v=>'<i'+(v?' class="on"':'')+'></i>').join('')+'</span><div class="pattern-job-copy"><strong data-job-title></strong><p data-job-state></p><p data-job-conditions></p><p data-job-progress></p></div><div class="pattern-job-actions"><button type="button" data-job-open></button><button type="button" data-job-stop></button><button type="button" data-job-resume></button><button type="button" data-job-remove></button></div>';
+    for(const action of ['open','stop','resume','remove'])row.querySelector('[data-job-'+action+']').dataset.jobId=item.id;
     list.append(row);
    }
    row.querySelector('[data-job-title]').textContent=t('模様')+' '+item.number+' · '+levelName(item.options.targetLevel);
@@ -226,6 +228,7 @@
    const open=row.querySelector('[data-job-open]');open.textContent=t(item.state==='ready'?'問題を見る':'状況を見る');
    const stop=row.querySelector('[data-job-stop]');stop.hidden=!['checking','queued'].includes(item.state);stop.textContent=t('停止する');
    const resume=row.querySelector('[data-job-resume]');resume.hidden=!['stopped','error'].includes(item.state);resume.textContent=t('再開する');
+   row.querySelector('[data-job-remove]').textContent=t('削除する');
    for(const control of row.querySelectorAll('button'))control.disabled=saving;
   }
   $('[data-pattern-warning]').textContent=queue.hasStorageError()?t('作成状況を端末に記録できませんでした。このページを開いたまま結果を保存してください。'):'';
@@ -233,12 +236,25 @@
  }
  function openJobs(){if(!page||saving)return;finish();closeTools();renderJobs();jobsDialog.showModal();}
  function selectJob(id){if(!queue.get(id))return;finish();closeTools();selectedId=id;view='preview';saveError=false;render();}
+ function openJobRemove(id){
+  const target=queue.get(id);if(!target||saving)return;removeTarget=id;
+  $('[data-pattern-job-remove-text]').textContent=t('模様')+' '+target.number+'（'+jobStateLabel(target)+'）'+t('を作成一覧から削除します。')+(target.savedUid?t('保存した問題は「遊ぶ」の一覧に残ります。'):'');
+  if(!removeDialog.open)removeDialog.showModal();
+ }
+ function closeJobRemove(){if(removeDialog?.open)removeDialog.close();removeTarget=null;}
+ function confirmJobRemove(){
+  const id=removeTarget;closeJobRemove();if(!id)return;
+  const wasViewing=selectedId===id;
+  queue.remove(id);
+  if(wasViewing)showPaint();else if(page)render();
+ }
  let dock=null;
  function updateDock(){
   const all=queue.list(),attention=all.filter(j=>!j.savedUid);
   if(!dock){dock=document.createElement('button');dock.type='button';dock.className='pattern-jobs-dock';dock.dataset.patternJobsDock='';dock.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('np-pattern-open-jobs')));document.body.append(dock);}
-  dock.hidden=!!page||!attention.length;dock.textContent=t('作成一覧を見る')+' '+attention.length;
+  dock.hidden=dockSuppressed||!!page||!attention.length;dock.textContent=t('作成一覧を見る')+' '+attention.length;
  }
+ function setDockSuppressed(value){dockSuppressed=!!value;updateDock();}
  queue.subscribe(()=>{if(page)render();else updateDock();});
  window.addEventListener('pagehide',()=>queue.persist());updateDock();
  function mount(container,{save:saver,saved,back:goBack}){
@@ -282,8 +298,8 @@
      <details class="pattern-math-guide"><summary>描き方・作成のコツ</summary><p>タップで塗る・消す。なぞるとまとめて変更できます。</p><p>矢印キーで移動、Space・Enterで塗る・消す。</p><p>数字を置くマスを17個以上塗ってください。</p><p>模様によっては希望の難易度を作れない場合があります。難易度か模様を変えて試せます。</p><a href="https://arxiv.org/abs/1201.0749" target="_blank" rel="noopener noreferrer">17個以上の根拠</a><a href="https://arxiv.org/abs/2005.14098" target="_blank" rel="noopener noreferrer">模様指定の生成研究</a></details>
      </section>
     </section><p data-pattern-warning role="status"></p>
-   </dialog><dialog class="pattern-tools-dialog pattern-jobs-dialog" aria-labelledby="pattern-jobs-title"><header><h2 id="pattern-jobs-title">作成一覧</h2><button type="button" data-pattern-jobs-close>閉じる</button></header><p>戻る・編集では作成は止まりません。止めたい模様の「停止する」を押してください。</p><div data-pattern-job-list></div></dialog>`;
-  container.replaceChildren(page);dialog=$('.pattern-tools-dialog');jobsDialog=$('.pattern-jobs-dialog');for(const el of [dialog,jobsDialog])el.addEventListener('cancel',event=>{event.preventDefault();closeTools();});
+   </dialog><dialog class="pattern-tools-dialog pattern-jobs-dialog" aria-labelledby="pattern-jobs-title"><header><h2 id="pattern-jobs-title">作成一覧</h2><button type="button" data-pattern-jobs-close>閉じる</button></header><p>戻る・編集では作成は止まりません。止めたい模様の「停止する」を押してください。</p><div data-pattern-job-list></div></dialog><dialog class="pattern-tools-dialog pattern-job-remove-dialog" aria-labelledby="pattern-job-remove-title"><header><h2 id="pattern-job-remove-title">作成一覧から削除</h2><button type="button" data-pattern-job-remove-close>閉じる</button></header><p data-pattern-job-remove-text></p><div class="pattern-job-remove-actions"><button type="button" class="primary" data-pattern-job-remove-ok>削除する</button><button type="button" data-pattern-job-remove-cancel>やめる</button></div></dialog>`;
+  container.replaceChildren(page);dialog=$('.pattern-tools-dialog');jobsDialog=$('.pattern-jobs-dialog');removeDialog=$('.pattern-job-remove-dialog');for(const el of [dialog,jobsDialog,removeDialog])el.addEventListener('cancel',event=>{event.preventDefault();closeTools();});
   document.documentElement.classList.add('np-pattern-page-open');document.body.classList.add('np-pattern-page-open');
   window.addEventListener('resize',sizeBoard);window.addEventListener('pagehide',leaveHost);setWorkspace(workspace);changed();clock=setInterval(()=>{updateProgress();renderJobs();},1000);
   page.addEventListener('click',event=>{
@@ -295,6 +311,9 @@
    if(el.hasAttribute('data-job-open'))return selectJob(el.dataset.jobId);
    if(el.hasAttribute('data-job-stop'))return queue.stop(el.dataset.jobId);
    if(el.hasAttribute('data-job-resume'))return queue.resume(el.dataset.jobId);
+   if(el.hasAttribute('data-job-remove'))return openJobRemove(el.dataset.jobId);
+   if(el.hasAttribute('data-pattern-job-remove-ok'))return confirmJobRemove();
+   if(el.hasAttribute('data-pattern-job-remove-close')||el.hasAttribute('data-pattern-job-remove-cancel'))return void closeJobRemove();
    if(el.hasAttribute('data-pattern-quick'))return openTools(el.dataset.patternQuick);
    if(el.hasAttribute('data-pattern-tools-tab')){toolsTab=el.dataset.patternToolsTab;render();return;}
    if(el.hasAttribute('data-pattern-view'))return el.dataset.patternView==='paint'?showPaint():startSearch();
@@ -349,5 +368,5 @@
   });
   $('#np-pattern-title').focus({preventScroll:true});
  }
- window.NPPattern={mount,close,closeTools,back,openJobs,isOpen:()=>!!page,isSaving:()=>saving};
+ window.NPPattern={mount,close,closeTools,back,openJobs,setDockSuppressed,isOpen:()=>!!page,isSaving:()=>saving};
 })();

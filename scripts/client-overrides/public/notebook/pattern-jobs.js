@@ -72,11 +72,12 @@
    jobs.push(job);emit(true);pump();emit();return snapshot(job);
   }
   function stop(id){const job=find(id);if(!job||!['queued','checking'].includes(job.state))return;job.token++;job.state='stopped';job.inflight=false;job.updated=now();for(const slot of [...slots])if(slot.id===id)retire(slot);emit(true);pump();}
+  function remove(id){const job=find(id);if(!job)return false;job.token++;job.inflight=false;for(const slot of [...slots])if(slot.id===id)retire(slot);const at=jobs.indexOf(job);if(at>=0)jobs.splice(at,1);emit(true);pump();return true;}
   function resume(id){const job=find(id);if(!job||!['stopped','error'].includes(job.state))return;job.token++;job.state='queued';job.updated=now();emit(true);pump();}
   function markSaved(id,uid){const job=find(id);if(job){job.savedUid=uid;emit(true);}}
   function subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);}
   pump();
-  return{add,stop,resume,markSaved,subscribe,persist,list:()=>jobs.map(snapshot),get:id=>{const job=find(id);return job?snapshot(job):null;},hasStorageError:()=>storageError};
+  return{add,stop,resume,remove,markSaved,subscribe,persist,list:()=>jobs.map(snapshot),get:id=>{const job=find(id);return job?snapshot(job):null;},hasStorageError:()=>storageError};
  }
  root.NPPatternJobsFactory={create};
 })(typeof window!=='undefined'?window:globalThis);

@@ -508,3 +508,63 @@ if(notes.some(n=>n.version===rulesTableVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest9,null,2)+'\n');
  console.log('Prepared studio rules-table release',rulesTableVersion,Object.keys(files9).length,'verified files');
 }
+
+// Chain the create-list fix release on top of the studio rules-table one:
+// the notebook pattern job list and the multi editor are separated (the
+// pattern dock is suppressed while the create flow is open, the multi
+// editor gains its own saved-problem list, and both lists can delete
+// entries), which lives in the client overrides for pattern-ui.js,
+// pattern-jobs.js, pattern.css and multi-editor.css (app.js flows in via
+// the grouped-home step). The release also carries the updated static
+// pages pushed with this step: the Wado page (per-level problem counts,
+// played-problem history, printing), the rebuilt crossword page and its
+// stock, the retired puzzles index (now a redirect to the top page), and
+// the sitemap aligned with them; their pins are refreshed below. Runs
+// only when the create-list note is present; it consumes the release the
+// chain above has just prepared (previous10 must equal rulesTableVersion).
+const createListVersion='2026.12.08.119';
+if(notes.some(n=>n.version===createListVersion)){
+ const previous10=rulesTableVersion,oldBase10=`/nanpure/releases/${previous10}/`,base10=`/nanpure/releases/${createListVersion}/`;
+ const out10=path.join(root,base10),prior10=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior10.version!==previous10)throw Error('Unexpected release before create-list fix');
+ fs.cpSync(path.join(root,oldBase10),out10,{recursive:true});
+ for(const file of walk(out10).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase10))fs.writeFileSync(file,text.replaceAll(oldBase10,base10));}
+ for(const name of ['pattern-ui.js','pattern-jobs.js','pattern.css','multi-editor.css'])fs.copyFileSync(path.join(root,'scripts/client-overrides/public/notebook',name),path.join(out10,'notebook',name));
+ const shellFile10=path.join(out10,'shell/main.js');let shell10=fs.readFileSync(shellFile10,'utf8');
+ const oldMarker10=`var ka="${previous10}",wS=`,marker10=`var ka="${createListVersion}",wS=`;
+ if(shell10.split(oldMarker10).length!==2)throw Error('Shell version anchor changed (create-list fix)');
+ shell10=shell10.replace(oldMarker10,marker10);const start10=shell10.indexOf(marker10)+marker10.length,end10=shell10.indexOf(';',start10);
+ shell10=shell10.slice(0,start10)+JSON.stringify(publicReleases(notes))+shell10.slice(end10);
+ if(shell10.split('let p="').length!==2)throw Error('Shell announcement anchor changed (create-list fix)');
+ shell10=shell10.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile10,shell10);
+ const home10=path.join(root,'nanpure/index.html');fs.writeFileSync(home10,fs.readFileSync(home10,'utf8').replaceAll(oldBase10,base10).replaceAll(previous10,createListVersion));
+ const changedRootPages10=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase10,base10).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base10+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages10.push(path.relative(root,f));}
+ }
+ const digest10=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info10={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:createListVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest10,baseRelease:previous10};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info10));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:createListVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:createListVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio10=path.join(root,'nanpure-audio',createListVersion);fs.cpSync(path.join(root,'nanpure-audio',previous10),audio10,{recursive:true});
+ const ai10=JSON.parse(fs.readFileSync(path.join(audio10,'index.json')));ai10.version=createListVersion;fs.writeFileSync(path.join(audio10,'index.json'),JSON.stringify(ai10,null,2)+'\n');
+ const touchedFiles10=[...walk(out10).map(f=>path.relative(root,f)),...changedRootPages10,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json',
+  'puzzles/wado/index.html','puzzles/crossword/index.html','puzzles/index.html','sitemap.xml'];
+ const files10={...prior10.files};
+ for(const f of touchedFiles10)files10[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the studio rules-table step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned10=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV10=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions10=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV10);
+ const keep10=new Set([...versions10.slice(-10),...pinned10]);
+ for(const f of Object.keys(files10)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep10.has(mm[1]))delete files10[f];}
+ const manifest10={...prior10,...info10,base:base10,files:files10};
+ for(const file of Object.keys(manifest10.pareasobiNavigation?.sources||{}))manifest10.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest10,null,2)+'\n');
+ console.log('Prepared create-list fix release',createListVersion,Object.keys(files10).length,'verified files');
+}
