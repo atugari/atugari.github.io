@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ジャパニーズサム｜パレあそび</title><meta name="description" content="1〜4の数字を使い、各行・各列の連続した数字の組の合計を、外のヒントの順番に合わせます。ヒントの「？」は、合計が分からない組です。組の間は空白で分け、同じ行列で数字を重ねません。"><link rel="canonical" href="https://pareasobi.com/puzzle-books/japanese-sums/"><style>
-*{box-sizing:border-box}body{margin:0;background:#f6f4ea;color:#173d35;font:16px system-ui,sans-serif}main{max-width:730px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c4cebd;padding-bottom:12px;font-weight:750}h1{font-size:clamp(30px,7vw,54px);margin:24px 0 12px}small{color:#496657}section,details{background:#fffdf7;border:1px solid #cbd4c7;border-radius:16px;padding:16px;margin:12px 0}label{display:inline-grid;gap:4px;font-size:14px;margin:3px}select,button{font:inherit;padding:9px;border:1px solid #a1b3a6;border-radius:9px;background:white;color:inherit;min-height:42px}button{cursor:pointer}button[aria-pressed=true],.primary{background:#17644f;color:white}#board{width:100%;max-height:64vh;display:block;margin:auto}#tools{display:flex;flex-wrap:wrap;gap:4px}summary{cursor:pointer;font-weight:bold}svg text{pointer-events:none;font-family:system-ui}svg g[role=button]{cursor:pointer}#status{font-weight:bold;color:#18614e}p{line-height:1.65}a{color:inherit}footer{margin:22px 0}@media print{body{background:white}main{display:none}#paper{display:block}article{break-after:page}article:last-child{break-after:auto}article svg{width:100%;height:62vh}*{print-color-adjust:exact}}@media screen{#paper{display:none}}</style><link rel="stylesheet" href="style.css"><style id="pagesize"></style><main><header><span>◈ パレあそび</span><small>パズル帳</small></header><h1>ジャパニーズサム</h1><div id="home"><section id="combo-picker"><p class="combo-lead">組み合わせのボタンを押すと、すぐに遊べます。</p><div id="combos"></div></section><section id="legacy-picker" hidden><label>難易度<select id="level"></select></label><label>大きさ<select id="size"></select></label><label>問題<select id="question"></select></label><p><button class="primary" id="start">遊ぶ</button></p></section></div><div id="game" hidden><button id="back">問題を選ぶ</button><section><b id="caption"></b><svg id="board" aria-label="問題盤"></svg><div id="tools"></div><p><button id="undo">一つ戻す</button> <button id="check" class="primary">答え合わせ</button></p><output id="status" aria-live="polite"></output><p class="qnav"><button id="prevq" type="button">前の問題へ</button> <button id="nextq" type="button">次の問題へ</button></p></section></div><section><button id="pdf">印刷・PDF保存</button></section><details><summary>遊び方・ルール</summary><p id="rules">各行・各列の連続した数字の組の合計を、外のヒントの順番に合わせます。組の間は空白で分け、同じ行列で数字を重ねません。</p><h3>最初の一手の例</h3><p>ヒントが「3、4」の行では、合計3の組と合計4の組の間に最低1マスの空白が要ります。各組に使える幅を先に数えます。</p><p id="action"></p></details><details><summary>この問題帳について</summary><p>用意された問題から難易度と大きさを選んで遊べます。途中の入力はこのブラウザに保存します。</p></details><footer><a class="to-books" href="/puzzle-books/">パズル帳へ戻る</a> <a href="https://pareasobi.com/">パレあそび</a><a href="https://pareasobi.com/privacy.html">プライバシー</a><a href="https://pareasobi.com/terms.html">利用規約</a><a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer></main><div id="paper"></div><script src="stock.js" onerror="document.body.insertAdjacentHTML('afterbegin','<p role=status>在庫を読み込めません。再読み込みしてください。</p>')"></script><script src="engine.js"></script><script src="ui-common.js"></script><script src="game.js"></script><script src="font.js"></script><script src="pdf-vector.js"></script><script src="addon.js"></script><script src="print.js"></script>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ea;color:#173d35;font:16px system-ui,sans-serif}main{max-width:730px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c4cebd;padding-bottom:12px;font-weight:750}h1{font-size:clamp(30px,7vw,54px);margin:24px 0 12px}small{color:#496657}section,details{background:#fffdf7;border:1px solid #cbd4c7;border-radius:16px;padding:16px;margin:12px 0}label{display:inline-grid;gap:4px;font-size:14px;margin:3px}select,button{font:inherit;padding:9px;border:1px solid #a1b3a6;border-radius:9px;background:white;color:inherit;min-height:42px}button{cursor:pointer}button[aria-pressed=true],.primary{background:#17644f;color:white}#board{width:100%;max-height:64vh;display:block;margin:auto}#tools{display:flex;flex-wrap:wrap;gap:4px}summary{cursor:pointer;font-weight:bold}svg text{pointer-events:none;font-family:system-ui}svg g[role=button]{cursor:pointer}#status{font-weight:bold;color:#18614e}p{line-height:1.65}a{color:inherit}footer{margin:22px 0}@media print{body{background:white}main{display:none}#paper{display:block}article{break-after:page}article:last-child{break-after:auto}article svg{width:100%;height:62vh}*{print-color-adjust:exact}}@media screen{#paper{display:none}}</style><link rel="stylesheet" href="style.css"><style id="pagesize"></style><body data-game="japanese-sums"><main><header><span>◈ パレあそび</span><small>パズル帳</small></header><h1>ジャパニーズサム</h1><div id="home"><section id="combo-picker"><p class="combo-lead">組み合わせのボタンを押すと、すぐに遊べます。</p><div id="combos"></div></section><section id="legacy-picker" hidden><label>難易度<select id="level"></select></label><label>大きさ<select id="size"></select></label><label>問題<select id="question"></select></label><p><button class="primary" id="start">遊ぶ</button></p></section></div><div id="game" hidden><div id="flowbar" hidden></div><button id="back">問題を選ぶ</button><section><b id="caption"></b><svg id="board" aria-label="問題盤"></svg><div id="tools"></div><p><button id="undo">一つ戻す</button> <button id="check" class="primary">答え合わせ</button></p><output id="status" aria-live="polite"></output><p class="qnav"><button id="prevq" type="button">前の問題へ</button> <button id="nextq" type="button">次の問題へ</button></p><p class="flowprint"><button id="printone" type="button">この問題を印刷</button> <button id="printten" type="button">10問を印刷</button></p></section></div><section><button id="pdf">印刷・PDF保存</button></section><details><summary>遊び方・ルール</summary><p id="rules">各行・各列の連続した数字の組の合計を、外のヒントの順番に合わせます。組の間は空白で分け、同じ行列で数字を重ねません。</p><h3>最初の一手の例</h3><p>ヒントが「3、4」の行では、合計3の組と合計4の組の間に最低1マスの空白が要ります。各組に使える幅を先に数えます。</p><p id="action"></p></details><details><summary>この問題帳について</summary><p>用意された問題から難易度と大きさを選んで遊べます。途中の入力はこのブラウザに保存します。</p></details><footer><a class="to-books" href="../index.html">パズル帳へ戻る</a> <a href="https://pareasobi.com/">パレあそび</a><a href="https://pareasobi.com/privacy.html">プライバシー</a><a href="https://pareasobi.com/terms.html">利用規約</a><a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer></main><div id="paper"></div><script src="stock.js" onerror="document.body.insertAdjacentHTML('afterbegin','<p role=status>在庫を読み込めません。再読み込みしてください。</p>')"></script><script src="engine.js"></script><script src="ui-common.js"></script><script src="game.js"></script><script src="font.js"></script><script src="pdf-vector.js"></script><script src="addon.js"></script><script src="print.js"></script>
 <script>
 (function(){
 'use strict';
@@ -88,4 +88,100 @@ openGame=function(){
 };
 })();
 </script>
+<script defer src="/assets/pare-analytics.js"></script>
+<script>
+/* flow-ui v1 : ナンプレ帳「今日の3,060問」と同じ流れにするための案内スクリプト。
+   問題・答え・既存の仕組みには触らず、選び方（10問の組）と印刷の入口だけを足す。 */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function readParams() {
+    var out = {}, q = location.search.replace(/^\?/, '');
+    if (!q && location.hash.indexOf('=') > 0) q = location.hash.replace(/^#/, '');
+    q.split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+    });
+    return out;
+  }
+  function flowHash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  /* 既存の組み合わせ分けと同じ方法でグループを作る */
+  var groups = [], gmap = {};
+  STOCK.items.forEach(function (it, idx) {
+    var fmt = formatLabel(it.p), key = fmt + '|' + it.level + '|' + dims(it), g = gmap[key];
+    if (!g) { g = { fmt: fmt, level: it.level, dims: dims(it), idxs: [] }; gmap[key] = g; groups.push(g); }
+    g.idxs.push(idx);
+  });
+  /* その日の10問の組（開始位置は日付から決める） */
+  function dailySet(g) {
+    var n = g.idxs.length, day = Math.floor(Date.now() / 86400000);
+    var start = n > 10 ? (day * 10 + flowHash(STOCK.type + '|' + g.fmt + '|' + g.level + '|' + g.dims)) % n : 0;
+    var set = [];
+    for (var k = 0; k < Math.min(10, n); k++) set.push(g.idxs[(start + k) % n]);
+    return set;
+  }
+  function groupOfItem(it) { return gmap[formatLabel(it.p) + '|' + it.level + '|' + dims(it)]; }
+  function openPrint(target, set) {
+    $('pdf').click();
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var dlg = $('printdialog'), pick = $('paperPick');
+      if (dlg && dlg.open && pick && pick.querySelector('input')) {
+        clearInterval(t);
+        $('paperTarget').value = target;
+        if (target === 'selected' && set) {
+          var ids = {};
+          set.forEach(function (v) { ids[STOCK.items[v].p.id] = 1; });
+          pick.querySelectorAll('input[type=checkbox]').forEach(function (b) { b.checked = !!ids[b.value]; });
+        }
+        if ($('paperMode')) $('paperMode').value = 'p';
+        refreshPrint64();
+      } else if (tries > 60) clearInterval(t);
+    }, 200);
+  }
+  var P = readParams(), activeSet = null;
+  if (P.l && P.s) {
+    var g = null;
+    for (var i = 0; i < groups.length; i++) {
+      var c = groups[i];
+      if (c.level === P.l && c.dims === P.s && (!P.f || c.fmt === P.f)) { g = c; break; }
+    }
+    if (g) {
+      activeSet = dailySet(g);
+      var setVal = function (sel, val) {
+        for (var j = 0; j < sel.options.length; j++) if (sel.options[j].value === String(val)) { sel.selectedIndex = j; return; }
+      };
+      var prof = $('profile'); if (prof) setVal(prof, g.fmt);
+      setVal($('level'), g.level); sizes();
+      setVal($('size'), g.dims); questions();
+      var q = $('question'), keep = {};
+      activeSet.forEach(function (v) { keep[v] = 1; });
+      for (var a = q.options.length - 1; a >= 0; a--) if (!keep[q.options[a].value]) q.remove(a);
+      for (var b = 0; b < q.options.length; b++) q.options[b].text = (b + 1) + ' / ' + q.options.length;
+      if (q.options.length) {
+        q.selectedIndex = 0;
+        var fb = $('flowbar');
+        if (fb) { fb.hidden = false; fb.textContent = STOCK.name + '　' + g.dims + '　' + L[g.level] + '　' + g.fmt; }
+        $('start').click();
+        if (P.p === 'ten') openPrint('selected', activeSet);
+        else if (P.p === 'one') openPrint('current', activeSet);
+      }
+    }
+  }
+  var po = $('printone');
+  if (po) po.addEventListener('click', function () { openPrint('current', activeSet); });
+  var pt = $('printten');
+  if (pt) pt.addEventListener('click', function () {
+    var set = activeSet;
+    if (!set) {
+      var cur = STOCK.items[Number($('question').value)];
+      if (cur) set = dailySet(groupOfItem(cur));
+    }
+    openPrint('selected', set);
+  });
+})();
+
+</script>
+</body>
 </html>
