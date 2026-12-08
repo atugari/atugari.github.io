@@ -568,3 +568,61 @@ if(notes.some(n=>n.version===createListVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest10,null,2)+'\n');
  console.log('Prepared create-list fix release',createListVersion,Object.keys(files10).length,'verified files');
 }
+// Chain the kind-description release on top of the create-list fix one:
+// the daily page (nanpure/play/index.html) gains a fuller description for
+// each of the 23 kinds (what the game is, the rule points, the sizes and
+// levels on offer and how many problems a day brings), and the Wado page
+// (puzzles/wado/index.html) gains the per-level problem counts, the hint
+// and printing notes in its "遊び方・辞書について" section. No notebook
+// sources change, so no client overrides are copied; the two static pages
+// are re-pinned below. Modeled on the create-list fix step above and runs
+// only when the kind-description note is present; it consumes the release
+// the chain above has just prepared (previous11 must equal
+// createListVersion). Before running: place the two edited static pages
+// into the tree (nanpure/play/index.html, puzzles/wado/index.html) and
+// prepend the note to scripts/release-notes.json.
+const kindDescVersion='2026.12.09.120';
+if(notes.some(n=>n.version===kindDescVersion)){
+ const previous11=createListVersion,oldBase11=`/nanpure/releases/${previous11}/`,base11=`/nanpure/releases/${kindDescVersion}/`;
+ const out11=path.join(root,base11),prior11=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior11.version!==previous11)throw Error('Unexpected release before kind descriptions');
+ fs.cpSync(path.join(root,oldBase11),out11,{recursive:true});
+ for(const file of walk(out11).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase11))fs.writeFileSync(file,text.replaceAll(oldBase11,base11));}
+ const shellFile11=path.join(out11,'shell/main.js');let shell11=fs.readFileSync(shellFile11,'utf8');
+ const oldMarker11=`var ka="${previous11}",wS=`,marker11=`var ka="${kindDescVersion}",wS=`;
+ if(shell11.split(oldMarker11).length!==2)throw Error('Shell version anchor changed (kind descriptions)');
+ shell11=shell11.replace(oldMarker11,marker11);const start11=shell11.indexOf(marker11)+marker11.length,end11=shell11.indexOf(';',start11);
+ shell11=shell11.slice(0,start11)+JSON.stringify(publicReleases(notes))+shell11.slice(end11);
+ if(shell11.split('let p="').length!==2)throw Error('Shell announcement anchor changed (kind descriptions)');
+ shell11=shell11.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile11,shell11);
+ const home11=path.join(root,'nanpure/index.html');fs.writeFileSync(home11,fs.readFileSync(home11,'utf8').replaceAll(oldBase11,base11).replaceAll(previous11,kindDescVersion));
+ const changedRootPages11=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase11,base11).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base11+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages11.push(path.relative(root,f));}
+ }
+ const digest11=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info11={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:kindDescVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest11,baseRelease:previous11};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info11));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:kindDescVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:kindDescVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio11=path.join(root,'nanpure-audio',kindDescVersion);fs.cpSync(path.join(root,'nanpure-audio',previous11),audio11,{recursive:true});
+ const ai11=JSON.parse(fs.readFileSync(path.join(audio11,'index.json')));ai11.version=kindDescVersion;fs.writeFileSync(path.join(audio11,'index.json'),JSON.stringify(ai11,null,2)+'\n');
+ const touchedFiles11=[...walk(out11).map(f=>path.relative(root,f)),...changedRootPages11,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json',
+  'nanpure/play/index.html','puzzles/wado/index.html'];
+ const files11={...prior11.files};
+ for(const f of touchedFiles11)files11[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the create-list fix step: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned11=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV11=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions11=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV11);
+ const keep11=new Set([...versions11.slice(-10),...pinned11]);
+ for(const f of Object.keys(files11)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep11.has(mm[1]))delete files11[f];}
+ const manifest11={...prior11,...info11,base:base11,files:files11};
+ for(const file of Object.keys(manifest11.pareasobiNavigation?.sources||{}))manifest11.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest11,null,2)+'\n');
+ console.log('Prepared kind-description release',kindDescVersion,Object.keys(files11).length,'verified files');
+}
