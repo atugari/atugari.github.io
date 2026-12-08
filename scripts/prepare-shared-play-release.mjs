@@ -626,3 +626,47 @@ if(notes.some(n=>n.version===kindDescVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest11,null,2)+'\n');
  console.log('Prepared kind-description release',kindDescVersion,Object.keys(files11).length,'verified files');
 }
+const boothVersion='2026.12.09.121';
+if(notes.some(n=>n.version===boothVersion)){
+ const previous12=kindDescVersion,oldBase12=`/nanpure/releases/${previous12}/`,base12=`/nanpure/releases/${boothVersion}/`;
+ const out12=path.join(root,base12),prior12=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior12.version!==previous12)throw Error('Unexpected release before booth footer');
+ fs.cpSync(path.join(root,oldBase12),out12,{recursive:true});
+ for(const file of walk(out12).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase12))fs.writeFileSync(file,text.replaceAll(oldBase12,base12));}
+ const shellFile12=path.join(out12,'shell/main.js');let shell12=fs.readFileSync(shellFile12,'utf8');
+ const oldMarker12=`var ka="${previous12}",wS=`,marker12=`var ka="${boothVersion}",wS=`;
+ if(shell12.split(oldMarker12).length!==2)throw Error('Shell version anchor changed (booth footer)');
+ shell12=shell12.replace(oldMarker12,marker12);const start12=shell12.indexOf(marker12)+marker12.length,end12=shell12.indexOf(';',start12);
+ shell12=shell12.slice(0,start12)+JSON.stringify(publicReleases(notes))+shell12.slice(end12);
+ if(shell12.split('let p="').length!==2)throw Error('Shell announcement anchor changed (booth footer)');
+ shell12=shell12.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile12,shell12);
+ const home12=path.join(root,'nanpure/index.html');fs.writeFileSync(home12,fs.readFileSync(home12,'utf8').replaceAll(oldBase12,base12).replaceAll(previous12,boothVersion));
+ const changedRootPages12=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase12,base12).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base12+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages12.push(path.relative(root,f));}
+ }
+ const digest12=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info12={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:boothVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest12,baseRelease:previous12};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info12));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:boothVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:boothVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio12=path.join(root,'nanpure-audio',boothVersion);fs.cpSync(path.join(root,'nanpure-audio',previous12),audio12,{recursive:true});
+ const ai12=JSON.parse(fs.readFileSync(path.join(audio12,'index.json')));ai12.version=boothVersion;fs.writeFileSync(path.join(audio12,'index.json'),JSON.stringify(ai12,null,2)+'\n');
+ const touchedFiles12=[...walk(out12).map(f=>path.relative(root,f)),...changedRootPages12,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json'];
+ const files12={...prior12.files};
+ for(const f of touchedFiles12)files12[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the previous steps: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned12=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV12=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions12=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV12);
+ const keep12=new Set([...versions12.slice(-10),...pinned12]);
+ for(const f of Object.keys(files12)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep12.has(mm[1]))delete files12[f];}
+ const manifest12={...prior12,...info12,base:base12,files:files12};
+ for(const file of Object.keys(manifest12.pareasobiNavigation?.sources||{}))manifest12.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest12,null,2)+'\n');
+ console.log('Prepared booth footer release',boothVersion,Object.keys(files12).length,'verified files');
+}
