@@ -57,3 +57,26 @@ test('PareAsobi analytics protects owner data, validates events, and respects DN
  assert.equal((await call('/api/pare/analytics?days=30',{admin:true})).status,200);
  assert.equal((await call('/api/pare/analytics',{data,headers:{Origin:'https://evil.example'}})).status,403);
 });
+test('PareAsobi analytics metric totals accumulate once per play and reject invalid metrics',async t=>{
+ const{DB,call}=await setup(t),play='f'.repeat(64);
+ const base={visitor,session,game:'wado',screen:'play',event:'game_complete'};
+ const first=await call('/api/pare/analytics',{data:{...base,metric:'digits_entered',value:42,play}});
+ assert.equal(first.status,200);assert.equal(first.data.metricCounted,true);
+ const retry=await call('/api/pare/analytics',{data:{...base,metric:'digits_entered',value:42,play}});
+ assert.equal(retry.status,200);assert.equal(retry.data.metricCounted,false);
+ const other=await call('/api/pare/analytics',{data:{...base,metric:'play_minutes',value:7,play}});
+ assert.equal(other.data.metricCounted,true);
+ const total=(g,m)=>DB.raw.prepare('SELECT total FROM pare_metric_total WHERE game=? AND metric=? AND segment=?').get(g,m,'all')?.total||0;
+ assert.equal(total('wado','digits_entered'),42);
+ assert.equal(total('pareasobi','digits_entered'),42);
+ assert.equal(total('wado','play_minutes'),7);
+ assert.equal(DB.raw.prepare("SELECT total FROM pare_metric_daily WHERE game='wado' AND metric='digits_entered'").get().total,42);
+ const summary=await call('/api/pare/analytics?days=30',{admin:true});
+ assert.equal(summary.data.metricTotals.find(x=>x.game==='wado'&&x.metric==='digits_entered').total,42);
+ assert.deepEqual(summary.data.metricRecords,[]);
+ assert(!JSON.stringify(summary.data).includes(play));
+ for(const invalid of [{metric:'unknown_metric',value:1,play},{metric:'digits_entered',value:0,play},{metric:'digits_entered',value:10001,play},{metric:'play_minutes',value:361,play},{metric:'digits_entered',value:1.5,play},{metric:'digits_entered',value:1,play:'short'},{metric:'digits_entered',play},{value:1,play}]){
+  assert.equal((await call('/api/pare/analytics',{data:{...base,...invalid}})).status,400,JSON.stringify(invalid));
+ }
+ assert.equal(total('wado','digits_entered'),42);
+});
