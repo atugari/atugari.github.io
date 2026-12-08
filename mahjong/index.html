@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="4人で牌を集めて役を完成させる定番の麻雀。3人打ちやルールの変更にも対応し、CPUとの対戦の他にオンラインで遠くの人とも遊べます。">
+<meta name="description" content="牌をそろえて役を作る麻雀を、ブラウザで無料で遊べます。オンラインは4人打ちの通常ルールで、東風戦と半荘戦を選択。CPU対戦では3人打ちも選べます。対戦前に、役が必要な理由と、牌を取る・捨てる操作を確認できます。">
 <link rel="canonical" href="https://pareasobi.com/mahjong/">
 <meta name="google-adsense-account" content="ca-pub-5560584474086870">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
-<title>オンライン麻雀</title>
+<title>無料麻雀｜4人オンライン対戦・CPUで練習｜パレあそび</title>
 <style>
 :root{
   --u:1; --ur:1; --hrows:2;
@@ -746,7 +746,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
 #mjReconnect button{margin:6px}
 </style>
 </head>
-<body class="on-title" data-game="mahjong">
+<body class="on-title">
 <div class="wrap">
 
 <!-- TITLE (the door): tiles, the big title and one gold Start button
@@ -777,6 +777,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
     <h1 data-i="updatesBtn">更新内容</h1>
   </div>
   <ul class="upd-list">
+<li class="upd-item"><div class="upd-date">2026-12-09</div><p class="upd-text">紹介文に、オンライン対戦は4人打ち・ふつうルールで、3人打ちはCPUとの対戦で選べることを明記しました</p></li>
     <li class="upd-item"><div class="upd-date">2026-12-03</div><p class="upd-text">「遊び方と説明」のリーチと一発の説明を、別の文に分けて読みやすくしました</p></li>
     <li class="upd-item"><div class="upd-date">2026-12-03</div><p class="upd-text">「遊び方と説明」の、役が無いと上がれない例を、場風・自風まで示した14枚の完成例に作り替えました</p></li>
     <li class="upd-item"><div class="upd-date">2026-12-03</div><p class="upd-text">「遊び方と説明」に、形がそろっても役が無いと上がれない例と、3つのルールの違いの表を追加しました</p></li>
@@ -814,7 +815,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
     <h1>遊び方と説明</h1>
   </div>
   <div class="guide-body">
-    <p>パレあそびの麻雀は、ブラウザでそのまま遊べるリーチ麻雀です。登録もインストールもいらず、料金はかかりません。4人打ちと3人打ちがあり、CPUとの対戦のほかに、離れた人と遊べるオンライン対戦もできます。ルールは「ふつう」「日本プロ麻雀連盟公式」「Mリーグ」の3種類から選べます。対戦の長さは東風戦と東南戦があり、CPUの強さは4段階です。初めての人は、まずCPU戦の東風戦から始めるのがおすすめです。</p>
+    <p>パレあそびの麻雀は、ブラウザでそのまま遊べるリーチ麻雀です。登録もインストールもいらず、料金はかかりません。4人打ちと3人打ちがあり、CPUとの対戦のほかに、離れた人と遊べるオンライン対戦もできます。オンライン対戦は4人打ち・ふつうルール（東風戦と東南戦）で、3人打ちはCPUとの対戦で選べます。ルールは「ふつう」「日本プロ麻雀連盟公式」「Mリーグ」の3種類から選べます。対戦の長さは東風戦と東南戦があり、CPUの強さは4段階です。初めての人は、まずCPU戦の東風戦から始めるのがおすすめです。</p>
     <h2>遊び方の要約</h2>
     <p>配られた13枚に1枚ツモって1枚捨てることを繰り返し、同じ色で数字の続く3枚（順子）や同じ牌3枚（刻子）といった「面子」を4つと、同じ牌2枚の「雀頭」を1つそろえた人が上がりです。他人の捨て牌で完成したらロン、自分でツモったらツモです。鳴いていない手（門前）でテンパイ（あと1枚で完成の形）になったら、リーチをかけて点数を増やすことができます。リーチには持ち点1,000点以上が必要で、宣言のときに1,000点を供託に出します。ただし、役のない形では上がれません。上がるたびに点数が受け渡され、決めた局数が終わった時点で一番点数の多い人の勝ちです。詳しいルールは、対戦前の画面や対戦中のメニューにある「ルール」でも読めます。</p>
     <details class="fold">
@@ -5913,6 +5914,5 @@ document.addEventListener("click", function(e){
 })();
 
 </script>
-<script defer src="/assets/pare-analytics.js"></script>
 </body>
 </html>
