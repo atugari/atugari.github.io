@@ -714,3 +714,47 @@ if(notes.some(n=>n.version===noteFixVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest13,null,2)+'\n');
  console.log('Prepared note-text-fix release',noteFixVersion,Object.keys(files13).length,'verified files');
 }
+const sitemapVersion='2026.12.09.123';
+if(notes.some(n=>n.version===sitemapVersion)){
+ const previous14=noteFixVersion,oldBase14=`/nanpure/releases/${previous14}/`,base14=`/nanpure/releases/${sitemapVersion}/`;
+ const out14=path.join(root,base14),prior14=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior14.version!==previous14)throw Error('Unexpected release before sitemap additions');
+ fs.cpSync(path.join(root,oldBase14),out14,{recursive:true});
+ for(const file of walk(out14).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase14))fs.writeFileSync(file,text.replaceAll(oldBase14,base14));}
+ const shellFile14=path.join(out14,'shell/main.js');let shell14=fs.readFileSync(shellFile14,'utf8');
+ const oldMarker14=`var ka="${previous14}",wS=`,marker14=`var ka="${sitemapVersion}",wS=`;
+ if(shell14.split(oldMarker14).length!==2)throw Error('Shell version anchor changed (sitemap additions)');
+ shell14=shell14.replace(oldMarker14,marker14);const start14=shell14.indexOf(marker14)+marker14.length,end14=shell14.indexOf(';',start14);
+ shell14=shell14.slice(0,start14)+JSON.stringify(publicReleases(notes))+shell14.slice(end14);
+ if(shell14.split('let p="').length!==2)throw Error('Shell announcement anchor changed (sitemap additions)');
+ shell14=shell14.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile14,shell14);
+ const home14=path.join(root,'nanpure/index.html');fs.writeFileSync(home14,fs.readFileSync(home14,'utf8').replaceAll(oldBase14,base14).replaceAll(previous14,sitemapVersion));
+ const changedRootPages14=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase14,base14).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base14+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages14.push(path.relative(root,f));}
+ }
+ const digest14=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info14={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:sitemapVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest14,baseRelease:previous14};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info14));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:sitemapVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:sitemapVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio14=path.join(root,'nanpure-audio',sitemapVersion);fs.cpSync(path.join(root,'nanpure-audio',previous14),audio14,{recursive:true});
+ const ai14=JSON.parse(fs.readFileSync(path.join(audio14,'index.json')));ai14.version=sitemapVersion;fs.writeFileSync(path.join(audio14,'index.json'),JSON.stringify(ai14,null,2)+'\n');
+ const touchedFiles14=[...walk(out14).map(f=>path.relative(root,f)),...changedRootPages14,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json','sitemap.xml'];
+ const files14={...prior14.files};
+ for(const f of touchedFiles14)files14[f]=hash(fs.readFileSync(path.join(root,f)));
+ // Same pruning window as the previous steps: only the 10 newest
+ // releases plus the pinned ones stay in the manifest.
+ const pinned14=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV14=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions14=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV14);
+ const keep14=new Set([...versions14.slice(-10),...pinned14]);
+ for(const f of Object.keys(files14)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep14.has(mm[1]))delete files14[f];}
+ const manifest14={...prior14,...info14,base:base14,files:files14};
+ for(const file of Object.keys(manifest14.pareasobiNavigation?.sources||{}))manifest14.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest14,null,2)+'\n');
+ console.log('Prepared sitemap additions release',sitemapVersion,Object.keys(files14).length,'verified files');
+}
