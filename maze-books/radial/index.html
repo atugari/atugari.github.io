@@ -1,98 +1,179 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https://puzzle-api.puzzle-hub-4826.workers.dev; base-uri 'none'; form-action 'none'"><title>円形迷路 | 迷路帳</title><style>:root{color-scheme:light;--ink:#302c26;--muted:#655e52;--paper:#fffdf7;--line:#e6decc;--blue:#3d83b7;--pink:#e37689;--accent:#236d67;font-family:system-ui,-apple-system,"Yu Gothic",Meiryo,sans-serif;color:var(--ink)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f4ea}a{color:#15596e;text-underline-offset:3px}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid #2a709e;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}h1,h2,h3,p{margin:0}h1,h2,h3,strong{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}button,select,input{min-height:42px}button{border:1px solid #c7bdab;border-radius:.8rem;background:#fffdf7;color:var(--ink);padding:.5rem .9rem;font-weight:750}button:hover:not(:disabled){background:#f1eddd}.primary{background:#226c60;border-color:#226c60;color:white}.primary:hover:not(:disabled){background:#18574e}
-.list{background-color:#fff8e7;background-image:radial-gradient(circle,#ffe2ea 0 4px,transparent 4.5px),radial-gradient(circle,#f8e8b5 0 3px,transparent 3.5px),radial-gradient(circle,#dbeff6 0 4px,transparent 4.5px),radial-gradient(circle,#d9ecd5 0 3px,transparent 3.5px);background-size:98px 102px,111px 122px,138px 125px,126px 119px;background-position:0 0,34px 28px,84px 53px,61px 99px}.index{margin:auto;width:min(100% - 32px,1020px);padding:37px 0 32px}.hero{padding:26px max(16px,3vw);background:#fffdf4e8;border:1px solid #e2d9c3;border-radius:26px;display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center}.tag{font-size:.75rem;font-weight:850;letter-spacing:.14em;color:#794855}.hero h1{margin:.2rem 0 .4rem;font-size:clamp(2.45rem,7vw,4.3rem);line-height:1.16;font-weight:900;letter-spacing:.12em}.hero p:not(.tag){font-size:.92rem;line-height:1.72;color:var(--muted)}.hero svg{width:clamp(65px,14vw,145px);height:auto}.shelf{margin-top:28px}.shelf h2{border-inline-start:8px solid var(--shelf);padding:.2rem .75rem;font-size:1.24rem;margin-bottom:12px}.shelf h2 small{font-size:.7rem;color:var(--muted);padding-left:.4em}.cards{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0}.card{height:100%;display:grid;grid-template-columns:2.25rem 1fr auto;gap:.55rem;align-items:center;min-height:80px;padding:11px 12px;border-radius:14px;background:#fff;border:1px solid #eee5d5;box-shadow:0 2px 6px #41311812;color:var(--ink);text-decoration:none}.card:hover{border-color:var(--shelf);transform:translateY(-1px)}.card em,.card u{display:block;font-style:normal;text-decoration:none}.card em{font-size:.79rem;line-height:1.5;color:var(--muted);margin-top:.15rem}.card u{font-size:.75rem;font-weight:850;text-align:center;color:#363b42;background:color-mix(in srgb,var(--shelf) 22%,white);padding:.38rem .1rem;border-radius:.45rem}.card i{font-size:1.3rem;color:#665e51;font-style:normal}.foot{text-align:center;padding:1.7rem 0 .5rem}
-.sheet{max-width:900px;margin:0 auto;padding:17px 14px 30px}.back{display:inline-flex;align-items:center;min-height:38px;padding:0 3px;font-weight:750;font-size:.9rem}.paper{border:1px solid var(--line);background:var(--paper);border-radius:21px;padding:clamp(12px,3vw,26px);box-shadow:0 5px 24px #49361b0b}.game-title{font-size:clamp(1.5rem,5vw,2.5rem);line-height:1.35;margin:.14em 0}.subtitle{color:var(--muted);font-size:.89rem;line-height:1.62}.filters{display:grid;grid-template-columns:1fr 1fr 1.25fr auto;gap:.55rem;margin:1rem 0 .65rem;align-items:end}.filters label{display:grid;gap:4px;font-size:.76rem;font-weight:750;color:var(--muted)}.filters select,.filters input{width:100%;border:1px solid #d6ccba;border-radius:.65rem;background:#fff;color:var(--ink);padding:.35rem .5rem}.seedblock{display:flex;gap:4px}.seedblock input{min-width:0}.seedblock button{min-height:40px;padding:4px 8px;white-space:nowrap;font-size:.78rem}.filters>button{font-size:.82rem;padding:.35rem .6rem}
-.boardHead{display:flex;justify-content:space-between;align-items:start;gap:.55rem;font-size:.84rem;margin:5px 0;min-height:31px}.state{font-weight:740;color:#1c6255;line-height:1.4}.meta{font-size:.73rem;font-variant-numeric:tabular-nums;color:#504733;white-space:nowrap}.boardWrap{border:1px solid #ded3b9;background:#faf1dc;border-radius:15px;overflow:hidden;padding:4px;line-height:0}.boardWrap[data-dark]{background:#313430}.board{display:block;width:100%;height:auto;max-height:min(63vh,730px);min-height:210px;touch-action:none;user-select:none}.board text{font-weight:850;font-family:system-ui,sans-serif;pointer-events:none;text-anchor:middle;dominant-baseline:central}.board [data-text=tag]{fill:#2d2d20;paint-order:stroke;stroke:#fffced;stroke-width:.037;stroke-linejoin:round}.board line,.board polyline,.board polygon,.board circle{stroke-linejoin:round;stroke-linecap:round}.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:.7rem}.controls button{font-size:.83rem;white-space:nowrap;padding:.42rem .68rem}.times{font-variant-numeric:tabular-nums;margin-left:auto;text-align:right;font-weight:800;font-size:.88rem}.times small{display:block;font-size:.66rem;color:var(--muted);font-weight:650}.rules{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:1rem;color:#4a4031}.rules h2{font-size:1.12rem}.rules h3{font-size:.93rem;margin-top:.8rem}.rules p{line-height:1.63;font-size:.88rem;margin-top:.2rem}.instructions{color:var(--muted);font-size:.77rem;margin-top:.5rem}.example{display:flex;align-items:center;gap:.7rem;margin-top:.45rem;font-size:.85rem;line-height:1.5}.example svg{width:110px;flex:0 0 auto;height:auto}.keyGuide{margin:.45rem 0 0;font-size:.76rem;color:#564737}.status-won{color:#145b42}.status-fail{color:#97382b}
-@media(max-width:720px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.sheet{padding:7px 7px 20px}.paper{padding:12px 9px;border-radius:14px}.hero{border-radius:15px;padding:15px}.hero svg{width:54px}.index{width:calc(100% - 22px);padding-top:13px}.shelf{margin-top:21px}.cards{grid-template-columns:1fr;gap:7px}.card{min-height:65px}.filters{grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.7rem}.filters>button{justify-self:stretch}.board{max-height:57vh}.controls button{font-size:.73rem;padding-inline:.45rem}.controls{gap:4px}.times{font-size:.79rem}.meta{font-size:.65rem}}
-@media(prefers-reduced-motion:reduce){.card:hover{transform:none}}
-/* The board element owns a gesture even while its SVG artwork is redrawn. */
-.board > *{pointer-events:none}
-
-.filters:has(#shape){grid-template-columns:1fr 1.25fr 1fr 1.2fr auto}.viewtools{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin:.1rem 0 .32rem;color:var(--muted);font-size:.76rem}.viewtools label{display:flex;align-items:center;gap:.35rem;white-space:nowrap}.viewtools select{font:inherit;min-height:33px;padding:.15rem .35rem;color:#4a4031;border-radius:.55rem;border:1px solid #d6ccba;background:#fffdf7}.boardWrap{overflow:hidden}.board{background:inherit}.boardWrap[data-zoom] .board{height:min(56vh,650px)}@media(max-width:680px){.filters:has(#shape){grid-template-columns:repeat(3,minmax(0,1fr))}.filters:has(#shape) label:has(#seed){grid-column:1 / span 2}}@media(max-width:360px){.filters:has(#shape){grid-template-columns:repeat(2,minmax(0,1fr))}.filters:has(#shape) label:has(#seed){grid-column:auto}}
-
-/* REWORK: 選び方（形チップ・大きさの棚・難易度タイル）と印刷 */
-.picker{margin:1rem 0 .65rem}
-.nowline{font-weight:800;color:#1c6255;margin:.55rem 0 0;line-height:1.5}
-.pickerLabel{font-size:.76rem;font-weight:750;color:var(--muted);white-space:nowrap}
-.shapeRow{display:flex;gap:.5rem;align-items:flex-start;margin-top:.4rem}
-.shapeRow .pickerLabel{padding-top:.55rem}
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https://puzzle-api.puzzle-hub-4826.workers.dev; base-uri 'none'; form-action 'none'"><title>円形迷路 | 迷路帳</title><style>:root{--ink:#20372d;--green:#285849;--line:#b9d2c0;--paper:#fffefa}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;background:#f6f7ef;color:var(--ink);line-height:1.65}
+button,input,select{font:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid #2a709e;outline-offset:2px}
+header{padding:10px 14px 0}
+#top-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--green);border-radius:10px;background:#e7f2e9;color:var(--green);font-weight:700;font-size:16px;text-decoration:none}
+#top-link:active{background:#dcefe2}
+main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
+h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
+.batch-line{margin:2px 0 6px;font-weight:700}
+.intro{font-size:14.5px;margin:6px 0 14px}
+.kind-fold{margin:14px 0 6px;border:2px solid var(--kline,var(--line));border-radius:14px;background:var(--kbg,var(--paper));box-shadow:0 1px 3px rgba(40,88,73,.08);overflow:hidden}
+.kind-summary{display:flex;align-items:center;gap:9px;padding:12px 16px;cursor:pointer;list-style:none;touch-action:manipulation}
+.kind-summary::-webkit-details-marker{display:none}
+.kind-summary:active{background:var(--kactive,#dcefe2)}
+.kind-summary:active .kind-tri{border-top-color:var(--kpress,var(--green))}
+.kind-summary:active .kind-chip{background:var(--kpress,var(--green))}
+.kind-fold[open ]>.kind-summary:active .kind-chip{background:var(--kpressclose,#cfdfd2)}
+.kind-tri{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--kdeep,var(--green));transform:rotate(-90deg)}
+.kind-fold[open ]>.kind-summary .kind-tri{transform:rotate(0deg)}
+.kind-name{font-size:19px;font-weight:700;color:var(--kdeep,var(--green))}
+.kind-chip{margin-left:auto;flex:none;font-size:12.5px;font-weight:700;color:#fff;background:var(--kdeep,var(--green));border-radius:999px;padding:4px 14px}
+.kind-chip::after{content:'開く'}
+.kind-fold[open ]>.kind-summary .kind-chip{background:var(--kclosebg,#e7f2e9);color:var(--kclosec,#41564a)}
+.kind-fold[open ]>.kind-summary .kind-chip::after{content:'閉じる'}
+.kind-fold.kf-normal{--kbg:#f9e7e7;--kline:#daa4a4;--kdeep:#702323;--kactive:#efcdcd;--kpress:#4f1717;--kclosebg:#efdcdc;--kclosec:#7b4242;--kpressclose:#e4bebe}
+.kind-fold.kf-diagonal{--kbg:#f9ebe7;--kline:#dab1a4;--kdeep:#703523;--kactive:#efd4cd;--kpress:#4f2417;--kclosebg:#efe0dc;--kclosec:#7b4f42;--kpressclose:#e4c7be}
+.kind-fold.kf-hyper{--kbg:#f9efe7;--kline:#dabda4;--kdeep:#704623;--kactive:#efdccd;--kpress:#4f3017;--kclosebg:#efe5dc;--kclosec:#7b5c42;--kpressclose:#e4cfbe}
+.kind-fold.kf-antiknight{--kbg:#f9f3e7;--kline:#dac9a4;--kdeep:#705823;--kactive:#efe4cd;--kpress:#4f3d17;--kclosebg:#efe9dc;--kclosec:#7b6942;--kpressclose:#e4d8be}
+.kind-fold.kf-jigsaw{--kbg:#f9f7e7;--kline:#dad5a4;--kdeep:#706923;--kactive:#efeccd;--kpress:#4f4a17;--kclosebg:#efeddc;--kclosec:#7b7642;--kpressclose:#e4e0be}
+.kind-fold.kf-killer{--kbg:#f6f9e7;--kline:#d3daa4;--kdeep:#667023;--kactive:#eaefcd;--kpress:#474f17;--kclosebg:#ecefdc;--kclosec:#737b42;--kpressclose:#dfe4be}
+.kind-fold.kf-twinKiller{--kbg:#f2f9e7;--kline:#c7daa4;--kdeep:#547023;--kactive:#e3efcd;--kpress:#3b4f17;--kclosebg:#e8efdc;--kclosec:#667b42;--kpressclose:#d6e4be}
+.kind-fold.kf-thermo{--kbg:#eef9e7;--kline:#badaa4;--kdeep:#437023;--kactive:#dbefcd;--kpress:#2e4f17;--kclosebg:#e4efdc;--kclosec:#597b42;--kpressclose:#cee4be}
+.kind-fold.kf-slowThermo{--kbg:#eaf9e7;--kline:#aedaa4;--kdeep:#317023;--kactive:#d3efcd;--kpress:#214f17;--kclosebg:#dfefdc;--kclosec:#4c7b42;--kpressclose:#c5e4be}
+.kind-fold.kf-arrow{--kbg:#e7f9e7;--kline:#a4daa7;--kdeep:#237027;--kactive:#cdefce;--kpress:#174f1a;--kclosebg:#dcefdd;--kclosec:#427b45;--kpressclose:#bee4c0}
+.kind-fold.kf-doubleArrow{--kbg:#e7f9ec;--kline:#a4dab3;--kdeep:#237038;--kactive:#cdefd6;--kpress:#174f26;--kclosebg:#dcefe1;--kclosec:#427b51;--kpressclose:#bee4c9}
+.kind-fold.kf-renban{--kbg:#e7f9f0;--kline:#a4dabf;--kdeep:#23704a;--kactive:#cdefde;--kpress:#174f33;--kclosebg:#dcefe6;--kclosec:#427b5e;--kpressclose:#bee4d1}
+.kind-fold.kf-palindrome{--kbg:#e7f9f4;--kline:#a4dacb;--kdeep:#23705b;--kactive:#cdefe6;--kpress:#174f40;--kclosebg:#dcefea;--kclosec:#427b6b;--kpressclose:#bee4da}
+.kind-fold.kf-whisper{--kbg:#e7f9f8;--kline:#a4dad8;--kdeep:#23706d;--kactive:#cdefee;--kpress:#174f4d;--kclosebg:#dcefee;--kclosec:#427b78;--kpressclose:#bee4e2}
+.kind-fold.kf-clone{--kbg:#e7f6f9;--kline:#a4d0da;--kdeep:#236270;--kactive:#cde9ef;--kpress:#17454f;--kclosebg:#dcecef;--kclosec:#42707b;--kpressclose:#bedde4}
+.kind-fold.kf-kropki{--kbg:#e7f1f9;--kline:#a4c4da;--kdeep:#235170;--kactive:#cde1ef;--kpress:#17384f;--kclosebg:#dce7ef;--kclosec:#42637b;--kpressclose:#bed5e4}
+.kind-fold.kf-sandwich{--kbg:#e7edf9;--kline:#a4b8da;--kdeep:#233f70;--kactive:#cdd9ef;--kpress:#172b4f;--kclosebg:#dce3ef;--kclosec:#42577b;--kpressclose:#becce4}
+.kind-fold.kf-doubleSandwich{--kbg:#e7e9f9;--kline:#a4acda;--kdeep:#232e70;--kactive:#cdd1ef;--kpress:#171f4f;--kclosebg:#dcdfef;--kclosec:#424a7b;--kpressclose:#bec3e4}
+.kind-fold.kf-skyscraper{--kbg:#e8e7f9;--kline:#a9a4da;--kdeep:#2a2370;--kactive:#d0cdef;--kpress:#1c174f;--kclosebg:#dedcef;--kclosec:#47427b;--kpressclose:#c2bee4}
+.kind-fold.kf-neighbor{--kbg:#ece7f9;--kline:#b6a4da;--kdeep:#3c2370;--kactive:#d8cdef;--kpress:#29174f;--kclosebg:#e2dcef;--kclosec:#54427b;--kpressclose:#cabee4}
+.kind-fold.kf-step{--kbg:#f1e7f9;--kline:#c2a4da;--kdeep:#4d2370;--kactive:#dfcdef;--kpress:#36174f;--kclosebg:#e6dcef;--kclosec:#61427b;--kpressclose:#d3bee4}
+.kind-fold.kf-cross{--kbg:#f5e7f9;--kline:#cea4da;--kdeep:#5f2370;--kactive:#e7cdef;--kpress:#42174f;--kclosebg:#ebdcef;--kclosec:#6e427b;--kpressclose:#dbbee4}
+.kind-fold.kf-multi{--kbg:#f9e7f9;--kline:#daa4da;--kdeep:#702370;--kactive:#efcdef;--kpress:#4f174f;--kclosebg:#efdcef;--kclosec:#7b427b;--kpressclose:#e4bee4}
+.kind-body{padding:2px 16px 14px}
+.kind-desc{font-size:13.5px;margin:4px 0 8px;color:#41564a}
+.size-fold{margin:6px 0 2px}
+.size-summary{display:flex;align-items:center;gap:8px;padding:8px 2px;cursor:pointer;list-style:none;touch-action:manipulation}
+.size-summary::-webkit-details-marker{display:none}
+.size-summary:active{background:#eef6f0}
+.size-tri{flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--green);transform:rotate(-90deg)}
+.size-fold[open ]>.size-summary .size-tri{transform:rotate(0deg)}
+.size-name{font-weight:700;font-size:15px}
+.size-chip{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--green);border-radius:999px;padding:3px 12px}
+.size-chip::after{content:'開く'}
+.size-fold[open ]>.size-summary .size-chip{background:#e7f2e9;color:#41564a}
+.size-fold[open ]>.size-summary .size-chip::after{content:'閉じる'}
+.lv-row{display:flex;flex-wrap:wrap;gap:8px}
+.lv-btn{min-width:86px;min-height:48px;padding:7px 10px;border-radius:12px;border:2px solid;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation;line-height:1.25}
+.lv-btn small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.lv-btn:active{filter:brightness(.92)}
+.lv-btn[disabled]{opacity:.45;cursor:default}
+.lv-btn[aria-current="true"]{box-shadow:0 0 0 3px var(--green)}
+.msg{font-size:14.5px;min-height:1.6em;margin:8px 0}
+.msg-err{color:#b13228;font-weight:700}
+.about{margin-top:28px;border-top:2px solid var(--line);padding-top:16px}
+.about h2{font-size:19px;color:var(--green);margin:20px 0 6px}
+.about h2:first-child{margin-top:0}
+.about h3{font-size:15.5px;color:var(--green);margin:14px 0 4px}
+.about p{font-size:14.5px;margin:6px 0}
+.about-fold{margin-top:28px}
+.about-fold .about{margin-top:0;border-top:none;padding:2px 16px 14px}
+.example{display:flex;align-items:center;gap:.7rem;margin:6px 0;font-size:14px;line-height:1.5}
+.example svg{width:110px;flex:0 0 auto;height:auto}
+.keyGuide{font-size:13px;color:#41564a}
+/* ---- 形チップ・組の選択（迷路帳の選び方） ---- */
+.shapeRow{display:flex;gap:.5rem;align-items:flex-start;margin:10px 0 2px}
+.pickerLabel{font-size:13px;font-weight:700;color:#41564a;white-space:nowrap;padding-top:9px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border-radius:999px;min-height:38px;padding:.28rem .8rem;font-size:.85rem}
-.chip[aria-pressed="true"]{background:#226c60;border-color:#226c60;color:#fff}
-.chip[aria-pressed="true"]:hover{background:#18574e}
-.setbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:.7rem}
-.setnote{font-size:.78rem;color:var(--muted)}
-.shelves{margin-top:.4rem}
-.sizeShelf{border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px;overflow:hidden}
-.shelfHead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:7px 10px 7px 14px;background:#faf3df}
-.shelfName{font-weight:800}
-.shelfToggle{min-height:38px;padding:.3rem .8rem;font-size:.83rem}
-.shelfBody{padding:10px 12px 12px}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.tileWrap{display:grid;gap:4px}
-.tile{min-height:54px;font-weight:800;font-size:.95rem}
-.tile[aria-current="true"]{background:#226c60;border-color:#226c60;color:#fff}
-.tilePrint{min-height:34px;padding:.2rem .3rem;font-size:.75rem}
-@media(max-width:640px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:400px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.dlgBack{position:fixed;inset:0;background:rgba(44,36,19,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px}
-.dlgBack[hidden]{display:none}
-.dlg{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(100%,430px);box-shadow:0 12px 40px rgba(40,30,10,.25)}
-.dlg h2{font-size:1.15rem}
-.dlgSub{color:var(--muted);font-size:.85rem;margin-top:.3rem;line-height:1.5}
-.dlg fieldset{border:1px solid var(--line);border-radius:10px;margin-top:.7rem;padding:.45rem .7rem .6rem}
-.dlg legend{font-size:.78rem;font-weight:750;color:var(--muted);padding:0 .3rem}
-.dlg fieldset label{display:inline-flex;align-items:center;gap:.3rem;margin-right:.9rem;font-size:.9rem;min-height:32px}
-.dlgCheck{display:flex;align-items:center;gap:.45rem;margin-top:.8rem;font-size:.9rem;min-height:36px}
-.dlgBtns{display:flex;justify-content:flex-end;gap:8px;margin-top:.9rem}
+.chip{min-height:40px;padding:5px 14px;border-radius:999px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.chip:active{background:#e7f2e9}
+.chip[aria-pressed="true"]{background:var(--green);color:#fff}
+.setbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+.setbar .pickerLabel{padding-top:0}
+.mini-btn{min-height:40px;padding:5px 14px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.mini-btn:active{background:#e7f2e9}
+.seedblock{display:flex;gap:6px;align-items:center}
+.seedblock input{width:9.5em;min-height:40px;padding:5px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:14px}
+.setnote{font-size:13px;color:#41564a}
+/* ---- play view ---- */
+#view-play{display:none}
+.play-head{margin:6px 0 8px;overflow:hidden}
+.play-head-in{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:max-content;transform-origin:left top}
+.play-title{font-size:18px;font-weight:800;color:var(--green);white-space:nowrap}
+.play-count{font-size:14px;font-weight:700;color:#41564a;white-space:nowrap}
+.boardHead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:4px 0 6px;min-height:1.6em}
+.state{font-weight:700;color:#1c6255;line-height:1.45;font-size:14.5px;margin:0}
+.state.status-won{color:#145b42}
+.state.status-fail{color:#97382b}
+.headRight{text-align:right;flex:none}
+.meta{display:block;font-size:12.5px;font-variant-numeric:tabular-nums;color:#41564a;white-space:nowrap}
+.times{display:block;font-variant-numeric:tabular-nums;font-weight:800;font-size:13.5px;color:#41564a;white-space:nowrap}
+.viewtools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px;color:#41564a;font-size:13px}
+.viewtools label{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700}
+.viewtools select{min-height:36px;padding:3px 8px;color:var(--ink);border-radius:9px;border:2px solid var(--line);background:#fff}
+.boardWrap{border:2px solid #ded3b9;background:#faf1dc;border-radius:15px;overflow:hidden;padding:4px;line-height:0}
+.boardWrap[data-dark]{background:#313430}
+.board{display:block;width:100%;height:auto;max-height:min(63vh,730px);min-height:210px;touch-action:none;user-select:none;-webkit-user-select:none}
+.board text{font-weight:850;font-family:system-ui,sans-serif;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.board [data-text=tag]{fill:#2d2d20;paint-order:stroke;stroke:#fffced;stroke-width:.037;stroke-linejoin:round}
+.board line,.board polyline,.board polygon,.board circle{stroke-linejoin:round;stroke-linecap:round}
+.board>*{pointer-events:none}
+.boardWrap[data-zoom] .board{height:min(56vh,650px)}
+.btns{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;white-space:nowrap;min-height:48px;padding:0 4px;border-radius:999px;border:2px solid #d8cfc4;background:#fff;color:#3d2f2b;font-size:clamp(13px,4.2vw,16px);font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:active{background:#EAF3FB}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn-main{background:#1565A8;border-color:#0D4A7A;color:#fff}
+.btn-main:active{background:#0D4A7A}
+.btn-next{background:#285849;border-color:#1c4034;color:#fff}
+.btn-next:active{background:#1c4034}
+.btn-next[disabled]{background:#285849}
+.play-msg{text-align:center;font-weight:700}
+.instructions{color:#41564a;font-size:13px;margin:10px 0 0;text-align:center}
+.lv-cell{display:flex;flex-direction:column;gap:4px}
+.lv-print{min-height:38px;padding:4px 10px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:13.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.lv-print:active{background:#e7f2e9}
+.lv-print[disabled]{opacity:.45;cursor:default}
+a.lv-print{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:4px}
+/* ---- print chooser ---- */
+#print-chooser{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
+#print-chooser[hidden]{display:none}
+.pc-backdrop{position:absolute;inset:0;background:rgba(20,40,30,.45)}
+.pc-panel{position:relative;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:20px 18px 16px;width:min(92vw,360px);max-height:88vh;overflow:auto}
+.pc-title{font-size:19px;font-weight:800;margin:0 0 2px;color:#23402f}
+.pc-combo{font-size:13.5px;font-weight:700;color:#5a7264;margin:0 0 6px}
+.pc-label{font-size:13px;font-weight:800;color:#23402f;margin:12px 0 6px}
+.pc-papers{display:flex;gap:8px}
+.pc-paper{flex:1;min-height:46px;border-radius:12px;border:2px solid #b9cec0;background:#fff;font-size:17px;font-weight:800;color:#285849;cursor:pointer;touch-action:manipulation}
+.pc-paper.sel{background:#285849;border-color:#1c4034;color:#fff}
+.pc-layouts{display:flex;flex-direction:column;gap:8px}
+.pc-layout{min-height:48px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.pc-layout:active{background:#e7f2e9}
+.pc-check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14.5px;font-weight:700;color:#23402f;min-height:36px;cursor:pointer}
+.pc-check input{width:20px;height:20px}
+.pc-cancel{margin-top:14px;width:100%;min-height:44px;border-radius:12px;border:2px solid #c4c4c4;background:#fff;color:#555;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 #printArea{display:none}
 @media print{
-  body{background:#fff}
-  .sheet,.dlgBack{display:none !important}
-  #printArea{display:block}
-  .pPage{break-after:page}
-  .pPage:last-child{break-after:auto}
-  .pGrid{display:grid;gap:6mm}
-  .pGrid[data-per="1"],.pGrid[data-per="2"]{grid-template-columns:1fr}
-  .pGrid[data-per="4"],.pGrid[data-per="6"]{grid-template-columns:1fr 1fr}
-  .pItem{break-inside:avoid}
-  .pCap{font-size:11pt;font-weight:700;margin:0 0 2mm;color:#000}
-  .pBoard{background:#fff;width:100%;height:auto;max-height:238mm}
-  .pGrid[data-per="2"] .pBoard,.pGrid[data-per="4"] .pBoard{max-height:118mm}
-  .pGrid[data-per="6"] .pBoard{max-height:76mm}
-  #printArea[data-paper="A3"] .pBoard{max-height:368mm}
-  #printArea[data-paper="A3"] .pGrid[data-per="2"] .pBoard,#printArea[data-paper="A3"] .pGrid[data-per="4"] .pBoard{max-height:182mm}
-  #printArea[data-paper="A3"] .pGrid[data-per="6"] .pBoard{max-height:120mm}
+ header,main,footer{display:none!important}
+ #printArea{display:block;color:#000}
+ #printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pPage{break-after:page}
+ .pPage:last-child{break-after:auto}
+ .pGrid{display:grid;gap:6mm}
+ .pGrid[data-per="1"],.pGrid[data-per="2"]{grid-template-columns:1fr}
+ .pGrid[data-per="4"],.pGrid[data-per="6"]{grid-template-columns:1fr 1fr}
+ .pItem{break-inside:avoid}
+ .pCap{font-size:11pt;font-weight:700;margin:0 0 2mm;color:#000}
+ .pBoard{background:#fff;width:100%;height:auto;max-height:238mm}
+ .pGrid[data-per="2"] .pBoard,.pGrid[data-per="4"] .pBoard{max-height:118mm}
+ .pGrid[data-per="6"] .pBoard{max-height:76mm}
+ #printArea[data-paper="A3"] .pBoard{max-height:368mm}
+ #printArea[data-paper="A3"] .pGrid[data-per="2"] .pBoard,#printArea[data-paper="A3"] .pGrid[data-per="4"] .pBoard{max-height:182mm}
+ #printArea[data-paper="A3"] .pGrid[data-per="6"] .pBoard{max-height:120mm}
 }
+footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5a7264}
+footer a{color:#15596e}
 </style></head>
-<body data-game="maze-radial"><main class="sheet">
-<a class="back" href="../">‹ 迷路帳の一覧へ戻る</a>
-<article class="paper">
-<h1 class="game-title">円形迷路</h1><p class="subtitle">外側から輪を渡り、円の中心をめざす迷路。</p>
-<p class="nowline" id="nowline" role="status"></p>
-<div class="picker" id="picker">
-<div class="setbar"><span class="pickerLabel">遊ぶ10問</span><button id="todaySet" type="button">今日の10問</button><span class="seedblock"><input id="setStart" type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" autocomplete="off" aria-label="10問の開始番号"><button id="setApply" type="button">この10問にする</button></span><span class="setnote" id="setNote"></span></div>
-<div class="shelves" id="shelves"></div>
-</div>
-<div class="boardHead"><p id="state" class="state" role="status" aria-live="polite"></p><span id="meta" class="meta"></span></div>
-<div class="viewtools"><span id="board-info"></span><label>表示<select id="zoom" aria-label="盤面の表示倍率"><option value="1">全体</option><option value="2">拡大 2倍</option><option value="3">拡大 3倍</option><option value="4">拡大 4倍</option></select></label></div>
-<div class="boardWrap" id="boardWrap"><svg id="board" class="board" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="迷路の盤面" aria-describedby="guide"></svg></div>
-<div class="controls"><button id="retry" type="button">最初からやり直し</button><button id="undo" type="button" disabled>一手戻す</button><button id="prevQ" type="button">前の迷路へ</button><button class="primary" id="nextQ" type="button">次の迷路へ</button><button id="printOne" type="button">この迷路を印刷</button><output class="times" id="clock" aria-live="off"></output></div>
-<p class="instructions" id="guide">なぞる・スワイプ・隣のマスを押す・矢印キーで操作。斜めの候補は Shift＋矢印で切り替えられます。</p>
-<section class="rules"><h2>遊び方</h2><h3>進み方</h3><p>輪に沿って進み、壁の切れ目から内側や外側の輪へ入れます。</p><h3>ゴール条件</h3><p>外周の「始」から中心の「終」に着くとクリア。</p><h3>最初の一手の例</h3><div class="example"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 58" role="img" aria-label="最初に動く方向を示した例"><rect x="1" y="1" width="130" height="56" rx="10" fill="#faf0d1" stroke="#dfceaa"/><circle cx="27" cy="29" r="17" fill="#a5d9aa" stroke="#605a48"/><circle cx="105" cy="29" r="17" fill="#fffdf5" stroke="#605a48"/><path d="M46 29h39m-12-9 12 9-12 9" fill="none" stroke="#246c58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text x="27" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">始</text><text x="105" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">次</text></svg><span>最初のマスから、壁が開いている方へ進みます。</span></div><p class="keyGuide">同じ種類・形・大きさ・難易度・迷路番号なら同じ盤面。「今日の迷路」の番号は日本時間の日付です。</p></section>
-</article></main>
-<div class="dlgBack" id="printDlg" hidden>
-<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
-<h2 id="dlgTitle">印刷の並べ方</h2>
-<p class="dlgSub" id="dlgSub"></p>
-<fieldset><legend>紙の大きさ</legend><label><input type="radio" name="paper" id="paperA4" value="A4" checked> A4</label><label><input type="radio" name="paper" id="paperA3" value="A3"> A3</label></fieldset>
-<fieldset><legend>並び方</legend><label><input type="radio" name="per" id="per1" value="1"> 1ページに1問</label><label><input type="radio" name="per" id="per2" value="2" checked> 1ページに2問</label><label><input type="radio" name="per" id="per4" value="4"> 1ページに4問</label><label><input type="radio" name="per" id="per6" value="6"> 1ページに6問</label></fieldset>
-<label class="dlgCheck"><input type="checkbox" id="dlgAnswer"> 答え（ゴールまでの道）を付ける</label>
-<div class="dlgBtns"><button id="dlgCancel" type="button">やめる</button><button class="primary" id="dlgGo" type="button">印刷する</button></div>
-</div>
-</div>
-<div id="printArea" aria-hidden="true"></div>
+<body data-game="maze-radial"><header><a id="top-link" href="../">‹ 迷路帳の一覧へ戻る</a></header><main><section id="view-title"><h1>円形迷路</h1><p class="batch-line">迷路番号ごとに10問の組があります</p><p class="intro">大きさと難易度を選ぶと、その組み合わせの問題が出ます。問題は10問ずつの組になっていて、組は迷路番号で決まります。</p><div id="kind-list"><details class="kind-fold kf-diagonal" open><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">円形迷路</span><span class="kind-chip"></span></summary><div class="kind-body"><p class="kind-desc">外側から輪を渡り、円の中心をめざす迷路。</p><p class="kind-desc">円形迷路は、外側から輪を渡り、円の中心をめざす迷路です。輪に沿って進み、壁の切れ目から内側や外側の輪へ入ります。外周の「始」から中心の「終」に着くとクリアです。</p><p class="kind-desc">輪を1つ内側へ入るたびに中心へ近づきますが、切れ目の位置によっては遠回りになることもあります。四角い迷路とは違う、円ならではの道の読み方が楽しめます。</p><div class="setbar"><span class="pickerLabel">遊ぶ10問</span><button class="mini-btn" id="todaySet" type="button">今日の10問</button><span class="seedblock"><input id="setStart" type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" autocomplete="off" aria-label="10問の開始番号"><button class="mini-btn" id="setApply" type="button">この10問にする</button></span><span class="setnote" id="setNote"></span></div><div id="shelves"></div></div></details></div><details class="kind-fold about-fold" id="about-fold"><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">このページについて</span><span class="kind-chip"></span></summary><section class="about" aria-label="このページについて"><h2>「円形迷路」について</h2><p>円形迷路は、外側から輪を渡り、円の中心をめざす迷路です。輪に沿って進み、壁の切れ目から内側や外側の輪へ入ります。外周の「始」から中心の「終」に着くとクリアです。</p><p>輪を1つ内側へ入るたびに中心へ近づきますが、切れ目の位置によっては遠回りになることもあります。四角い迷路とは違う、円ならではの道の読み方が楽しめます。</p><h2>遊び方</h2><p>タイトル画面で大きさと難易度を選んでください。問題の画面に移ります。</p><p>なぞる・スワイプ・隣のマスを押す・矢印キーで操作。斜めの候補は Shift＋矢印で切り替えられます。</p><h3>進み方</h3><p>輪に沿って進み、壁の切れ目から内側や外側の輪へ入れます。</p><h3>ゴール条件</h3><p>外周の「始」から中心の「終」に着くとクリア。</p><h3>最初の一手の例</h3><div class="example"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 58" role="img" aria-label="最初に動く方向を示した例"><rect x="1" y="1" width="130" height="56" rx="10" fill="#faf0d1" stroke="#dfceaa"/><circle cx="27" cy="29" r="17" fill="#a5d9aa" stroke="#605a48"/><circle cx="105" cy="29" r="17" fill="#fffdf5" stroke="#605a48"/><path d="M46 29h39m-12-9 12 9-12 9" fill="none" stroke="#246c58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text x="27" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">始</text><text x="105" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">次</text></svg><span>最初のマスから、壁が開いている方へ進みます。</span></div><p class="keyGuide">同じ種類・形・大きさ・難易度・迷路番号なら同じ盤面。「今日の迷路」の番号は日本時間の日付です。</p><p>間違えたときは「一手戻す」で1手前に戻れます。「最初からやり直し」を押すと、その迷路の最初の状態に戻ります。「前の迷路へ」と「次の迷路へ」で、同じ組の10問を行き来できます。</p><h2>解き方のコツ</h2><p>切れ目を見つけたら、その輪では切れ目の近くまで進むのが基本です。内側の輪へ入る前に、外側の輪で位置を合わせておくと、無駄な往復が減ります。</p><h2>大きさと難易度</h2><p>大きさは、輪の数で、とても小さい（5輪）・小さい（8輪）・ふつう（12輪）・大きい（16輪）・とても大きい（20輪）の5段階です。難易度は、やさしい・ふつう・難しい・とても難しい・マスターの5段階です。問題は10問ずつの組になっていて、組は迷路番号で決まります。迷路番号が同じなら、同じ迷路になります。</p><p>最初は小さい盤面で遊び方に慣れて、慣れてきたら大きな盤面に挑戦するのがおすすめです。</p><h2>楽しみ方</h2><p>同じ組み合わせの問題を順番に解いて全部解き切るのも、大きさや難易度を変えて1問ずつ試すのも楽しめます。印刷すれば、紙と鉛筆でも遊べます。</p><h2>よくある質問</h2><p><strong>Q. 無料で遊べますか？</strong></p><p>A. はい。登録はいりません。どの迷路も無料で遊べます。</p><p><strong>Q. 同じ迷路番号なら、同じ迷路になりますか？</strong></p><p>A. はい。種類・形・大きさ・難易度・迷路番号が同じなら、同じ迷路になります。番号を教え合えば、同じ迷路で遊べます。</p><p><strong>Q. 「今日の10問」とは何ですか？</strong></p><p>A. その日の日付を開始番号にした10問の組です。日付が変わると、新しい組になります。</p><p><strong>Q. 答えは見られますか？</strong></p><p>A. 印刷の設定で「答え（ゴールまでの道）を付ける」を選ぶと、問題の後に答えが付きます。</p><p><strong>Q. 間違えた道に進んだら、どうすればいいですか？</strong></p><p>A. 「一手戻す」で1手前に戻れます。「最初からやり直し」で、最初の状態にも戻れます。</p></section></details></section><section id="view-play" aria-label="問題を解く"><div class="play-head"><div class="play-head-in"><span class="play-title" id="play-title"></span><span class="play-count" id="play-count"></span></div></div><div class="boardHead"><p id="state" class="state" role="status" aria-live="polite"></p><div class="headRight"><span id="meta" class="meta"></span><output class="times" id="clock" aria-live="off"></output></div></div><div class="viewtools"><span id="board-info"></span><label>表示<select id="zoom" aria-label="盤面の表示倍率"><option value="1">全体</option><option value="2">拡大 2倍</option><option value="3">拡大 3倍</option><option value="4">拡大 4倍</option></select></label></div><div class="boardWrap" id="boardWrap"><svg id="board" class="board" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="迷路の盤面" aria-describedby="guide"></svg></div><div class="btns"><button type="button" class="btn" id="undo" disabled>一手戻す</button><button type="button" class="btn" id="retry">最初からやり直し</button></div><div class="btns"><button type="button" class="btn btn-next" id="prevQ">前の迷路へ</button><button type="button" class="btn btn-next" id="nextQ">次の迷路へ</button></div><div class="btns"><button type="button" class="btn" id="printOne">この迷路を印刷</button></div><p class="instructions" id="guide">なぞる・スワイプ・隣のマスを押す・矢印キーで操作。斜めの候補は Shift＋矢印で切り替えられます。</p></section></main><footer>円形迷路は、大きさ5段階・難易度5段階の組み合わせで、10問ずつの組で遊べます。<br><a href="https://pareasobi.com/">パレあそびトップ</a> ・ <a href="https://pareasobi.com/privacy.html">プライバシーポリシー</a> ・ <a href="https://pareasobi.com/terms.html">利用規約</a> ・ <a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer><div id="print-chooser" hidden><div class="pc-backdrop"></div><div class="pc-panel" role="dialog" aria-modal="true" aria-label="印刷の並べ方"><p class="pc-title">印刷の並べ方</p><p class="pc-combo" id="dlgSub"></p><p class="pc-label">紙の大きさ</p><div class="pc-papers"><button type="button" class="pc-paper sel" id="paperA4">A4</button><button type="button" class="pc-paper" id="paperA3">A3</button></div><label class="pc-check"><input type="checkbox" id="dlgAnswer"> 答え（ゴールまでの道）を付ける</label><p class="pc-label">並べ方</p><div class="pc-layouts"><button type="button" class="pc-layout" id="per1">1ページに1問</button><button type="button" class="pc-layout" id="per2">1ページに2問</button><button type="button" class="pc-layout" id="per4">1ページに4問</button><button type="button" class="pc-layout" id="per6">1ページに6問</button></div><button type="button" class="pc-cancel" id="dlgCancel">印刷をやめる</button></div></div><div id="printArea" aria-hidden="true"></div>
 <script>const CAT=["radial", "円形迷路", "形", "外側から輪を渡り、円の中心をめざす迷路。", "輪に沿って進み、壁の切れ目から内側や外側の輪へ入れます。", "外周の「始」から中心の「終」に着くとクリア。", "最初のマスから、壁が開いている方へ進みます。"];
 // Original Maze Book V2 generators for fixed geometric boards.
 function generateShapes(type,size,level,rng){
@@ -708,7 +789,7 @@ svg.addEventListener('keydown',e=>{
     else if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' ')chooseEntry(p.entries[entryCursor]);
   }else if(dir)apply(best(...dir,e.shiftKey));
 });
-/* REWORK BEGINS: 選び方（形・大きさの棚・難易度タイル）と印刷 */
+/* REWORK BEGINS (2026-12-09): 今日の3,060問と同じ作り（選ぶ画面・遊ぶ画面・印刷の並べ方） */
 const hasShape=!!by('shapeChips');
 let selShape='square', selSize=2, selLevel=1;
 const levelNames=['やさしい','ふつう','難しい','とても難しい','マスター'];
@@ -732,6 +813,33 @@ function bindButton(id,fn){
     if(!b.disabled)fn();
   });
 }
+/* 画面の切り替え（選ぶ画面／遊ぶ画面） */
+let inPlay=false;
+const topLink=by('top-link');
+function showPlay(){
+  inPlay=true;
+  by('view-title').style.display='none';
+  by('view-play').style.display='block';
+  topLink.textContent='‹ '+CAT[1]+'のトップへ戻る';
+  topLink.setAttribute('href','#');
+  window.scrollTo(0,0);fitHead();
+}
+function showSelect(){
+  inPlay=false;
+  by('view-play').style.display='none';
+  by('view-title').style.display='';
+  topLink.textContent='‹ 迷路帳の一覧へ戻る';
+  topLink.setAttribute('href','../');
+  window.scrollTo(0,0);
+}
+topLink.addEventListener('click',e=>{if(inPlay){e.preventDefault();showSelect();}});
+function fitHead(){
+  const inn=document.querySelector('.play-head-in');if(!inn)return;
+  inn.style.transform='';const wrap=inn.parentElement;wrap.style.height='';
+  const w=inn.scrollWidth,h=wrap.clientWidth;
+  if(w>h&&w>0){const r=h/w;inn.style.transform='scale('+r+')';wrap.style.height=(inn.offsetHeight*r)+'px';}
+}
+window.addEventListener('resize',()=>{if(inPlay)fitHead();});
 if(hasShape){
   const wrap=by('shapeChips');
   for(const [id,name] of MAZE_SHAPES){
@@ -741,42 +849,46 @@ if(hasShape){
     wrap.append(b);
   }
 }
-const shelfBodies=[], shelfToggles=[], tileBtns=[];
+const LV_STYLES=[
+  'background:linear-gradient(180deg,hsl(46 85% 88%),hsl(46 85% 83%));border-color:hsl(46 85% 67%);color:#4a2c00',
+  'background:linear-gradient(180deg,hsl(36.5 81.8% 78.5%),hsl(36.5 81.8% 73.5%));border-color:hsl(36.5 81.8% 57.5%);color:#4a2c00',
+  'background:linear-gradient(180deg,hsl(27 78.5% 69%),hsl(27 78.5% 64%));border-color:hsl(27 78.5% 48%);color:#4a2c00',
+  'background:linear-gradient(180deg,hsl(17.5 75.3% 59.5%),hsl(17.5 75.3% 54.5%));border-color:hsl(17.5 75.3% 38.5%);color:#fff',
+  'background:linear-gradient(180deg,hsl(8 72% 50%),hsl(8 72% 45%));border-color:hsl(8 72% 29%);color:#fff'];
+const lvBtns=[];
 {
   const shelvesEl=by('shelves');
   sizeNames.forEach((name,si)=>{
-    const sh=document.createElement('div');sh.className='sizeShelf';
-    const head=document.createElement('div');head.className='shelfHead';
-    const nm=document.createElement('span');nm.className='shelfName';nm.textContent=name+'（'+sizeUnits[si]+'）';
-    const tg=document.createElement('button');tg.type='button';tg.className='shelfToggle';tg.textContent='開く';
-    const body=document.createElement('div');body.className='shelfBody';body.hidden=true;
-    const tiles=document.createElement('div');tiles.className='tiles';tileBtns.push([]);
+    const fold=document.createElement('details');fold.className='size-fold';
+    if(si===selSize)fold.setAttribute('open','');
+    const sum=document.createElement('summary');sum.className='size-summary';
+    const tri=document.createElement('span');tri.className='size-tri';
+    const nm=document.createElement('span');nm.className='size-name';nm.textContent=name+'（'+sizeUnits[si]+'）';
+    const chip=document.createElement('span');chip.className='size-chip';
+    sum.append(tri,nm,chip);
+    const row=document.createElement('div');row.className='lv-row';lvBtns.push([]);
     levelNames.forEach((ln,li)=>{
-      const tw=document.createElement('div');tw.className='tileWrap';
-      const tb=document.createElement('button');tb.type='button';tb.className='tile';tb.textContent=ln;
-      tb.addEventListener('click',()=>{selSize=si;selLevel=li;playQuestion(0);by('boardWrap').scrollIntoView({block:'nearest'});svg.focus({preventScroll:true});});
-      const pb=document.createElement('button');pb.type='button';pb.className='tilePrint';pb.textContent='10問を印刷';
+      const cell=document.createElement('div');cell.className='lv-cell';
+      const tb=document.createElement('button');tb.type='button';tb.className='lv-btn';tb.setAttribute('style',LV_STYLES[li]);
+      tb.textContent=ln;
+      const sm=document.createElement('small');sm.textContent='Lv.'+(li+1);tb.append(sm);
+      tb.addEventListener('click',()=>{selSize=si;selLevel=li;playQuestion(0);showPlay();svg.focus({preventScroll:true});});
+      const pb=document.createElement('button');pb.type='button';pb.className='lv-print';pb.textContent='10問を印刷';
       pb.addEventListener('click',()=>openDlg({size:si,level:li}));
-      tw.append(tb,pb);tiles.append(tw);tileBtns[si].push(tb);
+      cell.append(tb,pb);row.append(cell);lvBtns[si].push(tb);
     });
-    body.append(tiles);
-    tg.addEventListener('click',()=>{
-      const open=body.hidden;
-      shelfBodies.forEach((b,i)=>{b.hidden=true;shelfToggles[i].textContent='開く';});
-      if(open){body.hidden=false;tg.textContent='閉じる';}
-    });
-    head.append(nm,tg);sh.append(head,body);shelvesEl.append(sh);
-    shelfBodies.push(body);shelfToggles.push(tg);
+    fold.append(sum,row);shelvesEl.append(fold);
   });
-  shelfBodies[selSize].hidden=false;shelfToggles[selSize].textContent='閉じる';
 }
 function markTiles(){
-  tileBtns.forEach((row,si)=>row.forEach((b,li)=>b.setAttribute('aria-current',String(si===selSize&&li===selLevel))));
+  lvBtns.forEach((row,si)=>row.forEach((b,li)=>b.setAttribute('aria-current',String(si===selSize&&li===selLevel))));
 }
 function updateNow(){
-  by('nowline').textContent=CAT[1]+(hasShape?'・'+shapeName(selShape):'')+'・'+sizeNames[selSize]+'（'+sizeUnits[selSize]+'）・'+levelNames[selLevel]+'　'+(qIndex+1)+'問目／10問中（迷路番号 '+curSeed+'）';
+  by('play-title').textContent=CAT[1]+(hasShape?' '+shapeName(selShape):'')+' '+sizeUnits[selSize]+' '+levelNames[selLevel];
+  by('play-count').textContent=(qIndex+1)+'問目／10問中（迷路番号 '+curSeed+'）';
   by('setNote').textContent='いまの組は '+setStart+'〜'+(setStart+9)+(setStart===todayBase()?'（今日の10問）':'');
   by('setStart').value=String(setStart);
+  if(inPlay)fitHead();
 }
 function playQuestion(i){
   qIndex=Math.max(0,Math.min(9,i));curSeed=String(setStart+qIndex);
@@ -799,28 +911,37 @@ by('zoom').onchange=()=>{updateViewport(true);svg.focus({preventScroll:true});};
 /* 印刷 */
 const printArea=by('printArea');
 const pageStyle=document.createElement('style');document.head.append(pageStyle);
-let dlgCtx=null;
+let dlgCtx=null, paperSel='A4';
 function openDlg(ctx){
   dlgCtx=ctx;
   by('dlgSub').textContent=ctx?CAT[1]+(hasShape?'・'+shapeName(selShape):'')+'・'+sizeNames[ctx.size]+'（'+sizeUnits[ctx.size]+'）・'+levelNames[ctx.level]+' の10問':CAT[1]+'　'+(qIndex+1)+'問目／10問中（迷路番号 '+curSeed+'）';
-  by('printDlg').hidden=false;
+  by('print-chooser').hidden=false;
 }
-function closeDlg(){by('printDlg').hidden=true;dlgCtx=null;}
+function closeDlg(){by('print-chooser').hidden=true;dlgCtx=null;}
 bindButton('dlgCancel',closeDlg);
-by('printDlg').addEventListener('click',e=>{if(e.target===by('printDlg'))closeDlg();});
+by('print-chooser').addEventListener('click',e=>{if(e.target===by('print-chooser')||e.target.classList.contains('pc-backdrop'))closeDlg();});
 bindButton('printOne',()=>openDlg(null));
-bindButton('dlgGo',()=>{
-  const paper=by('paperA3').checked?'A3':'A4';
-  const per=by('per6').checked?6:by('per4').checked?4:by('per1').checked?1:2;
+function setPaper(paper){
+  paperSel=paper;
+  by('paperA4').classList.toggle('sel',paper==='A4');
+  by('paperA3').classList.toggle('sel',paper==='A3');
+}
+bindButton('paperA4',()=>setPaper('A4'));
+bindButton('paperA3',()=>setPaper('A3'));
+function doPrint(per){
   const ans=by('dlgAnswer').checked;
   const ctx=dlgCtx;closeDlg();
   if(ctx){
     const items=[];for(let i=0;i<10;i++)items.push({seed:String(setStart+i),size:ctx.size,level:ctx.level,shape:selShape,no:i+1});
-    printItems(items,paper,per,ans);
+    printItems(items,paperSel,per,ans);
   }else{
-    printItems([{seed:curSeed,size:selSize,level:selLevel,shape:selShape,no:qIndex+1}],paper,per,ans);
+    printItems([{seed:curSeed,size:selSize,level:selLevel,shape:selShape,no:qIndex+1}],paperSel,per,ans);
   }
-});
+}
+bindButton('per1',()=>doPrint(1));
+bindButton('per2',()=>doPrint(2));
+bindButton('per4',()=>doPrint(4));
+bindButton('per6',()=>doPrint(6));
 function solveMoves(){
   if(t==='amidakuji'){
     for(const e of p.entries){
@@ -901,5 +1022,6 @@ function printItems(items,paper,per,ans){
 if(t==='amidakuji')by('guide').textContent='入口を押すか、盤面にフォーカスして ← → で入口を選び、↓ で開始。道をなぞるか矢印キーで横棒を渡ります。';
 playQuestion(0);setInterval(tick,125);
 })();
+
 </script>
 <script defer src="/assets/pare-analytics.js"></script></body></html>
