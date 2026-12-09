@@ -1,15 +1,244 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>合計けし｜パレあそび</title><meta name="description" content="合計けし｜盤の数字を消すか残すかを決め、残した数字の合計を各行の右端と各列の下端の数に合わせます。 全150問を用意し、解が1つだけの問題だけを収録しています。難易度と盤面の大きさを選んで遊べます。印刷して紙で遊ぶこともできる、パレあそびの無料パズルです。"><link rel="canonical" href="https://pareasobi.com/puzzles/sumdelete/"><meta name="google-adsense-account" content="ca-pub-5560584474086870"><link rel="stylesheet" href="style.css"><style id="pare-frame-style">
-/* パレあそび共通の枠（ポップでカラフル方向・太くて読みやすい文字） */
-header.site-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(92deg,#ff8a5c,#ffc93c 38%,#7ed957 72%,#4db8ff);border:none;border-radius:14px;padding:10px 14px;color:#fff;box-shadow:0 4px 14px rgba(23,61,53,.18)}
-header.site-head a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em}
-header.site-head small{color:#fff;font-weight:700;opacity:.92}
-footer.site-foot{margin:26px 0 8px;text-align:center}
-footer.site-foot .foot-name{font-weight:700;margin-bottom:12px}
-.pare-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
-.pare-nav a{display:inline-block;padding:10px 16px;border-radius:999px;color:#fff;font-weight:800;text-decoration:none;min-height:42px;line-height:22px;box-shadow:0 3px 8px rgba(23,61,53,.16)}
-.pare-nav a.nav-home{background:#ff7a45}
-.pare-nav a.nav-list{background:#2f9e6e}
-.pare-nav a.nav-contact{background:#3a86ff}
-.pare-legal{font-size:13px}
-.pare-legal a{color:inherit}
-</style><body data-game="sumdelete"><main><header class="site-head"><a href="https://pareasobi.com/">◈ パレあそび</a><small>パズル帳</small></header><h1>合計けし</h1><p class="lead">数字を消して、残った数の合計を右と下の数字に合わせましょう。</p><section class="chooser" aria-label="問題を選ぶ"><label>大きさ<select id="size"></select></label><label>難易度<select id="level"></select></label><label>問題<select id="puzzle"></select></label></section><div class="meta"><span id="pid"></span><span id="progress"></span></div><section class="play"><div id="board" aria-label="パズル盤"></div><div id="input" class="input"></div><p id="tip">マスを押すと 未入力 → 消す× → 残す○。全部のマスに印を付けて答え合わせ。</p><div class="actions"><button id="undo">もどす</button><button id="reset">やり直す</button><button id="check" class="primary">答え合わせ</button><button id="save">保存</button></div><p id="status" role="status" aria-live="polite"></p><button id="next">次の問題</button></section><div class="tools"><button id="openprint">印刷・PDF</button></div><section><h2 style="font-size:21px;margin:2px 0 8px">合計けしについて</h2><p>合計けしは、盤の数字を「消す」か「残す」かを決めるパズルです。残した数字の合計が、各行の右端と各列の下端に書かれた数と一致するようにします。大きな数字を残すかどうかで合計が大きく動くので、目標との差から逆算して考えられます。</p><p>問題は全150問、盤面は5×5・6×5・6×6の3種類、難易度はやさしい・ふつう・手ごわい・むずかしい・達人の5段階で、解が1つだけの問題だけを収録しています。入力はこのブラウザに保存され、後から続きを遊べます。印刷もできます。</p></section><details><summary>遊び方・このパズルについて</summary><p>数字を消すか残すか選び、各行の合計を右の数字に、各列の合計を下の数字に合わせます。数字そのものの値を使います。位置を重みとするカクラス、数字を記入するカックロとは違う遊び方です。既存ルールSumpleteと同じ形式を独自実装しています。</p><p>入力はこのブラウザに30日間保存します。難易度は同じサイズ内の機械評価による推定です。問題は作者側で作った在庫から選びます。</p></details><footer class="site-foot"><div class="foot-name">パレあそび ｜ 合計けし</div><nav class="pare-nav"><a class="nav-home" href="https://pareasobi.com/">パレあそびへ戻る</a><a class="nav-list" href="https://pareasobi.com/puzzles/">パズル一覧</a><a class="nav-contact" href="https://pareasobi.com/contact.html">お問い合わせ</a></nav><p class="pare-legal"><a href="https://pareasobi.com/privacy.html">プライバシーポリシー</a>　・　<a href="https://pareasobi.com/terms.html">利用規約</a></p></footer></main><dialog id="printdialog"><form method="dialog"><h2>印刷・PDF</h2><div class="chooser"><label>用紙<select id="paper"><option>A4</option><option>A3</option></select></label><label>向き<select id="orient"><option value="portrait">たて</option><option value="landscape">よこ</option></select></label><label>1ページ<select id="per"><option value="1">□ 1問</option><option value="2">□□ 2問</option><option value="4">▦ 4問</option><option value="6">▦▦ 6問</option></select></label><label>対象<select id="target"><option value="current">今の1問</option><option value="group">同条件の在庫</option><option value="selected">選んだ問題</option></select></label><label>内容<select id="content"><option value="p">問題のみ</option><option value="a">解答のみ</option><option value="both">問題と解答（別ページ）</option></select></label></div><fieldset id="pick"><legend>印刷する問題（一覧順）</legend></fieldset><p id="printinfo"></p><div id="preview"></div><p>直接PDFは英字表記です。日本語表記は「ブラウザで印刷」で、用紙・向き・余白なし・倍率100%を合わせてください。</p><div class="actions"><button type="button" id="download">PDFを保存</button><button type="button" id="browserprint">ブラウザで印刷</button><button>閉じる</button></div></form></dialog><section id="printarea"></section><script src="stock.js" onerror="window.stockError=true"></script><script src="app.js"></script><script defer src="/assets/pare-analytics.js"></script></body></html>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="合計けし｜盤の数字を消すか残すかを決め、残した数字の合計を各行の右端と各列の下端の数に合わせます。 全150問を用意し、解が1つだけの問題だけを収録しています。難易度と盤面の大きさを選んで遊べます。印刷して紙で遊ぶこともできる、パレあそびの無料パズルです。">
+<link rel="canonical" href="https://pareasobi.com/puzzles/sumdelete/">
+<meta name="google-adsense-account" content="ca-pub-5560584474086870"><title>合計けし｜パレあそび</title><style>
+:root{--ink:#20372d;--green:#285849;--line:#b9d2c0;--paper:#fffefa}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;background:#f6f7ef;color:var(--ink);line-height:1.65}
+header{padding:10px 14px 0;max-width:760px;margin:0 auto}
+#top-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--green);border-radius:10px;background:#e7f2e9;color:var(--green);font-weight:700;font-size:16px;text-decoration:none}
+#top-link:active{background:#dcefe2}
+main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
+h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
+.batch-line{margin:2px 0 6px;font-weight:700}
+.intro{font-size:14.5px;margin:6px 0 14px}
+.kind-fold{margin:14px 0 6px;border:2px solid var(--kline,var(--line));border-radius:14px;background:var(--kbg,var(--paper));box-shadow:0 1px 3px rgba(40,88,73,.08);overflow:hidden}
+.kind-summary{display:flex;align-items:center;gap:9px;padding:12px 16px;cursor:pointer;list-style:none;touch-action:manipulation}
+.kind-summary::-webkit-details-marker{display:none}
+.kind-summary:active{background:var(--kactive,#dcefe2)}
+.kind-summary:active .kind-tri{border-top-color:var(--kpress,var(--green))}
+.kind-summary:active .kind-chip{background:var(--kpress,var(--green))}
+.kind-fold[open ]>.kind-summary:active .kind-chip{background:var(--kpressclose,#cfdfd2)}
+.kind-tri{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--kdeep,var(--green));transform:rotate(-90deg)}
+.kind-fold[open ]>.kind-summary .kind-tri{transform:rotate(0deg)}
+.kind-name{font-size:19px;font-weight:700;color:var(--kdeep,var(--green))}
+.kind-chip{margin-left:auto;flex:none;font-size:12.5px;font-weight:700;color:#fff;background:var(--kdeep,var(--green));border-radius:999px;padding:4px 14px}
+.kind-chip::after{content:'開く'}
+.kind-fold[open ]>.kind-summary .kind-chip{background:var(--kclosebg,#e7f2e9);color:var(--kclosec,#41564a)}
+.kind-fold[open ]>.kind-summary .kind-chip::after{content:'閉じる'}
+.kind-fold.kf-normal{--kbg:#f9e7e7;--kline:#daa4a4;--kdeep:#702323;--kactive:#efcdcd;--kpress:#4f1717;--kclosebg:#efdcdc;--kclosec:#7b4242;--kpressclose:#e4bebe}
+.kind-fold.kf-diagonal{--kbg:#f9ebe7;--kline:#dab1a4;--kdeep:#703523;--kactive:#efd4cd;--kpress:#4f2417;--kclosebg:#efe0dc;--kclosec:#7b4f42;--kpressclose:#e4c7be}
+.kind-fold.kf-hyper{--kbg:#f9efe7;--kline:#dabda4;--kdeep:#704623;--kactive:#efdccd;--kpress:#4f3017;--kclosebg:#efe5dc;--kclosec:#7b5c42;--kpressclose:#e4cfbe}
+.kind-fold.kf-antiknight{--kbg:#f9f3e7;--kline:#dac9a4;--kdeep:#705823;--kactive:#efe4cd;--kpress:#4f3d17;--kclosebg:#efe9dc;--kclosec:#7b6942;--kpressclose:#e4d8be}
+.kind-fold.kf-jigsaw{--kbg:#f9f7e7;--kline:#dad5a4;--kdeep:#706923;--kactive:#efeccd;--kpress:#4f4a17;--kclosebg:#efeddc;--kclosec:#7b7642;--kpressclose:#e4e0be}
+.kind-fold.kf-killer{--kbg:#f6f9e7;--kline:#d3daa4;--kdeep:#667023;--kactive:#eaefcd;--kpress:#474f17;--kclosebg:#ecefdc;--kclosec:#737b42;--kpressclose:#dfe4be}
+.kind-fold.kf-twinKiller{--kbg:#f2f9e7;--kline:#c7daa4;--kdeep:#547023;--kactive:#e3efcd;--kpress:#3b4f17;--kclosebg:#e8efdc;--kclosec:#667b42;--kpressclose:#d6e4be}
+.kind-fold.kf-thermo{--kbg:#eef9e7;--kline:#badaa4;--kdeep:#437023;--kactive:#dbefcd;--kpress:#2e4f17;--kclosebg:#e4efdc;--kclosec:#597b42;--kpressclose:#cee4be}
+.kind-fold.kf-slowThermo{--kbg:#eaf9e7;--kline:#aedaa4;--kdeep:#317023;--kactive:#d3efcd;--kpress:#214f17;--kclosebg:#dfefdc;--kclosec:#4c7b42;--kpressclose:#c5e4be}
+.kind-fold.kf-arrow{--kbg:#e7f9e7;--kline:#a4daa7;--kdeep:#237027;--kactive:#cdefce;--kpress:#174f1a;--kclosebg:#dcefdd;--kclosec:#427b45;--kpressclose:#bee4c0}
+.kind-fold.kf-doubleArrow{--kbg:#e7f9ec;--kline:#a4dab3;--kdeep:#237038;--kactive:#cdefd6;--kpress:#174f26;--kclosebg:#dcefe1;--kclosec:#427b51;--kpressclose:#bee4c9}
+.kind-fold.kf-renban{--kbg:#e7f9f0;--kline:#a4dabf;--kdeep:#23704a;--kactive:#cdefde;--kpress:#174f33;--kclosebg:#dcefe6;--kclosec:#427b5e;--kpressclose:#bee4d1}
+.kind-fold.kf-palindrome{--kbg:#e7f9f4;--kline:#a4dacb;--kdeep:#23705b;--kactive:#cdefe6;--kpress:#174f40;--kclosebg:#dcefea;--kclosec:#427b6b;--kpressclose:#bee4da}
+.kind-fold.kf-whisper{--kbg:#e7f9f8;--kline:#a4dad8;--kdeep:#23706d;--kactive:#cdefee;--kpress:#174f4d;--kclosebg:#dcefee;--kclosec:#427b78;--kpressclose:#bee4e2}
+.kind-fold.kf-clone{--kbg:#e7f6f9;--kline:#a4d0da;--kdeep:#236270;--kactive:#cde9ef;--kpress:#17454f;--kclosebg:#dcecef;--kclosec:#42707b;--kpressclose:#bedde4}
+.kind-fold.kf-kropki{--kbg:#e7f1f9;--kline:#a4c4da;--kdeep:#235170;--kactive:#cde1ef;--kpress:#17384f;--kclosebg:#dce7ef;--kclosec:#42637b;--kpressclose:#bed5e4}
+.kind-fold.kf-sandwich{--kbg:#e7edf9;--kline:#a4b8da;--kdeep:#233f70;--kactive:#cdd9ef;--kpress:#172b4f;--kclosebg:#dce3ef;--kclosec:#42577b;--kpressclose:#becce4}
+.kind-fold.kf-doubleSandwich{--kbg:#e7e9f9;--kline:#a4acda;--kdeep:#232e70;--kactive:#cdd1ef;--kpress:#171f4f;--kclosebg:#dcdfef;--kclosec:#424a7b;--kpressclose:#bec3e4}
+.kind-fold.kf-skyscraper{--kbg:#e8e7f9;--kline:#a9a4da;--kdeep:#2a2370;--kactive:#d0cdef;--kpress:#1c174f;--kclosebg:#dedcef;--kclosec:#47427b;--kpressclose:#c2bee4}
+.kind-fold.kf-neighbor{--kbg:#ece7f9;--kline:#b6a4da;--kdeep:#3c2370;--kactive:#d8cdef;--kpress:#29174f;--kclosebg:#e2dcef;--kclosec:#54427b;--kpressclose:#cabee4}
+.kind-fold.kf-step{--kbg:#f1e7f9;--kline:#c2a4da;--kdeep:#4d2370;--kactive:#dfcdef;--kpress:#36174f;--kclosebg:#e6dcef;--kclosec:#61427b;--kpressclose:#d3bee4}
+.kind-fold.kf-cross{--kbg:#f5e7f9;--kline:#cea4da;--kdeep:#5f2370;--kactive:#e7cdef;--kpress:#42174f;--kclosebg:#ebdcef;--kclosec:#6e427b;--kpressclose:#dbbee4}
+.kind-fold.kf-multi{--kbg:#f9e7f9;--kline:#daa4da;--kdeep:#702370;--kactive:#efcdef;--kpress:#4f174f;--kclosebg:#efdcef;--kclosec:#7b427b;--kpressclose:#e4bee4}
+.kind-body{padding:2px 16px 14px}
+.kind-desc{font-size:13.5px;margin:4px 0 8px;color:#41564a}
+.size-fold{margin:6px 0 2px}
+.size-summary{display:flex;align-items:center;gap:8px;padding:8px 2px;cursor:pointer;list-style:none;touch-action:manipulation}
+.size-summary::-webkit-details-marker{display:none}
+.size-summary:active{background:#eef6f0}
+.size-tri{flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--green);transform:rotate(-90deg)}
+.size-fold[open ]>.size-summary .size-tri{transform:rotate(0deg)}
+.size-name{font-weight:700;font-size:15px}
+.size-chip{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--green);border-radius:999px;padding:3px 12px}
+.size-chip::after{content:'開く'}
+.size-fold[open ]>.size-summary .size-chip{background:#e7f2e9;color:#41564a}
+.size-fold[open ]>.size-summary .size-chip::after{content:'閉じる'}
+.lv-row{display:flex;flex-wrap:wrap;gap:8px}
+.lv-btn{min-width:86px;min-height:48px;padding:7px 10px;border-radius:12px;border:2px solid;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation;line-height:1.25}
+.lv-btn small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.lv-btn:active{filter:brightness(.92)}
+.lv-cell{display:flex;flex-direction:column;gap:4px}
+.lv-print{min-height:38px;padding:4px 10px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:13.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.lv-print:active{background:#e7f2e9}
+.msg{font-size:14.5px;min-height:1.6em;margin:8px 0}
+.about{margin-top:28px;border-top:2px solid var(--line);padding-top:16px}
+.about h2{font-size:19px;color:var(--green);margin:20px 0 6px}
+.about h2:first-child{margin-top:0}
+.about p{font-size:14.5px;margin:6px 0}
+.about-fold{margin-top:28px}
+.about-fold .about{margin-top:0;border-top:none;padding:2px 16px 14px}
+/* ---- play view ---- */
+#view-play{display:none}
+.play-head{margin:6px 0 8px;overflow:hidden}
+.play-head-in{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:max-content;transform-origin:left top}
+.play-title{font-size:18px;font-weight:800;color:var(--green);white-space:nowrap}
+.play-count{font-size:14px;font-weight:700;color:#41564a;white-space:nowrap}
+.board-outer{display:flex;overflow-x:auto}
+#board{width:min(94vw,540px);height:auto;display:block;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board text{pointer-events:none;font-family:system-ui}
+#board g[role=button]{cursor:pointer}
+.pad{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto}
+.padbtn{min-width:44px;height:44px;padding:0 6px;flex:none;border-radius:10px;border:2px solid #E1C781;background:#fff;color:#3d2f2b;font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.padbtn:active{background:#BDDCF5}
+.padbtn[aria-pressed="true"]{background:#BDDCF5;border-color:#1565A8}
+.padbtn.erase{font-size:16px;border-color:#d8cfc4}
+.btns{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;white-space:nowrap;min-height:48px;padding:0 4px;border-radius:999px;border:2px solid #d8cfc4;background:#fff;color:#3d2f2b;font-size:clamp(13px,4.2vw,16px);font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:active{background:#EAF3FB}
+.btn-main{background:#1565A8;border-color:#0D4A7A;color:#fff}
+.btn-main:active{background:#0D4A7A}
+.btn-next{background:#285849;border-color:#1c4034;color:#fff;flex-grow:1.3}
+.btn-next:active{background:#1c4034}
+.play-msg{text-align:center;font-weight:700}
+.play-msg.clear{color:#1c7c3c}
+.action-note{font-size:13px;color:#5a7264;text-align:center;margin:10px 0 0}
+/* ---- print chooser ---- */
+#print-chooser{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
+#print-chooser[hidden]{display:none}
+.pc-backdrop{position:absolute;inset:0;background:rgba(20,40,30,.45)}
+.pc-panel{position:relative;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:20px 18px 16px;width:min(92vw,360px);max-height:88vh;overflow:auto}
+.pc-title{font-size:19px;font-weight:800;margin:0 0 2px;color:#23402f}
+.pc-combo{font-size:13.5px;font-weight:700;color:#5a7264;margin:0 0 6px}
+.pc-label{font-size:13px;font-weight:800;color:#23402f;margin:12px 0 6px}
+.pc-papers{display:flex;gap:8px}
+.pc-paper{flex:1;min-height:46px;border-radius:12px;border:2px solid #b9cec0;background:#fff;font-size:17px;font-weight:800;color:#285849;cursor:pointer;touch-action:manipulation}
+.pc-paper.sel{background:#285849;border-color:#1c4034;color:#fff}
+.pc-layouts{display:flex;flex-direction:column;gap:8px}
+.pc-layouts[hidden],.pc-label[hidden]{display:none}
+.pc-layout{min-height:48px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.pc-layout:active{background:#e7f2e9}
+.pc-cancel{margin-top:14px;width:100%;min-height:44px;border-radius:12px;border:2px solid #c4c4c4;background:#fff;color:#555;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+
+</style><link rel="stylesheet" href="style.css"></head><body data-game="sumdelete">
+<header><a id="top-link" href="https://pareasobi.com/">‹ パレあそびへ戻る</a></header>
+<main><section id="view-title"><h1>合計けし</h1><p class="batch-line">問題は全150問です</p><p class="intro">数字を消して、残った数の合計を右と下の数字に合わせましょう。</p><details class="kind-fold kf-diagonal" open><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">合計けし</span><span class="kind-chip"></span></summary><div class="kind-body"><p class="kind-desc">数字を消して、残った数の合計を右と下の数字に合わせましょう。</p><p>合計けしは、盤の数字を「消す」か「残す」かを決めるパズルです。残した数字の合計が、各行の右端と各列の下端に書かれた数と一致するようにします。大きな数字を残すかどうかで合計が大きく動くので、目標との差から逆算して考えられます。</p><p>問題は全150問、盤面は5×5・6×5・6×6の3種類、難易度はやさしい・ふつう・手ごわい・むずかしい・達人の5段階で、解が1つだけの問題だけを収録しています。入力はこのブラウザに保存され、後から続きを遊べます。印刷もできます。</p><div id="combo-area"></div></div></details><details class="kind-fold about-fold" id="about-fold"><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">このページについて</span><span class="kind-chip"></span></summary><section class="about" aria-label="このページについて"><h2>「合計けし」について</h2><p>合計けしは、盤の数字を「消す」か「残す」かを決めるパズルです。残した数字の合計が、各行の右端と各列の下端に書かれた数と一致するようにします。大きな数字を残すかどうかで合計が大きく動くので、目標との差から逆算して考えられます。</p><p>問題は全150問、盤面は5×5・6×5・6×6の3種類、難易度はやさしい・ふつう・手ごわい・むずかしい・達人の5段階で、解が1つだけの問題だけを収録しています。入力はこのブラウザに保存され、後から続きを遊べます。印刷もできます。</p><p>入力はこのブラウザに30日間保存します。難易度は同じサイズ内の機械評価による推定です。問題は作者側で作った在庫から選びます。</p><h2>遊び方</h2><p>タイトル画面で大きさと難易度を選んでください。問題の画面に移ります。</p><p>数字を消すか残すか選び、各行の合計を右の数字に、各列の合計を下の数字に合わせます。数字そのものの値を使います。位置を重みとするカクラス、数字を記入するカックロとは違う遊び方です。既存ルールSumpleteと同じ形式を独自実装しています。</p><p>間違えたときは「一つ戻す」で1手前に戻れます。「答え合わせ」を押すと、全部合っているかどうかが分かります。「全てリセット」を押すと、問題の最初の状態に戻ります。</p><p>同じ組み合わせの問題は複数あります。「前の問題へ」と「次の問題へ」で行き来できます。解いている途中の入力はこの端末に残るので、ページを開き直しても続きから遊べます。</p><h2>ルール</h2><p>数字を消して、残った数の合計を右と下の数字に合わせましょう。</p><h2>解き方のコツ</h2><p>行と列の合計に合うように、消す数字を決めます。合計が小さい行では、大きい数字を残せません。残す数字と消す数字の両面から、合計の組み合わせを絞れます。</p><h2>大きさと難易度</h2><p>盤面の大きさは6×6・6×5・5×5の3種類です。難易度はやさしい・ふつう・手ごわい・むずかしい・達人の5段階です。大きさごとの問題数は、6×6が50問、6×5が50問、5×5が50問で、全部で150問あります。</p><p>最初は小さい盤面で遊び方に慣れて、慣れてきたら大きな盤面に挑戦するのがおすすめです。</p><h2>楽しみ方</h2><p>同じ組み合わせの問題を順番に解いて全部解き切るのも、大きさや難易度を変えて1問ずつ試すのも楽しめます。印刷すれば、紙と鉛筆でも遊べます。</p><h2>よくある質問</h2><p><strong>Q. 無料で遊べますか？</strong></p><p>A. はい。登録はいりません。全150問を無料で遊べます。</p><p><strong>Q. 途中でやめても、続きから遊べますか？</strong></p><p>A. はい。入力はこの端末に自動で残ります。同じ問題を開くと、続きから遊べます。</p><p><strong>Q. 答えは見られますか？</strong></p><p>A. 印刷すると、問題の後に答えが付きます。画面では「答え合わせ」で、全部合っているかどうかを確認できます。</p></section></details></section><section id="view-play" style="display:none" aria-label="問題を解く"><div class="play-head"><div class="play-head-in"><span class="play-title" id="play-title"></span><span class="play-count" id="play-count"></span></div></div><div class="meta"><span id="pid"></span><span id="progress"></span></div><section class="play"><div id="board" aria-label="パズル盤"></div><div id="input" class="input"></div><p id="tip">マスを押すと 未入力 → 消す× → 残す○。全部のマスに印を付けて答え合わせ。</p><div class="actions"><button type="button" id="undo">一つ戻す</button><button type="button" id="check" class="primary">答え合わせ</button><button type="button" id="reset">全てリセット</button><button type="button" id="save" hidden>保存</button></div><p id="status" role="status" aria-live="polite"></p></section><div class="btns"><button type="button" class="btn btn-next" id="prev">前の問題へ</button><button type="button" class="btn btn-next" id="next">次の問題へ</button></div><div class="btns"><button type="button" class="btn" id="print-one">この問題を印刷</button></div></section></main><footer>問題は全150問（3つの大きさ×5段階の難易度の組み合わせ）です。<br><a href="https://pareasobi.com/">パレあそびトップ</a> ・ <a href="https://pareasobi.com/privacy.html">プライバシーポリシー</a> ・ <a href="https://pareasobi.com/terms.html">利用規約</a> ・ <a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer><div hidden><select id="size"></select><select id="level"></select><select id="puzzle"></select><button type="button" id="openprint">印刷・PDF</button></div><dialog id="printdialog"><form method="dialog"><h2>印刷・PDF</h2><div class="chooser"><label>用紙<select id="paper"><option>A4</option><option>A3</option></select></label><label>向き<select id="orient"><option value="portrait">たて</option><option value="landscape">よこ</option></select></label><label>1ページ<select id="per"><option value="1">□ 1問</option><option value="2">□□ 2問</option><option value="4">▦ 4問</option><option value="6">▦▦ 6問</option></select></label><label>対象<select id="target"><option value="current">今の1問</option><option value="group">同条件の在庫</option><option value="selected">選んだ問題</option></select></label><label>内容<select id="content"><option value="p">問題のみ</option><option value="a">解答のみ</option><option value="both">問題と解答（別ページ）</option></select></label></div><fieldset id="pick"><legend>印刷する問題（一覧順）</legend></fieldset><p id="printinfo"></p><div id="preview"></div><div class="actions"><button type="button" id="download">PDFを保存</button><button type="button" id="browserprint">ブラウザで印刷</button><button>閉じる</button></div></form></dialog><div id="print-chooser" hidden><div class="pc-backdrop"></div><div class="pc-panel" role="dialog" aria-modal="true" aria-label="印刷の並べ方"><p class="pc-title">印刷の並べ方</p><p class="pc-combo" id="pc-combo"></p><p class="pc-label">紙の大きさ</p><div class="pc-papers"><button type="button" class="pc-paper sel" data-paper="A4">A4</button><button type="button" class="pc-paper" data-paper="A3">A3</button></div><p class="pc-label" id="pc-layout-label">並べ方</p><div class="pc-layouts" id="pc-layouts"><button type="button" class="pc-layout" data-layout="1">1ページに1問</button><button type="button" class="pc-layout" data-layout="2">1ページに2問</button><button type="button" class="pc-layout" data-layout="4">1ページに4問</button><button type="button" class="pc-layout" data-layout="6">1ページに6問</button></div><button type="button" class="pc-layout" id="pc-do-print" hidden>印刷する</button><button type="button" class="pc-cancel" id="pc-cancel">印刷をやめる</button></div></div><section id="printarea"></section>
+<script src="stock.js" onerror="window.stockError=true"></script><script src="app.js"></script><script>
+'use strict';
+/* 第4弾（abc-view/sumdelete/maze）用：3,060問の作りに合わせるための画面切り替えと印刷の橋渡し。
+   ゲーム本体（app.js）には触らず、既存の関数と部品を使う。 */
+(function () {
+  const $ = id => document.getElementById(id);
+  const LV = levels; // app.js の難易度名
+  const grad = ['background:linear-gradient(180deg,hsl(46 85% 88%),hsl(46 85% 83%));border-color:hsl(46 85% 67%);color:#4a2c00', 'background:linear-gradient(180deg,hsl(36.5 81.8% 78.5%),hsl(36.5 81.8% 73.5%));border-color:hsl(36.5 81.8% 57.5%);color:#4a2c00', 'background:linear-gradient(180deg,hsl(27 78.5% 69%),hsl(27 78.5% 64%));border-color:hsl(27 78.5% 48%);color:#4a2c00', 'background:linear-gradient(180deg,hsl(17.5 75.3% 59.5%),hsl(17.5 75.3% 54.5%));border-color:hsl(17.5 75.3% 38.5%);color:#fff', 'background:linear-gradient(180deg,hsl(8 72% 50%),hsl(8 72% 45%));border-color:hsl(8 72% 29%);color:#fff'];
+
+  function showPlay() {
+    $('view-title').style.display = 'none';
+    $('view-play').style.display = 'block';
+    $('top-link').textContent = '‹ ' + TITLE + 'のトップへ戻る';
+    updateHead();
+    window.scrollTo(0, 0);
+  }
+  function showTitle() {
+    $('view-play').style.display = 'none';
+    $('view-title').style.display = '';
+    $('top-link').textContent = '‹ パレあそびへ戻る';
+    window.scrollTo(0, 0);
+  }
+  function updateHead() {
+    if (!p) return;
+    $('play-title').textContent = TITLE + ' ' + p.w + '×' + p.h + ' ' + LV[p.level - 1];
+    const sel = $('puzzle');
+    $('play-count').textContent = (sel.selectedIndex + 1) + '問目／' + sel.options.length + '問中';
+    $('prev').disabled = sel.selectedIndex <= 0;
+    $('next').disabled = sel.selectedIndex >= sel.options.length - 1;
+  }
+  $('top-link').addEventListener('click', e => {
+    e.preventDefault();
+    if ($('view-play').style.display !== 'none') showTitle();
+    else location.href = 'https://pareasobi.com/';
+  });
+  function setCombo(sizeVal, lv) {
+    $('size').value = sizeVal;
+    $('level').value = String(lv);
+    filter();
+  }
+  function move(d) {
+    const sel = $('puzzle'), i = sel.selectedIndex + d;
+    if (i < 0 || i >= sel.options.length) return;
+    sel.selectedIndex = i; load(); updateHead();
+  }
+  $('prev').addEventListener('click', () => move(-1));
+  // app.js の「次の問題」は末尾で最初に戻るので、作りに合わせて止まる形に差し替える
+  $('next').onclick = () => move(1);
+
+  /* 印刷 */
+  let printCtx = null;
+  function openChooser(label, single, setup) {
+    printCtx = { single, setup, layout: 4 };
+    $('pc-combo').textContent = label;
+    $('pc-layouts').style.display = single ? 'none' : '';
+    $('pc-layout-label').style.display = single ? 'none' : '';
+    $('pc-do-print').hidden = !single;
+    $('print-chooser').hidden = false;
+  }
+  async function doPrint() {
+    if (!printCtx) return;
+    const paperSize = document.querySelector('.pc-paper.sel').dataset.paper;
+    printCtx.setup();
+    $('paper').value = paperSize;
+    $('orient').value = 'portrait';
+    $('per').value = String(printCtx.single ? 1 : printCtx.layout);
+    $('content').value = 'both';
+    await loadAnswers();
+    updatePrint();
+    $('print-chooser').hidden = true;
+    if (printModel) $('browserprint').click();
+  }
+  document.querySelectorAll('.pc-paper').forEach(b => b.addEventListener('click', () => document.querySelectorAll('.pc-paper').forEach(x => x.classList.toggle('sel', x === b))));
+  document.querySelectorAll('.pc-layout[data-layout]').forEach(b => b.addEventListener('click', () => { if (printCtx) printCtx.layout = Number(b.dataset.layout); doPrint(); }));
+  $('pc-do-print').addEventListener('click', doPrint);
+  $('pc-cancel').addEventListener('click', () => { $('print-chooser').hidden = true; });
+  document.querySelector('#print-chooser .pc-backdrop').addEventListener('click', () => { $('print-chooser').hidden = true; });
+  $('print-one').addEventListener('click', () => {
+    if (!p) return;
+    openChooser($('play-title').textContent + '（1問）', true, () => { $('target').value = 'current'; });
+  });
+
+  /* タイトル画面の組み合わせボタン */
+  const area = $('combo-area');
+  const sizeVals = [...new Set(STOCK.problems.map(q => q.w + 'x' + q.h))];
+  sizeVals.forEach((sizeVal, si) => {
+    const [w, h] = sizeVal.split('x');
+    const det = document.createElement('details');
+    det.className = 'size-fold';
+    if (si === 0) det.open = true;
+    det.innerHTML = '<summary class="size-summary"><span class="size-tri"></span><span class="size-name"></span><span class="size-chip"></span></summary>';
+    det.querySelector('.size-name').textContent = w + '×' + h;
+    const row = document.createElement('div');
+    row.className = 'lv-row';
+    for (let lv = 1; lv <= 5; lv++) {
+      const list = STOCK.problems.filter(q => q.w + 'x' + q.h === sizeVal && q.level === lv);
+      if (!list.length) continue;
+      const cell = document.createElement('div');
+      cell.className = 'lv-cell';
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'lv-btn'; b.setAttribute('style', grad[lv - 1]);
+      b.innerHTML = LV[lv - 1] + '<small>Lv.' + lv + '</small>';
+      b.addEventListener('click', () => { setCombo(sizeVal, lv); showPlay(); });
+      const pb = document.createElement('button');
+      pb.type = 'button'; pb.className = 'lv-print';
+      pb.textContent = Math.min(10, list.length) + '問を印刷';
+      pb.addEventListener('click', () => openChooser(TITLE + ' ' + w + '×' + h + ' ' + LV[lv - 1] + '（' + Math.min(10, list.length) + '問）', false, () => {
+        setCombo(sizeVal, lv);
+        $('pick').innerHTML = group.slice(0, 10).map((q, i) => '<label><input type="checkbox" value="' + q.id + '" checked>' + (i + 1) + '</label>').join('');
+        $('target').value = 'selected';
+      }));
+      cell.append(b, pb); row.append(cell);
+    }
+    det.append(row); area.append(det);
+  });
+
+  showTitle();
+})();
+</script><script defer src="/assets/pare-analytics.js"></script>
+</body></html>
