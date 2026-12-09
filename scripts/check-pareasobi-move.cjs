@@ -10,4 +10,4 @@ assert(read('scripts/client-overrides/app/game.tsx').includes('<GroupedHome '),'
 assert(!read('scripts/client-overrides/app/grouped-home.tsx').includes('data-pare-entry'),'The Sudoku home has no Pareasobi entry');
 const manifest=JSON.parse(read('nanpure/release-manifest.json'));
 for(const [file,expected]of Object.entries(manifest.pareasobiNavigation.sources))assert.equal(require('node:crypto').createHash('sha256').update(read(file)).digest('hex'),expected,'Navigation source manifest: '+file);
-console.log('PASS Pareasobi routes: three direct entries, original IDs and save keys preserved.');
+console.log('PASS Pareasobi routes: three entries via the puzzle book, original IDs and save keys preserved.');
