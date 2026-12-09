@@ -758,3 +758,46 @@ if(notes.some(n=>n.version===sitemapVersion)){
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest14,null,2)+'\n');
  console.log('Prepared sitemap additions release',sitemapVersion,Object.keys(files14).length,'verified files');
 }
+const crosswordUiVersion='2026.12.09.124';
+if(notes.some(n=>n.version===crosswordUiVersion)){
+ const previous15=sitemapVersion,oldBase15=`/nanpure/releases/${previous15}/`,base15=`/nanpure/releases/${crosswordUiVersion}/`;
+ const out15=path.join(root,base15),prior15=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior15.version!==previous15)throw Error('Unexpected release before crossword UI rework');
+ fs.cpSync(path.join(root,oldBase15),out15,{recursive:true});
+ for(const file of walk(out15).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase15))fs.writeFileSync(file,text.replaceAll(oldBase15,base15));}
+ const shellFile15=path.join(out15,'shell/main.js');let shell15=fs.readFileSync(shellFile15,'utf8');
+ const oldMarker15=`var ka="${previous15}",wS=`,marker15=`var ka="${crosswordUiVersion}",wS=`;
+ if(shell15.split(oldMarker15).length!==2)throw Error('Shell version anchor changed (crossword UI rework)');
+ shell15=shell15.replace(oldMarker15,marker15);const start15=shell15.indexOf(marker15)+marker15.length,end15=shell15.indexOf(';',start15);
+ shell15=shell15.slice(0,start15)+JSON.stringify(publicReleases(notes))+shell15.slice(end15);
+ if(shell15.split('let p="').length!==2)throw Error('Shell announcement anchor changed (crossword UI rework)');
+ shell15=shell15.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile15,shell15);
+ const home15=path.join(root,'nanpure/index.html');fs.writeFileSync(home15,fs.readFileSync(home15,'utf8').replaceAll(oldBase15,base15).replaceAll(previous15,crosswordUiVersion));
+ const changedRootPages15=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase15,base15).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base15+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages15.push(path.relative(root,f));}
+ }
+ const digest15=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info15={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:crosswordUiVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest15,baseRelease:previous15};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info15));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:crosswordUiVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:crosswordUiVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio15=path.join(root,'nanpure-audio',crosswordUiVersion);fs.cpSync(path.join(root,'nanpure-audio',previous15),audio15,{recursive:true});
+ const ai15=JSON.parse(fs.readFileSync(path.join(audio15,'index.json')));ai15.version=crosswordUiVersion;fs.writeFileSync(path.join(audio15,'index.json'),JSON.stringify(ai15,null,2)+'\n');
+ const touchedFiles15=[...walk(out15).map(f=>path.relative(root,f)),...changedRootPages15,
+  'nanpure/index.html','nanpure/version.json','nanpure/releases.json','sitemap.xml',
+  'puzzles/crossword/index.html','puzzles/wado/index.html','puzzles/shirupure/index.html','puzzles/studio/index.html'];
+ const files15={...prior15.files};
+ for(const f of touchedFiles15)files15[f]=hash(fs.readFileSync(path.join(root,f)));
+ const pinned15=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV15=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions15=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV15);
+ const keep15=new Set([...versions15.slice(-10),...pinned15]);
+ for(const f of Object.keys(files15)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep15.has(mm[1]))delete files15[f];}
+ const manifest15={...prior15,...info15,base:base15,files:files15};
+ for(const file of Object.keys(manifest15.pareasobiNavigation?.sources||{}))manifest15.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest15,null,2)+'\n');
+ console.log('Prepared crossword UI rework release',crosswordUiVersion,Object.keys(files15).length,'verified files');
+}

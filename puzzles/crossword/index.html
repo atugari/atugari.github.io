@@ -106,59 +106,111 @@ details.game-intro>summary,details.game-more>summary{font-weight:700;cursor:poin
   table.pCw td.black{background:#333}
   table.pCw td .num{position:absolute;top:0;left:1px;font-size:6pt;color:#333;font-weight:400}
 }
+
+/* ===== 3,060問と同じ作り（折りたたみ・難易度ボタン・遊ぶ画面） ===== */
+header.site-head{margin:0 auto;max-width:860px;padding:10px 12px 0}
+a.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;background:#fff;border:2px solid #b9d2c0;border-radius:999px;color:#20372d;font-weight:700;text-decoration:none;font-size:16px}
+.batch-line{font-weight:800;font-size:17px;margin:2px 0 10px}
+.kind-fold{border:2px solid #7fb069;border-radius:18px;background:#f2f8ec;padding:6px 14px 14px;margin:14px 0}
+.kind-fold.about-fold{border-color:#b9d2c0;background:#fbfbf6}
+.kind-summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;font-weight:800;font-size:19px}
+.kind-summary::-webkit-details-marker{display:none}
+.kind-tri{flex:none;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:11px solid #20372d}
+.kind-fold:not([open]) .kind-tri{transform:rotate(-90deg)}
+.kind-name{flex:1}
+.kind-chip{flex:none;font-size:12.5px;font-weight:800;background:#fff;border:1.6px solid #b9d2c0;border-radius:999px;padding:4px 12px;color:#20372d}
+.kind-chip::after{content:"閉じる"}
+.kind-fold:not([open]) .kind-chip::after{content:"開く"}
+.kind-desc{line-height:1.75;margin:8px 0}
+.sizeShelf{border:1.6px solid #b9d2c0;border-radius:14px;background:#fff;margin-top:10px;overflow:hidden}
+.shelfHead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:6px 8px 6px 14px;background:#fff;min-height:50px}
+.shelfName{font-weight:800;font-size:16.5px}
+.shelfName::before{content:"▾ "}
+.shelfToggle{min-height:38px;padding:.3rem .9rem;font-size:12.5px;font-weight:800;background:#fff;border:1.6px solid #b9d2c0;border-radius:999px;color:#20372d}
+.shelfBody{padding:4px 12px 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}}
+.tileWrap{display:grid;gap:5px}
+.tile{min-height:56px;font-weight:800;font-size:15.5px;border:2px solid;border-radius:14px;line-height:1.3;padding:8px 4px}
+.tile small{display:block;font-weight:700;font-size:11.5px;color:inherit;opacity:.85;margin-top:2px}
+.tileWrap:nth-child(1) .tile{background:linear-gradient(180deg,hsl(46 85% 88%),hsl(46 85% 83%));border-color:hsl(46 85% 67%);color:#4a2c00}
+.tileWrap:nth-child(2) .tile{background:linear-gradient(180deg,hsl(36.5 81.8% 78.5%),hsl(36.5 81.8% 73.5%));border-color:hsl(36.5 81.8% 57.5%);color:#4a2c00}
+.tileWrap:nth-child(3) .tile{background:linear-gradient(180deg,hsl(27 78.5% 69%),hsl(27 78.5% 64%));border-color:hsl(27 78.5% 48%);color:#4a2c00}
+.tile[aria-current="true"]{box-shadow:inset 0 0 0 3px #226c60}
+.tilePrint{min-height:38px;padding:.25rem .3rem;font-size:13.5px;font-weight:700;background:#fff;border:1.6px solid #b9d2c0;border-radius:11px;color:#20372d;width:100%}
+.chip{border:1.6px solid #b9d2c0;background:#fff;color:#20372d;font-weight:700}
+.chip[aria-pressed="true"]{background:#226c60;border-color:#226c60;color:#fff}
+.play-head{margin-top:6px}
+.play-title-line{font-weight:800;font-size:16.5px;line-height:1.6}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns .btn{flex:1;min-height:52px;font-size:16px;font-weight:700;border-radius:14px;border:2px solid #cfc6ae;background:#fff;color:#302c26}
+.btns .btn-main{background:#1f5fa8;border-color:#1f5fa8;color:#fff}
+.btns .btn-next{background:#285849;border-color:#285849;color:#fff}
+.btns .btn-next:disabled{background:#fff;color:#302c26;opacity:.45}
+.about-sec h2{font-size:1.12rem;margin:1.1em 0 .4em}
+.about-sec p{line-height:1.8;margin:.4em 0}
 </style>
 <script defer src="/nanpure/assets/reading-tools.js?v=20261101-reading1"></script>
 </head>
 <body data-game="crossword">
+<header class="site-head"><a class="back" id="top-link" data-hub href="/">‹ パレあそびへ戻る</a></header>
 <main class="sheet">
-<a class="back" data-hub href="/">‹ パレあそび</a>
 <article class="paper">
+<section id="view-title">
 <h1 class="game-title">クロスワード</h1>
+<p class="batch-line" id="batchLine">問題数を読み込んでいます…</p>
 <p class="subtitle">タテ・ヨコのヒントから言葉を考え、交差するマスを埋めていく定番パズル。用意された問題から、大きさ・言葉の難しさ・ヒントの具体性・ジャンルを選んで10問セットですぐに遊べます。</p>
-<p class="nowline" id="nowline" role="status">読み込んでいます…</p>
+<details class="kind-fold" open><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">クロスワード</span><span class="kind-chip"></span></summary>
+<p class="kind-desc">タテ・ヨコのヒントから言葉を考え、交差するマスを埋めていく定番パズルです。ヒントはタテとヨコに分かれていて、番号の付いたマスから言葉が始まります。交差するマスではタテとヨコの言葉で同じ文字になるので、片方で分かった文字がもう片方を解く手がかりになります。</p>
 <div class="picker" id="picker">
 <div class="pickerRow"><span class="pickerLabel">ジャンル</span><div class="chips" id="genreChips" role="group" aria-label="ジャンルの選択"></div></div>
 <div class="pickerRow"><span class="pickerLabel">ヒントの具体性</span><div class="chips" id="clueChips" role="group" aria-label="ヒントの具体性の選択"></div></div>
 <div class="setbar"><span class="pickerLabel">遊ぶ10問</span><button id="todaySet" type="button">今日の10問</button><span><input id="setStart" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="10問の開始番号"><button id="setApply" type="button">この10問にする</button></span><span class="setnote" id="setNote"></span></div>
 <div class="shelves" id="shelves"></div>
 </div>
+</details>
+<details class="kind-fold about-fold"><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">このページについて</span><span class="kind-chip"></span></summary>
+<section class="about-sec">
+<h2>「クロスワード」について</h2>
+<p>タテ・ヨコのヒントから言葉を考え、交差するマスを埋めていく定番パズルです。</p>
+<p>ヒントはタテとヨコに分かれていて、番号の付いたマスから言葉が始まります。交差するマスではタテとヨコの言葉で同じ文字になるので、片方で分かった文字がもう片方を解く手がかりになります。</p>
+<h2>遊び方</h2>
+<p>盤面の白マスに言葉を入れていきます。言葉は番号の付いたマスから始まり、タテの言葉は上から下へ、ヨコの言葉は左から右へ読みます。ヒントはタテとヨコに分かれていて、番号で盤面と対応しています。交差するマスはタテとヨコで同じ文字になるため、一方で入れた文字が、もう一方の言葉を解く手がかりになります。全部のマスが埋まれば完成です。</p>
+<p>マスを押すと、そのマスから始まる言葉が選ばれます。もう一度押すとタテとヨコが切り替わります。カギの一覧を押しても選べます。文字はひらがなで入れても大丈夫です。</p>
+<h2>解き方のコツ</h2>
+<p>分かるヒントから先に埋めると、交差する言葉に文字の手がかりが増えていきます。長い言葉は盤面の骨格になります。思いついたら早めに入れると、周りの言葉が考えやすくなります。入れた言葉が交差先の文字と合わないときは、どちらかが間違いです。文字が合う組み合わせを探し直しましょう。</p>
+<h2>大きさと難易度</h2>
+<p>大きさは小さめ（7×7）、ふつう（9×9）、大きめ（11×11）の3種類。言葉の難しさは「身近な言葉」「幅広い言葉」「専門・難語入り」の3段階、ヒントの具体性は「具体的」「ほどよく広い」「広い」の3段階、ジャンルは「すべて」「自然・生き物」「暮らし・食べ物」「科学・技術」「歴史・文化・遊び」の5種類から選べます。組み合わせごとに10問セットで遊べます。</p>
+<h2>楽しみ方</h2>
+<p>同じ組み合わせの10問セットを順番に解いて全部解き切るのも、条件を変えて1問ずつ試すのも楽しめます。印刷すれば、紙と鉛筆でも遊べます。</p>
+<h2>よくある質問</h2>
+<p><strong>料金はかかりますか？</strong></p>
+<p>無料です。会員登録やアプリのインストールもいりません。</p>
+<p><strong>スマホでも遊べますか？</strong></p>
+<p>スマホ・PCのブラウザで遊べます。</p>
+<p><strong>印刷できますか？</strong></p>
+<p>難易度ボタンの下の「10問を印刷」や、遊ぶ画面の「この問題を印刷」から、紙の大きさ（A4・A3）と並べ方（1ページに1・2・4・6問）を選んで印刷できます。答えを付けることもできます。</p>
+<h2>言葉の出典</h2>
+<p>言葉の一部は、JMdict（Electronic Dictionary Research and Development Group 提供）をもとに作成しています。JMdict は <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" style="color:inherit">クリエイティブ・コモンズ 表示-継承 4.0（CC BY-SA 4.0）</a>ライセンスで提供されています。</p>
+<p><a href="/puzzles/" style="color:inherit">パズルで遊ぶ</a> ・ <a href="/" style="color:inherit">パレあそびトップページ</a></p>
+<p><a href="/privacy.html" style="color:inherit">プライバシーポリシー</a> ・ <a href="/terms.html" style="color:inherit">利用規約</a> ・ <a href="/contact.html" style="color:inherit">お問い合わせ</a></p>
+</section>
+</details>
+</section>
+<section id="view-play" style="display:none" aria-label="問題を解く">
+<div class="play-head"><p class="nowline play-title-line" id="nowline" role="status">読み込んでいます…</p></div>
 <div class="boardHead"><p id="state" class="state" role="status" aria-live="polite"></p><span id="meta" class="meta"></span></div>
 <div class="boardWrap" id="boardWrap"></div>
-<div class="controls">
-<button id="clearBtn" type="button">最初からやり直し</button>
-<button id="checkBtn" type="button">答え合わせ</button>
-<button id="prevQ" type="button">前の問題へ</button>
-<button class="primary" id="nextQ" type="button">次の問題へ</button>
-<button id="printOne" type="button">この問題を印刷</button>
-<output class="times" id="clock" aria-live="off"></output>
-</div>
+<div class="btns"><button type="button" class="btn" id="clearBtn">全てリセット</button><button type="button" class="btn btn-main" id="checkBtn">答え合わせ</button></div>
+<div class="btns"><button type="button" class="btn btn-next" id="prevQ">前の問題へ</button><button type="button" class="btn btn-next" id="nextQ">次の問題へ</button></div>
+<div class="btns"><button type="button" class="btn" id="printOne">この問題を印刷</button></div>
+<p class="times" style="margin-top:8px"><output id="clock" aria-live="off"></output></p>
 <div class="clues">
 <section><h3>ヨコのカギ</h3><ol id="cluesAcross"></ol></section>
 <section><h3>タテのカギ</h3><ol id="cluesDown"></ol></section>
 </div>
 <p class="instructions">マスを押すと、そのマスから始まる言葉が選ばれます。もう一度押すとタテとヨコが切り替わります。カギの一覧を押しても選べます。文字はひらがなで入れても大丈夫です。</p>
-<section class="rules">
-<h2>遊び方</h2>
-<p>盤面の白マスに言葉を入れていきます。言葉は番号の付いたマスから始まり、タテの言葉は上から下へ、ヨコの言葉は左から右へ読みます。ヒントはタテとヨコに分かれていて、番号で盤面と対応しています。交差するマスはタテとヨコで同じ文字になるため、一方で入れた文字が、もう一方の言葉を解く手がかりになります。全部のマスが埋まれば完成です。</p>
-<h2>解き方のコツ</h2>
-<p>分かるヒントから先に埋めると、交差する言葉に文字の手がかりが増えていきます。長い言葉は盤面の骨格になります。思いついたら早めに入れると、周りの言葉が考えやすくなります。入れた言葉が交差先の文字と合わないときは、どちらかが間違いです。文字が合う組み合わせを探し直しましょう。</p>
 </section>
-<details class="game-intro"><summary>クロスワードとは</summary><div class="game-intro-content">
-<p style="margin:0">タテ・ヨコのヒントから言葉を考え、交差するマスを埋めていく定番パズルです。</p>
-<p style="margin:8px 0 0">ヒントはタテとヨコに分かれていて、番号の付いたマスから言葉が始まります。交差するマスではタテとヨコの言葉で同じ文字になるので、片方で分かった文字がもう片方を解く手がかりになります。</p>
-<p style="margin:8px 0 0">大きさは小さめ（7×7）、ふつう（9×9）、大きめ（11×11）の3種類。言葉の難しさは「身近な言葉」「幅広い言葉」「専門・難語入り」の3段階、ヒントの具体性は「具体的」「ほどよく広い」「広い」の3段階、ジャンルは「すべて」「自然・生き物」「暮らし・食べ物」「科学・技術」「歴史・文化・遊び」の5種類から選べます。</p>
-<p style="margin:8px 0 0">言葉の一部は、JMdict（Electronic Dictionary Research and Development Group 提供）をもとに作成しています。JMdict は <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" style="color:inherit">クリエイティブ・コモンズ 表示-継承 4.0（CC BY-SA 4.0）</a>ライセンスで提供されています。</p>
-<p style="margin:8px 0 0"><a href="/puzzles/" style="color:inherit">パズルで遊ぶ</a> ・ <a href="/" style="color:inherit">パレあそびトップページ</a></p>
-<p style="margin:8px 0 0"><a href="/privacy.html" style="color:inherit">プライバシーポリシー</a> ・ <a href="/terms.html" style="color:inherit">利用規約</a> ・ <a href="/contact.html" style="color:inherit">お問い合わせ</a></p>
-</div></details>
-<details class="game-more"><summary>よくある質問</summary><div class="game-more-content">
-<p style="margin:0"><strong>料金はかかりますか？</strong></p>
-<p style="margin:8px 0 0">無料です。会員登録やアプリのインストールもいりません。</p>
-<p style="margin:8px 0 0"><strong>スマホでも遊べますか？</strong></p>
-<p style="margin:8px 0 0">スマホ・PCのブラウザで遊べます。</p>
-<p style="margin:8px 0 0"><strong>印刷できますか？</strong></p>
-<p style="margin:8px 0 0">難易度タイルの下の「10問を印刷」や、遊ぶ画面の「この問題を印刷」から、紙の大きさ（A4・A3）と並べ方（1ページに1・2・4・6問）を選んで印刷できます。答えを付けることもできます。</p>
-</div></details>
 </article>
 </main>
 <div class="dlgBack" id="printDlg" hidden>
@@ -246,10 +298,10 @@ function buildShelves(){
       const tb=document.createElement('button'); tb.type='button'; tb.className='tile';
       const cnt=stockCount(si,li,selClue,selGenre);
       tb.innerHTML=''; tb.textContent=ln;
-      const sm=document.createElement('small'); sm.textContent=cnt?('全'+cnt+'問'):'準備中'; tb.append(sm);
+      const sm=document.createElement('small'); sm.textContent=cnt?('Lv.'+(li+1)+' ・ 全'+cnt+'問'):'準備中'; tb.append(sm);
       tb.disabled=!cnt;
       tb.addEventListener('click',()=>{ selSize=si; selLevel=li; setStart=todayStart(); playQuestion(0); by('boardWrap').scrollIntoView({block:'nearest'}); });
-      const pb=document.createElement('button'); pb.type='button'; pb.className='tilePrint'; pb.textContent='10問を印刷';
+      const pb=document.createElement('button'); pb.type='button'; pb.className='tilePrint'; pb.textContent=Math.min(10,cnt)+'問を印刷';
       pb.disabled=!cnt;
       pb.addEventListener('click',()=>openDlg({size:si,level:li}));
       tw.append(tb,pb); tiles.append(tw); tileBtns[si].push(tb);
@@ -535,6 +587,27 @@ function printItems(items,paper,per,ans){
   }catch(e){
     by('nowline').textContent='問題の読み込みに失敗しました。ページを再読み込みしてください。';
   }
+})();
+</script>
+
+<script>
+'use strict';
+/* 3,060問と同じ作り：タイトル画面と遊ぶ画面の切り替え、問題総数の表示 */
+(function(){
+  const link=document.getElementById('top-link');
+  const vt=document.getElementById('view-title'), vp=document.getElementById('view-play');
+  function showPlay(){ vt.style.display='none'; vp.style.display='block'; link.textContent='‹ クロスワードのトップへ戻る'; }
+  function showTitle(){ vp.style.display='none'; vt.style.display=''; link.textContent='‹ パレあそびへ戻る'; window.scrollTo(0,0); }
+  document.addEventListener('click',e=>{
+    if(e.target.closest&&e.target.closest('.tile')&&!e.target.closest('.tile').disabled) showPlay();
+  },true);
+  link.addEventListener('click',e=>{
+    if(vp.style.display!=='none'){ e.preventDefault(); showTitle(); }
+  });
+  fetch('stock/index.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{
+    const total=Object.values(m).reduce((a,b)=>a+b,0);
+    document.getElementById('batchLine').textContent='問題は全'+total.toLocaleString('ja-JP')+'問です';
+  }).catch(()=>{});
 })();
 </script>
 </body>
