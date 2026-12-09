@@ -102,7 +102,7 @@ rt{display:none!important}
  #printArea[data-paper="A3"][data-per="6"] .pCell{width:22mm;height:22mm;font-size:12mm}
 }
 [hidden]{display:none!important}
-</style></head><body data-game="wado"><header><nav><a id="wado-top-link" href="/" data-i18n-skip translate="no">パレあそびに戻る</a></nav><h1>和同開珎問題</h1></header>
+</style></head><style>a.to-books{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;background:#17644f;border:2px solid #17644f;border-radius:12px;color:#fff;font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 2px 5px rgba(23,61,53,.25)}a.to-books:active{background:#0f4c3a;border-color:#0f4c3a}</style><body data-game="wado"><header><nav><a id="wado-top-link" href="/" data-i18n-skip translate="no">パレあそびに戻る</a></nav><h1>和同開珎問題</h1></header>
 <main class="wado-main">
  <section id="view-title">
   <div class="daily-head"><span class="daily-label">今日の問題</span><span class="daily-level" id="daily-level"></span></div>
@@ -496,4 +496,4 @@ $('print-one').addEventListener('click',()=>{if(current)openPrintDialog([current
 window.addEventListener('popstate',()=>{toTitle();});
 </script>
 
-</body></html>
+<footer style="margin:24px 0;text-align:center"><a class="to-books" href="/puzzle-books/">パズル帳へ戻る</a></footer></body></html>
