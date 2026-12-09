@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https://puzzle-api.puzzle-hub-4826.workers.dev; base-uri 'none'; form-action 'none'"><title>時間制限迷路 | 迷路帳</title><style>:root{color-scheme:light;--ink:#302c26;--muted:#655e52;--paper:#fffdf7;--line:#e6decc;--blue:#3d83b7;--pink:#e37689;--accent:#236d67;font-family:system-ui,-apple-system,"Yu Gothic",Meiryo,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f4ea}a{color:#15596e;text-underline-offset:3px}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid #2a709e;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}h1,h2,h3,p{margin:0}h1,h2,h3,strong{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}button,select,input{min-height:42px}button{border:1px solid #c7bdab;border-radius:.8rem;background:#fffdf7;color:var(--ink);padding:.5rem .9rem;font-weight:750}button:hover:not(:disabled){background:#f1eddd}.primary{background:#226c60;border-color:#226c60;color:white}.primary:hover:not(:disabled){background:#18574e}
+.list{background-color:#fff8e7;background-image:radial-gradient(circle,#ffe2ea 0 4px,transparent 4.5px),radial-gradient(circle,#f8e8b5 0 3px,transparent 3.5px),radial-gradient(circle,#dbeff6 0 4px,transparent 4.5px),radial-gradient(circle,#d9ecd5 0 3px,transparent 3.5px);background-size:98px 102px,111px 122px,138px 125px,126px 119px;background-position:0 0,34px 28px,84px 53px,61px 99px}.index{margin:auto;width:min(100% - 32px,1020px);padding:37px 0 32px}.hero{padding:26px max(16px,3vw);background:#fffdf4e8;border:1px solid #e2d9c3;border-radius:26px;display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center}.tag{font-size:.75rem;font-weight:850;letter-spacing:.14em;color:#794855}.hero h1{margin:.2rem 0 .4rem;font-size:clamp(2.45rem,7vw,4.3rem);line-height:1.16;font-weight:900;letter-spacing:.12em}.hero p:not(.tag){font-size:.92rem;line-height:1.72;color:var(--muted)}.hero svg{width:clamp(65px,14vw,145px);height:auto}.shelf{margin-top:28px}.shelf h2{border-inline-start:8px solid var(--shelf);padding:.2rem .75rem;font-size:1.24rem;margin-bottom:12px}.shelf h2 small{font-size:.7rem;color:var(--muted);padding-left:.4em}.cards{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0}.card{height:100%;display:grid;grid-template-columns:2.25rem 1fr auto;gap:.55rem;align-items:center;min-height:80px;padding:11px 12px;border-radius:14px;background:#fff;border:1px solid #eee5d5;box-shadow:0 2px 6px #41311812;color:var(--ink);text-decoration:none}.card:hover{border-color:var(--shelf);transform:translateY(-1px)}.card em,.card u{display:block;font-style:normal;text-decoration:none}.card em{font-size:.79rem;line-height:1.5;color:var(--muted);margin-top:.15rem}.card u{font-size:.75rem;font-weight:850;text-align:center;color:#363b42;background:color-mix(in srgb,var(--shelf) 22%,white);padding:.38rem .1rem;border-radius:.45rem}.card i{font-size:1.3rem;color:#665e51;font-style:normal}.foot{text-align:center;padding:1.7rem 0 .5rem}
+.sheet{max-width:900px;margin:0 auto;padding:17px 14px 30px}.back{display:inline-flex;align-items:center;min-height:38px;padding:0 3px;font-weight:750;font-size:.9rem}.paper{border:1px solid var(--line);background:var(--paper);border-radius:21px;padding:clamp(12px,3vw,26px);box-shadow:0 5px 24px #49361b0b}.game-title{font-size:clamp(1.5rem,5vw,2.5rem);line-height:1.35;margin:.14em 0}.subtitle{color:var(--muted);font-size:.89rem;line-height:1.62}.filters{display:grid;grid-template-columns:1fr 1fr 1.25fr auto;gap:.55rem;margin:1rem 0 .65rem;align-items:end}.filters label{display:grid;gap:4px;font-size:.76rem;font-weight:750;color:var(--muted)}.filters select,.filters input{width:100%;border:1px solid #d6ccba;border-radius:.65rem;background:#fff;color:var(--ink);padding:.35rem .5rem}.seedblock{display:flex;gap:4px}.seedblock input{min-width:0}.seedblock button{min-height:40px;padding:4px 8px;white-space:nowrap;font-size:.78rem}.filters>button{font-size:.82rem;padding:.35rem .6rem}
+.boardHead{display:flex;justify-content:space-between;align-items:start;gap:.55rem;font-size:.84rem;margin:5px 0;min-height:31px}.state{font-weight:740;color:#1c6255;line-height:1.4}.meta{font-size:.73rem;font-variant-numeric:tabular-nums;color:#504733;white-space:nowrap}.boardWrap{border:1px solid #ded3b9;background:#faf1dc;border-radius:15px;overflow:hidden;padding:4px;line-height:0}.boardWrap[data-dark]{background:#313430}.board{display:block;width:100%;height:auto;max-height:min(63vh,730px);min-height:210px;touch-action:none;user-select:none}.board text{font-weight:850;font-family:system-ui,sans-serif;pointer-events:none;text-anchor:middle;dominant-baseline:central}.board [data-text=tag]{fill:#2d2d20;paint-order:stroke;stroke:#fffced;stroke-width:.037;stroke-linejoin:round}.board line,.board polyline,.board polygon,.board circle{stroke-linejoin:round;stroke-linecap:round}.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:.7rem}.controls button{font-size:.83rem;white-space:nowrap;padding:.42rem .68rem}.times{font-variant-numeric:tabular-nums;margin-left:auto;text-align:right;font-weight:800;font-size:.88rem}.times small{display:block;font-size:.66rem;color:var(--muted);font-weight:650}.rules{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:1rem;color:#4a4031}.rules h2{font-size:1.12rem}.rules h3{font-size:.93rem;margin-top:.8rem}.rules p{line-height:1.63;font-size:.88rem;margin-top:.2rem}.instructions{color:var(--muted);font-size:.77rem;margin-top:.5rem}.example{display:flex;align-items:center;gap:.7rem;margin-top:.45rem;font-size:.85rem;line-height:1.5}.example svg{width:110px;flex:0 0 auto;height:auto}.keyGuide{margin:.45rem 0 0;font-size:.76rem;color:#564737}.status-won{color:#145b42}.status-fail{color:#97382b}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.sheet{padding:7px 7px 20px}.paper{padding:12px 9px;border-radius:14px}.hero{border-radius:15px;padding:15px}.hero svg{width:54px}.index{width:calc(100% - 22px);padding-top:13px}.shelf{margin-top:21px}.cards{grid-template-columns:1fr;gap:7px}.card{min-height:65px}.filters{grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.7rem}.filters>button{justify-self:stretch}.board{max-height:57vh}.controls button{font-size:.73rem;padding-inline:.45rem}.controls{gap:4px}.times{font-size:.79rem}.meta{font-size:.65rem}}
+@media(prefers-reduced-motion:reduce){.card:hover{transform:none}}
+/* The board element owns a gesture even while its SVG artwork is redrawn. */
+.board > *{pointer-events:none}
+
+.filters:has(#shape){grid-template-columns:1fr 1.25fr 1fr 1.2fr auto}.viewtools{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin:.1rem 0 .32rem;color:var(--muted);font-size:.76rem}.viewtools label{display:flex;align-items:center;gap:.35rem;white-space:nowrap}.viewtools select{font:inherit;min-height:33px;padding:.15rem .35rem;color:#4a4031;border-radius:.55rem;border:1px solid #d6ccba;background:#fffdf7}.boardWrap{overflow:hidden}.board{background:inherit}.boardWrap[data-zoom] .board{height:min(56vh,650px)}@media(max-width:680px){.filters:has(#shape){grid-template-columns:repeat(3,minmax(0,1fr))}.filters:has(#shape) label:has(#seed){grid-column:1 / span 2}}@media(max-width:360px){.filters:has(#shape){grid-template-columns:repeat(2,minmax(0,1fr))}.filters:has(#shape) label:has(#seed){grid-column:auto}}
+
+/* REWORK: 選び方（形チップ・大きさの棚・難易度タイル）と印刷 */
+.picker{margin:1rem 0 .65rem}
+.nowline{font-weight:800;color:#1c6255;margin:.55rem 0 0;line-height:1.5}
+.pickerLabel{font-size:.76rem;font-weight:750;color:var(--muted);white-space:nowrap}
+.shapeRow{display:flex;gap:.5rem;align-items:flex-start;margin-top:.4rem}
+.shapeRow .pickerLabel{padding-top:.55rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;min-height:38px;padding:.28rem .8rem;font-size:.85rem}
+.chip[aria-pressed="true"]{background:#226c60;border-color:#226c60;color:#fff}
+.chip[aria-pressed="true"]:hover{background:#18574e}
+.setbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:.7rem}
+.setnote{font-size:.78rem;color:var(--muted)}
+.shelves{margin-top:.4rem}
+.sizeShelf{border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px;overflow:hidden}
+.shelfHead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:7px 10px 7px 14px;background:#faf3df}
+.shelfName{font-weight:800}
+.shelfToggle{min-height:38px;padding:.3rem .8rem;font-size:.83rem}
+.shelfBody{padding:10px 12px 12px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tileWrap{display:grid;gap:4px}
+.tile{min-height:54px;font-weight:800;font-size:.95rem}
+.tile[aria-current="true"]{background:#226c60;border-color:#226c60;color:#fff}
+.tilePrint{min-height:34px;padding:.2rem .3rem;font-size:.75rem}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:400px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dlgBack{position:fixed;inset:0;background:rgba(44,36,19,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px}
+.dlgBack[hidden]{display:none}
+.dlg{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(100%,430px);box-shadow:0 12px 40px rgba(40,30,10,.25)}
+.dlg h2{font-size:1.15rem}
+.dlgSub{color:var(--muted);font-size:.85rem;margin-top:.3rem;line-height:1.5}
+.dlg fieldset{border:1px solid var(--line);border-radius:10px;margin-top:.7rem;padding:.45rem .7rem .6rem}
+.dlg legend{font-size:.78rem;font-weight:750;color:var(--muted);padding:0 .3rem}
+.dlg fieldset label{display:inline-flex;align-items:center;gap:.3rem;margin-right:.9rem;font-size:.9rem;min-height:32px}
+.dlgCheck{display:flex;align-items:center;gap:.45rem;margin-top:.8rem;font-size:.9rem;min-height:36px}
+.dlgBtns{display:flex;justify-content:flex-end;gap:8px;margin-top:.9rem}
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  .sheet,.dlgBack{display:none !important}
+  #printArea{display:block}
+  .pPage{break-after:page}
+  .pPage:last-child{break-after:auto}
+  .pGrid{display:grid;gap:6mm}
+  .pGrid[data-per="1"],.pGrid[data-per="2"]{grid-template-columns:1fr}
+  .pGrid[data-per="4"],.pGrid[data-per="6"]{grid-template-columns:1fr 1fr}
+  .pItem{break-inside:avoid}
+  .pCap{font-size:11pt;font-weight:700;margin:0 0 2mm;color:#000}
+  .pBoard{background:#fff;width:100%;height:auto;max-height:238mm}
+  .pGrid[data-per="2"] .pBoard,.pGrid[data-per="4"] .pBoard{max-height:118mm}
+  .pGrid[data-per="6"] .pBoard{max-height:76mm}
+  #printArea[data-paper="A3"] .pBoard{max-height:368mm}
+  #printArea[data-paper="A3"] .pGrid[data-per="2"] .pBoard,#printArea[data-paper="A3"] .pGrid[data-per="4"] .pBoard{max-height:182mm}
+  #printArea[data-paper="A3"] .pGrid[data-per="6"] .pBoard{max-height:120mm}
+}
+</style></head>
+<body data-game="maze-timed"><main class="sheet">
+<a class="back" href="../">‹ 迷路帳の一覧へ戻る</a>
+<article class="paper">
+<h1 class="game-title">時間制限迷路</h1><p class="subtitle">残り時間を見ながら出口を急ぐ基本の迷路。</p>
+<p class="nowline" id="nowline" role="status"></p>
+<div class="picker" id="picker">
+<div class="shapeRow"><span class="pickerLabel">形</span><div class="chips" id="shapeChips" role="group" aria-label="形の選択"></div></div>
+<div class="setbar"><span class="pickerLabel">遊ぶ10問</span><button id="todaySet" type="button">今日の10問</button><span class="seedblock"><input id="setStart" type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{1,10}" autocomplete="off" aria-label="10問の開始番号"><button id="setApply" type="button">この10問にする</button></span><span class="setnote" id="setNote"></span></div>
+<div class="shelves" id="shelves"></div>
+</div>
+<div class="boardHead"><p id="state" class="state" role="status" aria-live="polite"></p><span id="meta" class="meta"></span></div>
+<div class="viewtools"><span id="board-info"></span><label>表示<select id="zoom" aria-label="盤面の表示倍率"><option value="1">全体</option><option value="2">拡大 2倍</option><option value="3">拡大 3倍</option><option value="4">拡大 4倍</option></select></label></div>
+<div class="boardWrap" id="boardWrap"><svg id="board" class="board" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="迷路の盤面" aria-describedby="guide"></svg></div>
+<div class="controls"><button id="retry" type="button">最初からやり直し</button><button id="undo" type="button" disabled>一手戻す</button><button id="prevQ" type="button">前の迷路へ</button><button class="primary" id="nextQ" type="button">次の迷路へ</button><button id="printOne" type="button">この迷路を印刷</button><output class="times" id="clock" aria-live="off"></output></div>
+<p class="instructions" id="guide">なぞる・スワイプ・隣のマスを押す・矢印キーで操作。斜めの候補は Shift＋矢印で切り替えられます。</p>
+<section class="rules"><h2>遊び方</h2><h3>進み方</h3><p>壁のない道へ進みます。最初に動いた時点から、残り時間が減ります。</p><h3>ゴール条件</h3><p>残り時間があるうちに「終」に着くとクリア。制限に達したら最初から試せます。</p><h3>最初の一手の例</h3><div class="example"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 58" role="img" aria-label="最初に動く方向を示した例"><rect x="1" y="1" width="130" height="56" rx="10" fill="#faf0d1" stroke="#dfceaa"/><rect x="9" y="11" width="36" height="36" rx="3" fill="#a5d9aa" stroke="#605a48"/><rect x="87" y="11" width="36" height="36" rx="3" fill="#fffdf5" stroke="#605a48"/><path d="M46 29h39m-12-9 12 9-12 9" fill="none" stroke="#246c58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text x="27" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">始</text><text x="105" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">次</text></svg><span>最初の一歩で、残り時間のカウントが始まります。</span></div><p class="keyGuide">同じ種類・形・大きさ・難易度・迷路番号なら同じ盤面。「今日の迷路」の番号は日本時間の日付です。</p></section>
+</article></main>
+<div class="dlgBack" id="printDlg" hidden>
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+<h2 id="dlgTitle">印刷の並べ方</h2>
+<p class="dlgSub" id="dlgSub"></p>
+<fieldset><legend>紙の大きさ</legend><label><input type="radio" name="paper" id="paperA4" value="A4" checked> A4</label><label><input type="radio" name="paper" id="paperA3" value="A3"> A3</label></fieldset>
+<fieldset><legend>並び方</legend><label><input type="radio" name="per" id="per1" value="1"> 1ページに1問</label><label><input type="radio" name="per" id="per2" value="2" checked> 1ページに2問</label><label><input type="radio" name="per" id="per4" value="4"> 1ページに4問</label><label><input type="radio" name="per" id="per6" value="6"> 1ページに6問</label></fieldset>
+<label class="dlgCheck"><input type="checkbox" id="dlgAnswer"> 答え（ゴールまでの道）を付ける</label>
+<div class="dlgBtns"><button id="dlgCancel" type="button">やめる</button><button class="primary" id="dlgGo" type="button">印刷する</button></div>
+</div>
+</div>
+<div id="printArea" aria-hidden="true"></div>
+<script>const CAT=["timed", "時間制限迷路", "進み方", "残り時間を見ながら出口を急ぐ基本の迷路。", "壁のない道へ進みます。最初に動いた時点から、残り時間が減ります。", "残り時間があるうちに「終」に着くとクリア。制限に達したら最初から試せます。", "最初の一歩で、残り時間のカウントが始まります。"];
+// Original masked maze rule variants. All carving uses the shared grid's
+// geometric adjacency; mechanics decorate, rather than punch holes in, it.
+function generateVariants(type,size,level,rng,shape='square'){
+  if(!['dark','warp','key','arrow','break','treasure','timed'].includes(type))throw Error('Unknown variant');
+  if(!Number.isInteger(size)||!Number.isInteger(level)||size<0||size>4||level<0||level>4||typeof rng!=='function')
+    throw Error('Invalid variant settings');
+  const grid=mazeGrid(size,shape), nodes=grid.nodes;
+  const base=mazeTree(grid,level,rng);
+  const {links,start,goal,path,metrics}=base,n=nodes.length;
+  const puzzle={type,shape,nodes,links,start,goal,metrics,difficultyScore:base.score};
+  const len=path.length-1;
+  const byEdge=new Map(links.map(e=>[edgeKey(e.a,e.b),e]));
+  const edge=(a,b)=>byEdge.get(edgeKey(a,b));
+  const adjacency=nodes.map(()=>[]);
+  for(const e of links){adjacency[e.a].push(e.b);adjacency[e.b].push(e.a);}
+  function edgeKey(a,b){return a<b?a*n+b:b*n+a;}
+  const dist=(a,b)=>Math.abs(nodes[a].x-nodes[b].x)+Math.abs(nodes[a].y-nodes[b].y);
+
+  if(type==='warp'){
+    // A few cuts in the unique S–G route divide the carved tree into
+    // chambers. Rejoin adjacent chambers through symmetric portals. When a
+    // detached chamber contains usable dead-end cells, relocate its portal to
+    // one of them for a physically meaningful jump. The chamber-level
+    // connectivity is unchanged, so this can never produce a loop.
+    const num=Math.max(1,Math.min([1,1,2,3,4][level],Math.floor((len-1)/4)));
+    if(len<3)throw Error('Base route too short for portals');
+    const onPath=new Set(path), maximum=[3,4,5,7,9][level];
+    const anchors=Array.from({length:num},(_,g)=>Math.max(1,Math.min(len-2,Math.floor(len*(g+1)/(num+1)))));
+    const cutPairs=[];
+    function branchLeaves(root){
+      // Preserve the original route's progression. A relocated portal may
+      // extend it along a local spur, but must not skip a hard main corridor.
+      const out=[{id:root,hops:0}], queue=[[root,-1,0]];
+      for(let j=0;j<queue.length;j++){
+        const [i,parent,d]=queue[j];
+        if(d>0&&adjacency[i].length===1){out.push({id:i,hops:d});continue;}
+        if(d===maximum)continue;
+        for(const v of adjacency[i])if(v!==parent&&!onPath.has(v))queue.push([v,i,d+1]);
+      }
+      return out;
+    }
+    for(let j=0;j<num;j++){
+      const at=anchors[j], nearby=[at,at-1,at+1].filter(i=>i>=1&&i<=len-2&&
+        (j===0||i-cutPairs[j-1].index>=3)&&(j===num-1||anchors[j+1]-i>=3));
+      let pick=null;
+      for(const index of nearby)for(const left of branchLeaves(path[index]))for(const right of branchLeaves(path[index+1])){
+        const distance=dist(left.id,right.id), extra=left.hops+right.hops;
+        const score=distance-.16*extra-.1*Math.abs(at-index);
+        if(!pick||score>pick.score)pick={index,enter:left.id,exit:right.id,score};
+      }
+      if(!pick)throw Error('Unable to space portal pairs');
+      cutPairs.push(pick);
+    }
+    const remove=new Set(cutPairs.map(({index})=>edgeKey(path[index],path[index+1])));
+    const slim=nodes.map(()=>[]);
+    for(const e of links)if(!remove.has(edgeKey(e.a,e.b))){slim[e.a].push(e.b);slim[e.b].push(e.a);}
+    const used=[];
+    for(const [j,{enter,exit}] of cutPairs.entries()){
+      const label=String.fromCharCode(65+j);
+      nodes[enter].warp=exit;nodes[exit].warp=enter;
+      nodes[enter].label=nodes[exit].label=label;
+      used.push(enter,exit);
+    }
+    puzzle.links=links.filter(e=>!remove.has(edgeKey(e.a,e.b)));
+    puzzle.portalPairs=num;
+    // Derive actual solution metrics from the final tree augmented by virtual
+    // portal edges. Each virtual edge is a substep, not an extra swipe.
+    const augmented=slim.map((a,i)=>Number.isInteger(nodes[i].warp)?a.concat(nodes[i].warp):a);
+    const prev=new Int32Array(n).fill(-1), q=[start];prev[start]=start;
+    for(let j=0;j<q.length;j++)for(const v of augmented[q[j]])if(prev[v]<0){prev[v]=q[j];q.push(v);}
+    const route=[goal], virtual=[];
+    for(let cur=goal;cur!==start;){if(prev[cur]<0)throw Error('Disconnected portal chambers');cur=prev[cur];route.push(cur);}
+    route.reverse();
+    for(const a of used)if(a<nodes[a].warp)virtual.push({a,b:nodes[a].warp});
+    const measured=mazeMetrics(nodes,puzzle.links.concat(virtual),route);
+    let previous=null, turns=0;
+    for(let i=1;i<route.length;i++){
+      const a=route[i-1],b=route[i];
+      if(nodes[a].warp===b){previous=null;continue;}
+      const dir=nodes[b].x-nodes[a].x||2*(nodes[b].y-nodes[a].y);
+      if(previous!==null&&previous!==dir)turns++;
+      previous=dir;
+    }
+    puzzle.baseMetrics=metrics;
+    puzzle.metrics={...measured,length:route.length-1-num,turns};
+    puzzle.warpSolutionEdges=route.length-1;puzzle.warpSolutionMoves=puzzle.metrics.length;
+  }else if(type==='dark'){
+    puzzle.sight=[4,3,2,1,1][level];
+  }else if(type==='timed'){
+    // Route-aware, with a lower bound well above a single keyboard or drag
+    // step per two seconds. Time pressure per step rises at each tier.
+    puzzle.timeLimit=Math.ceil([38,31,25,19,14][level]+len*[4.4,3.9,3.4,2.9,2.4][level]);
+  }else if(type==='treasure'){
+    const count=Math.min([2,3,4,5,6][level],len-1);
+    for(let g=0;g<count;g++)nodes[path[Math.floor(len*(g+1)/(count+1))]].treasure=g;
+    puzzle.treasureTotal=count;
+  }else if(type==='key'){
+    const count=Math.max(1,Math.min(level+1,Math.floor(len/3)));
+    for(let g=0;g<count;g++){
+      const left=Math.floor(len*g/count), right=Math.floor(len*(g+1)/count);
+      const key=left+Math.max(1,Math.floor((right-left)*.3));
+      const door=left+Math.max(2,Math.floor((right-left)*.76));
+      nodes[path[key]].key=g;
+      Object.assign(edge(path[door-1],path[door]),{kind:'door',gate:g,label:String.fromCharCode(65+g)});
+    }
+  }else if(type==='arrow'){
+    // Limit arrow-only movement to corridor cells. Putting an arrow at a
+    // fork would make an entire branch inaccessible and fail the rules.
+    const fit=path.slice(1,-1).map((a,i)=>[a,path[i+2]]).filter(([a])=>adjacency[a].length===2);
+    if(!fit.length){
+      if(adjacency[start].length===1)fit.push([start,path[1]]);
+      else{
+        // A rare main route might have a fork at every intersection. Place
+        // the arrow in an off-route corridor facing away from the main route,
+        // so it still does not disconnect any floor or affect the solution.
+        const seen=new Set(path), q=path.slice();
+        for(let j=0;j<q.length;j++)for(const i of adjacency[q[j]])if(!seen.has(i)){
+          seen.add(i);q.push(i);
+          if(adjacency[i].length===2)fit.push([i,adjacency[i].find(b=>b!==q[j])]);
+        }
+        if(!fit.length){
+          const leaf=q.slice(path.length).find(i=>adjacency[i].length===1);
+          if(leaf!==undefined)fit.push([leaf,adjacency[leaf][0]]);
+        }
+      }
+    }
+    const count=Math.min(fit.length,[2,4,7,10,15][level]);
+    for(let g=0;g<count;g++){
+      const [a,b]=fit[Math.floor(fit.length*(g+.5)/count)];
+      nodes[a].onlyOut=b;
+      Object.assign(edge(a,b),{a,b,kind:'arrow'});
+    }
+  }else if(type==='break'){
+    const count=Math.max(1,Math.min(level+1,len));
+    for(let g=0;g<count;g++){
+      const i=Math.max(1,Math.floor(len*(g+1)/(count+1)));
+      Object.assign(edge(path[i-1],path[i]),{kind:'break',gate:g});
+    }
+    const visited=new Set(path), offshoots=links.filter(e=>visited.has(e.a)!==visited.has(e.b));
+    for(let g=0;g<level&&offshoots.length;g++){
+      const [e]=offshoots.splice(Math.floor(rng()*offshoots.length),1);
+      Object.assign(e,{kind:'break',gate:count+g});
+    }
+    puzzle.breakLimit=count+Number(level>0);
+    puzzle.mandatoryBreaks=count;
+  }
+  return puzzle;
+}
+'use strict';
+const MAZE_SHAPES=[
+  ['square','正方形'],['wide','横長'],['tall','縦長'],['circle','円'],['ellipse','楕円'],['triangle','三角形'],['hexagon','六角形'],['star','星'],['heart','ハート'],['cross','十字'],['donut','ドーナツ（穴あり）'],['L','L字']
+];
+const MAZE_SIZES=[10,15,20,30,40];
+function mazeGrid(size,shape='square'){
+  const side=MAZE_SIZES[size];if(!side||!MAZE_SHAPES.some(x=>x[0]===shape))throw Error('外形またはサイズが範囲外です');
+  const areaScale={circle:1.13,ellipse:1.13,triangle:1.36,hexagon:1.07,star:1.66,heart:1.07,cross:1.31,donut:1.25,L:1.26}[shape]||1;
+  const w=Math.round(side*areaScale*({wide:1.34,tall:.76,ellipse:1.25}[shape]||1));
+  const h=Math.round(side*areaScale*({wide:.76,tall:1.34,ellipse:.8}[shape]||1));
+  const star=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?.47:1.04;return [r*Math.cos(a),r*Math.sin(a)]});
+  const polygon=(x,y,pts)=>{
+    let inside=false;
+    for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [a,b]=pts[i],[c,d]=pts[j];if((b>y)!==(d>y)&&x<a+(c-a)*(y-b)/(d-b))inside=!inside;}
+    return inside;
+  };
+  function mask(x,y){
+    const u=((x+.5)/w)*2-1,v=((y+.5)/h)*2-1,a=Math.abs(u),b=Math.abs(v),d=u*u+v*v;
+    switch(shape){
+      case 'circle':case 'ellipse':return d<=.99;
+      case 'triangle':return a<=(v+1)*.485+.055;
+      case 'hexagon':return a+Math.max(0,b-.50)*.95<=.98;
+      case 'star':return polygon(u,v,star);
+      case 'heart':{
+        const yy=-v*.99+.135,xx=u*.91;
+        return (xx*xx+yy*yy-1)**3-xx*xx*yy**3<=0;
+      }
+      case 'cross':return a<=.33||b<=.33;
+      case 'donut':return d<=.99&&d>=.16;
+      case 'L':return x<Math.ceil(.38*w)||y>=Math.floor(.64*h);
+      default:return true;
+    }
+  }
+  const ids=Array.from({length:w*h},(_,i)=>i).filter(i=>mask(i%w,(i/w)|0));
+  const present=new Set(ids),seen=new Set();let main=[];
+  const adjacent=i=>[i%w>0?i-1:-1,i%w<w-1?i+1:-1,i-w,i+w].filter(v=>present.has(v));
+  for(const i of ids)if(!seen.has(i)){
+    const q=[i];seen.add(i);
+    for(let k=0;k<q.length;k++)for(const j of adjacent(q[k]))if(!seen.has(j)){seen.add(j);q.push(j);}
+    if(q.length>main.length)main=q;
+  }
+  main.sort((a,b)=>a-b);const map=new Map(main.map((i,j)=>[i,j]));
+  const nodes=main.map(i=>{const x=i%w,y=(i/w)|0;return {x:x+.5,y:y+.5,poly:[[x,y],[x+1,y],[x+1,y+1],[x,y+1]]};});
+  const neighbors=main.map(i=>adjacent(i).filter(n=>map.has(n)).map(x=>map.get(x)));
+  return {w,h,shape,nodes,neighbors};
+}
+function mazeMetrics(nodes,links,route){
+  const on=new Set(route), adj=nodes.map(()=>[]);
+  for(const {a,b} of links){adj[a].push(b);adj[b].push(a);}
+  let turns=0,deadEnds=0,depth=0,depthSum=0,branches=0;
+  const xy=i=>nodes[i],dir=(a,b)=>Math.atan2(xy(b).y-xy(a).y,xy(b).x-xy(a).x);
+  for(let i=2;i<route.length;i++){
+    const d=dir(route[i-2],route[i-1])-dir(route[i-1],route[i]);
+    if(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>.11)turns++;
+  }
+  for(const a of route)for(const b of adj[a])if(!on.has(b)){
+    branches++;const stack=[[b,a,1]];let m=0;
+    for(let k=0;k<stack.length;k++){
+      const [v,parent,d]=stack[k];m=Math.max(m,d);if(adj[v].length===1)deadEnds++;
+      for(const z of adj[v])if(z!==parent&&!on.has(z))stack.push([z,v,d+1]);
+    }
+    depth=Math.max(depth,m);depthSum+=m;
+  }
+  return {length:route.length-1,turns,deadEnds,depth,depthSum,branches};
+}
+function mazeTree(g,level,rng){
+  const {nodes,neighbors}=g,n=nodes.length;
+  const boundary=neighbors.map((a,i)=>a.length<4?i:-1).filter(i=>i>=0),pick=a=>a[(rng()*a.length)|0];
+  const start=pick(boundary);
+  const candidates=[];
+  for(let cycle=0;cycle<12;cycle++){
+    const choices=[0,.05,.15,.25,.35,.46,.57,.68,.78,.88,.96,1],bias=choices[cycle],q=[start],par=new Int32Array(n).fill(-2),depth=new Int32Array(n),links=[],deg=new Uint8Array(n);
+    par[start]=-1;
+    while(q.length){
+      const i=rng()<bias?q.length-1:(rng()*q.length)|0, a=q[i], opt=neighbors[a].filter(v=>par[v]===-2);
+      if(!opt.length){q[i]=q.at(-1);q.pop();continue;}
+      const b=pick(opt);par[b]=a;depth[b]=depth[a]+1;links.push({a,b});deg[a]++;deg[b]++;q.push(b);
+    }
+    if(links.length!==n-1)throw Error('連結した外形を生成できません');
+    let leaves=boundary.filter(i=>i!==start&&deg[i]===1);
+    if(!leaves.length)leaves=neighbors.flatMap((a,i)=>i!==start&&deg[i]===1?[i]:[]);
+    leaves.sort((a,b)=>depth[a]-depth[b]||a-b);
+    const low=leaves.findIndex(i=>depth[i]>=Math.max(8,Math.min(g.w,g.h)*.8));
+    const eligible=leaves.slice(low<0?0:low);
+    const limit=low<0?[eligible.at(-1)]:eligible;
+    for(const fraction of [.16,.55,1]){
+      const goal=limit[Math.floor(fraction*(limit.length-1))];
+      if(goal===undefined)continue;
+      const path=[];for(let i=goal;i>=0;i=par[i])path.push(i);path.reverse();
+      const m=mazeMetrics(nodes,links,path);
+      const score=2.5*m.length+m.turns+.75*m.depth+.075*m.depthSum+.14*m.deadEnds;
+      candidates.push({links,start,goal,path,metrics:m,score});
+    }
+  }
+  candidates.sort((a,b)=>a.metrics.length-b.metrics.length||a.score-b.score);
+  if(!candidates.length)throw Error('ゴール候補を選べません');
+  // Rank an increasing ladder of candidates, rather than giving a
+  // short-route DFS maze to easy players when its side paths are enormous.
+  const width=candidates.length, pickLadder=(mustTurn,strictDepth)=>{
+    const value=Array.from({length:5},()=>new Float64Array(width).fill(-Infinity));
+    const previous=Array.from({length:5},()=>new Int16Array(width).fill(-1));
+    for(let i=0;i<width;i++){
+      const m=candidates[i].metrics;
+      value[0][i]=-.57*Math.sqrt(m.length)-1.37*Math.sqrt(m.depth);
+      for(let k=1;k<5;k++)for(let j=0;j<i;j++){
+        const n=candidates[j].metrics,L=m.length-n.length,D=m.depth-n.depth,T=m.turns-n.turns;
+        if(L<=0||D<(strictDepth?1:0)||(mustTurn&&T<0))continue;
+        const proposal=value[k-1][j]+Math.sqrt(L)+1.32*Math.sqrt(Math.max(0,D))+.29*Math.sqrt(Math.max(0,T));
+        if(proposal>value[k][i]){value[k][i]=proposal;previous[k][i]=j;}
+      }
+    }
+    let at=-1,best=-Infinity;
+    for(let i=0;i<width;i++){
+      const m=candidates[i].metrics,v=value[4][i]+.52*Math.sqrt(m.length)+.75*Math.sqrt(m.depth);
+      if(v>best){best=v;at=i;}
+    }
+    if(at<0)return null;
+    const ladder=[];for(let k=4;k>=0;k--){ladder.unshift(candidates[at]);at=previous[k][at];}return ladder;
+  };
+  const ladder=pickLadder(true,true)||pickLadder(true,false)||pickLadder(false,false);
+  if(ladder)return ladder[level];
+  // If a sampled tree bank has no five-member monotone chain, select
+  // quantiles among candidates bounded by the master's two core measures.
+  const max=candidates.reduce((a,b)=>b.metrics.length+1.6*b.metrics.depth>a.metrics.length+1.6*a.metrics.depth?b:a);
+  const allowed=candidates.filter(c=>c.metrics.length<=max.metrics.length&&c.metrics.depth<=max.metrics.depth&&c!==max);
+  if(level===4||!allowed.length)return max;
+  return allowed[Math.round((allowed.length-1)*[.03,.31,.57,.85][level])];
+}
+function generateGridSquare(size,level,rng,shape){
+  const g=mazeGrid(size,shape),m=mazeTree(g,level,rng);
+  return {type:'square',shape,nodes:g.nodes,links:m.links,start:m.start,goal:m.goal,metrics:m.metrics};
+}
+
+'use strict';
+const MazeCommon=(()=>{
+  const count=b=>{let n=0;for(;b;b&=b-1)n++;return n;};
+  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  function random(seed){
+    let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.codePointAt(0),16777619);
+    return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);
+      t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};
+  }
+  function make(type,size,level,seed,shape='square'){
+    if(!Number.isInteger(size)||size<0||size>4||!Number.isInteger(level)||level<0||level>4)throw Error('サイズまたは難易度が範囲外です');
+    const rng=random('meiro-v2/'+type+'/'+size+'/'+shape+'/'+seed);
+    if(type==='square')return generateGridSquare(size,level,rng,shape);
+    if(['radial','hex','triangle','amidakuji'].includes(type))return generateShapes(type,size,level,rng);
+    const engine=['number','dots','ice'].includes(type)?generateSpecial:generateVariants;
+    const p=engine(type,size,level,rng,shape);
+    return Object.assign(p,{shape});
+  }
+  function runtime(p){
+    const adj=p.nodes.map(()=>[]);
+    p.links.forEach((l,i)=>{adj[l.a].push({to:l.b,l,i,reverse:false});adj[l.b].push({to:l.a,l,i,reverse:true});});
+    const initial=(at=p.start)=>take({at,keys:0,broken:0,treasures:0},at);
+    function take(s,i){ const n=p.nodes[i],z={...s,at:i};
+      if(Number.isInteger(n.key))z.keys|=1<<n.key;
+      if(Number.isInteger(n.treasure))z.treasures|=1<<n.treasure;
+      return z;
+    }
+    const done=s=>s.at===p.goal&&(p.type!=='treasure'||count(s.treasures)===p.treasureTotal);
+    function choices(s){
+      if(done(s))return [];
+      const out=[];
+      for(const e of adj[s.at]){
+        const {l,to,reverse}=e; let z={...s}, path=[to], edgeIds=[e.i], throughWarp=false;
+        const only=p.nodes[s.at].onlyOut;
+        if(Number.isInteger(only)&&to!==only)continue;
+        if(reverse&&['amidakuji','number','dots'].includes(p.type))continue;
+        if((p.type==='number'||p.type==='dots')&&p.nodes[to].num!==p.nodes[s.at].num+1)continue;
+        if(l.kind==='door'&&!(s.keys&(1<<l.gate)))continue;
+        if(l.kind==='break'&&!(s.broken&(1<<l.gate))){
+          if(count(s.broken)>=p.breakLimit)continue;
+          z.broken|=1<<l.gate;
+        }
+        if(p.type==='ice'){
+          const a=p.nodes[s.at],b=p.nodes[to],dx=Math.sign(b.x-a.x),dy=Math.sign(b.y-a.y);
+          let at=to;
+          for(let hops=0;hops<p.nodes.length;hops++){
+            const u=p.nodes[at];
+            const next=adj[at].find(({to:v})=>Math.sign(p.nodes[v].x-u.x)===dx&&Math.sign(p.nodes[v].y-u.y)===dy);
+            if(!next)break;
+            at=next.to;path.push(at);edgeIds.push(next.i);
+          }
+        }
+        for(const i of path)z=take(z,i);
+        const dest=p.nodes[z.at].warp;
+        if(p.type==='warp'&&Number.isInteger(dest)){throughWarp=true;path.push(dest);z=take(z,dest);}
+        out.push({to,state:z,path,edgeIds,throughWarp});
+      }
+      return out;
+    }
+    const status=s=>done(s)?'won':p.type==='amidakuji'&&p.exits?.includes(s.at)?'wrong':(p.type==='number'||p.type==='dots')&&!choices(s).length?'stuck':'playing';
+    return {p,adj,initial,choices,done,status};
+  }
+  return {random,make,runtime,count,alphabet};
+})();
+
+/* UI BEGINS */
+(()=>{
+'use strict';
+const t=CAT[0], N='http://www.w3.org/2000/svg', by=id=>document.getElementById(id), svg=by('board');
+const num=i=>MazeCommon.alphabet[i]||String(i+1);
+const el=(tag,attrs)=>{const x=document.createElementNS(N,tag);for(const [k,v] of Object.entries(attrs||{}))x.setAttribute(k,String(v));return x;};
+const text=(frag,v,x,y,s,fill='#292921')=>{const q=el('text',{x,y,'font-size':s,fill,'data-text':'tag'});q.textContent=v;frag.append(q);};
+const point=n=>[n.x,n.y];
+const line=(g,a,b,color,width,ex={})=>g.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':width,...ex}));
+const circle=(g,p,r,fill,stroke='none',w=0)=>g.append(el('circle',{cx:p[0],cy:p[1],r,fill,stroke,'stroke-width':w}));
+const pair=(a,b)=>a<b?a+':'+b:b+':'+a;
+const polyStr=p=>p.map(a=>a.join(',')).join(' ');
+const xyKey=p=>p.map(x=>Math.round(x*100000)).join(',');
+const sclock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+let p,run,s,unit,wallMap,fullBox,viewport,sceneLayer,symbolLayer,dynamicLayer,sceneKey, started=0, doneAt=0,outcome='', steps=[],visited=[], entryCursor=0, drag=null;
+const japaneseDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replaceAll('-','');
+function configure(){
+  const outline=t==='dots'?mazeGrid(selSize,selShape).nodes:p.nodes;
+  const pts=outline.concat(p.rocks||[]).flatMap(n=>n.poly||[[n.x,n.y]]);
+  let x0=Math.min(...pts.map(v=>v[0])),y0=Math.min(...pts.map(v=>v[1]));
+  let x1=Math.max(...pts.map(v=>v[0])),y1=Math.max(...pts.map(v=>v[1]));
+  const ds=p.links.filter(l=>t!=='amidakuji').map(l=>Math.hypot(p.nodes[l.a].x-p.nodes[l.b].x,p.nodes[l.a].y-p.nodes[l.b].y)).filter(d=>d>0).sort((a,b)=>a-b);
+  unit=t==='amidakuji'?1:(ds[Math.floor(ds.length*.36)]||1);unit=Math.min(unit,2);
+  const pad=t==='amidakuji'?.55:.42*unit;
+  fullBox=[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2];viewport=null;
+  by('zoom').value=t!=='amidakuji'&&p.nodes.length>480&&matchMedia('(max-width:650px)').matches?'2':'1';
+  sceneLayer=el('g');dynamicLayer=el('g');symbolLayer=el('g');svg.replaceChildren(sceneLayer,dynamicLayer,symbolLayer);sceneKey=null;
+  const fmt=(n)=>n.toLocaleString('ja-JP');
+  by('board-info').textContent=t==='amidakuji'?p.columns+'本の縦棒':fmt(p.nodes.length)+'マス'+(p.rocks?.length?'・岩'+p.rocks.length:'')+(t==='radial'?'・'+[5,8,12,16,20][selSize]+'輪':hasShape?'・'+shapeName(selShape):'');
+  by('boardWrap').toggleAttribute('data-dark',t==='dark');
+  wallMap=new Map();
+  outline.forEach((n,id)=>{
+    if(!n.poly)return;
+    for(let i=0;i<n.poly.length;i++){
+      const a=n.poly[i],b=n.poly[(i+1)%n.poly.length],key=[xyKey(a),xyKey(b)].sort().join('|');
+      if(!wallMap.has(key))wallMap.set(key,{a,b,ids:[]});
+      wallMap.get(key).ids.push(id);
+    }
+  });
+}
+function updateViewport(force=false){
+  const factor=Number(by('zoom').value)||1;
+  const [x0,y0,w,h]=fullBox;
+  by('boardWrap').toggleAttribute('data-zoom',factor>1);
+  const at=s?.at??(t==='amidakuji'?p.entries[entryCursor]:p.start),n=p.nodes[at];
+  if(factor===1){viewport=fullBox.slice();}
+  else{
+    const dw=w/factor,dh=h/factor,prev=viewport;
+    if(!force&&prev&&(n.x>prev[0]+dw*.16&&n.x<prev[0]+dw*.84&&n.y>prev[1]+dh*.16&&n.y<prev[1]+dh*.84))return;
+    const cap=(z,a,b)=>Math.min(b,Math.max(a,z));
+    viewport=[cap(n.x-dw/2,x0,x0+w-dw),cap(n.y-dh/2,y0,y0+h-dh),dw,dh];
+  }
+  svg.setAttribute('viewBox',viewport.join(' '));
+}
+function reset(){
+  started=0;doneAt=0;outcome='';steps=[];entryCursor=0;drag=null;
+  s=t==='amidakuji'?null:run.initial();visited=s?[s.at]:[];
+  updateViewport(true);draw();tick();
+}
+function load(seed){
+  seed=String(seed).replace(/^0+(?=\d)/,'');
+  p=MazeCommon.make(t,selSize,selLevel,seed,selShape);run=MazeCommon.runtime(p);
+  configure();reset();return true;
+}
+function chooseEntry(id){
+  if(!p.entries.includes(id)||s)return;
+  s=run.initial(id);visited=[id];started=performance.now();updateViewport(true);draw();tick();
+}
+function timeEnded(now){
+  if(p.timeLimit&&started&&!outcome&&now-started>=p.timeLimit*1000){
+    outcome='time';doneAt=started+p.timeLimit*1000;return true;
+  }return false;
+}
+function apply(move){
+  if(!s||outcome||!move)return false;const now=performance.now();
+  if(timeEnded(now)){draw();tick();return false;}
+  if(!started)started=now;
+  steps.push({before:s,move,n:visited.length});
+  s=move.state;visited.push(...move.path);
+  const status=run.status(s);if(status!=='playing'){outcome=status;doneAt=now;}
+  if(!drag)updateViewport();draw();tick();return true;
+}
+function draw(){
+  const g=document.createDocumentFragment(), marks=document.createDocumentFragment(), trace=document.createDocumentFragment(),v=new Set(t==='dark'?visited:[]),size=unit;
+  const sig=t==='dark'?null:t==='amidakuji'?String(entryCursor)+':'+!!s:[s.keys,s.broken,s.treasures].join(':');
+  const rebuild=sig===null||sig!==sceneKey;sceneKey=sig;
+  const visible=t==='dark'?p.nodes.map((n,i)=>v.has(i)||Math.abs(n.x-p.nodes[s.at].x)+Math.abs(n.y-p.nodes[s.at].y)<=p.sight):p.nodes.map(()=>true);
+  const links=rebuild?new Map(p.links.map(l=>[pair(l.a,l.b),l])):null,polyMode=t!=='dots'&&wallMap.size>0;
+  const arrows=(group,a,b,ink,keyName)=>{
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);
+    if(keyName){circle(group,[mx,my],.15*size,'#f8c667','#6d3e23',.035*size);text(group,keyName,mx,my,.19*size);return;}
+    const u=dx/d*.15*size,w=dy/d*.15*size;
+    group.append(el('polygon',{points:polyStr([[mx+u,my+w],[mx-u-w*.68,my-w+u*.68],[mx-u+w*.68,my-w-u*.68]]),fill:ink}));
+  };
+  if(rebuild&&polyMode){
+    for(const rock of p.rocks||[])g.append(el('polygon',{points:polyStr(rock.poly),fill:'#718797',stroke:'#556d7f','stroke-width':.045*size}));
+    p.nodes.forEach((n,i)=>{
+      if(!visible[i])return;
+      let fill=t==='ice'?'#e0f3ff':v.has(i)?'#d5ebdd':'#fff9e9';
+      if(v.has(i)&&t==='ice')fill='#bee6ea';
+      if(i===p.start)fill='#94d4a3';
+      if(i===p.goal)fill='#ffda7b';
+      if(Number.isInteger(n.warp))fill='#dfd5ff';
+      g.append(el('polygon',{points:polyStr(n.poly),fill,'data-node':i}));
+    });
+    for(const w of wallMap.values()){
+      if(!w.ids.some(i=>visible[i])){if(t==='dark'&&w.ids.length===1)line(g,w.a,w.b,'#6b7469',.052*size);continue;}
+      const l=w.ids.length===2?links.get(pair(...w.ids)):undefined;
+      if(!l||w.ids.some(i=>!visible[i]))line(g,w.a,w.b,'#4b4a3c',.076*size);
+      else if(l.kind==='door'&&!(s.keys&(1<<l.gate)))line(g,w.a,w.b,'#9a531f',.092*size,{'stroke-dasharray':(.12*size)+' '+(.08*size)});
+      else if(l.kind==='break'&&!(s.broken&(1<<l.gate)))line(g,w.a,w.b,'#b33555',.092*size,{'stroke-dasharray':(.07*size)+' '+(.09*size)});
+    }
+  }
+  if(rebuild&&t==='amidakuji'){
+    for(let c=0;c<p.columns;c++)line(g,[c,0],[c,p.columns],'#787769',.052);
+    for(const z of p.rungs)line(g,[z.column,z.y],[z.column+1,z.y],'#787769',.064);
+  }else if(rebuild&&!polyMode){
+    if(t==='dots')for(const w of wallMap.values())if(w.ids.length===1)line(g,w.a,w.b,'#827759',.044*size);
+    for(const l of p.links)line(g,point(p.nodes[l.a]),point(p.nodes[l.b]),'#cbc0a5',.07*size,{'stroke-dasharray':(.06*size)+' '+(.08*size)});
+  }
+  if(steps.length){
+    let d='M'+point(p.nodes[steps[0].before.at]).join(' ');
+    for(const {move} of steps)for(let i=0;i<move.path.length;i++){
+      d+=(move.throughWarp&&i===move.path.length-1?'M':'L')+point(p.nodes[move.path[i]]).join(' ');
+    }
+    trace.append(el('path',{d,fill:'none',stroke:'#267d72','stroke-width':.13*size,'stroke-linejoin':'round','stroke-linecap':'round'}));
+  }
+  if(rebuild&&t==='amidakuji'){
+    p.entries.forEach((id,i)=>{const n=p.nodes[id];circle(marks,point(n),.22,!s&&i===entryCursor?'#8dd5a0':'#fffdf4','#286d4d',.045);text(marks,String(i+1),n.x,n.y,.22);});
+    for(const id of p.exits){const n=p.nodes[id];circle(marks,point(n),.22,id===p.goal?'#ffd270':'#ece1ce','#886f3a',.045);text(marks,id===p.goal?'当':'×',n.x,n.y,.21);}
+  }else if(rebuild){
+    for(const [i,n] of p.nodes.entries()){
+      if(!visible[i])continue;
+      if(t==='dots')circle(marks,point(n),.22*size,i===p.start?'#92d4a1':i===p.goal?'#f5c769':v.has(i)?'#a9ddcf':'#fffdf0','#56645a',.046*size);
+      if(i===p.start||i===p.goal){
+        if(n.num===undefined)text(marks,i===p.start?'始':'終',n.x,n.y,.34*size);
+        else {text(marks,i===p.start?'始':'終',n.x,n.y-.27*size,.16*size);text(marks,String(n.num),n.x,n.y+.085*size,.24*size);}
+      }else if(n.num!==undefined)text(marks,String(n.num),n.x,n.y,((n.num>99?.19:.26)*size));
+      else if(Number.isInteger(n.warp))text(marks,'◎'+(n.label||num(Math.min(i,n.warp)%26)),n.x,n.y,.26*size,'#392766');
+      else if(Number.isInteger(n.key)&&!(s.keys&(1<<n.key)))text(marks,'鍵'+num(n.key),n.x,n.y,.25*size,'#59391c');
+      else if(Number.isInteger(n.treasure)&&!(s.treasures&(1<<n.treasure)))text(marks,'◆',n.x,n.y,.39*size,'#8f5510');
+    }
+    for(const l of p.links){
+      if(!visible[l.a]||!visible[l.b])continue;
+      const a=point(p.nodes[l.a]),b=point(p.nodes[l.b]);
+      if(l.kind==='arrow')arrows(marks,a,[a[0]+(b[0]-a[0])*.60,a[1]+(b[1]-a[1])*.60],'#ad3856');
+      if(l.kind==='door'&&!(s.keys&(1<<l.gate)))arrows(marks,a,b,'#975334',num(l.gate));
+      if(l.kind==='break'&&!(s.broken&(1<<l.gate)))arrows(marks,a,b,'#b33555','×');
+    }
+  }
+  if(s){
+    const n=p.nodes[s.at];circle(trace,[n.x+.18*size,n.y+.22*size],.115*size,'#1b7261','#fffdf6',.048*size);
+    const available=run.choices(s);
+    if(t==='amidakuji'&&available.length===1&&!outcome){
+      const q=p.nodes[available[0].to];arrows(trace,point(n),point(q),'#197560');
+    }
+  }
+  if(rebuild){sceneLayer.replaceChildren(g);symbolLayer.replaceChildren(marks);}dynamicLayer.replaceChildren(trace);updateState();
+}
+function updateState(){
+  const base={
+    won:'ゴール！　迷路をクリアしました。',wrong:'はずれの出口です。最初から別の入口を試せます。',stuck:'行き止まりです。「一手戻す」で進み方を選び直せます。',time:'時間切れです。同じ迷路をもう一度試せます。'
+  };
+  const desc=outcome?base[outcome]:!s?'上の番号を押して入口を選びます。':!steps.length?t==='amidakuji'?'下へ進みます。横棒では横へ渡ります。':'緑の「始」から、壁のない方へ進みましょう。':t==='ice'?'止まったマスから、次に滑る方向を選びます。':t==='dark'?'近くを照らして進んでいます。':'道をなぞってゴールをめざそう。';
+  by('state').textContent=desc;
+  by('state').className='state '+(outcome==='won'?'status-won':outcome?'status-fail':'');
+  let m=steps.length+'手';
+  if(t==='key')m='鍵 '+MazeCommon.count(s.keys)+'　'+m;
+  if(t==='break')m='壁を壊せる回数 '+(p.breakLimit-MazeCommon.count(s.broken))+'　'+m;
+  if(t==='treasure')m='宝 '+MazeCommon.count(s.treasures)+' / '+p.treasureTotal+'　'+m;
+  by('meta').textContent=m;
+  by('undo').disabled=!steps.length||outcome==='won'||outcome==='time';
+  svg.dataset.progress=outcome||'playing';svg.dataset.position=s?.at??'';
+}
+function tick(){
+  if(timeEnded(performance.now()))draw();
+  const time=started?Math.max(0,(doneAt||performance.now())-started):0;
+  const label=p.timeLimit?'経過 '+sclock(time)+'　残り '+sclock(Math.max(0,p.timeLimit*1000-time)+999):'経過 '+sclock(time);
+  if(by('clock').dataset.label!==label){by('clock').textContent=label;by('clock').dataset.label=label;}
+}
+function position(ev){
+  const m=svg.getScreenCTM();if(!m)return [0,0];const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse());return [q.x,q.y];
+}
+function best(dx,dy,alternate=false){
+  if(!s)return null;const z=Math.hypot(dx,dy)||1,n=p.nodes[s.at];
+  const scored=run.choices(s).map(m=>{const c=p.nodes[m.to],x=c.x-n.x,y=c.y-n.y;return {m,score:(x*dx+y*dy)/(z*Math.hypot(x,y))};})
+    .filter(o=>o.score>.10).sort((a,b)=>b.score-a.score||a.m.to-b.m.to);
+  return scored[alternate&&scored.length>1?1:0]?.m||null;
+}
+const nearest=(pt,ids)=>ids.reduce((a,b)=>Math.hypot(p.nodes[a].x-pt[0],p.nodes[a].y-pt[1])<Math.hypot(p.nodes[b].x-pt[0],p.nodes[b].y-pt[1])?a:b);
+const within=(pt,id,d)=>Math.hypot(p.nodes[id].x-pt[0],p.nodes[id].y-pt[1])<=d;
+function movementAt(pt){
+  const possible=run.choices(s);
+  if(!possible.length)return false;
+  const to=nearest(pt,possible.map(x=>x.to));
+  const toward=possible.find(m=>m.to===to), from=p.nodes[s.at],dest=p.nodes[to],dist=Math.hypot(dest.x-from.x,dest.y-from.y);
+  return within(pt,to,Math.min(unit*.44,dist*.47))&&apply(toward);
+}
+svg.addEventListener('pointerdown',ev=>{
+  if(outcome||ev.button>0||!ev.isPrimary)return;
+  const pt=position(ev);svg.focus({preventScroll:true});
+  if(!s){const id=nearest(pt,p.entries);if(within(pt,id,unit*.45))chooseEntry(id);return;}
+  drag={id:ev.pointerId,origin:pt,last:pt,moved:false,start:s.at,stop:false};
+  svg.setPointerCapture(ev.pointerId);
+  if(movementAt(pt)){drag.moved=true;drag.stop=t==='ice'||steps.at(-1).move.throughWarp;}
+});
+svg.addEventListener('pointermove',ev=>{
+  if(!drag||drag.id!==ev.pointerId||drag.stop||outcome)return;
+  const pt=position(ev),prev=drag.last;
+  const n=Math.min(40,Math.max(1,Math.ceil(Math.hypot(pt[0]-prev[0],pt[1]-prev[1])/(unit*.19))));
+  for(let i=1;i<=n;i++){
+    if(movementAt([prev[0]+(pt[0]-prev[0])*i/n,prev[1]+(pt[1]-prev[1])*i/n])){
+      drag.moved=true;if(t==='ice'||steps.at(-1).move.throughWarp||outcome){drag.stop=true;break;}
+    }
+  }drag.last=pt;
+});
+svg.addEventListener('pointerup',ev=>{
+  if(!drag||drag.id!==ev.pointerId)return;
+  const d=drag;drag=null;
+  if(!d.moved&&!outcome){
+    const pt=position(ev),x=pt[0]-d.origin[0],y=pt[1]-d.origin[1];
+    if(Math.hypot(x,y)>unit*.19)apply(best(x,y));
+  }
+  updateViewport();
+});
+svg.addEventListener('pointercancel',()=>{drag=null;updateViewport();});
+svg.addEventListener('keydown',e=>{
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!dir&&!['Enter',' '].includes(e.key))return;
+  e.preventDefault();
+  if(outcome)return;
+  if(!s){
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){entryCursor=(entryCursor+p.entries.length+(e.key==='ArrowLeft'?-1:1))%p.entries.length;updateViewport();draw();}
+    else if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' ')chooseEntry(p.entries[entryCursor]);
+  }else if(dir)apply(best(...dir,e.shiftKey));
+});
+/* REWORK BEGINS: 選び方（形・大きさの棚・難易度タイル）と印刷 */
+const hasShape=!!by('shapeChips');
+let selShape='square', selSize=2, selLevel=1;
+const levelNames=['やさしい','ふつう','難しい','とても難しい','マスター'];
+const sizeNames=['とても小さい','小さい','ふつう','大きい','とても大きい'];
+const sizeUnits=t==='radial'?[5,8,12,16,20].map(x=>x+'輪'):t==='amidakuji'?[5,8,12,16,20].map(x=>x+'本'):t==='hex'?[6,9,12,18,24].map(x=>'一辺 '+x+'マス'):t==='triangle'?MAZE_SIZES.map(x=>'一辺 '+x+'マス'):MAZE_SIZES.map(x=>x+'×'+x+'基準');
+const shapeName=id=>(MAZE_SHAPES.find(x=>x[0]===id)||[])[1]||id;
+const todayBase=()=>Number(japaneseDay());
+let setStart=todayBase(), qIndex=0, curSeed=String(setStart);
+function bindButton(id,fn){
+  const b=by(id);let touchAt=-Infinity,down=null;
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')down={id:e.pointerId,x:e.clientX,y:e.clientY};});
+  b.addEventListener('pointercancel',()=>{down=null;});
+  b.addEventListener('pointerup',e=>{
+    if(e.pointerType!=='touch'||e.pointerId!==down?.id)return;
+    const d=down;down=null;const box=b.getBoundingClientRect();
+    if(b.disabled||Math.hypot(e.clientX-d.x,e.clientY-d.y)>15||e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return;
+    touchAt=performance.now();fn();
+  });
+  b.addEventListener('click',e=>{
+    if(e.detail!==0&&performance.now()-touchAt<650){e.preventDefault();return;}
+    if(!b.disabled)fn();
+  });
+}
+if(hasShape){
+  const wrap=by('shapeChips');
+  for(const [id,name] of MAZE_SHAPES){
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=name;b.dataset.shape=id;
+    b.setAttribute('aria-pressed',String(id===selShape));
+    b.addEventListener('click',()=>{selShape=id;for(const c of wrap.children)c.setAttribute('aria-pressed',String(c.dataset.shape===id));playQuestion(qIndex);});
+    wrap.append(b);
+  }
+}
+const shelfBodies=[], shelfToggles=[], tileBtns=[];
+{
+  const shelvesEl=by('shelves');
+  sizeNames.forEach((name,si)=>{
+    const sh=document.createElement('div');sh.className='sizeShelf';
+    const head=document.createElement('div');head.className='shelfHead';
+    const nm=document.createElement('span');nm.className='shelfName';nm.textContent=name+'（'+sizeUnits[si]+'）';
+    const tg=document.createElement('button');tg.type='button';tg.className='shelfToggle';tg.textContent='開く';
+    const body=document.createElement('div');body.className='shelfBody';body.hidden=true;
+    const tiles=document.createElement('div');tiles.className='tiles';tileBtns.push([]);
+    levelNames.forEach((ln,li)=>{
+      const tw=document.createElement('div');tw.className='tileWrap';
+      const tb=document.createElement('button');tb.type='button';tb.className='tile';tb.textContent=ln;
+      tb.addEventListener('click',()=>{selSize=si;selLevel=li;playQuestion(0);by('boardWrap').scrollIntoView({block:'nearest'});svg.focus({preventScroll:true});});
+      const pb=document.createElement('button');pb.type='button';pb.className='tilePrint';pb.textContent='10問を印刷';
+      pb.addEventListener('click',()=>openDlg({size:si,level:li}));
+      tw.append(tb,pb);tiles.append(tw);tileBtns[si].push(tb);
+    });
+    body.append(tiles);
+    tg.addEventListener('click',()=>{
+      const open=body.hidden;
+      shelfBodies.forEach((b,i)=>{b.hidden=true;shelfToggles[i].textContent='開く';});
+      if(open){body.hidden=false;tg.textContent='閉じる';}
+    });
+    head.append(nm,tg);sh.append(head,body);shelvesEl.append(sh);
+    shelfBodies.push(body);shelfToggles.push(tg);
+  });
+  shelfBodies[selSize].hidden=false;shelfToggles[selSize].textContent='閉じる';
+}
+function markTiles(){
+  tileBtns.forEach((row,si)=>row.forEach((b,li)=>b.setAttribute('aria-current',String(si===selSize&&li===selLevel))));
+}
+function updateNow(){
+  by('nowline').textContent=CAT[1]+(hasShape?'・'+shapeName(selShape):'')+'・'+sizeNames[selSize]+'（'+sizeUnits[selSize]+'）・'+levelNames[selLevel]+'　'+(qIndex+1)+'問目／10問中（迷路番号 '+curSeed+'）';
+  by('setNote').textContent='いまの組は '+setStart+'〜'+(setStart+9)+(setStart===todayBase()?'（今日の10問）':'');
+  by('setStart').value=String(setStart);
+}
+function playQuestion(i){
+  qIndex=Math.max(0,Math.min(9,i));curSeed=String(setStart+qIndex);
+  load(curSeed);markTiles();updateNow();
+  by('prevQ').disabled=qIndex===0;by('nextQ').disabled=qIndex===9;
+}
+bindButton('todaySet',()=>{setStart=todayBase();playQuestion(0);});
+bindButton('setApply',()=>{
+  const v=by('setStart').value.trim().normalize('NFKC');
+  if(!/^\d{1,10}$/.test(v)){by('setStart').setCustomValidity('開始番号は10桁以内の数字で入力してください。');by('setStart').reportValidity();return;}
+  by('setStart').setCustomValidity('');
+  setStart=Math.max(1,parseInt(v,10));playQuestion(0);
+});
+by('setStart').oninput=()=>by('setStart').setCustomValidity('');
+bindButton('prevQ',()=>playQuestion(qIndex-1));
+bindButton('nextQ',()=>playQuestion(qIndex+1));
+bindButton('retry',()=>{reset();svg.focus({preventScroll:true});});
+bindButton('undo',()=>{if(by('undo').disabled)return;const h=steps.pop();s=h.before;visited.length=h.n;outcome='';doneAt=0;updateViewport();draw();tick();svg.focus({preventScroll:true});});
+by('zoom').onchange=()=>{updateViewport(true);svg.focus({preventScroll:true});};
+/* 印刷 */
+const printArea=by('printArea');
+const pageStyle=document.createElement('style');document.head.append(pageStyle);
+let dlgCtx=null;
+function openDlg(ctx){
+  dlgCtx=ctx;
+  by('dlgSub').textContent=ctx?CAT[1]+(hasShape?'・'+shapeName(selShape):'')+'・'+sizeNames[ctx.size]+'（'+sizeUnits[ctx.size]+'）・'+levelNames[ctx.level]+' の10問':CAT[1]+'　'+(qIndex+1)+'問目／10問中（迷路番号 '+curSeed+'）';
+  by('printDlg').hidden=false;
+}
+function closeDlg(){by('printDlg').hidden=true;dlgCtx=null;}
+bindButton('dlgCancel',closeDlg);
+by('printDlg').addEventListener('click',e=>{if(e.target===by('printDlg'))closeDlg();});
+bindButton('printOne',()=>openDlg(null));
+bindButton('dlgGo',()=>{
+  const paper=by('paperA3').checked?'A3':'A4';
+  const per=by('per6').checked?6:by('per4').checked?4:by('per1').checked?1:2;
+  const ans=by('dlgAnswer').checked;
+  const ctx=dlgCtx;closeDlg();
+  if(ctx){
+    const items=[];for(let i=0;i<10;i++)items.push({seed:String(setStart+i),size:ctx.size,level:ctx.level,shape:selShape,no:i+1});
+    printItems(items,paper,per,ans);
+  }else{
+    printItems([{seed:curSeed,size:selSize,level:selLevel,shape:selShape,no:qIndex+1}],paper,per,ans);
+  }
+});
+function solveMoves(){
+  if(t==='amidakuji'){
+    for(const e of p.entries){
+      let st=run.initial(e);const moves=[];let guard=0,ok=true;
+      while(!run.done(st)){
+        const ch=run.choices(st);
+        if(ch.length!==1||++guard>100000){ok=false;break;}
+        moves.push(ch[0]);st=ch[0].state;
+      }
+      if(ok&&run.done(st))return {entry:e,moves};
+    }
+    return null;
+  }
+  let result=null;const start=run.initial();const vis=new Set([start.at]);
+  (function dfs(st,path){
+    if(result)return;
+    if(run.done(st)){result=path.slice();return;}
+    for(const m of run.choices(st)){
+      if(m.path.some(i=>vis.has(i)))continue;
+      for(const i of m.path)vis.add(i);path.push(m);
+      dfs(m.state,path);
+      path.pop();for(const i of m.path)vis.delete(i);
+      if(result)return;
+    }
+  })(start,[]);
+  return result?{entry:p.start,moves:result}:null;
+}
+function renderStatic(seed,withAnswer){
+  load(seed);
+  if(withAnswer){
+    const sol=solveMoves();
+    if(sol){
+      if(t==='amidakuji'){s=run.initial(sol.entry);visited=[sol.entry];}
+      else{s=run.initial();visited=[s.at];}
+      if(t==='dark')visited=p.nodes.map((_,i)=>i);
+      steps=[];let cur=s;
+      for(const mv of sol.moves){steps.push({before:cur,move:mv,n:visited.length});visited.push(...mv.path);cur=mv.state;}
+      s=cur;outcome='won';if(!started)started=performance.now();doneAt=performance.now();
+    }
+  }
+  if(t==='dark'&&!withAnswer)visited=p.nodes.map((_,i)=>i);
+  draw();
+  const clone=svg.cloneNode(true);
+  clone.removeAttribute('id');clone.removeAttribute('tabindex');clone.removeAttribute('role');clone.removeAttribute('aria-label');clone.removeAttribute('aria-describedby');
+  clone.setAttribute('class','board pBoard');clone.setAttribute('viewBox',fullBox.join(' '));
+  return clone;
+}
+function makeCell(it,answer){
+  selShape=it.shape;selSize=it.size;selLevel=it.level;
+  const cell=document.createElement('div');cell.className='pItem';
+  const cap=document.createElement('p');cap.className='pCap';
+  cap.textContent=(answer?'答え：':'')+CAT[1]+(hasShape?'・'+shapeName(it.shape):'')+'・'+sizeNames[it.size]+'（'+sizeUnits[it.size]+'）・'+levelNames[it.level]+'　'+it.no+'問目（迷路番号 '+it.seed+'）';
+  cell.append(cap);cell.append(renderStatic(it.seed,answer));
+  return cell;
+}
+function paginate(cells,per){
+  for(let i=0;i<cells.length;i+=per){
+    const page=document.createElement('div');page.className='pPage';
+    const grid=document.createElement('div');grid.className='pGrid';grid.dataset.per=String(per);
+    for(const c of cells.slice(i,i+per))grid.append(c);
+    page.append(grid);printArea.append(page);
+  }
+}
+function printItems(items,paper,per,ans){
+  const saved={shape:selShape,size:selSize,level:selLevel,p,run,s,steps,visited,outcome,started,doneAt,entryCursor,zoom:by('zoom').value};
+  printArea.replaceChildren();
+  const qCells=items.map(it=>makeCell(it,false));
+  paginate(qCells,per);
+  if(ans)paginate(items.map(it=>makeCell(it,true)),per);
+  pageStyle.textContent='@page{size:'+paper+' portrait;margin:10mm}';
+  printArea.dataset.paper=paper;
+  selShape=saved.shape;selSize=saved.size;selLevel=saved.level;
+  p=saved.p;run=saved.run;configure();
+  s=saved.s;steps=saved.steps;visited=saved.visited;outcome=saved.outcome;started=saved.started;doneAt=saved.doneAt;entryCursor=saved.entryCursor;drag=null;
+  by('zoom').value=saved.zoom;updateViewport(true);draw();tick();
+  setTimeout(()=>window.print(),30);
+}
+if(t==='amidakuji')by('guide').textContent='入口を押すか、盤面にフォーカスして ← → で入口を選び、↓ で開始。道をなぞるか矢印キーで横棒を渡ります。';
+playQuestion(0);setInterval(tick,125);
+})();
+</script>
+<script defer src="/assets/pare-analytics.js"></script></body></html>
