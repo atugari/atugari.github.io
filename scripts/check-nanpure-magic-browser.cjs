@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(process.argv[2]||'_site'),site='https://atugari.github.io';
 const version=JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))).version;
-const phase=name=>console.log('::notice::magic-phase: '+name);
+let currentPhase='boot';const phaseCodes={'browser:launch':11,'journey:start':12,'journey:generate-4x4':13,'journey:preview':14,'journey:arabic':15,'journey:generate-5x5':16,'journey:cancel':17,'journey:dedupe':18,'journey:quota':19,'journey:hash-play':20,'library:start':21,'library:seed-120':22,'library:paging':23,'library:mirror':24,'library:regenerate':25,'library:preferences':26,'corrupt:start':27,'languages:start':28};const phase=name=>{currentPhase=name;console.log('::notice::magic-phase: '+name);};
 const key='np-board-appearance-v1',types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp'};
 const tick=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function press(page,value){await page.keyboard.press(value);await tick(page);}
@@ -130,4 +130,4 @@ async function languages(browser,fixture){
  }
  await finish(f);console.log('PASS magic browser: all 19 translated languages, saved previews and disabled play on mobile');
 }
-phase('browser:launch');(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});try{const fixture=await journey(browser);await library(browser);await corrupt(browser);await languages(browser,fixture);}finally{await browser.close();}})().catch(error=>{console.error(error);console.log('::error::magic-failure: '+String(error&&error.message?error.message:error).replace(/[\r\n]+/g,' '));process.exitCode=1;});
+phase('browser:launch');(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});try{const fixture=await journey(browser);await library(browser);await corrupt(browser);await languages(browser,fixture);}finally{await browser.close();}})().catch(error=>{console.error(error);console.log('::error::magic-failure: '+String(error&&error.message?error.message:error).replace(/[\r\n]+/g,' '));process.exitCode=phaseCodes[currentPhase]||(currentPhase.startsWith('languages:')?29:1);});
