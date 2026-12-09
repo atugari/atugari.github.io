@@ -3,14 +3,126 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, follow">
-<title>空気ゲーム集｜空気ゲーム集</title>
-<style>body{margin:0;background:linear-gradient(180deg,#a5ddff 0,#dff4ff 220px,#f2faff 100%);background-color:#dff4ff;color:#17384a;font-family:sans-serif;text-align:center;min-height:100vh}h1{font-size:24px;margin:28px 0 10px;color:#0d5a80}p{font-size:15px;line-height:1.8;color:#45626f}a{color:#0b6fa4}</style>
+<title>空気ゲーム集｜パレあそび</title>
+<meta name="description" content="スネークや2048、倉庫番など、気軽に遊べる小さなゲーム18本をまとめたページです。アクション、パズル、カード・記憶のジャンル別に探せます。全ゲームの記録を集めたランキングも見られます。">
+<link rel="canonical" href="https://pareasobi.com/kuuki/">
+<meta name="google-adsense-account" content="ca-pub-5560584474086870">
+<style>
+body{margin:0;background:linear-gradient(180deg,#a5ddff 0,#dff4ff 220px,#f2faff 100%);background-color:#dff4ff;color:#17384a;font-family:sans-serif;min-height:100vh}
+a{color:#0b6fa4}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(223,244,255,0.96);box-shadow:0 2px 8px rgba(13,90,128,0.15);padding:10px 12px 8px}
+.topbar .inner{max-width:960px;margin:0 auto}
+h1{font-size:24px;margin:2px 0 8px;color:#0d5a80;text-align:center}
+.lead{font-size:14px;line-height:1.7;color:#45626f;text-align:center;margin:0 0 10px}
+.searchRow{display:flex;gap:8px;align-items:center}
+#searchBox{flex:1;font-size:16px;padding:10px 12px;border:2px solid #7cc3e8;border-radius:10px;background:#fff;color:#17384a;box-sizing:border-box}
+#searchBox:focus{outline:3px solid #ffb340;outline-offset:1px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-block;padding:7px 14px;border-radius:999px;background:#fff;border:2px solid #7cc3e8;color:#0d5a80;font-size:14px;font-weight:bold;text-decoration:none}
+.chip.rank{background:#ffb340;border-color:#ffb340;color:#5b3800}
+.wrap{max-width:960px;margin:0 auto;padding:6px 12px 28px}
+.rankBanner{display:block;margin:14px 0 4px;border:3px solid #ffb340;border-radius:14px;background:#fff;padding:14px 12px;box-shadow:0 3px 10px rgba(13,90,128,0.18);text-decoration:none;text-align:center}
+.rankBanner .cap{font-size:13px;color:#e07b00;font-weight:bold}
+.rankBanner .ttl{font-size:21px;font-weight:bold;color:#f28c13;margin:2px 0}
+.rankBanner .sub{font-size:13px;color:#45626f}
+h2.genre{font-size:19px;margin:26px 0 10px;color:#0b6fa4;scroll-margin-top:170px;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:block;background:rgba(255,255,255,0.92);border-radius:12px;padding:14px 16px;box-shadow:0 1px 5px rgba(13,90,128,0.12);text-decoration:none;color:#17384a;text-align:left}
+.card:hover{box-shadow:0 3px 10px rgba(13,90,128,0.22)}
+.card .name{font-size:17px;font-weight:bold;color:#0d5a80;margin-bottom:5px}
+.card .desc{font-size:13px;line-height:1.7;color:#45626f}
+.card .go{font-size:13px;font-weight:bold;color:#f28c13;margin-top:7px}
+#noHit{display:none;font-size:15px;color:#45626f;text-align:center;padding:26px 0;line-height:1.8}
+footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-height:2}
+.backBtn{display:inline-block;background:#0d5a80;color:#fff;font-weight:bold;font-size:15px;padding:11px 26px;border-radius:999px;text-decoration:none;margin-bottom:10px}
+</style>
 <script defer src="/assets/pare-analytics.js"></script>
 </head>
 <body data-game="kuuki">
-<h1>空気ゲーム集</h1>
-<p>空気ゲーム集は準備中です。<br>公開までもうしばらくお待ちください。</p>
-<p><a href="/">パレあそびのトップへ戻る</a></p>
+<div class="topbar">
+  <div class="inner">
+    <h1>空気ゲーム集</h1>
+    <p class="lead">気軽に遊べる小さなゲーム18本をまとめました。どれも無料・登録不要で、スマホでもPCでも遊べます。</p>
+    <div class="searchRow"><input id="searchBox" type="search" placeholder="ゲーム名や言葉で探す（例：へび、カード、タイム）" aria-label="ゲームを探す"></div>
+    <nav class="chips" aria-label="ジャンル">
+      <a class="chip" href="#genre-action">アクション</a>
+      <a class="chip" href="#genre-puzzle">パズル</a>
+      <a class="chip" href="#genre-cards">カード・記憶</a>
+      <a class="chip rank" href="/kuuki/ranking/">ランキングを見る</a>
+    </nav>
+  </div>
+</div>
+<div class="wrap">
+  <a class="rankBanner" href="/kuuki/ranking/">
+    <div class="cap">みんなの記録</div>
+    <div class="ttl">総合ランキング</div>
+    <div class="sub">全部のゲームの記録を集めたランキングと、ゲームごとのランキングが見られます。</div>
+  </a>
+
+  <h2 class="genre" id="genre-action">アクション</h2>
+  <div class="grid">
+    <a class="card" href="/snake/" data-search="スネーク すねーく ヘビ へび スコア 難易度"><div class="name">スネーク</div><div class="desc">餌を食べると伸びていくヘビを操作する古典ゲーム。壁や自分の体をよけながらスコアを伸ばします。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/breakout/" data-search="ブロック崩し ブロック パドル ボール ステージ アイテム"><div class="name">ブロック崩し</div><div class="desc">パドルでボールを跳ね返してブロックを壊すゲーム。全8ステージ、アイテムや残機あり。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/pong/" data-search="ポン ポンゲーム パドル 対戦 打ち合う 7点先取"><div class="name">ポン</div><div class="desc">パドルでボールを打ち合う対戦ゲーム。コンピューター相手に7点先取で勝負します。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/mole/" data-search="もぐらたたき もぐら タップ 得点 爆弾 金色"><div class="name">もぐらたたき</div><div class="desc">出てきたもぐらをタップして得点を競うゲーム。金色のもぐらは高得点、爆弾は見送るのがコツ。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/dodge/" data-search="タップで避けるゲーム タップ ジャンプ 障害物 距離 ラン 走る"><div class="name">タップで避けるゲーム</div><div class="desc">タップでジャンプして障害物を避けながら走り続けるゲーム。2段ジャンプもできます。進んだ距離を競います。</div><div class="go">遊ぶ →</div></a>
+  </div>
+
+  <h2 class="genre" id="genre-puzzle">パズル</h2>
+  <div class="grid">
+    <a class="card" href="/ochimono/" data-search="おちもの 落ちもの ブロック 積む 消す テトリス"><div class="name">おちもの</div><div class="desc">落ちてくるブロックを積んで、横1列そろえると消える落ち物パズル。先を読みながら積めます。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/2048/" data-search="2048 数字 タイル 重ねる スコア"><div class="name">2048</div><div class="desc">同じ数字のタイルを重ねて大きな数字を作るパズル。2048を目指してスコアを伸ばします。もどす機能は1手分だけ。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/merge-catch/" data-search="マージキャッチ 図形 受け止める 3つ 消す コンボ キャッチ"><div class="name">マージキャッチ</div><div class="desc">落ちてくる図形を受け止めて3つそろえて消すキャッチパズル。コンボでスコアを伸ばします。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/tube-sort/" data-search="試験管ソート 試験管 色 液体 注ぎ分ける そろえる"><div class="name">試験管ソート</div><div class="desc">色の液体を注ぎ分けて、同じ色を1本にそろえるパズル。難易度は4色・6色・8色の3段階で、必ず解ける問題だけが出ます。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/minesweeper/" data-search="マインスイーパー 地雷 推理 数字 タイム"><div class="name">マインスイーパー</div><div class="desc">数字を手がかりに地雷の場所を推理して開けていくパズル。初級・中級・上級の3段階で、最初のマスは必ず安全です。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/15puzzle/" data-search="15パズル スライド タイル 数字 そろえる"><div class="name">15パズル</div><div class="desc">空きマスを使ってタイルをスライドさせ、数字を順番にそろえるパズル。3×3と4×4が選べます。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/sokoban/" data-search="倉庫番 荷物 押す 目標 面 タイム"><div class="name">倉庫番</div><div class="desc">荷物を押して目標のマスへ運ぶパズル。全10面で、面ごとにクリアタイムを競います。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/samegame/" data-search="さめがめ 同じ 図形 まとめて 消す 全消し ボーナス"><div class="name">さめがめ</div><div class="desc">つながった同じ図形をまとめて消すパズル。たくさんつながるほど高得点で、全消しでボーナスが入ります。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/lightsout/" data-search="ライツアウト ライト 明暗 反転 消す 灯り"><div class="name">ライツアウト</div><div class="desc">押したマスと周りの明暗が反転するパズル。すべての灯りを消すのが目標で、盤面は4×4・5×5・6×6。</div><div class="go">遊ぶ →</div></a>
+  </div>
+
+  <h2 class="genre" id="genre-cards">カード・記憶</h2>
+  <div class="grid">
+    <a class="card" href="/memory/" data-search="神経衰弱 カード めくる ペア 記憶 タイム 色 形"><div class="name">神経衰弱</div><div class="desc">裏向きのカードを2枚めくって同じペアをそろえる記憶ゲーム。色と形のペアで、難易度は3段階。クリアタイムを競います。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/simon/" data-search="サイモン 光る 順番 覚える 記憶 ラウンド"><div class="name">サイモン</div><div class="desc">光る順番を覚えて同じ順に押す記憶ゲーム。ラウンドが進むほど長くなります。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/mahjong-solitaire/" data-search="麻雀ソリティア 麻雀 牌 ペア 一人用"><div class="name">麻雀ソリティア</div><div class="desc">同じ牌のペアを取っていく一人用のパズル。取れる牌の条件を読むのがコツで、難易度は3段階。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/solitaire/" data-search="ソリティア トランプ カード 場札 組札 定番"><div class="name">ソリティア</div><div class="desc">トランプを場札から組札へ順番にそろえる定番のカードゲーム。1枚めくりと3枚めくりが選べます。</div><div class="go">遊ぶ →</div></a>
+  </div>
+
+  <p id="noHit">見つかりませんでした。別の言葉で探してみてください。</p>
+
+  <footer>
+    <a class="backBtn" href="/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a><br>
+    <a href="/contact.html" target="_blank" rel="noopener">お問い合わせ</a>　<a href="/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>　<a href="/terms.html" target="_blank" rel="noopener">利用規約</a><br>
+    空気ゲーム集 ― パレあそび
+  </footer>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('searchBox');
+  var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var heads=Array.prototype.slice.call(document.querySelectorAll('h2.genre'));
+  var noHit=document.getElementById('noHit');
+  function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'')}
+  box.addEventListener('input',function(){
+    var q=norm(box.value);
+    var anyVisible=false;
+    cards.forEach(function(c){
+      var hay=norm(c.querySelector('.name').textContent+' '+c.querySelector('.desc').textContent+' '+(c.getAttribute('data-search')||''));
+      var show=!q||hay.indexOf(q)>=0;
+      c.style.display=show?'':'none';
+      if(show)anyVisible=true;
+    });
+    heads.forEach(function(h){
+      var grid=h.nextElementSibling;
+      var visible=Array.prototype.some.call(grid.querySelectorAll('.card'),function(c){return c.style.display!=='none'});
+      h.style.display=visible?'':'none';
+      grid.style.display=visible?'':'none';
+    });
+    noHit.style.display=anyVisible?'none':'block';
+  });
+})();
+</script>
 </body>
 </html>
