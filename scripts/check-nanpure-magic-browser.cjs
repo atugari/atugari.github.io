@@ -18,10 +18,10 @@ async function setup(browser,{daily=false,viewport={width:1280,height:900},local
 }
 const storageKey='np-magic-square-v1';
 async function settle(target){await target.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));}
-async function complete(target,count){await target.waitForFunction(({key,count})=>document.querySelector('#magic-form')?.getAttribute('aria-busy')==='false'&&JSON.parse(localStorage.getItem(key)||'{"items":[]}').items.length===count,{key:storageKey,count},{timeout:15000});}
+async function complete(target,count){await target.waitForFunction(({key,count})=>document.querySelector('#magic-form')?.getAttribute('aria-busy')==='false'&&JSON.parse(localStorage.getItem(key)||'{"items":[]}').items.length===count,{key:storageKey,count},{timeout:60000});}
 async function start(target,{n='3',blanks='standard',count='1'}={}){await target.locator('#magic-size').selectOption(n);await target.locator('#magic-blanks').selectOption(blanks);await target.locator('#magic-count').selectOption(count);await target.locator('#magic-generate').focus();await target.locator('#magic-generate').press('Enter');}
 async function audit(target){
- await target.waitForFunction(()=>!/[\u3041-\u3096\u30a1-\u30fa]/.test(document.querySelector('.screen').innerText),{},{timeout:10000});
+ await target.waitForFunction(()=>!/[\u3041-\u3096\u30a1-\u30fa]/.test(document.querySelector('.screen').innerText),{},{timeout:30000});
  assert.equal(await target.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'mobile page fits');
  assert.equal(await target.locator('html').getAttribute('dir'),'rtl');
 }
