@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>15パズル — すっと、そろえる。</title>
+<meta name="description" content="15パズルは、空きマスを使ってタイルをスライドさせ、数字を順番にそろえるパズルです。3×3と4×4が選べます。遊び方、コツ、よくある質問を掲載しています。">
+<link rel="canonical" href="https://pareasobi.com/15puzzle/">
+<meta name="google-adsense-account" content="ca-pub-5560584474086870">
+<style>
+:root{font-family:system-ui,-apple-system,'Noto Sans JP',sans-serif;color:#18372f;background:#f4f6ef;font-weight:750}*{box-sizing:border-box}body{margin:0}main{max-width:500px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}h1{font-size:27px;letter-spacing:-1px;margin:0}small,.eyebrow{font-size:11px;letter-spacing:2px;color:#547065}button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:1px solid #cbd6cb;background:#fff;border-radius:12px;min-height:44px;padding:10px 13px}button:hover{background:#e8eee4}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #cd8434;outline-offset:3px}#sound{font-size:12px}nav{display:flex;gap:8px;margin-bottom:16px}nav button{flex:1}nav button[aria-pressed=true]{background:#204f40;color:white;border-color:#204f40}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;margin:12px 0 18px}.stats span{display:block;color:#5a7167;font-size:11px}.stats b{font-size:25px;font-variant-numeric:tabular-nums}#board{position:relative;aspect-ratio:1;background:#dce5d8;border:8px solid #dce5d8;border-radius:20px;touch-action:none;user-select:none;box-shadow:0 12px 28px #243c3010}.tile{position:absolute;left:0;top:0;width:calc(100% / var(--n) - 6px);height:calc(100% / var(--n) - 6px);margin:3px;min-height:0;border:0;border-radius:12px;font-size:clamp(25px,8vw,40px);font-weight:850;background:#fffdf6;box-shadow:0 3px 0 #b7c5b3;transition:transform 150ms cubic-bezier(.2,.8,.3,1),background 180ms;color:#304b40;padding:0}.tile.correct{background:#245542;color:#fff;box-shadow:0 3px 0 #173b2c}.tile.correct:after{content:'•';position:absolute;font-size:16px;bottom:0;left:0;right:0;color:#badea1}.tile:hover{filter:brightness(1.06)}.hint{font-size:12px;text-align:center;color:#547065;margin:13px 0 17px}.actions{display:flex;gap:8px}.actions button{flex:1;font-size:13px}.primary{background:#204f40;color:white;border-color:#204f40}.primary:hover{background:#326650}#status{min-height:24px;font-size:13px;text-align:center;margin:12px 0}details{border-top:1px solid #d3ddcf;padding:15px 0}summary{cursor:pointer;font-size:14px}details p,details li{font-size:13px;line-height:1.9;color:#52665d}ol{padding-left:24px}.rank{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;padding:7px 0;border-bottom:1px solid #e1e8de;font-size:13px}dialog{max-width:440px;width:calc(100% - 28px);border:0;border-radius:22px;padding:25px;background:#f9fbf6;color:#18372f}dialog::backdrop{background:#112b23aa;backdrop-filter:blur(5px)}dialog h2{font-size:30px;margin:8px 0}textarea{width:100%;height:140px;font-size:11px;border:1px solid #b4c5b6;border-radius:9px;padding:8px;resize:vertical}dialog details{margin-top:18px}.celebrate{font-size:12px;letter-spacing:3px;color:#53744b}#resultText{line-height:1.8}footer{text-align:center;font-size:11px;color:#6a7f71;margin-top:22px}@media(prefers-reduced-motion:reduce){.tile{transition:none}}@media(max-height:700px){main{padding-top:12px}header{margin-bottom:12px}.stats{margin:8px 0 12px}.hint{margin:10px 0}.stats b{font-size:22px}}
+
+
+/* 見やすさの共通設定。盤面の幾何とゲームルールは元の実装を使用。 */
+:root{color-scheme:light!important;background:#f4f8f5!important;color:#193f36!important}
+body{background:#f4f8f5!important;color:#193f36!important;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif!important;font-size:16px;line-height:1.65;font-weight:600}
+main{padding:16px max(12px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));min-width:0}
+header{gap:12px;height:auto!important;min-height:48px;margin-bottom:8px;align-items:center}header>div:first-child,header>h1{min-width:0}header h1{font-size:clamp(21px,5.8vw,28px);line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere;margin:0}header>div:first-child>small,header .tag,header .eyebrow,header p,.subtitle,p.tag{display:none!important}header #sound{flex-shrink:0}
+.ux-goal{margin:4px 0 14px;font-size:15px;line-height:1.65;color:#31594c;font-weight:650}
+button:not(.tile):not(.card):not(.cell):not(.tube):not(.pad):not(.slot),select{min-height:44px;min-width:44px;font-size:14px;line-height:1.35;white-space:normal}select{max-width:100%}
+button:not(.tile):not(.card):not(.cell):not(.tube):not(.pad):not(.slot):not(.primary):not(.restart):not(.jump):not([aria-pressed="true"]):not([data-dir]){background:#fff;color:#193f36;border:1px solid #c3d4ca}
+button:disabled{cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #a65b00!important;outline-offset:3px}
+.toolbar,.tools,.bar,.levelrow,.utility,.actions,.controls{min-width:0}.toolbar,.tools,.bar,.levelrow,.utility{flex-wrap:wrap}.toolbar select,.tools select,.levelrow select{min-width:130px}.toolbar button,.tools button,.utility button{overflow-wrap:anywhere}
+small,.muted,.note,.hint,.formula,.ruleline,.legend,.sub,.intro,.zoomrow{font-size:13px;line-height:1.65}.stat span,.stat small,.metric-label,.stats span,.scoreboard span,.label{font-size:12px;letter-spacing:0}
+details{line-height:1.85}summary{font-size:15px;min-height:44px;align-content:center;cursor:pointer}details p,details li{font-size:15px;font-weight:500;line-height:1.85}textarea{display:block;max-width:100%;font-size:12px;line-height:1.5}dialog{max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);overflow:auto}dialog h2{overflow-wrap:anywhere;font-size:24px}.panel{min-width:0}
+#overlay,.overlay{color:#193f36}#overlay:not(.hidden):not([hidden]){background:#f2f8f3f2}#overlay h2{color:#193f36;font-size:clamp(19px,5vw,25px);line-height:1.45}#overlay p{color:#31594c;font-size:14px;line-height:1.7}#overlay small{color:#31594c;font-size:12px}#overlay .card,#overlay .panel{box-shadow:none}#overlay .badge{color:#31594c}.ux-record{margin:12px 0;background:#fff;border:1px solid #d3dfd7;border-radius:12px;padding:10px;text-align:left}.ux-record summary{font-size:14px}.ux-help{margin:10px 0}
+@media(max-width:430px){main{padding-top:12px}.stats{gap:6px}.ux-goal{font-size:14px;margin-bottom:10px}.actions button{padding-inline:7px}.recordbuttons,.recordActions,.record-buttons{flex-wrap:wrap}}
+@media(orientation:landscape) and (max-height:500px){main{padding-top:10px}header{min-height:44px}.ux-goal{margin:4px 0 8px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.eyebrow{display:none}.hint,#status{font-size:14px}nav{gap:8px}nav button{min-width:0!important}.tile{font-weight:800}
+</style>
+<body data-ux-game="15puzzle" data-game="15puzzle"><main><header><div><div class="eyebrow">SLIDE & ORDER</div><h1>15パズル</h1></div><button id="sound" aria-pressed="true">音 ON</button></header><p class="ux-goal">数字を順に並べ、右下を空けよう。</p>
+<nav aria-label="盤面サイズ"><button id="size4" aria-pressed="true">4 × 4 <small>15パズル</small></button><button id="size3" aria-pressed="false">3 × 3 <small>8パズル</small></button></nav>
+<div class="stats"><div><span>経過時間</span><b id="time">0:00.0</b></div><div><span>手数</span><b id="moves">0</b></div><div><span>正しい位置</span><b id="correct">0/15</b></div></div>
+<div id="board" role="group" aria-label="数字の盤面"></div><p class="hint">同じ行・列をタップで、まとめてスライド</p>
+<div class="actions"><button id="restart">最初から</button><button id="shuffle" class="primary">混ぜ直す ↻</button></div><p id="status" role="status" aria-live="polite">1から順に。右下を空けたら完成。</p>
+<details><summary>この端末のランキング</summary><p>クリアタイム順・サイズ別の上位5件</p><div id="ranks"></div><p id="storageNote"></p></details>
+<details><summary>遊び方</summary><p>数字を左上から横に1、2、3…と並べ、右下を空けたらクリア。空きマスと同じ行・列の数字をタップすると、間のタイルがまとめて動きます。</p><p>スワイプはタイルを空きマスの方向へ。矢印キーは、空きマスに入れたいタイルの移動方向です。まとめて動かしても1操作＝1手。最初の移動で計時を始め、画面を離れている時間も含みます。</p><p>「最初から」は同じ配置で再挑戦。「混ぜ直す」は新しい配置です。緑色と小さな点は正しい位置の目印。音は右上で切り替えられます。</p></details>
+<details><summary>コツ</summary><p>まず上の1行をそろえ、次に左の列をそろえてみましょう。完成した部分をなるべく崩さず、残った範囲で空きを回すと整理しやすくなります。緑のタイルも必要なら動かして大丈夫です。</p></details>
+<details><summary>よくある質問</summary><p><strong>解けない配置は出る？</strong><br>すべて完成できる配置です。迷ったら3×3から試してみてください。</p><p><strong>ランキングは共有される？</strong><br>端末内の記録はこのブラウザ内だけです。クリア後に名前を入れて送信すると「みんなのランキング」にも載ります。保存を禁止している環境やプライベート閲覧では、端末内の記録が残らない場合があります。</p><p><strong>途中で閉じたら？</strong><br>途中の盤面は保存しません。クリア後の検証記録はJSONでコピーできます。</p></details>
+<details><summary>このゲームについて</summary><p>空きマスを使って数字を整える、時間を忘れて楽しめるスライドパズル。15パズルと、少し小さな8パズルを遊べます。通信不要・広告なし。</p><p>効果音は本ゲーム独自の合成音です。外部の画像・音楽・フォント素材は使用していません。</p></details><footer>ひとつずつ、すっと、そろえる。</footer>
+<div id="rankBox" style="max-width:520px;margin:16px auto;padding:10px 12px;border:2px solid #29a3d8;border-radius:12px;background:linear-gradient(180deg,#dff4ff,#ffffff);color:#17384a;font-size:14px;line-height:1.6;box-shadow:0 2px 8px rgba(0,60,100,0.25)">
+<div style="font-weight:bold;font-size:16px;margin-bottom:4px">みんなのランキング</div>
+<div id="rankForm" style="display:none;margin:6px 0">
+<div id="rankResult" style="font-weight:bold;margin-bottom:6px"></div>
+<input id="rankName" type="text" maxlength="12" placeholder="名前（12文字まで）" style="font-size:15px;padding:6px;border-radius:6px;border:1px solid #888;width:55%;max-width:230px">
+<button id="rankSend" type="button" style="font-size:15px;padding:6px 14px;border-radius:6px;border:0;background:#29a3d8;color:#fff;font-weight:bold">ランキングに送信</button>
+<div id="rankMsg" style="min-height:20px;color:#a35b00;margin-top:2px"></div>
+</div>
+<div id="rankTabs" style="margin:4px 0"></div>
+<div id="rankList" style="text-align:left;display:inline-block;margin-top:2px">読み込み中…</div>
+<div style="margin-top:6px;font-size:12px"><a href="https://pareasobi.com/kuuki/ranking/" style="color:#0b6fa4;font-weight:bold">全部のゲームの総合ランキングを見る</a></div>
+</div>
+
+<style>
+.site-footer{max-width:520px;margin:28px auto 0;padding:16px 12px 8px;text-align:center;font-size:13px;color:#546b60}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
+.site-footer nav a{display:inline-block;padding:7px 14px;border:1px solid #c3d4ca;border-radius:999px;background:#fff;color:#193f36;text-decoration:none;font-weight:600}
+.site-footer nav a.to-top-site{background:#236e4d;border-color:#236e4d;color:#fff}
+.site-footer p{margin:4px 0;font-size:12px}
+</style>
+<footer class="site-footer">
+<nav aria-label="サイト情報">
+<a class="to-top-site" href="https://pareasobi.com/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a>
+<a href="https://pareasobi.com/contact.html" target="_blank" rel="noopener">お問い合わせ</a>
+<a href="https://pareasobi.com/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>
+<a href="https://pareasobi.com/terms.html" target="_blank" rel="noopener">利用規約</a>
+</nav>
+<p>15パズル ― パレあそび</p>
+</footer>
+</main>
+<script>
+// ===== みんなのランキング（kuuki-ranking） =====
+var RANK_API="https://kuuki-ranking.puzzle-hub-4826.workers.dev";
+var RANK_GAME="15puzzle";
+var RANK_BOARDS=[{"key": "size3", "label": "3×3", "kind": "ms"}, {"key": "size4", "label": "4×4", "kind": "ms"}];
+var rankCur=RANK_BOARDS[0].key,rankPend=null,rankSent=false,rankCbN=0;
+function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";if(kind==="round")return v+"ラウンド";if(kind==="meter")return v+" m";return v+"点"}
+function rankEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function rankDef(key){for(var i=0;i<RANK_BOARDS.length;i++)if(RANK_BOARDS[i].key===key)return RANK_BOARDS[i];return RANK_BOARDS[0]}
+function rankJsonp(path,cb){try{rankCbN++;var name="rankCb"+rankCbN+"x"+Date.now();var sc=document.createElement("script");window[name]=function(d){try{cb(d)}catch(e){}try{delete window[name]}catch(e){}if(sc&&sc.parentNode)sc.parentNode.removeChild(sc)};sc.onerror=function(){cb(null)};sc.src=RANK_API+path+(path.indexOf("?")>=0?"&":"?")+"callback="+name;document.body.appendChild(sc)}catch(e){cb(null)}}
+function rankGet(path,cb){if(window.fetch){fetch(RANK_API+path).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankJsonp(path,cb)})}else rankJsonp(path,cb)}
+function rankPostJ(body,cb){var q="game="+encodeURIComponent(body.game)+"&board="+encodeURIComponent(body.board)+"&name="+encodeURIComponent(body.name||"")+"&value="+encodeURIComponent(body.value);rankJsonp("/api/register?"+q,cb)}
+function rankPost(body,cb){if(window.fetch){fetch(RANK_API+"/api/records",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankPostJ(body,cb)})}else rankPostJ(body,cb)}
+function rankTabs(){try{var t=document.getElementById("rankTabs");if(!t)return;if(RANK_BOARDS.length<2){t.style.display="none";return}t.style.display="";var h="";for(var i=0;i<RANK_BOARDS.length;i++){var b=RANK_BOARDS[i];var on=b.key===rankCur;h+='<button type="button" data-rb="'+b.key+'" style="font-size:13px;padding:5px 10px;margin:2px;border-radius:6px;border:1px solid #29a3d8;'+(on?"background:#29a3d8;color:#fff;font-weight:bold":"background:#ffffff;color:#0b6fa4")+'">'+b.label+"</button>"}t.innerHTML=h}catch(e){}}
+function rankLoad(){try{var el=document.getElementById("rankList");if(!el)return;var def=rankDef(rankCur);el.textContent="読み込み中…";rankGet("/api/ranking?game="+RANK_GAME+"&board="+rankCur,function(d){try{var e2=document.getElementById("rankList");if(!e2)return;if(!d||!d.ok){e2.textContent="読み込めませんでした";return}if(!d.records||!d.records.length){e2.textContent="まだ記録がありません。一番乗りを目指そう！";return}var h="";var n=Math.min(10,d.records.length);for(var i=0;i<n;i++){var r=d.records[i];h+=(i+1)+"位　"+rankEsc(r.name)+"　"+rankFmt(def.kind,r.value)+"<br>"}e2.innerHTML=h}catch(e){}})}catch(e){}}
+function rankShow(list,board){try{rankPend=list;rankSent=false;if(board)rankCur=board;else if(list&&list.length)rankCur=list[0].board;var f=document.getElementById("rankForm");if(f){if(list&&list.length){var rs=document.getElementById("rankResult");if(rs){var t="";for(var i=0;i<list.length;i++){if(i)t+="　";t+=list[i].text}rs.textContent=t}var nm=document.getElementById("rankName");if(nm){try{var sv=localStorage.getItem("kuukiRankName");if(sv)nm.value=sv}catch(e){}}var m=document.getElementById("rankMsg");if(m)m.textContent="";var btn=document.getElementById("rankSend");if(btn)btn.disabled=false;f.style.display=""}else f.style.display="none"}rankTabs();rankLoad()}catch(e){}}
+function rankHide(){try{var f=document.getElementById("rankForm");if(f)f.style.display="none";rankPend=null}catch(e){}}
+function rankSendAll(){try{if(!rankPend||!rankPend.length||rankSent)return;rankSent=true;var btn=document.getElementById("rankSend");if(btn)btn.disabled=true;var nm=document.getElementById("rankName");var name=nm?nm.value:"";try{localStorage.setItem("kuukiRankName",name)}catch(e){}var m=document.getElementById("rankMsg");if(m)m.textContent="送信中…";var items=rankPend.slice();var done=0,oks=0;for(var i=0;i<items.length;i++){(function(it){rankPost({game:RANK_GAME,board:it.board,name:name,value:it.value},function(d){done++;if(d&&d.ok)oks++;if(done===items.length){var m2=document.getElementById("rankMsg");if(m2)m2.textContent=oks===items.length?"登録しました！":(oks>0?"一部だけ登録しました":"登録できませんでした。時間をおいて試してね");rankCur=items[0].board;rankTabs();rankLoad()}})})(items[i])}}catch(e){}}
+try{var rtb=document.getElementById("rankTabs");if(rtb)rtb.addEventListener("click",function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute("data-rb")){rankCur=b.getAttribute("data-rb");rankTabs();rankLoad()}});var rsb=document.getElementById("rankSend");if(rsb)rsb.addEventListener("click",rankSendAll);rankTabs();rankLoad()}catch(e){}
+</script>
+<dialog id="result" aria-labelledby="resultTitle"><div class="celebrate">ALL IN ORDER</div><h2 id="resultTitle">そろいました！</h2><p id="resultText"></p><button id="again" class="primary">次のパズルへ ↻</button> <button id="close">盤面を見る</button><details><summary>ランキング検証用の記録 JSON</summary><p>シード・初期配置・全移動・経過時間を含みます。</p><textarea id="record" readonly aria-label="検証記録JSON"></textarea><button id="copy">JSONをコピー</button><span id="copyStatus" role="status"></span></details></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);let n=4,board=[],initial=[],seed=0,steps=[],started=null,elapsed=0,won=false,sound=true,ctx,tiles=[],ranks={},storageOK=true,pointer=null;
+try{let data=JSON.parse(localStorage.getItem('slide-order-ranks-v1')||'{}');for(const k of [3,4])ranks[k]=Array.isArray(data[k])?data[k].filter(x=>Number.isFinite(x.ms)&&x.ms>=0&&Number.isInteger(x.moves)&&x.moves>0).slice(0,5):[]}catch(e){storageOK=false}
+function rng(s){return ()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+function solved(a){return a.every((v,i)=>v===(i+1)%(a.length))}
+function generate(size,s){const r=rng(s),a=Array.from({length:size*size},(_,i)=>(i+1)%(size*size));let z=a.length-1,previous=-1;for(let k=0;k<size*size*100;k++){const options=[z-size,z+size,z%size?z-1:-1,z%size<size-1?z+1:-1].filter(v=>v>=0&&v<a.length&&v!==previous);const q=options[Math.floor(r()*options.length)];a[z]=a[q];a[q]=0;previous=z;z=q}if(solved(a)){let q=z-1;a[z]=a[q];a[q]=0}return a}
+function slide(a,size,index){let z=a.indexOf(0);if(index===z||index<0||index>=a.length||!(Math.floor(index/size)===Math.floor(z/size)||index%size===z%size))return [];const delta=Math.floor(index/size)===Math.floor(z/size)?Math.sign(index-z):Math.sign(index-z)*size;const moved=[];while(z!==index){moved.push(a[z+delta]);a[z]=a[z+delta];z+=delta}a[z]=0;return moved}
+function clock(){return started===null?0:performance.now()-started}function fmt(ms){let d=Math.floor(ms/100);return Math.floor(d/600)+':'+String(Math.floor(d/10)%60).padStart(2,'0')+'.'+d%10}
+function tone(clear=false){if(!sound)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();for(let i=0;i<(clear?3:1);i++){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.1;o.type='sine';o.frequency.setValueAtTime(clear?[523,659,784][i]:360,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.12)}}catch(e){}}
+function render(){const z=board.indexOf(0);let count=0;for(let v=1;v<n*n;v++){let i=board.indexOf(v),el=tiles[v];el.style.transform=`translate(calc(${i%n} * (100% + 6px)),calc(${Math.floor(i/n)} * (100% + 6px)))`;el.classList.toggle('correct',i===v-1);el.setAttribute('aria-label',v+'、'+(i===v-1?'正しい位置、':'')+((i%n===z%n||Math.floor(i/n)===Math.floor(z/n))?'移動できます':'今は移動できません'));if(i===v-1)count++}$('moves').textContent=steps.length;$('correct').textContent=count+'/'+(n*n-1)}
+function build(){ $('board').innerHTML='';$('board').style.setProperty('--n',n);tiles=[];for(let v=1;v<n*n;v++){const b=document.createElement('button');b.className='tile';b.textContent=v;b.dataset.value=v;b.addEventListener('click',()=>move(board.indexOf(v),'tap'));$('board').append(b);tiles[v]=b}render()}
+function move(index,source){if(won)return false;const before=board.slice(),value=board[index],moved=slide(board,n,index);if(!moved.length)return false;if(started===null)started=performance.now();steps.push({t_ms:Math.round(clock()),tile:value,from:index,empty:before.indexOf(0),moved,source});render();tone();$('status').textContent='';if(solved(board))finish();return true}
+function reset(fresh){rankHide();if($('result').open)$('result').close();if(fresh){const a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Date.now()^Math.floor(Math.random()*4294967296);seed=a[0];initial=generate(n,seed)}board=initial.slice();steps=[];started=null;elapsed=0;won=false;pointer=null;$('time').textContent='0:00.0';$('status').textContent='1から順に。右下を空けたら完成。';build();showRanks()}
+function showRanks(){const list=ranks[n]||[];$('ranks').replaceChildren();if(!list.length)$('ranks').textContent='まだ記録がありません';for(let i=0;i<list.length;i++){const row=document.createElement('div');row.className='rank';row.textContent=`${i+1}位　${fmt(list[i].ms)}　${list[i].moves}手`;$('ranks').append(row)}$('storageNote').textContent=storageOK?'':'この環境では記録を保存できません。'}
+function finish(){won=true;elapsed=clock();$('time').textContent=fmt(elapsed);tone(true);const ms=Math.round(elapsed);ranks[n]=[...(ranks[n]||[]),{ms,moves:steps.length}].sort((a,b)=>a.ms-b.ms||a.moves-b.moves).slice(0,5);try{localStorage.setItem('slide-order-ranks-v1',JSON.stringify(ranks))}catch(e){storageOK=false}showRanks();$('resultText').textContent=`${n}×${n} を ${fmt(ms)} ・ ${steps.length}手でクリア。`;$('record').value=JSON.stringify({format:'slide-order-replay',version:1,generator:'mulberry32-legal-walk-v1',size:n,seed,initial:initial.slice(),timing:'milliseconds since first legal move; includes background time',moveUnit:'one selected tile operation including multi-slide',operations:steps,elapsed_ms:ms,final:board.slice()},null,2);$('copyStatus').textContent='';rankShow([{board:'size'+n,value:ms,text:n+'×'+n+' タイム '+fmt(ms)}]);$('result').showModal()}
+for(const size of [3,4])$('size'+size).onclick=()=>{if(n===size)return;n=size;for(const s of [3,4])$('size'+s).setAttribute('aria-pressed',s===n);$('resultTitle').textContent='そろいました！';document.querySelector('h1').textContent=size===4?'15パズル':'8パズル';reset(true)};
+$('restart').onclick=()=>reset(false);$('shuffle').onclick=()=>reset(true);$('again').onclick=()=>reset(true);$('close').onclick=()=>$('result').close();$('sound').onclick=()=>{sound=!sound;$('sound').textContent='音 '+(sound?'ON':'OFF');$('sound').setAttribute('aria-pressed',sound);tone()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('record').value);$('copyStatus').textContent=' コピーしました'}catch(e){$('record').focus();$('record').select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('copyStatus').textContent=ok?' コピーしました':' 選択したテキストをコピーしてください'}};
+document.addEventListener('keydown',e=>{if($('result').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;const z=board.indexOf(0),r=Math.floor(z/n),c=z%n;let i;switch(e.key){case'ArrowLeft':i=c<n-1?z+1:-1;break;case'ArrowRight':i=c>0?z-1:-1;break;case'ArrowUp':i=r<n-1?z+n:-1;break;case'ArrowDown':i=r>0?z-n:-1;break;default:return}e.preventDefault();move(i,'keyboard')});
+$('board').addEventListener('pointerdown',e=>{if(!e.isPrimary)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,value:Number(e.target.closest('.tile')?.dataset.value)||0}});
+$('board').addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const p=pointer;pointer=null;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.max(Math.abs(dx),Math.abs(dy))<22||!p.value)return;const i=board.indexOf(p.value),z=board.indexOf(0),horizontal=Math.abs(dx)>Math.abs(dy);const valid=horizontal?Math.floor(i/n)===Math.floor(z/n)&&Math.sign(dx)===Math.sign(z-i):i%n===z%n&&Math.sign(dy)===Math.sign(z-i);if(valid)move(i,'swipe');suppressClick=true;setTimeout(()=>suppressClick=false,0)});
+let suppressClick=false;$('board').addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault()}},true);$('board').addEventListener('pointercancel',()=>pointer=null);
+setInterval(()=>{if(started!==null&&!won)$('time').textContent=fmt(clock())},100);reset(true);
+</script><script>
+/* 表示と誤操作対策のみ。元の記録形式とゲーム進行は変更しない。 */
+(()=>{'use strict';
+const k=document.body.dataset.uxGame;
+// 再挑戦で進行を失う操作は一度確認。すでに確認UIがあるゲームは元の処理を使う。
+const guarded={snake:['restart'],ochimono:['restart'],breakout:['restart'],memory:['restart'],simon:['restart'],sokoban:['restart'],pong:['reset'],dodge:['restart'],samegame:['new']};
+let touched=false;
+const mark=e=>{if(e.target.closest('canvas,#board,[data-dir],[data-act],.pad,#start,#launch,#jump'))touched=true};
+document.addEventListener('pointerdown',mark,true);document.addEventListener('keydown',e=>{if(/^Arrow|^Digit|^Space/.test(e.code))touched=true},true);
+for(const id of guarded[k]||[]){const el=document.getElementById(id);if(el)el.addEventListener('click',e=>{if(touched&&!confirm('進行中のゲームをやり直しますか？')){e.preventDefault();e.stopImmediatePropagation()}else touched=false},true)}
+// 記録の詳細は、結果と再挑戦の操作から分けて開けるようにする。
+const recordRoots={snake:'recordSection',pong:'result',dodge:'recordBox','mahjong-solitaire':'win',simon:'result',samegame:'result','tube-sort':'win',sokoban:'clear'};
+const root=document.getElementById(recordRoots[k]||'');
+if(root&&!root.querySelector('details')){
+ const textarea=root.querySelector('textarea');if(textarea){const details=document.createElement('details');details.className='ux-record';const summary=document.createElement('summary');summary.textContent='検証用のプレイ記録（JSON）';details.append(summary);textarea.before(details);
+ const ids={snake:['record','copy','download','notice'],pong:['record','copy','copyStatus'],dodge:['record','copy'],'mahjong-solitaire':['record','copy','copymsg'],simon:['json','copy','copyNote'],samegame:['record','copy','copyStatus'],'tube-sort':['record','copy','copymsg'],sokoban:['record','copy','copyStatus']}[k]||[];
+ for(const id of ids){let el=document.getElementById(id);if(el&&root.contains(el))details.append(el)}
+ root.querySelectorAll('label[for="record"]').forEach(e=>e.remove());
+ }}
+// 折りたたみのランキング・補助説明は初期表示で盤面を押し下げない。
+for(const d of document.querySelectorAll('details[open]'))if(/ランキング|JSON|操作記録/.test(d.querySelector('summary')?.textContent||''))d.open=false;
+if(k==='simon'){const update=()=>{document.body.dataset.uxPhase=typeof phase==='string'?phase:''};update();new MutationObserver(update).observe(document.getElementById('message'),{childList:true,characterData:true,subtree:true})}
+if(k==='tube-sort'){const preview=()=>{document.querySelectorAll('.tube').forEach(el=>{const n=el.querySelector('.num');if(n)n.title=el.classList.contains('target')?'ここへ注げます':el.classList.contains('selected')?'選択中':''})};preview();new MutationObserver(preview).observe(document.getElementById('board'),{childList:true})}
+})();
+</script><script defer src="/assets/pare-analytics.js"></script>
+</body></html>

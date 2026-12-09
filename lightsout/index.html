@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ライツアウト｜灯りを、ひとつずつ。</title>
+<meta name="description" content="ライツアウトは、押したマスと周りの明暗が反転するパズルです。すべての灯りを消すのが目標で、盤面は4×4・5×5・6×6。遊び方、コツ、よくある質問を掲載しています。">
+<link rel="canonical" href="https://pareasobi.com/lightsout/">
+<meta name="google-adsense-account" content="ca-pub-5560584474086870">
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#ecf3f2;background:#101b26;font-weight:700;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#24404a,transparent 65%),#101b26;min-height:100vh}main{max-width:510px;margin:auto;padding:22px 16px 40px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.eyebrow{color:#a6c6c8;letter-spacing:.18em;font-size:11px}h1{font-size:27px;margin:3px 0}button,select{font:inherit;cursor:pointer;touch-action:manipulation}button{border:1px solid #53717a;border-radius:12px;background:#263c49;color:#ecf3f2;min-height:46px;padding:10px 14px}button:hover{filter:brightness(1.12)}button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #b9f5ea;outline-offset:3px}.sound{font-size:12px;padding:8px 10px}.sizes{display:flex;gap:8px}.sizes button{flex:1}.sizes button[aria-pressed=true]{background:#bdebdc;color:#173b39;border-color:#bdebdc}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;margin:18px 0 14px;gap:6px}.stat{background:#1a2c39;border:1px solid #314854;border-radius:12px;text-align:center;padding:10px 4px}.stat small{display:block;font-size:11px;color:#a9c4cc;margin-bottom:3px}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}.board{display:grid;gap:7px;background:#0a1520;border:1px solid #40545d;padding:10px;border-radius:20px;box-shadow:0 18px 50px #0005}.cell{aspect-ratio:1;padding:0;min-height:0;border-radius:12px;background:#1b2b39;border:1px solid #344b5a;color:#82949d;font-size:clamp(19px,5vw,28px);transition:background .12s,color .12s,box-shadow .12s;position:relative}.cell.on{background:#f5d17c;border-color:#ffe5aa;color:#4e3e18;box-shadow:inset 0 0 15px #fff6,0 0 12px #f5d17c22}.cell.pulse{animation:tap .18s ease-out}@keyframes tap{50%{transform:scale(.92)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.hint{text-align:center;color:#b2c7cf;font-size:13px;margin:12px 0 16px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.primary{background:#c2eddf;color:#183f3b;border-color:#c2eddf}.message{min-height:22px;font-size:13px;text-align:center;color:#bfeedd;margin:12px 0}.panel{background:#1a2c39;border:1px solid #39535e;border-radius:16px;padding:16px;margin:16px 0}.panel h2{margin:0 0 8px;font-size:20px}.panel p{font-size:13px;color:#c4d3d8;line-height:1.8}textarea{width:100%;height:150px;background:#101c27;color:#cde4e5;border:1px solid #637b85;border-radius:8px;padding:10px;font:12px ui-monospace,monospace;margin:8px 0;resize:vertical}details{border-bottom:1px solid #354a55}summary{padding:16px 2px;cursor:pointer;font-size:14px}details p{font-size:13px;line-height:1.9;color:#bed0d7;margin:0 2px 16px}ol{padding-left:26px;font-size:14px;line-height:2}.rankline{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.muted{font-size:12px;color:#a3bdc7}footer{text-align:center;color:#86a2ae;font-size:11px;margin-top:24px}[hidden]{display:none!important}@media(max-width:350px){main{padding:16px 12px 30px}.board{gap:5px;padding:8px}.cell{border-radius:9px}h1{font-size:25px}}
+
+
+/* 見やすさの共通設定。盤面の幾何とゲームルールは元の実装を使用。 */
+:root{color-scheme:light!important;background:#f4f8f5!important;color:#193f36!important}
+body{background:#f4f8f5!important;color:#193f36!important;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif!important;font-size:16px;line-height:1.65;font-weight:600}
+main{padding:16px max(12px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));min-width:0}
+header{gap:12px;height:auto!important;min-height:48px;margin-bottom:8px;align-items:center}header>div:first-child,header>h1{min-width:0}header h1{font-size:clamp(21px,5.8vw,28px);line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere;margin:0}header>div:first-child>small,header .tag,header .eyebrow,header p,.subtitle,p.tag{display:none!important}header #sound{flex-shrink:0}
+.ux-goal{margin:4px 0 14px;font-size:15px;line-height:1.65;color:#31594c;font-weight:650}
+button:not(.tile):not(.card):not(.cell):not(.tube):not(.pad):not(.slot),select{min-height:44px;min-width:44px;font-size:14px;line-height:1.35;white-space:normal}select{max-width:100%}
+button:not(.tile):not(.card):not(.cell):not(.tube):not(.pad):not(.slot):not(.primary):not(.restart):not(.jump):not([aria-pressed="true"]):not([data-dir]){background:#fff;color:#193f36;border:1px solid #c3d4ca}
+button:disabled{cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #a65b00!important;outline-offset:3px}
+.toolbar,.tools,.bar,.levelrow,.utility,.actions,.controls{min-width:0}.toolbar,.tools,.bar,.levelrow,.utility{flex-wrap:wrap}.toolbar select,.tools select,.levelrow select{min-width:130px}.toolbar button,.tools button,.utility button{overflow-wrap:anywhere}
+small,.muted,.note,.hint,.formula,.ruleline,.legend,.sub,.intro,.zoomrow{font-size:13px;line-height:1.65}.stat span,.stat small,.metric-label,.stats span,.scoreboard span,.label{font-size:12px;letter-spacing:0}
+details{line-height:1.85}summary{font-size:15px;min-height:44px;align-content:center;cursor:pointer}details p,details li{font-size:15px;font-weight:500;line-height:1.85}textarea{display:block;max-width:100%;font-size:12px;line-height:1.5}dialog{max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);overflow:auto}dialog h2{overflow-wrap:anywhere;font-size:24px}.panel{min-width:0}
+#overlay,.overlay{color:#193f36}#overlay:not(.hidden):not([hidden]){background:#f2f8f3f2}#overlay h2{color:#193f36;font-size:clamp(19px,5vw,25px);line-height:1.45}#overlay p{color:#31594c;font-size:14px;line-height:1.7}#overlay small{color:#31594c;font-size:12px}#overlay .card,#overlay .panel{box-shadow:none}#overlay .badge{color:#31594c}.ux-record{margin:12px 0;background:#fff;border:1px solid #d3dfd7;border-radius:12px;padding:10px;text-align:left}.ux-record summary{font-size:14px}.ux-help{margin:10px 0}
+@media(max-width:430px){main{padding-top:12px}.stats{gap:6px}.ux-goal{font-size:14px;margin-bottom:10px}.actions button{padding-inline:7px}.recordbuttons,.recordActions,.record-buttons{flex-wrap:wrap}}
+@media(orientation:landscape) and (max-height:500px){main{padding-top:10px}header{min-height:44px}.ux-goal{margin:4px 0 8px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+body{background:#f4f8f5!important}.stat,.panel{background:#fff;border-color:#c6d6cc}.stat small,.hint,.message,.muted,details p,.panel p,footer{color:#36574b}.stat strong{color:#193f36}.board{background:#edf2ed;border-color:#a5bdb0;box-shadow:none}.cell{background:#dce5df;color:#38554a;border-color:#9db2a5}.cell.on{background:#ffe399;border-color:#be8d24;color:#513c12;box-shadow:inset 0 0 10px #fff6}.sizes button{background:#fff;color:#193f36;border-color:#b7cabb}.sizes button[aria-pressed="true"]{background:#245f50;color:#fff;border-color:#245f50}.primary{background:#245f50;color:#fff;border-color:#245f50}textarea{background:#fff;color:#193f36;border-color:#adc1b4}details{border-color:#ccd9d0}.actions button{color:#193f36}.actions .primary{color:#fff}.board .cell{min-width:0!important}
+</style>
+<body data-ux-game="lightsout" data-game="lightsout"><main><header><div><div class="eyebrow">TURN OFF THE LIGHTS</div><h1>ライツアウト</h1></div><button id="sound" class="sound" aria-pressed="true">音 ON</button></header><p class="ux-goal">押したマスと上下左右を反転。全部消そう。</p>
+<div class="sizes" aria-label="盤面の大きさ"><button data-size="4">4 × 4</button><button data-size="5">5 × 5</button><button data-size="6">6 × 6</button></div>
+<div class="stats"><div class="stat"><small>手数</small><strong id="moves">0</strong></div><div class="stat"><small>タイム</small><strong id="time">0:00.0</strong></div><div class="stat"><small>点灯</small><strong id="lit">0</strong></div></div>
+<div id="board" class="board" role="group" aria-label="ライトの盤面"></div><p class="hint">押したマスと上下左右が切り替わる。全部消そう。</p>
+<div class="actions"><button id="restart">最初から</button><button id="new" class="primary">新しい問題</button></div><p id="message" class="message" role="status" aria-live="polite">最初の1手でタイマースタート</p>
+<section id="result" class="panel" hidden><h2>すべての灯りが消えました ✨</h2><p id="resultText"></p><details><summary>検証用の操作記録（JSON）</summary><textarea id="record" readonly aria-label="検証用JSON"></textarea><button id="copy">記録をコピー</button><p id="copyStatus" role="status"></p></details></section>
+<details id="rank"><summary>🏆 この端末のランキング</summary><div id="rankContent"></div><p class="muted">大きさ別・タイム上位5件。記録はこのブラウザに保存されます。</p></details>
+<details><summary>遊び方</summary><p>マスをタップ・クリックすると、そのマスと上下左右の明かりが切り替わります。斜めのマスは変わりません。すべて消すとクリアです。点灯は明るい「✦」、消灯は暗い「・」で表示します。キーボードではTabで選び、Enter・Spaceで押せます。最初の1手で計測が始まり、別の画面を見ている間も時間は進みます。</p></details>
+<details><summary>コツ</summary><p>同じマスを2回押すと元に戻ります。押す順番を変えても最後の状態は同じです。上の行の灯りを、その真下のマスを押して消していくと整理しやすくなります。最後の行が残ったら、最初に押すマスを変えてみましょう。</p></details>
+<details><summary>よくある質問</summary><p>Q. 解けない問題はありますか？<br>A. どの問題も必ず解けます。途中でどこを押しても、解ける状態のままです。<br>Q. 最初からやり直すと？<br>A. 同じ問題に戻り、手数・時間・操作記録をリセットします。進行中は確認が出ます。<br>Q. ランキングは共有されますか？<br>A. 端末内の記録はこの端末のブラウザだけです。クリア後に名前を入れて送信すると「みんなのランキング」にも載ります。保存が制限されている環境では端末内の記録は画面内だけで保持します。<br>Q. 記録は何に使えますか？<br>A. クリア時のJSONをコピーして、問題と押した順番・タイムを確認できます。自己申告の記録なので改ざん防止や公式認証を保証するものではありません。</p></details>
+<details><summary>このゲームについて</summary><p>灯りを消すことだけに集中できる、小さな思考パズルです。4×4、5×5、6×6の3サイズで遊べます。通信不要・広告なし。音はWeb Audioで合成したオリジナルの効果音です。外部素材は使用していません。音ボタンでオン・オフを切り替えられます。</p></details><footer>LIGHTS OUT · 灯りを、ひとつずつ。</footer>
+<div id="rankBox" style="max-width:520px;margin:16px auto;padding:10px 12px;border:2px solid #29a3d8;border-radius:12px;background:linear-gradient(180deg,#dff4ff,#ffffff);color:#17384a;font-size:14px;line-height:1.6;box-shadow:0 2px 8px rgba(0,60,100,0.25)">
+<div style="font-weight:bold;font-size:16px;margin-bottom:4px">みんなのランキング</div>
+<div id="rankForm" style="display:none;margin:6px 0">
+<div id="rankResult" style="font-weight:bold;margin-bottom:6px"></div>
+<input id="rankName" type="text" maxlength="12" placeholder="名前（12文字まで）" style="font-size:15px;padding:6px;border-radius:6px;border:1px solid #888;width:55%;max-width:230px">
+<button id="rankSend" type="button" style="font-size:15px;padding:6px 14px;border-radius:6px;border:0;background:#29a3d8;color:#fff;font-weight:bold">ランキングに送信</button>
+<div id="rankMsg" style="min-height:20px;color:#a35b00;margin-top:2px"></div>
+</div>
+<div id="rankTabs" style="margin:4px 0"></div>
+<div id="rankList" style="text-align:left;display:inline-block;margin-top:2px">読み込み中…</div>
+<div style="margin-top:6px;font-size:12px"><a href="https://pareasobi.com/kuuki/ranking/" style="color:#0b6fa4;font-weight:bold">全部のゲームの総合ランキングを見る</a></div>
+</div>
+
+<style>
+.site-footer{max-width:520px;margin:28px auto 0;padding:16px 12px 8px;text-align:center;font-size:13px;color:#546b60}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
+.site-footer nav a{display:inline-block;padding:7px 14px;border:1px solid #c3d4ca;border-radius:999px;background:#fff;color:#193f36;text-decoration:none;font-weight:600}
+.site-footer nav a.to-top-site{background:#236e4d;border-color:#236e4d;color:#fff}
+.site-footer p{margin:4px 0;font-size:12px}
+</style>
+<footer class="site-footer">
+<nav aria-label="サイト情報">
+<a class="to-top-site" href="https://pareasobi.com/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a>
+<a href="https://pareasobi.com/contact.html" target="_blank" rel="noopener">お問い合わせ</a>
+<a href="https://pareasobi.com/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>
+<a href="https://pareasobi.com/terms.html" target="_blank" rel="noopener">利用規約</a>
+</nav>
+<p>ライツアウト ― パレあそび</p>
+</footer>
+</main>
+<script>
+// ===== みんなのランキング（kuuki-ranking） =====
+var RANK_API="https://kuuki-ranking.puzzle-hub-4826.workers.dev";
+var RANK_GAME="lightsout";
+var RANK_BOARDS=[{"key": "size4", "label": "4×4", "kind": "ms"}, {"key": "size5", "label": "5×5", "kind": "ms"}, {"key": "size6", "label": "6×6", "kind": "ms"}];
+var rankCur=RANK_BOARDS[0].key,rankPend=null,rankSent=false,rankCbN=0;
+function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";if(kind==="round")return v+"ラウンド";if(kind==="meter")return v+" m";return v+"点"}
+function rankEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function rankDef(key){for(var i=0;i<RANK_BOARDS.length;i++)if(RANK_BOARDS[i].key===key)return RANK_BOARDS[i];return RANK_BOARDS[0]}
+function rankJsonp(path,cb){try{rankCbN++;var name="rankCb"+rankCbN+"x"+Date.now();var sc=document.createElement("script");window[name]=function(d){try{cb(d)}catch(e){}try{delete window[name]}catch(e){}if(sc&&sc.parentNode)sc.parentNode.removeChild(sc)};sc.onerror=function(){cb(null)};sc.src=RANK_API+path+(path.indexOf("?")>=0?"&":"?")+"callback="+name;document.body.appendChild(sc)}catch(e){cb(null)}}
+function rankGet(path,cb){if(window.fetch){fetch(RANK_API+path).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankJsonp(path,cb)})}else rankJsonp(path,cb)}
+function rankPostJ(body,cb){var q="game="+encodeURIComponent(body.game)+"&board="+encodeURIComponent(body.board)+"&name="+encodeURIComponent(body.name||"")+"&value="+encodeURIComponent(body.value);rankJsonp("/api/register?"+q,cb)}
+function rankPost(body,cb){if(window.fetch){fetch(RANK_API+"/api/records",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankPostJ(body,cb)})}else rankPostJ(body,cb)}
+function rankTabs(){try{var t=document.getElementById("rankTabs");if(!t)return;if(RANK_BOARDS.length<2){t.style.display="none";return}t.style.display="";var h="";for(var i=0;i<RANK_BOARDS.length;i++){var b=RANK_BOARDS[i];var on=b.key===rankCur;h+='<button type="button" data-rb="'+b.key+'" style="font-size:13px;padding:5px 10px;margin:2px;border-radius:6px;border:1px solid #29a3d8;'+(on?"background:#29a3d8;color:#fff;font-weight:bold":"background:#ffffff;color:#0b6fa4")+'">'+b.label+"</button>"}t.innerHTML=h}catch(e){}}
+function rankLoad(){try{var el=document.getElementById("rankList");if(!el)return;var def=rankDef(rankCur);el.textContent="読み込み中…";rankGet("/api/ranking?game="+RANK_GAME+"&board="+rankCur,function(d){try{var e2=document.getElementById("rankList");if(!e2)return;if(!d||!d.ok){e2.textContent="読み込めませんでした";return}if(!d.records||!d.records.length){e2.textContent="まだ記録がありません。一番乗りを目指そう！";return}var h="";var n=Math.min(10,d.records.length);for(var i=0;i<n;i++){var r=d.records[i];h+=(i+1)+"位　"+rankEsc(r.name)+"　"+rankFmt(def.kind,r.value)+"<br>"}e2.innerHTML=h}catch(e){}})}catch(e){}}
+function rankShow(list,board){try{rankPend=list;rankSent=false;if(board)rankCur=board;else if(list&&list.length)rankCur=list[0].board;var f=document.getElementById("rankForm");if(f){if(list&&list.length){var rs=document.getElementById("rankResult");if(rs){var t="";for(var i=0;i<list.length;i++){if(i)t+="　";t+=list[i].text}rs.textContent=t}var nm=document.getElementById("rankName");if(nm){try{var sv=localStorage.getItem("kuukiRankName");if(sv)nm.value=sv}catch(e){}}var m=document.getElementById("rankMsg");if(m)m.textContent="";var btn=document.getElementById("rankSend");if(btn)btn.disabled=false;f.style.display=""}else f.style.display="none"}rankTabs();rankLoad()}catch(e){}}
+function rankHide(){try{var f=document.getElementById("rankForm");if(f)f.style.display="none";rankPend=null}catch(e){}}
+function rankSendAll(){try{if(!rankPend||!rankPend.length||rankSent)return;rankSent=true;var btn=document.getElementById("rankSend");if(btn)btn.disabled=true;var nm=document.getElementById("rankName");var name=nm?nm.value:"";try{localStorage.setItem("kuukiRankName",name)}catch(e){}var m=document.getElementById("rankMsg");if(m)m.textContent="送信中…";var items=rankPend.slice();var done=0,oks=0;for(var i=0;i<items.length;i++){(function(it){rankPost({game:RANK_GAME,board:it.board,name:name,value:it.value},function(d){done++;if(d&&d.ok)oks++;if(done===items.length){var m2=document.getElementById("rankMsg");if(m2)m2.textContent=oks===items.length?"登録しました！":(oks>0?"一部だけ登録しました":"登録できませんでした。時間をおいて試してね");rankCur=items[0].board;rankTabs();rankLoad()}})})(items[i])}}catch(e){}}
+try{var rtb=document.getElementById("rankTabs");if(rtb)rtb.addEventListener("click",function(e){var b=e.target;if(b&&b.getAttribute&&b.getAttribute("data-rb")){rankCur=b.getAttribute("data-rb");rankTabs();rankLoad()}});var rsb=document.getElementById("rankSend");if(rsb)rsb.addEventListener("click",rankSendAll);rankTabs();rankLoad()}catch(e){}
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);const VERSION='lights-out-1';
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function neighbors(n,i){let r=Math.floor(i/n),c=i%n;return[i,...(r>0?[i-n]:[]),...(r<n-1?[i+n]:[]),...(c>0?[i-1]:[]),...(c<n-1?[i+1]:[])];}
+function toggle(b,n,i){for(const k of neighbors(n,i))b[k]^=1;}
+function generate(n,seed){const random=rng(seed),b=Array(n*n).fill(0),solution=[];for(let i=0;i<n*n;i++)if(random()<.5){toggle(b,n,i);solution.push(i);}if(!b.some(Boolean)){toggle(b,n,0);const j=solution.indexOf(0);if(j<0)solution.push(0);else solution.splice(j,1);}return{board:b,solution};}
+let size=4,seed=0,board=[],initial=[],events=[],started=null,elapsed=0,won=false,sound=true,audio=null,rankings={};
+try{const saved=JSON.parse(localStorage.getItem(VERSION)||'{}');for(const n of [4,5,6])rankings[n]=Array.isArray(saved[n])?saved[n].filter(x=>Number.isFinite(x.ms)&&x.ms>=0&&Number.isInteger(x.moves)&&x.moves>0).sort((a,b)=>a.ms-b.ms).slice(0,5):[];}catch{};
+function time(ms){let t=Math.floor(ms/100);return Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10;}
+function clock(){return started===null?0:Math.max(0,performance.now()-started);}
+function tone(clear=false){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});for(let j=0;j<(clear?3:1);j++){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+j*.10;o.type='sine';o.frequency.value=clear?[523,659,784][j]:330+board.reduce((a,b)=>a+b,0)*8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.18);}}catch{}}
+function render(){const cells=$('#board').children;board.forEach((v,i)=>{cells[i].classList.toggle('on',!!v);cells[i].textContent=v?'✦':'・';cells[i].setAttribute('aria-label',`${Math.floor(i/size)+1}行${i%size+1}列 ${v?'点灯':'消灯'}`);cells[i].setAttribute('aria-pressed',String(!!v));cells[i].disabled=won;});$('#moves').textContent=events.length;$('#lit').textContent=board.reduce((a,b)=>a+b,0);$('#time').textContent=time(elapsed);}
+function showRanks(){const items=rankings[size]||[];$('#rankContent').replaceChildren();if(!items.length){let p=document.createElement('p');p.className='muted';p.textContent='まだ記録がありません。最初のクリアを目指そう。';$('#rankContent').append(p);}items.forEach((x,i)=>{let p=document.createElement('p');p.className='rankline';let a=document.createElement('span'),b=document.createElement('span');a.textContent=`${i+1}位　${time(x.ms)}`;b.textContent=`${x.moves}手`;p.append(a,b);$('#rankContent').append(p);});}
+function reset(newProblem=true){rankHide();if(newProblem){let a=new Uint32Array(1);crypto.getRandomValues(a);seed=a[0];}initial=generate(size,seed).board;board=initial.slice();events=[];started=null;elapsed=0;won=false;$('#result').hidden=true;$('#record').value='';$('#copyStatus').textContent='';$('#message').textContent='最初の1手でタイマースタート';$('#board').style.gridTemplateColumns=`repeat(${size},1fr)`;$('#board').replaceChildren();for(let i=0;i<size*size;i++){let b=document.createElement('button');b.className='cell';b.addEventListener('click',()=>press(i));$('#board').append(b);}document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.size===size)));render();showRanks();}
+function press(i){if(won)return;if(started===null)started=performance.now();elapsed=clock();events.push({index:i,row:Math.floor(i/size)+1,column:i%size+1,elapsedMs:Math.round(elapsed)});toggle(board,size,i);won=!board.some(Boolean);render();neighbors(size,i).forEach(k=>{let b=$('#board').children[k];b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');});tone(won);if(won){elapsed=Math.round(clock());render();const record={schema:VERSION,generator:'mulberry32-parity-v1',size,seed,initialBoard:initial,startedAt:new Date(Date.now()-elapsed).toISOString(),timing:'first-press-to-clear; performance.now; includes hidden time',operations:events.map(e=>({...e})),elapsedMs:elapsed,moves:events.length,cleared:true};$('#record').value=JSON.stringify(record,null,2);$('#resultText').textContent=`${size}×${size} を ${events.length}手・${time(elapsed)} でクリア。`;$('#result').hidden=false;$('#message').textContent='クリア！ 新しい問題にも挑戦しよう';rankings[size]=[...(rankings[size]||[]),{ms:elapsed,moves:events.length}].sort((a,b)=>a.ms-b.ms||a.moves-b.moves).slice(0,5);try{localStorage.setItem(VERSION,JSON.stringify(rankings));}catch{$('#message').textContent='クリア！ この環境ではランキングを保存できません。';}rankShow([{board:'size'+size,value:elapsed,text:size+'×'+size+' タイム '+time(elapsed)}]);showRanks();}else $('#message').textContent='すべての ✦ を消そう';}
+function allowed(){return !events.length||won||confirm('進行中の手数・時間・操作記録をリセットしますか？');}
+$('#new').onclick=()=>{if(allowed())reset(true);};$('#restart').onclick=()=>{if(allowed())reset(false);};document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{if(+b.dataset.size!==size&&allowed()){size=+b.dataset.size;reset(true);}});
+$('#sound').onclick=()=>{sound=!sound;$('#sound').textContent='音 '+(sound?'ON':'OFF');$('#sound').setAttribute('aria-pressed',String(sound));if(sound)tone();};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#record').value);$('#copyStatus').textContent='コピーしました';}catch{const a=$('#record');a.focus();a.select();let ok=false;try{ok=document.execCommand('copy');}catch{}$('#copyStatus').textContent=ok?'コピーしました':'テキストを選択しました。長押しまたは Ctrl+C でコピーしてください。';}};
+setInterval(()=>{if(started!==null&&!won){elapsed=clock();$('#time').textContent=time(elapsed);}},80);reset();
+</script><script>
+/* 表示と誤操作対策のみ。元の記録形式とゲーム進行は変更しない。 */
+(()=>{'use strict';
+const k=document.body.dataset.uxGame;
+// 再挑戦で進行を失う操作は一度確認。すでに確認UIがあるゲームは元の処理を使う。
+const guarded={snake:['restart'],ochimono:['restart'],breakout:['restart'],memory:['restart'],simon:['restart'],sokoban:['restart'],pong:['reset'],dodge:['restart'],samegame:['new']};
+let touched=false;
+const mark=e=>{if(e.target.closest('canvas,#board,[data-dir],[data-act],.pad,#start,#launch,#jump'))touched=true};
+document.addEventListener('pointerdown',mark,true);document.addEventListener('keydown',e=>{if(/^Arrow|^Digit|^Space/.test(e.code))touched=true},true);
+for(const id of guarded[k]||[]){const el=document.getElementById(id);if(el)el.addEventListener('click',e=>{if(touched&&!confirm('進行中のゲームをやり直しますか？')){e.preventDefault();e.stopImmediatePropagation()}else touched=false},true)}
+// 記録の詳細は、結果と再挑戦の操作から分けて開けるようにする。
+const recordRoots={snake:'recordSection',pong:'result',dodge:'recordBox','mahjong-solitaire':'win',simon:'result',samegame:'result','tube-sort':'win',sokoban:'clear'};
+const root=document.getElementById(recordRoots[k]||'');
+if(root&&!root.querySelector('details')){
+ const textarea=root.querySelector('textarea');if(textarea){const details=document.createElement('details');details.className='ux-record';const summary=document.createElement('summary');summary.textContent='検証用のプレイ記録（JSON）';details.append(summary);textarea.before(details);
+ const ids={snake:['record','copy','download','notice'],pong:['record','copy','copyStatus'],dodge:['record','copy'],'mahjong-solitaire':['record','copy','copymsg'],simon:['json','copy','copyNote'],samegame:['record','copy','copyStatus'],'tube-sort':['record','copy','copymsg'],sokoban:['record','copy','copyStatus']}[k]||[];
+ for(const id of ids){let el=document.getElementById(id);if(el&&root.contains(el))details.append(el)}
+ root.querySelectorAll('label[for="record"]').forEach(e=>e.remove());
+ }}
+// 折りたたみのランキング・補助説明は初期表示で盤面を押し下げない。
+for(const d of document.querySelectorAll('details[open]'))if(/ランキング|JSON|操作記録/.test(d.querySelector('summary')?.textContent||''))d.open=false;
+if(k==='simon'){const update=()=>{document.body.dataset.uxPhase=typeof phase==='string'?phase:''};update();new MutationObserver(update).observe(document.getElementById('message'),{childList:true,characterData:true,subtree:true})}
+if(k==='tube-sort'){const preview=()=>{document.querySelectorAll('.tube').forEach(el=>{const n=el.querySelector('.num');if(n)n.title=el.classList.contains('target')?'ここへ注げます':el.classList.contains('selected')?'選択中':''})};preview();new MutationObserver(preview).observe(document.getElementById('board'),{childList:true})}
+})();
+</script><script defer src="/assets/pare-analytics.js"></script>
+</body></html>
