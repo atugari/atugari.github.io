@@ -1,16 +1,170 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マグネット｜パレあそび</title><meta name="description" content="マグネット｜2マス組の磁石を置き、同じ極どうしを接しないようにして、外側の＋と−の個数を合わせます。 全60問を用意し、解が1つだけの問題だけを収録しています。難易度と盤面の大きさを選んで遊べます。印刷して紙で遊ぶこともできる、パレあそびの無料パズルです。"><link rel="canonical" href="https://pareasobi.com/puzzles/magnets/"><meta name="google-adsense-account" content="ca-pub-5560584474086870"><style>
-*{box-sizing:border-box}body{margin:0;background:#f6f4ea;color:#24483b;font:17px system-ui,sans-serif}main{max-width:780px;margin:auto;padding:18px}header{padding:10px 0;border-bottom:1px solid #c9d5c8;font-weight:700}header a{color:inherit;text-decoration:none}h1{font-size:clamp(30px,7vw,48px);margin:22px 0}section,details{background:#fffef8;border:1px solid #c9d5c6;border-radius:16px;padding:16px;margin:12px 0}label{display:inline-grid;gap:5px;margin:4px;font-size:15px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a0b7a5;border-radius:9px;padding:9px;min-height:44px;cursor:pointer}button[aria-pressed=true],.primary{background:#21654c;color:white}button:disabled{opacity:.45;cursor:default}#board{display:block;width:100%;max-height:66vh;min-height:220px}#tools{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}#tools button{min-width:44px}#caption{font-weight:700}#status{display:block;font-weight:bold;padding:12px 0;color:#226249}p{line-height:1.65}summary{cursor:pointer;font-weight:700}svg{user-select:none}svg text{pointer-events:none;font-family:system-ui,sans-serif}svg [role=button]{cursor:pointer}svg [role=button]:focus{outline:2px solid #c98e2f}footer{padding:16px 0;color:#607965;font-size:13px}#paper{display:none}@media print{main{display:none}body{background:white}#paper{display:block}article{break-after:page}article:last-child{break-after:auto}article svg{width:100%;height:var(--printBoardHeight,185mm);display:block}article p{font-size:11pt}article h2{font-size:15pt}*{print-color-adjust:exact}}</style><style id="pare-frame-style">
-/* パレあそび共通の枠（ポップでカラフル方向・太くて読みやすい文字） */
-header.site-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(92deg,#ff8a5c,#ffc93c 38%,#7ed957 72%,#4db8ff);border:none;border-radius:14px;padding:10px 14px;color:#fff;box-shadow:0 4px 14px rgba(23,61,53,.18)}
-header.site-head a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em}
-header.site-head small{color:#fff;font-weight:700;opacity:.92}
-footer.site-foot{margin:26px 0 8px;text-align:center}
-footer.site-foot .foot-name{font-weight:700;margin-bottom:12px}
-.pare-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
-.pare-nav a{display:inline-block;padding:10px 16px;border-radius:999px;color:#fff;font-weight:800;text-decoration:none;min-height:42px;line-height:22px;box-shadow:0 3px 8px rgba(23,61,53,.16)}
-.pare-nav a.nav-home{background:#ff7a45}
-.pare-nav a.nav-list{background:#2f9e6e}
-.pare-nav a.nav-contact{background:#3a86ff}
-.pare-legal{font-size:13px}
-.pare-legal a{color:inherit}
-</style><style id="pagecss"></style><body data-game="magnets"><main><header class="site-head"><a href="https://pareasobi.com/">◈ パレあそび</a><small>パズル帳</small></header><h1>マグネット</h1><section id="menu"><div id="empty" hidden role="status"><p>問題を読み込めませんでした。</p><button id="reload">↻ 読み込み直す</button></div><label>難易度<select id="level"></select></label><label>大きさ・形式<select id="size"></select></label><label>問題<select id="question"></select></label><p><button class="primary" id="start">▶ 遊ぶ</button></p></section><section id="play" hidden><button id="back">‹ 問題を選ぶ</button><p id="caption"></p><svg id="board" aria-label="問題盤"></svg><p style="font-size:14px">タップで ＋− → −＋ → × を切り替え。</p><div id="tools"></div><button id="rotate" hidden>↻ 回転</button> <button id="flip" hidden>⇆ 反転</button><p><button id="undo">↶ 戻す</button> <button class="primary" id="check">✓ 答え合わせ</button></p><output id="status" aria-live="polite"></output></section><section><label>用紙<select id="format"><option>A4</option><option>A3</option></select></label><label><span><input type="checkbox" id="answers">解答も付ける</span></label><button id="print">▤ 印刷・PDF保存</button></section><section><h2 style="font-size:21px;margin:2px 0 8px">マグネットについて</h2><p>マグネットは、2マス組の磁石を盤に置いていくパズルです。各組は「＋−」「−＋」のどちらかの向きか、磁石を置かない「空」のどれかになります。同じ極どうしは辺で接しないことと、盤の外側に書かれた＋と−の個数が、置き方を決める手がかりです。</p><p>問題は全60問、盤面は4×4から8×4まで6種類、難易度は標準・やや難・難・上級・最上級の5段階で、解が1つだけの問題だけを収録しています。難易度と大きさを選んで始められ、途中の入力はこのブラウザに保存します。A4・A3への印刷やPDF保存もできます。</p></section><details><summary>遊び方・ルール</summary><p>2マス組を押して「＋−」「−＋」「空」を切り替えます。同じ極は辺で接しません。外の＋・−の個数を合わせます。</p></details><details><summary>この問題帳について</summary><p>途中保存は端末のブラウザ内に行います。別端末との共有はありません。ブラウザのデータを消すと保存も消えます。保存機能が使えない場合も、そのまま遊べます。</p></details><footer class="site-foot"><div class="foot-name">パレあそび ｜ マグネット</div><nav class="pare-nav"><a class="nav-home" href="https://pareasobi.com/">パレあそびへ戻る</a><a class="nav-list" href="https://pareasobi.com/puzzles/">パズル一覧</a><a class="nav-contact" href="https://pareasobi.com/contact.html">お問い合わせ</a></nav><p class="pare-legal"><a href="https://pareasobi.com/privacy.html">プライバシーポリシー</a>　・　<a href="https://pareasobi.com/terms.html">利用規約</a></p></footer></main><div id="paper"></div><script src="stock.js"></script><script src="geometry.js"></script><script src="player.js"></script><script defer src="/assets/pare-analytics.js"></script></html>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="マグネット｜2マス組の磁石を置き、同じ極どうしを接しないようにして、外側の＋と−の個数を合わせます。 全60問を用意し、解が1つだけの問題だけを収録しています。難易度と盤面の大きさを選んで遊べます。印刷して紙で遊ぶこともできる、パレあそびの無料パズルです。">
+<link rel="canonical" href="https://pareasobi.com/puzzles/magnets/">
+<meta name="google-adsense-account" content="ca-pub-5560584474086870"><title>マグネット｜パレあそび</title><style>
+:root{--ink:#20372d;--green:#285849;--line:#b9d2c0;--paper:#fffefa}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;background:#f6f7ef;color:var(--ink);line-height:1.65}
+header{padding:10px 14px 0;max-width:760px;margin:0 auto}
+#top-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--green);border-radius:10px;background:#e7f2e9;color:var(--green);font-weight:700;font-size:16px;text-decoration:none}
+#top-link:active{background:#dcefe2}
+main{max-width:760px;margin:0 auto;padding:8px 14px 40px}
+h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
+.batch-line{margin:2px 0 6px;font-weight:700}
+.intro{font-size:14.5px;margin:6px 0 14px}
+.kind-fold{margin:14px 0 6px;border:2px solid var(--kline,var(--line));border-radius:14px;background:var(--kbg,var(--paper));box-shadow:0 1px 3px rgba(40,88,73,.08);overflow:hidden}
+.kind-summary{display:flex;align-items:center;gap:9px;padding:12px 16px;cursor:pointer;list-style:none;touch-action:manipulation}
+.kind-summary::-webkit-details-marker{display:none}
+.kind-summary:active{background:var(--kactive,#dcefe2)}
+.kind-summary:active .kind-tri{border-top-color:var(--kpress,var(--green))}
+.kind-summary:active .kind-chip{background:var(--kpress,var(--green))}
+.kind-fold[open ]>.kind-summary:active .kind-chip{background:var(--kpressclose,#cfdfd2)}
+.kind-tri{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--kdeep,var(--green));transform:rotate(-90deg)}
+.kind-fold[open ]>.kind-summary .kind-tri{transform:rotate(0deg)}
+.kind-name{font-size:19px;font-weight:700;color:var(--kdeep,var(--green))}
+.kind-chip{margin-left:auto;flex:none;font-size:12.5px;font-weight:700;color:#fff;background:var(--kdeep,var(--green));border-radius:999px;padding:4px 14px}
+.kind-chip::after{content:'開く'}
+.kind-fold[open ]>.kind-summary .kind-chip{background:var(--kclosebg,#e7f2e9);color:var(--kclosec,#41564a)}
+.kind-fold[open ]>.kind-summary .kind-chip::after{content:'閉じる'}
+.kind-fold.kf-normal{--kbg:#f9e7e7;--kline:#daa4a4;--kdeep:#702323;--kactive:#efcdcd;--kpress:#4f1717;--kclosebg:#efdcdc;--kclosec:#7b4242;--kpressclose:#e4bebe}
+.kind-fold.kf-diagonal{--kbg:#f9ebe7;--kline:#dab1a4;--kdeep:#703523;--kactive:#efd4cd;--kpress:#4f2417;--kclosebg:#efe0dc;--kclosec:#7b4f42;--kpressclose:#e4c7be}
+.kind-fold.kf-hyper{--kbg:#f9efe7;--kline:#dabda4;--kdeep:#704623;--kactive:#efdccd;--kpress:#4f3017;--kclosebg:#efe5dc;--kclosec:#7b5c42;--kpressclose:#e4cfbe}
+.kind-fold.kf-antiknight{--kbg:#f9f3e7;--kline:#dac9a4;--kdeep:#705823;--kactive:#efe4cd;--kpress:#4f3d17;--kclosebg:#efe9dc;--kclosec:#7b6942;--kpressclose:#e4d8be}
+.kind-fold.kf-jigsaw{--kbg:#f9f7e7;--kline:#dad5a4;--kdeep:#706923;--kactive:#efeccd;--kpress:#4f4a17;--kclosebg:#efeddc;--kclosec:#7b7642;--kpressclose:#e4e0be}
+.kind-fold.kf-killer{--kbg:#f6f9e7;--kline:#d3daa4;--kdeep:#667023;--kactive:#eaefcd;--kpress:#474f17;--kclosebg:#ecefdc;--kclosec:#737b42;--kpressclose:#dfe4be}
+.kind-fold.kf-twinKiller{--kbg:#f2f9e7;--kline:#c7daa4;--kdeep:#547023;--kactive:#e3efcd;--kpress:#3b4f17;--kclosebg:#e8efdc;--kclosec:#667b42;--kpressclose:#d6e4be}
+.kind-fold.kf-thermo{--kbg:#eef9e7;--kline:#badaa4;--kdeep:#437023;--kactive:#dbefcd;--kpress:#2e4f17;--kclosebg:#e4efdc;--kclosec:#597b42;--kpressclose:#cee4be}
+.kind-fold.kf-slowThermo{--kbg:#eaf9e7;--kline:#aedaa4;--kdeep:#317023;--kactive:#d3efcd;--kpress:#214f17;--kclosebg:#dfefdc;--kclosec:#4c7b42;--kpressclose:#c5e4be}
+.kind-fold.kf-arrow{--kbg:#e7f9e7;--kline:#a4daa7;--kdeep:#237027;--kactive:#cdefce;--kpress:#174f1a;--kclosebg:#dcefdd;--kclosec:#427b45;--kpressclose:#bee4c0}
+.kind-fold.kf-doubleArrow{--kbg:#e7f9ec;--kline:#a4dab3;--kdeep:#237038;--kactive:#cdefd6;--kpress:#174f26;--kclosebg:#dcefe1;--kclosec:#427b51;--kpressclose:#bee4c9}
+.kind-fold.kf-renban{--kbg:#e7f9f0;--kline:#a4dabf;--kdeep:#23704a;--kactive:#cdefde;--kpress:#174f33;--kclosebg:#dcefe6;--kclosec:#427b5e;--kpressclose:#bee4d1}
+.kind-fold.kf-palindrome{--kbg:#e7f9f4;--kline:#a4dacb;--kdeep:#23705b;--kactive:#cdefe6;--kpress:#174f40;--kclosebg:#dcefea;--kclosec:#427b6b;--kpressclose:#bee4da}
+.kind-fold.kf-whisper{--kbg:#e7f9f8;--kline:#a4dad8;--kdeep:#23706d;--kactive:#cdefee;--kpress:#174f4d;--kclosebg:#dcefee;--kclosec:#427b78;--kpressclose:#bee4e2}
+.kind-fold.kf-clone{--kbg:#e7f6f9;--kline:#a4d0da;--kdeep:#236270;--kactive:#cde9ef;--kpress:#17454f;--kclosebg:#dcecef;--kclosec:#42707b;--kpressclose:#bedde4}
+.kind-fold.kf-kropki{--kbg:#e7f1f9;--kline:#a4c4da;--kdeep:#235170;--kactive:#cde1ef;--kpress:#17384f;--kclosebg:#dce7ef;--kclosec:#42637b;--kpressclose:#bed5e4}
+.kind-fold.kf-sandwich{--kbg:#e7edf9;--kline:#a4b8da;--kdeep:#233f70;--kactive:#cdd9ef;--kpress:#172b4f;--kclosebg:#dce3ef;--kclosec:#42577b;--kpressclose:#becce4}
+.kind-fold.kf-doubleSandwich{--kbg:#e7e9f9;--kline:#a4acda;--kdeep:#232e70;--kactive:#cdd1ef;--kpress:#171f4f;--kclosebg:#dcdfef;--kclosec:#424a7b;--kpressclose:#bec3e4}
+.kind-fold.kf-skyscraper{--kbg:#e8e7f9;--kline:#a9a4da;--kdeep:#2a2370;--kactive:#d0cdef;--kpress:#1c174f;--kclosebg:#dedcef;--kclosec:#47427b;--kpressclose:#c2bee4}
+.kind-fold.kf-neighbor{--kbg:#ece7f9;--kline:#b6a4da;--kdeep:#3c2370;--kactive:#d8cdef;--kpress:#29174f;--kclosebg:#e2dcef;--kclosec:#54427b;--kpressclose:#cabee4}
+.kind-fold.kf-step{--kbg:#f1e7f9;--kline:#c2a4da;--kdeep:#4d2370;--kactive:#dfcdef;--kpress:#36174f;--kclosebg:#e6dcef;--kclosec:#61427b;--kpressclose:#d3bee4}
+.kind-fold.kf-cross{--kbg:#f5e7f9;--kline:#cea4da;--kdeep:#5f2370;--kactive:#e7cdef;--kpress:#42174f;--kclosebg:#ebdcef;--kclosec:#6e427b;--kpressclose:#dbbee4}
+.kind-fold.kf-multi{--kbg:#f9e7f9;--kline:#daa4da;--kdeep:#702370;--kactive:#efcdef;--kpress:#4f174f;--kclosebg:#efdcef;--kclosec:#7b427b;--kpressclose:#e4bee4}
+.kind-body{padding:2px 16px 14px}
+.kind-desc{font-size:13.5px;margin:4px 0 8px;color:#41564a}
+.size-fold{margin:6px 0 2px}
+.size-summary{display:flex;align-items:center;gap:8px;padding:8px 2px;cursor:pointer;list-style:none;touch-action:manipulation}
+.size-summary::-webkit-details-marker{display:none}
+.size-summary:active{background:#eef6f0}
+.size-tri{flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--green);transform:rotate(-90deg)}
+.size-fold[open ]>.size-summary .size-tri{transform:rotate(0deg)}
+.size-name{font-weight:700;font-size:15px}
+.size-chip{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--green);border-radius:999px;padding:3px 12px}
+.size-chip::after{content:'開く'}
+.size-fold[open ]>.size-summary .size-chip{background:#e7f2e9;color:#41564a}
+.size-fold[open ]>.size-summary .size-chip::after{content:'閉じる'}
+.lv-row{display:flex;flex-wrap:wrap;gap:8px}
+.lv-btn{min-width:86px;min-height:48px;padding:7px 10px;border-radius:12px;border:2px solid;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation;line-height:1.25}
+.lv-btn small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.lv-btn:active{filter:brightness(.92)}
+.lv-cell{display:flex;flex-direction:column;gap:4px}
+.lv-print{min-height:38px;padding:4px 10px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:13.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.lv-print:active{background:#e7f2e9}
+.msg{font-size:14.5px;min-height:1.6em;margin:8px 0}
+.about{margin-top:28px;border-top:2px solid var(--line);padding-top:16px}
+.about h2{font-size:19px;color:var(--green);margin:20px 0 6px}
+.about h2:first-child{margin-top:0}
+.about p{font-size:14.5px;margin:6px 0}
+.about-fold{margin-top:28px}
+.about-fold .about{margin-top:0;border-top:none;padding:2px 16px 14px}
+/* ---- play view ---- */
+#view-play{display:none}
+.play-head{margin:6px 0 8px;overflow:hidden}
+.play-head-in{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:max-content;transform-origin:left top}
+.play-title{font-size:18px;font-weight:800;color:var(--green);white-space:nowrap}
+.play-count{font-size:14px;font-weight:700;color:#41564a;white-space:nowrap}
+.board-outer{display:flex;overflow-x:auto}
+#board{width:min(94vw,540px);height:auto;display:block;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board text{pointer-events:none;font-family:system-ui}
+#board g[role=button]{cursor:pointer}
+.pad{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto}
+.padbtn{min-width:44px;height:44px;padding:0 6px;flex:none;border-radius:10px;border:2px solid #E1C781;background:#fff;color:#3d2f2b;font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.padbtn:active{background:#BDDCF5}
+.padbtn[aria-pressed="true"]{background:#BDDCF5;border-color:#1565A8}
+.padbtn.erase{font-size:16px;border-color:#d8cfc4}
+.btns{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;white-space:nowrap;min-height:48px;padding:0 4px;border-radius:999px;border:2px solid #d8cfc4;background:#fff;color:#3d2f2b;font-size:clamp(13px,4.2vw,16px);font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:active{background:#EAF3FB}
+.btn-main{background:#1565A8;border-color:#0D4A7A;color:#fff}
+.btn-main:active{background:#0D4A7A}
+.btn-next{background:#285849;border-color:#1c4034;color:#fff;flex-grow:1.3}
+.btn-next:active{background:#1c4034}
+.play-msg{text-align:center;font-weight:700}
+.play-msg.clear{color:#1c7c3c}
+.action-note{font-size:13px;color:#5a7264;text-align:center;margin:10px 0 0}
+/* ---- print chooser ---- */
+#print-chooser{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
+#print-chooser[hidden]{display:none}
+.pc-backdrop{position:absolute;inset:0;background:rgba(20,40,30,.45)}
+.pc-panel{position:relative;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:20px 18px 16px;width:min(92vw,360px);max-height:88vh;overflow:auto}
+.pc-title{font-size:19px;font-weight:800;margin:0 0 2px;color:#23402f}
+.pc-combo{font-size:13.5px;font-weight:700;color:#5a7264;margin:0 0 6px}
+.pc-label{font-size:13px;font-weight:800;color:#23402f;margin:12px 0 6px}
+.pc-papers{display:flex;gap:8px}
+.pc-paper{flex:1;min-height:46px;border-radius:12px;border:2px solid #b9cec0;background:#fff;font-size:17px;font-weight:800;color:#285849;cursor:pointer;touch-action:manipulation}
+.pc-paper.sel{background:#285849;border-color:#1c4034;color:#fff}
+.pc-layouts{display:flex;flex-direction:column;gap:8px}
+.pc-layouts[hidden],.pc-label[hidden]{display:none}
+.pc-layout{min-height:48px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.pc-layout:active{background:#e7f2e9}
+.pc-cancel{margin-top:14px;width:100%;min-height:44px;border-radius:12px;border:2px solid #c4c4c4;background:#fff;color:#555;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#paper{display:none}
+@media print{
+ header,main,footer,#print-chooser{display:none!important}
+ #paper{display:block;color:#000}
+ #paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .p-head{font-size:12.5pt;font-weight:800;margin:0 0 2mm;line-height:1.25}
+ .p-head .p-count{font-size:10pt;font-weight:700}
+ .p-item{margin:0 auto;page-break-inside:avoid}
+ .p-item svg{display:block;margin:0 auto;width:100%;height:auto}
+ #paper[data-layout="1"] .p-item{width:138mm}
+ #paper[data-layout="2"] .p-item{width:110mm}
+ #paper[data-layout="4"] .p-item{width:80mm}
+ #paper[data-layout="6"] .p-item{width:72mm}
+ #paper[data-layout="6"] .p-head{font-size:11pt}
+ .p-page{display:grid;gap:6mm;justify-items:center;align-items:start;page-break-after:always}
+ .p-page.last{page-break-after:auto}
+ .p-answers{page-break-before:always}
+}
+footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5a7264}
+footer a{color:inherit}
+#tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto 4px;max-width:560px}
+#tools button{flex:1 1 64px;max-width:120px;min-height:52px;padding:8px 4px;font-size:19px;font-weight:700;font-family:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;color:var(--ink);cursor:pointer}
+#tools button[aria-pressed="true"]{background:#dcefe4;border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.tools-sub{display:flex;gap:8px;justify-content:center;margin:8px auto 0;max-width:560px}
+.tools-sub button{flex:1;min-height:48px;font-size:16px;font-weight:700;font-family:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;color:var(--ink);cursor:pointer}
+#paper{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  body>*{display:none!important}
+  body>#paper{display:block!important}
+  #paper .sheet{break-after:page;display:grid;gap:8mm;align-content:start}
+  #paper .sheet:last-child{break-after:auto}
+  #paper article h2{font-size:13pt;margin:0 0 3mm}
+  #paper article p{font-size:9.5pt;margin:2mm 0 0}
+  #paper article svg{width:100%;height:var(--printBoardHeight,185mm);display:block}
+  #paper .L1{grid-template-columns:1fr}
+  #paper .L2{grid-template-columns:1fr}
+  #paper .L4{grid-template-columns:1fr 1fr}
+  #paper .L6{grid-template-columns:1fr 1fr}
+}
+</style><style id="pagecss"></style></head><body data-game="magnets">
+<header><a id="top-link" href="https://pareasobi.com/">‹ パレあそびへ戻る</a></header>
+<main><section id="view-title"><h1>マグネット</h1><p class="batch-line">問題は全60問です</p><p class="intro">用意された問題です。大きさと難易度を選ぶと、その組み合わせの問題から1問が出ます。解いている途中の入力は、この端末に残ります。</p><details class="kind-fold kf-diagonal" open><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">マグネット</span><span class="kind-chip"></span></summary><div class="kind-body"><p class="kind-desc">2マス組を押して「＋−」「−＋」「空」を切り替えます。同じ極は辺で接しません。外の＋・−の個数を合わせます。</p><p>マグネットは、2マス組の磁石を盤に置いていくパズルです。各組は「＋−」「−＋」のどちらかの向きか、磁石を置かない「空」のどれかになります。同じ極どうしは辺で接しないことと、盤の外側に書かれた＋と−の個数が、置き方を決める手がかりです。</p><p>問題は全60問、盤面は4×4から8×4まで6種類、難易度は標準・やや難・難・上級・最上級の5段階で、解が1つだけの問題だけを収録しています。難易度と大きさを選んで始められ、途中の入力はこのブラウザに保存します。A4・A3への印刷やPDF保存もできます。</p><div id="combo-area"></div></div></details><details class="kind-fold about-fold" id="about-fold"><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">このページについて</span><span class="kind-chip"></span></summary><section class="about" aria-label="このページについて"><h2>「マグネット」について</h2><p>マグネットは、2マス組の磁石を盤に置いていくパズルです。各組は「＋−」「−＋」のどちらかの向きか、磁石を置かない「空」のどれかになります。同じ極どうしは辺で接しないことと、盤の外側に書かれた＋と−の個数が、置き方を決める手がかりです。</p><p>問題は全60問、盤面は4×4から8×4まで6種類、難易度は標準・やや難・難・上級・最上級の5段階で、解が1つだけの問題だけを収録しています。難易度と大きさを選んで始められ、途中の入力はこのブラウザに保存します。A4・A3への印刷やPDF保存もできます。</p><h2>遊び方</h2><p>タイトル画面で大きさと難易度を選んでください。問題の画面に移ります。</p><p>2マス組のどちらかのマスを押すたびに、「＋−」「−＋」「空（×の表示）」が切り替わります。最初から決まっている組は変えられません。</p><p>間違えたときは「一つ戻す」で1手前に戻れます。「答え合わせ」を押すと、全部合っているかどうかが分かります。「全てリセット」を押すと、問題の最初の状態に戻ります。</p><p>同じ組み合わせの問題は複数あります。「前の問題へ」と「次の問題へ」で行き来できます。解いている途中の入力はこの端末に残るので、ページを開き直しても続きから遊べます。</p><h2>ルール</h2><p>2マス組を押して「＋−」「−＋」「空」を切り替えます。同じ極は辺で接しません。外の＋・−の個数を合わせます。</p><h2>解き方のコツ</h2><p>外側の＋と−の個数が少ない行や列から考えると進めやすいです。同じ極同士は辺で接しないので、＋の隣は−か空になります。2マス組の向きが決まると、両端の極も一緒に決まります。</p><h2>大きさと難易度</h2><p>盤面の大きさ・形式は4×4・6×6・4×6・6×4・4×8・8×4の6種類です。難易度は標準・やや難・難・上級・最上級の5段階です。大きさごとの問題数は、4×4が10問、6×6が10問、4×6が10問、6×4が10問、4×8が10問、8×4が10問で、全部で60問あります。</p><p>最初は小さい盤面で遊び方に慣れて、慣れてきたら大きな盤面に挑戦するのがおすすめです。</p><h2>楽しみ方</h2><p>同じ組み合わせの問題を順番に解いて全部解き切るのも、大きさや難易度を変えて1問ずつ試すのも楽しめます。印刷すれば、紙と鉛筆でも遊べます。</p><h2>よくある質問</h2><p><strong>Q. 無料で遊べますか？</strong></p><p>A. はい。登録はいりません。全60問を無料で遊べます。</p><p><strong>Q. 途中でやめても、続きから遊べますか？</strong></p><p>A. はい。入力はこの端末に自動で残ります。同じ問題を開くと、続きから遊べます。</p><p><strong>Q. 答えは見られますか？</strong></p><p>A. 印刷すると、問題の後に答えが付きます。画面では「答え合わせ」で、全部合っているかどうかを確認できます。</p></section></details></section><section id="view-play" style="display:none" aria-label="問題を解く"><div class="play-head"><div class="play-head-in"><span class="play-title" id="play-title"></span><span class="play-count" id="play-count"></span></div></div><div class="board-outer"><svg id="board" aria-label="問題盤"></svg></div><div id="tools"></div><div class="tools-sub"><button type="button" id="rotate" hidden>↻ 回転</button><button type="button" id="flip" hidden>⇆ 反転</button></div><p class="msg play-msg" id="status" role="status"></p><div class="btns"><button type="button" class="btn" id="undo">一つ戻す</button><button type="button" class="btn btn-main" id="check">答え合わせ</button><button type="button" class="btn" id="reset">全てリセット</button></div><div class="btns"><button type="button" class="btn btn-next" id="prev">前の問題へ</button><button type="button" class="btn btn-next" id="next">次の問題へ</button></div><div class="btns"><button type="button" class="btn" id="print-one">この問題を印刷</button></div><p class="action-note" id="action">タップで ＋− → −＋ → × を切り替え。</p></section></main>
+<footer>問題は全60問（6つの大きさ×5段階の難易度の組み合わせ）です。<br><a href="https://pareasobi.com/">パレあそびトップ</a> ・ <a href="https://pareasobi.com/privacy.html">プライバシーポリシー</a> ・ <a href="https://pareasobi.com/terms.html">利用規約</a> ・ <a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer>
+<div hidden><div id="empty" hidden><p>問題を読み込めませんでした。</p><button id="reload" type="button">↻ 読み込み直す</button></div><span id="caption"></span><select id="level"></select><select id="size"></select><select id="question"></select><button id="start" type="button">遊ぶ</button><button id="print" type="button">印刷</button><select id="format"><option>A4</option><option>A3</option></select><input type="checkbox" id="answers"></div>
+<div id="print-chooser" hidden><div class="pc-backdrop"></div><div class="pc-panel" role="dialog" aria-modal="true" aria-label="印刷の並べ方"><p class="pc-title">印刷の並べ方</p><p class="pc-combo" id="pc-combo"></p><p class="pc-label">紙の大きさ</p><div class="pc-papers"><button type="button" class="pc-paper sel" data-paper="A4">A4</button><button type="button" class="pc-paper" data-paper="A3">A3</button></div><p class="pc-label" id="pc-layout-label">並べ方</p><div class="pc-layouts" id="pc-layouts"><button type="button" class="pc-layout" data-layout="1">1ページに1問</button><button type="button" class="pc-layout" data-layout="2">1ページに2問</button><button type="button" class="pc-layout" data-layout="4">1ページに4問</button><button type="button" class="pc-layout" data-layout="6">1ページに6問</button></div><button type="button" class="pc-layout" id="pc-do-print" hidden>印刷する</button><button type="button" class="pc-cancel" id="pc-cancel">印刷をやめる</button></div></div>
+<div id="paper"></div>
+<script src="stock.js"></script><script src="geometry.js"></script><script src="player.js"></script><script defer src="/assets/pare-analytics.js"></script>
+</body></html>

@@ -24,8 +24,9 @@ function open(){
   view=[-1,-1,maxX+8,Math.max(maxY+2,13)];
  }else state={values:Array((p.width||p.size)*(p.height||p.size)).fill(0)};
  try{let saved=JSON.parse(localStorage.getItem('pare:'+kind+':'+g.id));if(saved&&validState(saved))state=saved}catch{}
- $('menu').hidden=true;$('play').hidden=false;palette();draw();
+ $('view-title').style.display='none';$('view-play').style.display='block';$('top-link').textContent='‹ '+DATA.name+'のトップへ戻る';palette();draw();updateHead();window.scrollTo(0,0);
 }
+function updateHead(){const q=$('question');$('play-title').textContent=DATA.name+' '+sizeOf(g)+' '+LEVELS[g.level-1];$('play-count').textContent=(q.selectedIndex+1)+'問目／'+q.options.length+'問中';$('prev').disabled=q.selectedIndex<=0;$('next').disabled=q.selectedIndex>=q.options.length-1}
 function validState(s){
  if(kind==='dominosa'){
   const w=p.width,n=w*p.height;
@@ -98,19 +99,76 @@ function transform(angle,flip=false){if(selected===null)return;remember();let po
 $('rotate').onclick=()=>transform((p.rotationStep||90)*Math.PI/180);$('flip').onclick=()=>transform(0,true);
 function movePiece(x,y){if(selected===null)return;remember();let poly=state.polygons[selected],cx=poly.reduce((s,v)=>s+v[0],0)/poly.length,cy=poly.reduce((s,v)=>s+v[1],0)/poly.length;poly=poly.map(([a,b])=>[a+x-cx,b+y-cy]);let anchors=target.flat().concat(state.polygons.filter((a,i)=>i!==selected).flat()),best=.32,delta=null;for(const a of poly)for(const b of anchors){let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<best){best=d;delta=[b[0]-a[0],b[1]-a[1]]}}if(delta)poly=poly.map(([a,b])=>[a+delta[0],b+delta[1]]);state.polygons[selected]=poly;save();draw()}
 $('board').onclick=e=>{if(kind!=='tangram'||selected===null)return;const point=new DOMPoint(e.clientX,e.clientY).matrixTransform($('board').getScreenCTM().inverse());movePiece(point.x,point.y)};
-$('start').onclick=open;$('back').onclick=()=>{$('play').hidden=true;$('menu').hidden=false};
+$('start').onclick=open;
+$('top-link').onclick=e=>{e.preventDefault();if($('view-play').style.display==='block'){$('view-play').style.display='none';$('view-title').style.display='';$('top-link').textContent='‹ パレあそびへ戻る';window.scrollTo(0,0)}else location.href='https://pareasobi.com/'};
+function blankState(){if(kind==='dominosa')return{pairs:[]};if(kind==='magnets')return blankMagnets();if(kind==='tangram')return trayState();return{values:Array((p.width||p.size)*(p.height||p.size)).fill(0)}}
+function moveQ(d){const q=$('question'),i=q.selectedIndex+d;if(i<0||i>=q.options.length)return;q.selectedIndex=i;open()}
+$('prev').onclick=()=>moveQ(-1);$('next').onclick=()=>moveQ(1);
+$('reset').onclick=()=>{state=blankState();undo=[];first=null;selected=null;save();draw();$('status').textContent=''};
 $('undo').onclick=()=>{if(undo.length){state=JSON.parse(undo.pop());first=null;save();draw();$('status').textContent=''}};
 $('check').onclick=()=>{$('status').textContent=check()?'✓ クリア！':'まだ完成していません'};
 function solvedState(){if(kind==='tangram')return {polygons:Geo.solution(g).map(a=>a.polygon)};if(kind==='dominosa')return {pairs:g.solution.map(a=>a[1])};if(kind==='magnets')return {values:p.tiles.map(([a,b])=>g.solution[a]===0?2:g.solution[a]===1?0:1)};return {values:g.solution.slice()}}
-$('print').onclick=()=>{
- if(!records.length)return;
- // Always load the problem currently selected in the menu.
- if(!g||g!==records[Number($('question').value)])open();
- const saved=state,sel=selected,oldFirst=first;selected=null;first=null;printing=true;$('paper').replaceChildren();
- for(const answer of ($('answers').checked?[false,true]:[false])){
-  if(answer)state=solvedState();else if(kind==='tangram')state=trayState();
-  else state=kind==='dominosa'?{pairs:[]}:kind==='magnets'?blankMagnets():{values:Array((p.width||p.size)*(p.height||p.size)).fill(0)};
-  draw();let article=document.createElement('article'),title=document.createElement('h2');title.textContent=$('caption').textContent+(answer?' 解答':' 問題');let board=$('board').cloneNode(true);board.removeAttribute('id');let note=document.createElement('p');note.textContent=DATA.rule;article.append(title,board,note);$('paper').append(article)
- }
- state=saved;selected=sel;first=oldFirst;printing=false;draw();$('pagecss').textContent='@page{size:'+($('format').value==='A3'?'A3':'A4')+' portrait;margin:12mm}:root{--printBoardHeight:'+($('format').value==='A3'?'285mm':'185mm')+'}';window.print();
-};
+/* 印刷（3,060問と同じ並べ方パネル） */
+let printCtx=null;
+function setG(rec){g=rec;p=g.puzzle;if(kind==='tangram'){pieces=Geo.solution(g);target=Geo.target(g);const flat=target.flat(),mx=Math.max(...flat.map(v=>v[0])),my=Math.max(...flat.map(v=>v[1]));view=[-1,-1,mx+8,Math.max(my+2,13)]}}
+function buildArticles(list,answer){
+ const arts=[];
+ for(const rec of list){setG(rec);state=answer?solvedState():blankState();selected=null;first=null;draw();
+  const article=document.createElement('article'),title=document.createElement('h2');
+  title.textContent=DATA.name+' '+LEVELS[g.level-1]+' '+sizeOf(g)+(answer?' 解答':' 問題');
+  const board=$('board').cloneNode(true);board.removeAttribute('id');
+  const note=document.createElement('p');note.textContent=DATA.rule;article.append(title,board,note);arts.push(article)}
+ return arts;
+}
+function doPrint(){
+ if(!printCtx)return;
+ const layout=printCtx.single?1:printCtx.layout,paperSize=document.querySelector('.pc-paper.sel').dataset.paper;
+ const keep={g,p,state,selected,first,pieces,target,view};
+ printing=true;$('paper').replaceChildren();
+ const arts=[...buildArticles(printCtx.list,false),...buildArticles(printCtx.list,true)];
+ for(let i=0;i<arts.length;i+=layout){const sheet=document.createElement('div');sheet.className='sheet L'+layout;arts.slice(i,i+layout).forEach(a=>sheet.append(a));$('paper').append(sheet)}
+ g=keep.g;p=keep.p;state=keep.state;selected=keep.selected;first=keep.first;pieces=keep.pieces;target=keep.target;view=keep.view;printing=false;
+ const heights={'A4':{1:185,2:118,4:80,6:64},'A3':{1:282,2:188,4:126,6:102}};
+ $('pagecss').textContent='@page{size:'+paperSize+' portrait;margin:12mm}:root{--printBoardHeight:'+heights[paperSize][layout]+'mm}';
+ if(keep.g){draw();updateHead()}
+ $('print-chooser').hidden=true;window.print();
+}
+function openChooser(list,label,single){
+ printCtx={list,layout:4,single};
+ $('pc-combo').textContent=label+'（'+list.length+'問）';
+ $('pc-layouts').style.display=single?'none':'';
+ $('pc-layout-label').style.display=single?'none':'';
+ $('pc-do-print').hidden=!single;
+ document.querySelectorAll('.pc-layout[data-layout]').forEach(b=>b.classList.toggle('sel',Number(b.dataset.layout)===4));
+ $('print-chooser').hidden=false;
+}
+document.querySelectorAll('.pc-paper').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pc-paper').forEach(x=>x.classList.toggle('sel',x===b))});
+document.querySelectorAll('.pc-layout[data-layout]').forEach(b=>b.onclick=()=>{if(printCtx)printCtx.layout=Number(b.dataset.layout);doPrint()});
+$('pc-do-print').onclick=doPrint;
+$('pc-cancel').onclick=()=>{$('print-chooser').hidden=true};
+document.querySelector('#print-chooser .pc-backdrop').onclick=()=>{$('print-chooser').hidden=true};
+$('print-one').onclick=()=>{if(g)openChooser([g],$('play-title').textContent,true)};
+/* タイトル画面の組み合わせボタン */
+(function buildCombos(){
+ const area=$('combo-area');if(!area)return;
+ const sizeList=[];for(const r of records){const s=sizeOf(r);if(!sizeList.includes(s))sizeList.push(s)}
+ const lvNames={1:'標準',2:'やや難',3:'難',4:'上級',5:'最上級'};
+ const grad=['background:linear-gradient(180deg,hsl(46 85% 88%),hsl(46 85% 83%));border-color:hsl(46 85% 67%);color:#4a2c00','background:linear-gradient(180deg,hsl(36.5 81.8% 78.5%),hsl(36.5 81.8% 73.5%));border-color:hsl(36.5 81.8% 57.5%);color:#4a2c00','background:linear-gradient(180deg,hsl(27 78.5% 69%),hsl(27 78.5% 64%));border-color:hsl(27 78.5% 48%);color:#4a2c00','background:linear-gradient(180deg,hsl(17.5 75.3% 59.5%),hsl(17.5 75.3% 54.5%));border-color:hsl(17.5 75.3% 38.5%);color:#fff','background:linear-gradient(180deg,hsl(8 72% 50%),hsl(8 72% 45%));border-color:hsl(8 72% 29%);color:#fff'];
+ sizeList.forEach((size,si)=>{
+  const det=document.createElement('details');det.className='size-fold';if(si===0)det.open=true;
+  det.innerHTML='<summary class="size-summary"><span class="size-tri"></span><span class="size-name"></span><span class="size-chip"></span></summary>';
+  det.querySelector('.size-name').textContent=size;
+  const row=document.createElement('div');row.className='lv-row';
+  for(let lv=1;lv<=5;lv++){
+   const list=records.filter(r=>r.level===lv&&sizeOf(r)===size);if(!list.length)continue;
+   const cell=document.createElement('div');cell.className='lv-cell';
+   const b=document.createElement('button');b.type='button';b.className='lv-btn';b.setAttribute('style',grad[lv-1]);
+   b.innerHTML=lvNames[lv]+'<small>Lv.'+lv+'</small>';
+   b.onclick=()=>{$('level').value=String(lv);sizes();$('size').value=size;questions();$('question').selectedIndex=0;open()};
+   const pb=document.createElement('button');pb.type='button';pb.className='lv-print';pb.textContent=Math.min(10,list.length)+'問を印刷';
+   pb.onclick=()=>openChooser(list.slice(0,10),DATA.name+' '+size+' '+lvNames[lv],false);
+   cell.append(b,pb);row.append(cell);
+  }
+  det.append(row);area.append(det);
+ });
+})();
