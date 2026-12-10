@@ -14,6 +14,8 @@ import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
 import {publicReleases,announcementVersion} from './public-release-policy.mjs';
 import {buildTranslationAssets} from './i18n/build-assets.mjs';
+import {patchNotebookApp} from './i18n/patch-notebook.mjs';
+import {appendNotebookSharedStyles} from './notebook-shared-styles.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const previous='2026.11.14.103',version='2026.12.01.104';
 const oldBase=`/nanpure/releases/${previous}/`,base=`/nanpure/releases/${version}/`;
@@ -992,12 +994,35 @@ for (const file of walk(out).filter((f) => /\.(html|js|css)$/.test(f))) {
 
 // --- ノートブックの上書き元を版側へ写す（元のファイルは送信でリポジトリへ入っている） ---
 for (const name of ['app.js', 'access-tools.js']) fs.copyFileSync(path.join(root, 'scripts/client-overrides/public/notebook', name), path.join(out, 'notebook', name));
-// 上書き元のままだと /notebook/ 始まりの住所が残り、公開時の検証（enhance-nanpure.py の
-// Unmapped asset URL）で止まる。grouped-home の準備と同じ形で版の住所へ直す。
+
+// --- 写した2ファイルに、通常の公開手順と同じ整え直しをかける ---
+// 上書き元の app.js は「/notebook/…」の向きで書かれているため、版のパスへ書き換える
+// （このまま出すと enhance-nanpure.py の Unmapped asset URL で止まる）。
+// patchNotebookApp と access-tools の翻訳止めも、他の版と同じに戻す。
+// access-tools の学びリンク先は、公開中の版（2026.12.09.124）と同じ向きに戻す
+// （上書き元には古い向きが残っていたため）。
 for (const name of ['app.js', 'access-tools.js']) {
-  const target = path.join(out, 'notebook', name);
-  fs.writeFileSync(target, fs.readFileSync(target, 'utf8').replace(/(["'(])\/(notebook|audio|themes)\//g, (_, q, k) => q + base + k + '/'));
+  const file = path.join(out, 'notebook', name);
+  const text = fs.readFileSync(file, 'utf8').replace(/(["'(])\/(notebook|audio|themes)\//g, (_, q, kind) => q + base + kind + '/');
+  fs.writeFileSync(file, text);
 }
+patchNotebookApp(path.join(out, 'notebook'));
+{
+  const atFile = path.join(out, 'notebook/access-tools.js');
+  let at = fs.readFileSync(atFile, 'utf8');
+  const atPairs = [
+    ['const t=s=>window.NPI18n?.t(s)||s;', 'const t=s=>s;'],
+    ["host='https://nanpure-chou-online.pokemondaisukiyuu7.chatgpt.site'", "host='https://atugari.github.io/nanpure'"],
+    ["host+'/learn?lang='", "host+'/?view=tutorial&lang='"],
+  ];
+  for (const [from, to] of atPairs) {
+    const n = at.split(from).length - 1;
+    if (n !== 1) throw Error('access-tools.js normalization anchor mismatch: ' + from.slice(0, 40) + ' found ' + n);
+    at = at.replace(from, to);
+  }
+  fs.writeFileSync(atFile, at);
+}
+
 
 // --- シェル（shell/main.js）のパッチ ---
 const shellFile = path.join(out, 'shell/main.js');
@@ -1102,4 +1127,83 @@ fs.writeFileSync(path.join(root, 'nanpure/release-manifest.json'), JSON.stringif
 console.log('Prepared transfer-removal release', version, Object.keys(files).length, 'verified files');
 console.log('Changed root pages:', changedRootPages.join(', '));
 console.log('次に: scripts/check-release-integrity.cjs と check-public-release-policy.cjs を通し、check-nanpure-cloud.cjs の扱い（README参照）を決めてから送ること。');
+}
+
+const notebookFixVersion='2026.12.10.127';
+if(notes.some(n=>n.version===notebookFixVersion)){
+ const previous='2026.12.10.126',version=notebookFixVersion;
+ const prior=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json'),'utf8'));
+ if(prior.version!==previous)throw Error('Unexpected release before notebook fix: '+prior.version);
+ const oldBase=`/nanpure/releases/${previous}/`,base=`/nanpure/releases/${version}/`;
+ const out=path.join(root,'nanpure/releases',version);
+ fs.cpSync(path.join(root,'nanpure/releases',previous),out,{recursive:true});
+ for(const file of walk(out).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase))fs.writeFileSync(file,text.replaceAll(oldBase,base));}
+ // ノートブックの4ファイルを上書き元から入れ直す。app.js と app.css は通常の
+ // 公開手順と同じ整え直し（版のパスへの書き換え・patchNotebookApp・共通スタイル）をかける。
+ const nbSource=path.join(root,'scripts/client-overrides/public/notebook');
+ const remap=text=>text.replace(/(["'(])\/(notebook|audio|themes)\//g,(_,q,kind)=>q+base+kind+'/');
+ fs.writeFileSync(path.join(out,'notebook/app.js'),remap(fs.readFileSync(path.join(nbSource,'app.js'),'utf8')));
+ patchNotebookApp(path.join(out,'notebook'));
+ fs.writeFileSync(path.join(out,'notebook/app.css'),remap(fs.readFileSync(path.join(nbSource,'app.css'),'utf8')));
+ appendNotebookSharedStyles(root,path.join(out,'notebook'));
+ for(const name of ['common.js','mixed-multi.js'])fs.copyFileSync(path.join(nbSource,name),path.join(out,'notebook',name));
+ // 生成は index.html に埋め込まれた common / mixed-multi で動くため、埋め込み側も差し替える。
+ const indexFile=path.join(out,'notebook/index.html');
+ let html=fs.readFileSync(indexFile,'utf8');
+ const swapInline=(text,id,content)=>{
+   const re=new RegExp('(<script id="'+id+'">)[\\s\\S]*?(</script>)');
+   if(!re.test(text))throw Error('Notebook inline anchor missing: '+id);
+   return text.replace(re,(_,open,close)=>open+content+close);
+ };
+ html=swapInline(html,'common-source',fs.readFileSync(path.join(nbSource,'common.js'),'utf8'));
+ html=swapInline(html,'core-mixed-multi',fs.readFileSync(path.join(nbSource,'mixed-multi.js'),'utf8'));
+ fs.writeFileSync(indexFile,html);
+ // シェルの版目印とお知らせ。
+ const shellFile=path.join(out,'shell/main.js');
+ let shell=fs.readFileSync(shellFile,'utf8');
+ const oldMarker=`var ka="${previous}",wS=`,marker=`var ka="${version}",wS=`;
+ if(shell.split(oldMarker).length!==2)throw Error('Shell version anchor changed (notebook fix)');
+ shell=shell.replace(oldMarker,marker);
+ const start=shell.indexOf(marker)+marker.length,end=shell.indexOf(';',start);
+ shell=shell.slice(0,start)+JSON.stringify(publicReleases(notes))+shell.slice(end);
+ if(shell.split('let p="').length!==2)throw Error('Shell announcement anchor changed (notebook fix)');
+ shell=shell.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile,shell);
+ // 辞書の作り直しは、.126 で文を外す前の .125 を比べ元にする
+ // （.126 の辞書は外した文が欠けていて、そのまま比べると作り直しが止まるため）。
+ buildTranslationAssets(path.join(out,'notebook'),version,{previousDirectory:path.join(root,'nanpure/releases','2026.12.10.125','notebook')});
+ // .126 で外した保存・引き継ぎの文は、辞書を作り直したあとも外したままにする。
+ execFileSync(process.execPath,[path.join(root,'scripts/strip-i18n-transfer-removal.cjs'),path.join(out,'notebook'),path.join(root,'scripts/i18n')],{stdio:'inherit'});
+ // ホームと各ページの版差し替え。
+ const home=path.join(root,'nanpure/index.html');
+ fs.writeFileSync(home,fs.readFileSync(home,'utf8').replaceAll(oldBase,base).replaceAll(previous,version));
+ const changedRootPages=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(x=>x.endsWith('.html')&&!x.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase,base).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages.push(path.relative(root,f));}
+ }
+ const digest=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'),'utf8')),version,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest,baseRelease:previous};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info));
+ fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio=path.join(root,'nanpure-audio',version);
+ fs.cpSync(path.join(root,'nanpure-audio',previous),audio,{recursive:true});
+ const ai=JSON.parse(fs.readFileSync(path.join(audio,'index.json'),'utf8'));
+ ai.version=version;
+ fs.writeFileSync(path.join(audio,'index.json'),JSON.stringify(ai,null,2)+'\n');
+ const touchedFiles=[...walk(out).map(f=>path.relative(root,f)),...changedRootPages,'nanpure/index.html','nanpure/version.json','nanpure-version.json','nanpure/releases.json','nanpure/guide/index.html'];
+ const files={...prior.files};
+ for(const f of touchedFiles)files[f]=hash(fs.readFileSync(path.join(root,f)));
+ const pinned=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV);
+ const keep=new Set([...versions.slice(-10),...pinned]);
+ for(const f of Object.keys(files)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep.has(mm[1]))delete files[f];}
+ const manifest={...prior,...info,base,files};
+ for(const file of Object.keys(manifest.pareasobiNavigation?.sources||{}))manifest.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+ console.log('Prepared notebook-fix release',version,Object.keys(files).length,'verified files');
+ console.log('Changed root pages:',changedRootPages.join(', '));
 }

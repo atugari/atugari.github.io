@@ -223,3 +223,13 @@ body #app:has(#multi-sizes-form){padding-top:0!important}
 
 #multi-sizes-form .multi-layout-preview[data-multi-layout-editor]{height:auto;min-height:280px;max-height:78vh;overflow:auto;overscroll-behavior:contain}
 #multi-sizes-form .multi-layout-preview[data-multi-layout-editor] svg{max-height:none}
+
+/* notebook fixes (multi editor): wider count select, button-like sticky level fold */
+#app .multi-count-box select{min-width:5.2em;flex:none}
+.multi-level-fold{border:1px solid #b8c8b9;border-radius:10px;background:var(--paper,#fff);padding:0 14px 6px}
+.multi-level-fold>summary{font-size:16px;color:var(--green);min-height:52px;padding:6px 2px}
+.multi-level-fold>summary::after{content:"›";margin-left:auto;font-size:24px;color:#95a092;transition:transform .15s ease}
+.multi-level-fold[open]>summary::after{transform:rotate(90deg)}
+.multi-level-fold[open]>summary{position:sticky;top:0;background:var(--paper,#fff);z-index:5}
+.multi-help-fold>summary::after{content:"›";margin-left:auto;font-size:24px;color:#95a092;transition:transform .15s ease}
+.multi-help-fold[open]>summary::after{transform:rotate(90deg)}

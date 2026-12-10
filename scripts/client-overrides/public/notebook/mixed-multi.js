@@ -2,6 +2,15 @@
 (function (root) {
   'use strict';
   const multi = root.NanpureMulti, np = root.NP;
+  // Levels 6 and 7 extend the shipped five levels. Their solver tiers live
+  // in solve() below: cap 5 adds hidden pairs/triples and swordfish, cap 6
+  // adds XY-wing. Generation keeps the same contract as levels 3-5 (the
+  // puzzle must need the level's own tier), so both are genuinely harder.
+  if (multi.levels.length === 5 && multi.descs.length === 5 && multi.caps.length === 5) {
+    multi.levels.push('超難問', '極み');
+    multi.descs.push('難問までの解法では解けず、隠れたペアや3つ組、ソードフィッシュが必要です。', '超難問までの解法では解けず、XYウィングが必要です。');
+    multi.caps.push(5, 6);
+  }
   const sizes = [4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24, 25];
   const maxBoards = 300;
   const ruleNames = {
@@ -233,6 +242,57 @@
           }
         }
         if (changed) { hardest = 4; continue; }
+      }
+      if (cap >= 5) {
+        // Hidden pairs and triples: when k digits of a unit can only live
+        // in k cells, those cells hold nothing else.
+        for (const u of model.units) {
+          const present = new Set();
+          for (const i of u) { let m = c[i]; while (m) { const b = m & -m; present.add(b); m ^= b; } }
+          const digits = [...present];
+          const places = digits.map(bit => u.filter(i => c[i] & bit));
+          for (let a = 0; a < digits.length; a++) for (let b = a + 1; b < digits.length; b++) {
+            const cells2 = [...new Set([...places[a], ...places[b]])];
+            if (cells2.length === 2) { const keep = digits[a] | digits[b]; for (const i of cells2) changed = cut(i, keep) || changed; }
+            if (u.length <= 16) for (let d = b + 1; d < digits.length; d++) {
+              const cells3 = [...new Set([...cells2, ...places[d]])];
+              if (cells3.length === 3) { const keep = digits[a] | digits[b] | digits[d]; for (const i of cells3) changed = cut(i, keep) || changed; }
+            }
+          }
+        }
+        // Swordfish: a digit confined to the same three columns across
+        // three rows (or the transpose) is removed from those columns in
+        // every other row.
+        for (const board of model.boards) {
+          const n = board.n; if (n > 16) continue;
+          for (let axis = 0; axis < 2; axis++) for (let d = 0; d < n; d++) {
+            const bit = 1 << d;
+            const lines = Array.from({length: n}, (_, a) => Array.from({length: n}, (_, b) => axis ? board.map[b * n + a] : board.map[a * n + b]).map((i, b) => c[i] & bit ? b : -1).filter(b => b >= 0));
+            for (let a = 0; a < n; a++) if (lines[a].length >= 2 && lines[a].length <= 3) for (let b = a + 1; b < n; b++) if (lines[b].length >= 2 && lines[b].length <= 3) for (let e = b + 1; e < n; e++) if (lines[e].length >= 2 && lines[e].length <= 3) {
+              const cols = new Set([...lines[a], ...lines[b], ...lines[e]]);
+              if (cols.size === 3) for (const q of cols) for (let z = 0; z < n; z++) if (z !== a && z !== b && z !== e) changed = cut(axis ? board.map[q * n + z] : board.map[z * n + q], ~bit) || changed;
+            }
+          }
+        }
+        if (changed) { hardest = Math.max(hardest, 5); continue; }
+      }
+      if (cap >= 6) {
+        // XY-wing: a two-candidate pivot {x,y} whose peers include {x,z}
+        // and {y,z} pincers removes z from any cell that sees both pincers.
+        const two = [];
+        for (let i = 0; i < c.length; i++) if (pop(c[i]) === 2) two.push(i);
+        for (const i of two) {
+          const bits = []; let m = c[i]; while (m) { const b = m & -m; bits.push(b); m ^= b; }
+          const x = bits[0], y = bits[1];
+          const px = two.filter(j => j !== i && model.peers[i].includes(j) && (c[j] & x) && !(c[j] & y));
+          const py = two.filter(j => j !== i && model.peers[i].includes(j) && (c[j] & y) && !(c[j] & x));
+          for (const j of px) for (const k of py) {
+            const z = c[j] & c[k] & ~x & ~y;
+            if (!z || (z & (z - 1))) continue;
+            for (const v of model.peers[j]) if (v !== i && v !== j && v !== k && model.peers[k].includes(v)) changed = cut(v, ~z) || changed;
+          }
+        }
+        if (changed) { hardest = Math.max(hardest, 6); continue; }
       }
       return {solved: false, candidates: c, hardest, moves};
     }
@@ -601,7 +661,7 @@
   }
   function generate(shape, values, level, id, progress, budget = 120000, links, rules) {
     const linked = layout(shape, values, links, rules), model = setup(linked), cap = multi.caps[level - 1];
-    if (!Number.isInteger(level) || level < 1 || level > (Math.max(...values)===4?2:5)) throw Error('難易度を選び直してください。');
+    if (!Number.isInteger(level) || level < 1 || level > (Math.max(...values)===4?2:7)) throw Error('難易度を選び直してください。');
     const rng = root.NanpureVariants.rngFor('mixed-multi:' + shape + ':' + values.join(',') + ':' + (rules||[]).join(',') + ':' + level + ':' + id), end = Date.now() + budget;
     const order = connectionOrder(model), overlaps = model.cellBoards.filter(owners => owners.length > 1);
     const tree = overlaps.length === values.length-1 && overlaps.every(owners=>owners.length===2);
@@ -786,7 +846,7 @@
     if (!cfg) throw Error('マルチの盤面の大きさを選び直してください。');
     validSizes(cfg.multiShape, cfg.multiSizes);
     validRules(cfg.multiSizes,cfg.multiRules);
-    if (cfg.n !== Math.max(...cfg.multiSizes) || !Number.isInteger(cfg.level) || cfg.level < 1 || cfg.level > (cfg.n===4?2:5)) throw Error('マルチの生成条件を確認してください。');
+    if (cfg.n !== Math.max(...cfg.multiSizes) || !Number.isInteger(cfg.level) || cfg.level < 1 || cfg.level > (cfg.n===4?2:7)) throw Error('マルチの生成条件を確認してください。');
     for (;;) {
       try {
         const p = generate(cfg.multiShape, cfg.multiSizes, cfg.level, root.Nanpure.randomId(null, true), progress, 120000, cfg.multiLinks,cfg.multiRules);
