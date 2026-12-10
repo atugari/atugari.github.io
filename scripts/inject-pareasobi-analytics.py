@@ -21,7 +21,7 @@ game_pages = {
     "puzzles/index.html": "puzzles", "puzzles/shirupure/index.html": "shirupure",
     "puzzles/wado/index.html": "wado", "puzzles/crossword/index.html": "crossword",
     "puzzles/cross/index.html": "cross", "puzzles/tenbin/index.html": "tenbin",
-    "puzzles/paths/index.html": "paths", "puzzles/studio/index.html": "studio",
+    "puzzles/paths/index.html": "paths",
     "puzzles/workshop/index.html": "workshop", "puzzles/magic-square/index.html": "magic-square",
     "puzzles/cross/stock/index.html": "cross",
 }

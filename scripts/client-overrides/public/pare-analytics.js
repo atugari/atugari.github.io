@@ -8,7 +8,7 @@
  const read=(storage,key,today)=>{try{const x=JSON.parse(storage.getItem(key)||'null');return x?.day===today&&/^[a-f0-9]{64}$/.test(x.id)?x:null}catch{return null}};
  let visitor,session;
  try{const d=day();visitor=read(localStorage,'pare-analytics-visitor',d)||{day:d,id:random()};session=read(sessionStorage,'pare-analytics-session',d)||{day:d,id:random()};localStorage.setItem('pare-analytics-visitor',JSON.stringify(visitor));sessionStorage.setItem('pare-analytics-session',JSON.stringify(session));}catch{return}
- const map={'/':'home','/plaza.html':'pareasobi','/nanpure/':'nanpure','/puzzles/wado/':'wado','/puzzles/shirupure/':'shirupure','/puzzles/crossword/':'crossword','/puzzles/cross/':'cross','/puzzles/tenbin/':'tenbin','/puzzles/paths/':'paths','/puzzles/studio/':'studio','/puzzles/workshop/':'workshop','/puzzles/magic-square/':'magic-square','/puzzles/':'puzzles','/morris/':'morris'};
+ const map={'/':'home','/plaza.html':'pareasobi','/nanpure/':'nanpure','/puzzles/wado/':'wado','/puzzles/shirupure/':'shirupure','/puzzles/crossword/':'crossword','/puzzles/cross/':'cross','/puzzles/tenbin/':'tenbin','/puzzles/paths/':'paths','/puzzles/workshop/':'workshop','/puzzles/magic-square/':'magic-square','/puzzles/':'puzzles','/morris/':'morris'};
  function gameId(){const declared=document.body?.dataset?.game;if(declared)return String(declared).toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40)||'unknown';return map[location.pathname]||location.pathname.split('/').filter(Boolean).pop()?.replace(/[^a-z0-9_-]/gi,'-').toLowerCase().slice(0,40)||'site'}
  const game=gameId();
  function send(event,screen='main'){

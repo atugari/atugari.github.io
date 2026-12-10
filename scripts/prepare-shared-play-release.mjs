@@ -788,9 +788,10 @@ if(notes.some(n=>n.version===crosswordUiVersion)){
  const ai15=JSON.parse(fs.readFileSync(path.join(audio15,'index.json')));ai15.version=crosswordUiVersion;fs.writeFileSync(path.join(audio15,'index.json'),JSON.stringify(ai15,null,2)+'\n');
  const touchedFiles15=[...walk(out15).map(f=>path.relative(root,f)),...changedRootPages15,
   'nanpure/index.html','nanpure/version.json','nanpure/releases.json','sitemap.xml',
-  'puzzles/crossword/index.html','puzzles/wado/index.html','puzzles/shirupure/index.html','puzzles/studio/index.html'];
+  'puzzles/crossword/index.html','puzzles/wado/index.html','puzzles/shirupure/index.html'];
  const files15={...prior15.files};
  for(const f of touchedFiles15)files15[f]=hash(fs.readFileSync(path.join(root,f)));
+ delete files15['puzzles/studio/index.html']; // シルプレ工房は閉鎖したため、ピンを外す
  const pinned15=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
  const cmpV15=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
  const versions15=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV15);
