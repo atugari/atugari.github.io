@@ -116,6 +116,16 @@ jobs:
           node --check scripts/client-overrides/public/notebook-digit-size.js
           python3 scripts/inject-nanpure-digit-size.py _site
 
+      - name: Apply PareAsobi game UI and ad placement to Pages output
+        env:
+          PARE_ADSENSE_READY: ${{ vars.PARE_ADSENSE_READY }}
+          PARE_ADSENSE_ABOUT_SLOT: ${{ vars.PARE_ADSENSE_ABOUT_SLOT }}
+          PARE_ADSENSE_FAQ_SLOT: ${{ vars.PARE_ADSENSE_FAQ_SLOT }}
+          PARE_ADSENSE_GUIDE_SLOT: ${{ vars.PARE_ADSENSE_GUIDE_SLOT }}
+        run: |
+          python3 scripts/test-pareasobi-ads.py
+          python3 scripts/apply-pareasobi-ui.py _site
+
       - name: Check language and furigana controls
         if: needs.changes.outputs.reading == 'true'
         run: |

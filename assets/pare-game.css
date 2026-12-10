@@ -1,0 +1,226 @@
+/* This stylesheet follows existing board states and hit targets. */
+:root {
+  --pare-board-ring: #075a96;
+}
+
+:where(.toolbar, .board-actions, .actions, .pad, .btns, .pare-board-view-controls)
+  > :where(button, a[role="button"]):not(:disabled, [aria-disabled="true"], .t):active {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+:where(.toolbar, .board-actions, .actions, .pare-board-view-controls)
+  > :where(button, [role="button"])[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+:is(#board, .board, .daily-sudoku, .pd-board) :is(button, [role="button"]):focus-visible {
+  outline-offset: -3px;
+}
+
+:is(.daily-sudoku, .pd-board) :is(.daily-sel, .pd-sel):not(.daily-given, .pd-given) {
+  outline: 2px solid var(--pare-board-ring);
+  outline-offset: -3px;
+}
+
+:is(.daily-sudoku, .pd-board) :is(.daily-wrong, .pd-wrong) {
+  text-decoration: underline double;
+  text-underline-offset: 0.12em;
+  text-decoration-thickness: 0.08em;
+}
+
+:is(.daily-sudoku, .pd-board) :is(.daily-cell, .pd-cell) {
+  font-variant-numeric: tabular-nums;
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) #board text {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) #board rect[stroke="#8ea88f"] {
+  stroke: #667c6d;
+}
+
+#board g[role="button"]:is(:focus-visible, :active, [data-pare-recent]) > rect[fill="transparent"] {
+  stroke: var(--pare-board-ring);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: fill;
+}
+
+#board button[data-cell][data-pare-recent] {
+  outline: 2px solid var(--pare-board-ring);
+  outline-offset: -3px;
+}
+
+.pare-board-view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.55rem;
+}
+
+.pare-board-view-controls button {
+  min-height: var(--pare-touch, 44px);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9375rem;
+}
+
+.pare-board-viewport.pare-board-zoomed {
+  overflow: auto;
+  max-block-size: min(68dvh, 44rem);
+  overscroll-behavior: contain;
+}
+
+.pare-board-viewport.pare-board-zoomed > .pare-board-content {
+  width: var(--pare-board-width);
+}
+
+.pare-board-viewport.pare-board-zoomed #board {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+}
+
+.pare-board-viewport.pare-board-panning > .pare-board-content { pointer-events: none; }
+.pare-board-view-controls [hidden] { display: none; }
+
+html:has(link[data-pare-ui="puzzle-book"]) :is(#tools, .qnav, .flowprint) button {
+  min-height: var(--pare-touch, 44px);
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) #tools button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) #status:not(:empty) {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-inline-start: 3px solid currentColor;
+  margin-block: 0.6rem;
+  font-weight: 700;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) :is(.btns, .viewtools, .lv-row) {
+  row-gap: 0.5rem;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) :is(.viewtools, .shapeRow, .pad) :is(button, select, a[role="button"]) {
+  min-height: var(--pare-touch, 44px);
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) #view-play :is(.play-count, .msg, .play-msg) {
+  font-variant-numeric: tabular-nums;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) #view-play :is(.msg-err, .play-msg.error, .play-msg.success):not(:empty) {
+  border-inline-start: 3px solid currentColor;
+  padding: 0.45rem 0.7rem;
+}
+
+body[data-game="slitherlink"] #board .grid-line { stroke: #9f8d5c; }
+body[data-game="slitherlink"] #board .edge-cross { stroke: #77562a; stroke-width: 2.7; }
+body[data-game="slitherlink"] #board .clue { font-weight: 800; }
+
+body[data-game="slitherlink"] #board .hit:is(:focus-visible, :active) {
+  fill: #075a9640;
+  stroke: #075a96;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+  pointer-events: fill;
+}
+
+body[data-game="gomoku-osego"] #board .hint {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+
+body[data-game="gomoku-osego"] #board .win-cell {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+body[data-game="morris"] #board .pt:is(:focus-visible, :active) .hov {
+  opacity: 1;
+}
+
+body[data-game="mahjong"] :is(.hand, .myhand) .t.drawn {
+  outline-width: 3px;
+}
+
+body[data-game="mahjong"] :is(.hand, .myhand) .t:not(.off):is(:focus-visible, :active) {
+  outline: 2px solid #09538b;
+  outline-offset: -3px;
+}
+
+body[data-ux-game] :is(.score, .stat, .timer, .move, .moves) {
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-ux-game] :is(.controls, .toolbar, .recordbuttons) > button:not([data-cell]) {
+  min-height: var(--pare-touch, 44px);
+}
+
+body[data-ux-game] :is(.board, .grid) button:is(:focus-visible, :active) {
+  outline: 2px solid var(--pare-board-ring);
+  outline-offset: -3px;
+}
+
+@media (forced-colors: active) {
+  :root { --pare-board-ring: Highlight; }
+}
+
+/* Use the shapes and state markers already rendered by each game. */
+html:has(link[data-pare-ui="pencil-and-maze"]) .board [data-text="tag"] {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) .board path[stroke="#267d72"] {
+  stroke: #145a55;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) .board circle[fill="#1b7261"] {
+  fill: #103f3d;
+}
+
+body[data-game="crossword"] table.cw td .num { color: #344d40; }
+body[data-game="crossword"] table.cw td.sel { z-index: 1; }
+body[data-game="crossword"] table.cw td.sel input {
+  outline: 2px solid var(--pare-board-ring);
+  outline-offset: -3px;
+}
+
+body[data-game="crossword"] table.cw td.wrong input {
+  text-decoration: underline double;
+}
+
+body[data-game="crossword"] .controls button {
+  min-height: var(--pare-touch, 44px);
+  white-space: normal;
+}
+
+body[data-game="crossword"] .clues li.sel {
+  box-shadow: inset 0.2rem 0 var(--pare-board-ring);
+}
+
+body[data-game="lee-frage"] #board .cell:is(.flash-wrong, .conflict) {
+  outline: 2px dashed #ac2940;
+  outline-offset: -3px;
+}
+
+body[data-ux-game] :is(.board, .grid, .controls) {
+  scroll-margin-block: 0.7rem;
+}
+
+body[data-ux-game="2048"] #board .tile {
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-ux-game="2048"] #board .tile:is(.new, .merge) {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}

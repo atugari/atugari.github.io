@@ -1,0 +1,280 @@
+"""Apply display and ad placement changes to the assembled GitHub Pages tree."""
+from html.parser import HTMLParser
+from pathlib import Path
+import os
+import re
+import sys
+from urllib.parse import unquote, urlsplit
+from urllib.robotparser import RobotFileParser
+import xml.etree.ElementTree as ET
+
+
+UI_CSS = "/assets/pare-ui.css"
+GAME_CSS = "/assets/pare-game.css"
+GAME_JS = "/assets/pare-game.js"
+ADS_CSS = "/assets/pare-advertising.css"
+ADS_JS = "/assets/pare-advertising.js"
+ADS_CLIENT = "ca-pub-5560584474086870"
+ADSENSE_ARTICLES = {
+    "about.html": "PARE_ADSENSE_ABOUT_SLOT",
+    "faq.html": "PARE_ADSENSE_FAQ_SLOT",
+    "guide.html": "PARE_ADSENSE_GUIDE_SLOT",
+}
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+CLOSED_PAGES = {"/puzzles/studio/"}
+SITE_INFORMATION = {
+    "404.html", "about.html", "contact.html", "faq.html",
+    "guide.html", "privacy.html", "terms.html",
+}
+NON_SITE_DIRS = {"scripts", "docs", "node_modules", "owner-app", "nanpure-api"}
+
+
+class PageMarkup(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.line_starts = [0, *(match.end() for match in re.finditer("\n", html))]
+        self.head_end = None
+        self.body_start = None
+        self.footer_start = None
+        self.ad_block = None
+        self.ad_block_end = None
+        self.ad_button = None
+        self.ad_button_end = None
+        self.publisher = None
+        self.redirect = False
+        self.styles = set()
+        self.scripts = set()
+        self.ads = []
+        self.ad_start = None
+        self.policy_edits = []
+        self.ad_resources = []
+        self.ad_script_start = None
+        self.feed(html)
+        self.close()
+
+    def position(self):
+        line, column = self.getpos()
+        return self.line_starts[line - 1] + column
+
+    def handle_starttag(self, tag, pairs):
+        attrs = dict(pairs)
+        offset = self.position()
+        if tag == "body" and self.body_start is None:
+            self.body_start = offset
+        if tag == "footer" and self.footer_start is None:
+            self.footer_start = offset
+        if tag == "aside" and attrs.get("class") == "pare-advertising":
+            self.ad_block = offset
+        if tag == "button" and attrs.get("id") == "pare-ad-privacy":
+            self.ad_button = offset
+        if tag == "link" and attrs.get("href"):
+            href = attrs["href"]
+            self.styles.add(href)
+            if href == ADS_CSS:
+                self.ad_resources.append((offset, offset + len(self.get_starttag_text()), ""))
+        if tag == "meta":
+            self.read_meta(attrs, offset)
+        if tag == "script" and attrs.get("src"):
+            src = attrs["src"]
+            self.scripts.add(src)
+            if src == ADS_JS:
+                self.ad_script_start = offset
+            url = urlsplit(src) if "adsbygoogle.js" in src else None
+            if (url and url.hostname == "pagead2.googlesyndication.com"
+                    and url.path == "/pagead/js/adsbygoogle.js"):
+                self.ad_start = offset
+
+    def read_meta(self, attrs, offset):
+        header = (attrs.get("http-equiv") or "").lower()
+        if attrs.get("name") == "google-adsense-account":
+            self.publisher = attrs.get("content")
+        if header == "refresh":
+            self.redirect = True
+        if header != "content-security-policy":
+            return
+        # Keep the rest of the policy byte-for-byte. These maze pages allow
+        # inline styles but need permission for the two same-origin stylesheets.
+        tag = self.get_starttag_text()
+        directive = re.search(r"\bstyle-src 'unsafe-inline'(?=;|[\x22'])", tag)
+        if directive:
+            endpoint = offset + directive.end()
+            self.policy_edits.append((endpoint, endpoint, " 'self'"))
+
+    def handle_endtag(self, tag):
+        offset = self.position()
+        if tag == "head" and self.head_end is None:
+            self.head_end = offset
+        if tag == "aside" and self.ad_block is not None and self.ad_block_end is None:
+            self.ad_block_end = offset + len("</aside>")
+        if tag == "button" and self.ad_button is not None and self.ad_button_end is None:
+            self.ad_button_end = offset + len("</button>")
+        if tag == "script":
+            end = offset + len("</script>")
+            if self.ad_start is not None:
+                self.ads.append((self.ad_start, end, ""))
+                self.ad_start = None
+            if self.ad_script_start is not None:
+                self.ad_resources.append((self.ad_script_start, end, ""))
+                self.ad_script_start = None
+
+
+def page_kind(path):
+    if path.as_posix() in SITE_INFORMATION:
+        return "information"
+    if path.parts[0] == "puzzle-books":
+        return "puzzle-catalog" if len(path.parts) == 2 else "puzzle-book"
+    if path.parts[0] in {"maze-books", "puzzles"} or path.as_posix() == "nanpure/play/index.html":
+        return "pencil-and-maze"
+    if path.parts[0] == "nanpure":
+        return "nanpure"
+    return "standard"
+
+
+def configured_slots(environment):
+    # The repository flag records an account-side setup: automatic ads off,
+    # certified CMP published, and the IDs copied from real display ad units.
+    if environment.get("PARE_ADSENSE_READY") != "true":
+        return {}
+    slots = {}
+    for path, name in ADSENSE_ARTICLES.items():
+        value = environment.get(name, "").strip()
+        if value and not re.fullmatch(r"[0-9]{10}", value):
+            raise ValueError(f"{name} must be a ten-digit AdSense display unit ID")
+        if value:
+            slots[path] = value
+    if not slots:
+        raise ValueError("An enabled AdSense build needs at least one display unit ID")
+    return slots
+
+
+def ad_markup(slot):
+    return (
+        '<aside class="pare-advertising" aria-label="広告" hidden>'
+        '<p class="pare-ad-label">広告</p>'
+        f'<ins class="adsbygoogle" style="display:block" data-ad-client="{ADS_CLIENT}" '
+        f'data-ad-slot="{slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>'
+        '</aside>'
+    )
+
+
+def update_page(html, path, slot=None):
+    markup = PageMarkup(html)
+    edits = list(markup.ads)
+    eligible = markup.body_start is not None and not markup.redirect
+    if slot and (path.as_posix() not in ADSENSE_ARTICLES or not eligible
+                 or markup.footer_start is None or markup.publisher != ADS_CLIENT):
+        raise ValueError(f"Invalid article structure or publisher for AdSense: {path}")
+    if not slot:
+        edits.extend(markup.ad_resources)
+        if markup.ad_block is not None and markup.ad_block_end is not None:
+            edits.append((markup.ad_block, markup.ad_block_end, ""))
+        if markup.ad_button is not None and markup.ad_button_end is not None:
+            edits.append((markup.ad_button, markup.ad_button_end, ""))
+
+    if eligible:
+        offset = markup.head_end if markup.head_end is not None else markup.body_start
+        kind = page_kind(path)
+        resources = []
+        if UI_CSS not in markup.styles:
+            resources.append(
+                f'<link rel="stylesheet" href="{UI_CSS}" media="screen" data-pare-ui="{kind}">'
+            )
+        if GAME_CSS not in markup.styles:
+            resources.append(f'<link rel="stylesheet" href="{GAME_CSS}" media="screen">')
+        if GAME_JS not in markup.scripts and kind in {"puzzle-book", "pencil-and-maze"}:
+            resources.append(f'<script defer src="{GAME_JS}"></script>')
+        if slot:
+            if ADS_CSS not in markup.styles:
+                resources.append(f'<link rel="stylesheet" href="{ADS_CSS}">')
+            if ADS_JS not in markup.scripts:
+                resources.append(f'<script defer src="{ADS_JS}"></script>')
+            if markup.ad_button is None:
+                footer_tag_end = html.index(">", markup.footer_start) + 1
+                edits.append((footer_tag_end, footer_tag_end,
+                              '<button type="button" id="pare-ad-privacy" hidden>広告のプライバシー設定</button>'))
+            if markup.ad_block is None:
+                edits.append((markup.footer_start, markup.footer_start, ad_markup(slot)))
+            elif markup.ad_block_end is not None:
+                edits.append((markup.ad_block, markup.ad_block_end, ad_markup(slot)))
+        if resources:
+            edits.append((offset, offset, "".join(resources)))
+        edits.extend(markup.policy_edits)
+
+    for start, end, replacement in sorted(edits, reverse=True):
+        html = html[:start] + replacement + html[end:]
+    return html, len(markup.ads)
+
+
+def check_crawl_files(root):
+    ads = (root / "ads.txt").read_text(encoding="utf-8")
+    seller = ADS_CLIENT.removeprefix("ca-")
+    seller_lines = [list(map(str.strip, line.split(","))) for line in ads.splitlines()]
+    if ["google.com", seller, "DIRECT", "f08c47fec0942fa0"] not in seller_lines:
+        raise ValueError("ads.txt is missing the authorized Google seller")
+    home = PageMarkup((root / "index.html").read_text(encoding="utf-8"))
+    if home.publisher != ADS_CLIENT:
+        raise ValueError("The homepage AdSense verification tag does not match ads.txt")
+
+    robots = RobotFileParser()
+    robots.parse((root / "robots.txt").read_text(encoding="utf-8").splitlines())
+    for agent in ("Mediapartners-Google", "Google-Display-Ads-Bot"):
+        for path in ("/", "/ads.txt", "/privacy.html", "/assets/pare-advertising.js", *ADSENSE_ARTICLES):
+            url = "https://pareasobi.com/" + path.lstrip("/")
+            if not robots.can_fetch(agent, url):
+                raise ValueError(f"{agent} is blocked from {url}")
+    if "https://pareasobi.com/sitemap.xml" not in (robots.site_maps() or []):
+        raise ValueError("robots.txt does not advertise the site's canonical sitemap")
+
+    sitemap = root / "sitemap.xml"
+    xml = sitemap.read_text(encoding="utf-8")
+    # Remove only confirmed closed pages from the release-generated sitemap.
+    for closed in CLOSED_PAGES:
+        pattern = r"^[ \t]*<url><loc>https://pareasobi\.com" + re.escape(closed)
+        xml = re.sub(pattern + r"</loc>[^\n]*</url>[ \t]*\r?\n", "", xml, flags=re.M)
+    site = ET.fromstring(xml)
+    checked = set()
+    for entry in site.findall(f"{{{SITEMAP_NS}}}url"):
+        loc = entry.findtext(f"{{{SITEMAP_NS}}}loc")
+        if not loc or loc in checked:
+            raise ValueError(f"Empty or duplicated sitemap URL: {loc}")
+        url = urlsplit(loc)
+        if url.netloc != "pareasobi.com" or url.scheme != "https" or url.query or url.fragment:
+            raise ValueError(f"Unexpected sitemap URL: {loc}")
+        target = root / unquote(url.path.lstrip("/"))
+        if target.is_dir():
+            target = target / "index.html"
+        if not target.is_file():
+            raise ValueError(f"Missing sitemap target: {loc}")
+        checked.add(loc)
+    sitemap.write_text(xml, encoding="utf-8")
+    print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")
+
+
+def main(root):
+    slots = configured_slots(os.environ)
+    for path in slots:
+        if not (root / path).is_file():
+            raise FileNotFoundError(root / path)
+    for resource in (UI_CSS, GAME_CSS, GAME_JS, ADS_CSS, ADS_JS):
+        file = root / resource.lstrip("/")
+        if not file.is_file():
+            raise FileNotFoundError(file)
+
+    changed = ads = 0
+    for page in sorted(root.rglob("*.html")):
+        relative = page.relative_to(root)
+        if relative.parts[0] in NON_SITE_DIRS:
+            continue
+        old = page.read_bytes().decode("utf-8")
+        updated, removed = update_page(old, relative, slots.get(relative.as_posix()))
+        if updated != old:
+            page.write_bytes(updated.encode("utf-8"))
+            changed += 1
+            ads += removed
+    check_crawl_files(root)
+    print(f"PareAsobi updated {changed} HTML files, replaced {ads} legacy loaders, "
+          f"and enabled {len(slots)} article ad units.")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("_site"))

@@ -1,0 +1,493 @@
+/* Screen presentation for the existing Pages layouts. Keep board geometry and
+   print styles in the individual games. */
+:root {
+  --pare-ink: #1d2c32;
+  --pare-muted: #41545c;
+  --pare-link: #145365;
+  --pare-paper: #fffdf8;
+  --pare-surface: #fff;
+  --pare-line: #d9ded8;
+  --pare-focus: #005da4;
+  --pare-gutter: clamp(0.75rem, 3vw, 1.75rem);
+  --pare-touch: 2.75rem;
+  --pare-sans: "Noto Sans JP", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--pare-focus);
+  outline-offset: 2px;
+  /* Keep the ring visible against both light and dark game themes. */
+  box-shadow: 0 0 0 2px white;
+}
+
+:where(p, li, dd, figcaption) {
+  overflow-wrap: anywhere;
+}
+
+:where(main, article, .about, .guide) p a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+:where(button, select, summary, input[type="button"], input[type="submit"]):not(:disabled) {
+  touch-action: manipulation;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Japanese and translated home pages and game introductions. */
+body[data-game="pareasobi"]:has(.app > .site-header) {
+  background: #f5f2e8;
+  color: var(--pare-ink);
+  font-family: var(--pare-sans);
+  line-height: 1.65;
+}
+
+body[data-game="pareasobi"] .app:has(> .site-header) {
+  max-width: 73rem;
+  padding: clamp(1rem, 3vw, 2rem) var(--pare-gutter) 3rem;
+}
+
+body[data-game="pareasobi"] .app > .site-header {
+  margin: 0;
+  padding: clamp(1.15rem, 3vw, 2rem) var(--pare-gutter) 0.65rem;
+  border: 1px solid #c6dcd5;
+  border-block-end: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: #e6f2ee;
+  box-shadow: none;
+}
+
+body[data-game="pareasobi"] .site-header .site-title {
+  color: #154b47;
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  line-height: 1.17;
+  overflow-wrap: anywhere;
+}
+
+body[data-game="pareasobi"] .app > .hero {
+  margin: 0 0 clamp(1rem, 3vw, 1.75rem);
+  padding: 0.35rem var(--pare-gutter) clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #c6dcd5;
+  border-block-start: 0;
+  border-radius: 0 0 1.25rem 1.25rem;
+  background: #e6f2ee;
+  color: #22534b;
+  box-shadow: none;
+}
+
+body[data-game="pareasobi"] .hero .hero-title,
+body[data-game="pareasobi"] .hero .hero-sub {
+  color: #23473f;
+  font-family: var(--pare-sans);
+  font-size: clamp(1rem, 2.3vw, 1.25rem);
+  line-height: 1.6;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+body[data-game="pareasobi"] .hero-phrase {
+  display: inline;
+  white-space: normal;
+}
+
+body[data-game="pareasobi"] .hero .hero-deco {
+  display: none;
+}
+
+body[data-game="pareasobi"] .games-heading {
+  margin-block: 1.75rem 0.9rem;
+}
+
+body[data-game="pareasobi"] .games-heading h2 {
+  font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+  line-height: 1.3;
+  color: #154b47;
+}
+
+body[data-game="pareasobi"] .game-list {
+  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 44rem) {
+  body[data-game="pareasobi"] .game-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+body[data-game="pareasobi"] .game-list .group-label {
+  margin-block: 0.65rem 0.1rem;
+  color: #245651;
+}
+
+body[data-game="pareasobi"] .group-label .group-name.framed {
+  border-color: #a3c7bd;
+  color: #245651;
+  padding: 0.35rem 0.85rem;
+  font-size: 1rem;
+}
+
+body[data-game="pareasobi"] .game-list .game-card {
+  --pare-card-accent: #26776e;
+  min-width: 0;
+  min-height: var(--pare-touch);
+  padding: clamp(0.85rem, 2.2vw, 1.15rem);
+  border: 1px solid var(--pare-line);
+  border-inline-start: 0.3rem solid var(--pare-card-accent);
+  border-radius: 0.85rem;
+  background: var(--pare-surface);
+  box-shadow: 0 2px 5px #28382a0e;
+}
+
+body[data-game="pareasobi"] .game-list .card-pink { --pare-card-accent: #a54b64; }
+body[data-game="pareasobi"] .game-list .card-yellow { --pare-card-accent: #946215; }
+body[data-game="pareasobi"] .game-list .card-blue { --pare-card-accent: #2d668f; }
+
+body[data-game="pareasobi"] .game-card .card-body {
+  text-align: start;
+  padding: 0;
+  min-width: 0;
+}
+
+body[data-game="pareasobi"] .game-card .card-head {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.55rem;
+  margin-block: 0 0.4rem;
+}
+
+body[data-game="pareasobi"] .game-card .card-head .card-title,
+body[data-game="pareasobi"] .game-card[data-title] .card-head .card-title {
+  color: var(--pare-ink);
+  font: 800 clamp(1.07rem, 2.7vw, 1.35rem)/1.38 var(--pare-sans);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+body[data-game="pareasobi"] .game-list .game-card .card-desc {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #374b51;
+  font: 500 1rem/1.72 var(--pare-sans);
+  overflow-wrap: anywhere;
+}
+
+body[data-game="pareasobi"] .game-list .card-note {
+  grid-column: 1 / -1;
+  padding: 0.7rem 0.9rem;
+  color: #374b51;
+  font-size: 0.925rem;
+  line-height: 1.65;
+}
+
+@media (hover: hover) {
+  body[data-game="pareasobi"] .game-list .game-card:hover {
+    background: #eef7f4;
+    border-color: var(--pare-card-accent);
+  }
+}
+
+body[data-game="pareasobi"] .daily-sec {
+  background: var(--pare-paper);
+  border-color: #c9d9cf;
+  padding: clamp(0.75rem, 2.6vw, 1.4rem);
+  box-shadow: 0 4px 12px #28382a12;
+}
+
+body[data-game="pareasobi"] .daily-head {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.85rem;
+  font-size: clamp(0.9rem, 3.6vw, 1.2rem);
+  margin-block-end: 0.65rem;
+}
+
+body[data-game="pareasobi"] .daily-title { color: #154b47; }
+body[data-game="pareasobi"] .daily-diff { color: #7b5011; }
+body[data-game="pareasobi"] .daily-how { font-size: 0.95rem; }
+
+body[data-game="pareasobi"] .daily-actions {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+body[data-game="pareasobi"] .daily-actions .daily-btn {
+  min-height: var(--pare-touch);
+  font-size: 0.95rem;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+body[data-game="pareasobi"] .daily-actions .daily-btn-more {
+  color: #245651;
+  border-color: #53887b;
+}
+
+body[data-game="pareasobi"] .app :is(.about, .footer) {
+  font-family: var(--pare-sans);
+  color: var(--pare-ink);
+  line-height: 1.8;
+}
+
+body[data-game="pareasobi"] .app .about { font-size: 1rem; }
+
+body[data-game="pareasobi"] .app :is(.about, .footer) a {
+  color: var(--pare-link);
+  text-underline-offset: 0.18em;
+}
+
+body[data-game="pareasobi"] .about-summary {
+  min-height: var(--pare-touch);
+  gap: 0.5rem;
+}
+
+body[data-game="pareasobi"] .about-chip { background: #8d4359; }
+
+body[data-game="pareasobi"] :is(.hero-cta, .lang-toggle, .card-play) {
+  min-height: var(--pare-touch);
+  line-height: 1.35;
+}
+
+/* Guides and site information, including their existing dark palette. */
+html:has(link[data-pare-ui="information"]) {
+  --text3: #565b55;
+  --border2: #d2d8d1;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has(link[data-pare-ui="information"]) {
+    --text3: #b9c4bc;
+    --border2: #4b5550;
+  }
+}
+
+html:has(link[data-pare-ui="information"]) body {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+html:has(link[data-pare-ui="information"]) .app {
+  max-width: 46rem;
+  padding: 1.25rem var(--pare-gutter) 3rem;
+}
+
+html:has(link[data-pare-ui="information"]) :is(.page-title, h1) {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+html:has(link[data-pare-ui="information"]) :is(h2, summary) {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+html:has(link[data-pare-ui="information"]) :is(.section p, .section li, .faq-a, .note, .lead) {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+html:has(link[data-pare-ui="information"]) :is(footer, .updated) {
+  font-size: 0.875rem;
+  color: var(--text3);
+}
+
+html:has(link[data-pare-ui="information"]) .back-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 var(--pare-touch);
+  min-height: var(--pare-touch);
+}
+
+html:has(link[data-pare-ui="information"]) :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea, button) {
+  min-height: var(--pare-touch);
+  font-size: 1rem;
+}
+
+/* Shared puzzle catalogs, fold-outs, and controls outside the board. */
+html:has(link[data-pare-ui="puzzle-catalog"]) main {
+  max-width: 55rem;
+  padding-inline: var(--pare-gutter);
+}
+
+html:has(link[data-pare-ui="puzzle-catalog"]) .work {
+  border-color: #d7d2be;
+  padding: clamp(0.875rem, 2.8vw, 1.25rem);
+}
+
+html:has(link[data-pare-ui="puzzle-catalog"]) :is(.size-count, .tile .fm, .tile .ct) {
+  color: #504b3e;
+  font-size: 0.875rem;
+}
+
+html:has(link[data-pare-ui="puzzle-catalog"]) .tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+}
+
+html:has(link[data-pare-ui="puzzle-catalog"]) .tiles[hidden] { display: none; }
+
+html:has(link[data-pare-ui="puzzle-catalog"]) :is(.openbtn, .backlink, .print10) {
+  min-height: var(--pare-touch);
+  font-size: 1rem;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) :is(.kind-summary, .size-summary, .lv-btn, .lv-print),
+html:has(link[data-pare-ui="puzzle-book"]) :is(.combo-btn, .qnav > button, #legacy-picker select),
+body[data-game="gomoku-osego"] :is(.seg-btn, .btn),
+body[data-ux-game] :is(.toolbar, .controls, .recordbuttons) > button {
+  min-height: var(--pare-touch);
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) :is(.kind-chip, .size-chip, .lv-btn small) {
+  font-size: 0.8rem;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) .lv-btn small { opacity: 1; }
+
+html:has(link[data-pare-ui="pencil-and-maze"]) :is(.kind-desc, .about p, .about li),
+html:has(link[data-pare-ui="puzzle-book"]) :is(.combo-lead, details p, details li) {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) :is(.combo-grid, .qnav, .flowprint) {
+  gap: 0.55rem;
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) .combo-btn {
+  line-height: 1.4;
+  white-space: normal;
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) .combo-btn small { font-size: 0.8rem; }
+
+html:has(link[data-pare-ui="puzzle-book"]) main > header {
+  gap: 0.5rem 0.9rem;
+  flex-wrap: wrap;
+}
+
+html:has(link[data-pare-ui="puzzle-book"]) :is(.qnav, .flowprint) {
+  flex-wrap: wrap;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) #view-play .btns > .btn {
+  min-height: var(--pare-touch);
+  white-space: normal;
+  line-height: 1.25;
+}
+
+html:has(link[data-pare-ui="pencil-and-maze"]) #view-play .btns { flex-wrap: wrap; }
+
+@media (max-width: 28rem) {
+  html:has(link[data-pare-ui="pencil-and-maze"]) #view-play .btns > .btn {
+    flex: 1 1 5.5rem;
+  }
+  html:has(link[data-pare-ui="puzzle-book"]) main {
+    padding-inline: var(--pare-gutter);
+  }
+}
+
+/* Nanpure shell uses theme-provided colors and its own board sizing. */
+html:has(link[data-pare-ui="nanpure"]) :is(.site-intro, .guide-main, .guide-article, .np-home-more) :is(p, li) {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+html:has(link[data-pare-ui="nanpure"]) :is(.np-home-more > summary, .site-intro-links a, .choice-card, .home-settings-button) {
+  min-height: var(--pare-touch);
+}
+
+html:has(link[data-pare-ui="nanpure"]) .site-intro-links a { line-height: 1.45; }
+
+html:has(link[data-pare-ui="nanpure"]) .guide-header {
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+html:has(link[data-pare-ui="nanpure"]) .guide-header .header-play {
+  min-height: var(--pare-touch);
+  white-space: normal;
+}
+
+.np-stepped-home #pare-daily .pd-head {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  margin-block: 0.4rem 0.65rem;
+  font-size: clamp(0.9rem, 3.5vw, 1.125rem);
+}
+
+.np-stepped-home #pare-daily :is(.pd-diff, .pd-title, .pd-date) {
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.np-stepped-home #pare-daily .pd-btns { flex-wrap: wrap; }
+
+.np-stepped-home #pare-daily .pd-btns .pd-btn {
+  flex: 1 1 5.25rem;
+  padding-inline: 0.4rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.np-stepped-home #pare-daily .pd-erase {
+  width: auto;
+  min-width: var(--pare-touch);
+  padding-inline: 0.45rem;
+}
+
+/* Arcade and tabletop menus. Preserve direction controls, tiles and pieces. */
+body[data-game="kuuki"] :is(.chips, .topbar, .searchRow) { gap: 0.55rem; }
+body[data-game="kuuki"] .card .desc { font-size: 1rem; line-height: 1.6; }
+body[data-game="kuuki"] .card .name { font-size: 1.125rem; }
+body[data-ux-game] :is(.ux-goal, .hint, main details p, main details li) { font-size: 0.95rem; line-height: 1.65; }
+body[data-ux-game] .toolbar { flex-wrap: wrap; }
+body[data-game="morris"] :is(.menu-row, .back-btn, .lang-sel),
+body[data-game="mahjong"] :is(.backbtn, .bigbtn, .door-start, .door-online, .door-guide, .setbox .sel) {
+  min-height: var(--pare-touch);
+}
+body[data-game="mahjong"] #scr-guide :is(p, li),
+body[data-game="morris"] :is(#screen-rules, #screen-tutorial) p {
+  line-height: 1.65;
+}
+
+body[data-game="pareasobi"] .game-list .card-note a {
+  color: var(--pare-link);
+  text-decoration: underline;
+}
+
+body[data-game="kuuki"] :is(.backBtn, .chip) {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-height: var(--pare-touch);
+}
+
+body[data-game="kuuki"] #searchBox {
+  min-width: 0;
+  min-height: var(--pare-touch);
+}
+
+body[data-game="kuuki"] .rankBanner :is(.cap, .ttl),
+body[data-game="kuuki"] .card .go {
+  color: #86500f;
+}
+
+
+body[data-game="lee-frage"] :is(.stage-head, .head-right) { flex-wrap: wrap; }
+
+@media (max-width: 22rem) {
+  body[data-game="lee-frage"] .head-right {
+    margin-inline-start: 0;
+    height: auto;
+  }
+}

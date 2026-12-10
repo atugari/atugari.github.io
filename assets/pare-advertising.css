@@ -1,0 +1,35 @@
+.pare-advertising {
+  margin-block: 3rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--border2, #d2d8d1);
+}
+
+.pare-ad-label {
+  margin: 0 0 0.5rem;
+  color: var(--text2, #41545c);
+  font-size: 0.875rem;
+}
+
+.pare-advertising[hidden],
+.pare-advertising:has(ins[data-ad-status="unfilled"]),
+#pare-ad-privacy[hidden] {
+  display: none;
+}
+
+#pare-ad-privacy {
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  color: var(--text, #1d2c32);
+  background: var(--surface, #fff);
+  border: 1px solid var(--border2, #d2d8d1);
+  border-radius: 0.45rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media print {
+  .pare-advertising,
+  #pare-ad-privacy {
+    display: none;
+  }
+}
