@@ -52,8 +52,10 @@ test('all 15 categories retain 100 problems per combination on the new day', () 
     assert.ok(match, file);
     assert.match(source, /<script src="\/assets\/maze-book-daily\.js"><\/script>/);
     const batch = JSON.parse(match[1]);
-    const day = open(batch, new Date('2026-12-11T00:00:00Z'));
-    const old = open(batch, new Date('2026-12-10T00:00:00Z'));
+    const bankDate = batch.date.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+    const midnight = Date.parse(bankDate + 'T00:00:00+09:00');
+    const day = open(batch, new Date(midnight + 86_400_000));
+    const old = open(batch, new Date(midnight));
     for (const key of Object.keys(batch.combos)) {
       const [shape, size, level] = key.split('|');
       const today = day.seedsFor(shape, size, level);
