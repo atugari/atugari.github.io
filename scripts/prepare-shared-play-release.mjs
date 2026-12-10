@@ -916,9 +916,15 @@ const ssrSwaps = [
   ['<strong>ナンプレを学ぶ</strong>', '<strong>ナンプレを学ぶ</strong><small>ナンプレの解き方を学べます。候補を一つに絞る考え方など、次の数字の見つけ方を順番に読めます。</small>'],
 ];
 for (const [before, after] of ssrSwaps) {
+  // The CI build re-renders the home from grouped-home.tsx before this step
+  // (refresh-grouped-home-release.mjs), so the new card text may already be
+  // in place; the local tree route still carries the previous home. Either
+  // way the home must end with the new text.
+  if (home.includes(after)) continue;
   if (!home.includes(before)) throw Error(`Server-rendered home is missing: ${before}`);
   home = home.replace(before, after);
 }
+for (const [, after] of ssrSwaps) if (!home.includes(after)) throw Error(`Server-rendered home is missing the new card text: ${after.slice(0, 40)}`);
 fs.writeFileSync(homeFile, home);
 if (!touchedPages.includes(homeFile)) touchedPages.push(homeFile);
 
