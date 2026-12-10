@@ -83,7 +83,7 @@ DATA.forEach(function(cat){
         var qs='l='+encodeURIComponent(t.level)+'&s='+encodeURIComponent(s.dims)+'&f='+encodeURIComponent(t.fmt);
         tile.addEventListener('click',function(){location.href=w.slug+'/index.html#'+qs;});
         var pb=el('button','print10',t.set+'問を印刷');pb.type='button';
-        pb.addEventListener('click',function(){location.href=w.slug+'/index.html#'+qs+'&p=ten';});
+        pb.addEventListener('click',function(){openPrintSheet(w.slug,qs);});
         wrap.appendChild(tile);wrap.appendChild(pb);tiles.appendChild(wrap);
       });
       sdiv.appendChild(tiles);
@@ -95,6 +95,24 @@ DATA.forEach(function(cat){
     host.appendChild(card);
   });
 });
+</script>
+
+<div id="pbOverlay" hidden><div class="pbov-back"></div><iframe id="pbFrame" title="印刷の窓"></iframe></div>
+<div id="pbPrintSheet" aria-hidden="true"></div>
+<style id="pbPageSize"></style>
+<style>
+#pbOverlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
+#pbOverlay[hidden]{display:none}
+.pbov-back{position:absolute;inset:0;background:rgba(20,40,30,.45)}
+#pbFrame{position:relative;width:min(700px,96vw);height:94dvh;border:0;border-radius:16px;background:transparent}
+@media screen{#pbPrintSheet{display:none}}
+@media print{main{display:none!important}#pbOverlay{display:none!important}#pbPrintSheet{display:block}#pbPrintSheet svg{display:block;width:100%;page-break-after:always;break-after:page}#pbPrintSheet svg:last-child{page-break-after:auto;break-after:auto}*{print-color-adjust:exact}}
+</style>
+<script>
+function openPrintSheet(slug,qs){var ov=document.getElementById('pbOverlay'),fr=document.getElementById('pbFrame');fr.src=slug+'/index.html#'+qs+'&p=ten&x=embed';ov.hidden=false;document.body.style.overflow='hidden';}
+function closePrintSheet(){var ov=document.getElementById('pbOverlay'),fr=document.getElementById('pbFrame');if(ov.hidden)return;ov.hidden=true;fr.removeAttribute('src');document.body.style.overflow='';}
+document.querySelector('#pbOverlay .pbov-back').addEventListener('click',closePrintSheet);
+window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;if(e.data.pbPrint==='close'){closePrintSheet();}else if(e.data.pbPrint==='sheet'){var sh=document.getElementById('pbPrintSheet');sh.innerHTML=e.data.html;document.getElementById('pbPageSize').textContent=e.data.css;setTimeout(function(){window.print();closePrintSheet();},60);}});
 </script>
 </body>
 </html>
