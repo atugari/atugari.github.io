@@ -992,6 +992,12 @@ for (const file of walk(out).filter((f) => /\.(html|js|css)$/.test(f))) {
 
 // --- ノートブックの上書き元を版側へ写す（元のファイルは送信でリポジトリへ入っている） ---
 for (const name of ['app.js', 'access-tools.js']) fs.copyFileSync(path.join(root, 'scripts/client-overrides/public/notebook', name), path.join(out, 'notebook', name));
+// 上書き元のままだと /notebook/ 始まりの住所が残り、公開時の検証（enhance-nanpure.py の
+// Unmapped asset URL）で止まる。grouped-home の準備と同じ形で版の住所へ直す。
+for (const name of ['app.js', 'access-tools.js']) {
+  const target = path.join(out, 'notebook', name);
+  fs.writeFileSync(target, fs.readFileSync(target, 'utf8').replace(/(["'(])\/(notebook|audio|themes)\//g, (_, q, k) => q + base + k + '/'));
+}
 
 // --- シェル（shell/main.js）のパッチ ---
 const shellFile = path.join(out, 'shell/main.js');
