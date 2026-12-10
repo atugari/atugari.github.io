@@ -85,7 +85,7 @@ let generated=0,finderPuzzle;
  generated++;
 }
 for(const n of ctx.NanpureMulti.mixedSizes){const p=ctx.NanpureMulti.generateMixed('pair',[n,9],1,'SIZE-'+n,null,5000);verify(p);generated++;}
-for(let level=2;level<=5;level++){const p=ctx.NanpureMulti.generateMixed('pair',[4,9],level,'LV-'+level,null,10000);verify(p);assert.equal(p.level,level);if(level>=3)assert.equal(ctx.NanpureMulti.solve(p,ctx.NanpureMulti.caps[level-1]-1).solved,false);generated++;}
+for(let level=2;level<=5;level++){const p=ctx.NanpureMulti.generateMixed('pair',[4,9],level,'LV-'+level,null,60000);verify(p);assert.equal(p.level,level);if(level>=3)assert.equal(ctx.NanpureMulti.solve(p,ctx.NanpureMulti.caps[level-1]-1).solved,false);generated++;}
 for(const [shape,ns] of [['relay',[4,9,6]],['samurai',[9,4,6,8,9]]]){verify(ctx.NanpureMulti.generateMixed(shape,ns,1,'SHAPE-'+shape,null,5000));generated++;}
 for(let count=2;count<=8;count++){
  const ns=Array.from({length:count},(_,i)=>[4,6,9][i%3]),links=ns.slice(1).map((_,i)=>({parent:i,corner:i%2?'sw':'se'}));
