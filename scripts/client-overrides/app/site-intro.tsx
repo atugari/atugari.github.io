@@ -2,7 +2,7 @@
 import {useLocale} from './locale-context';
 
 const guides=[
- ['guide','遊び方と保存','基本ルール・始め方・引き継ぎ'],
+ ['guide','遊び方と保存','基本ルール・始め方・バックアップ'],
  ['sudoku-types','種類とサイズ','ジグソー・キラーなどの違い'],
  ['print','印刷の使い方','A4・A3・PDF保存'],
 ] as const;

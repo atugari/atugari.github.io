@@ -9,20 +9,14 @@ function section(start,end,text=source){const a=text.indexOf(start),b=text.index
 // Only these extracted functions contain TypeScript's `as any` assertions.
 // Their control flow is evaluated verbatim from the source under test.
 const dataSource=section('function syncNotebookPreferences(','const syncFrame=()=>{').replaceAll(' as any','').replaceAll('child:any','child').replaceAll('value:any','value').replaceAll('new Promise<void>','new Promise');
-const dismissSource=section('function setBackupOperationBusy(','function syncNotebookPreferences(').replaceAll('active:boolean','active');
+const dismissSource=section('function dismissPanel(){','function syncNotebookPreferences(');
 const dialogHandlers=source.match(/<dialog ref=\{dialog\}[^]*?onCancel=\{(event=>\{[^]*?\})\} onClick=\{(event=>\{[^]*?\})\}>/);
 assert(dialogHandlers,'Missing shell dialog cancellation handlers');
 const readySource=section('const syncFrame=()=>{','const [tab,T]').replaceAll(' as any','');
 const openSource=section('async function openPractice(','function navigatePracticeTool').replaceAll(' as any','');
 const pollSource=section("useEffect(()=>{if(!practiceLoaded||practiceStatus==='ready')return;",'const [panel,P]');
-const panelSource=section("useEffect(()=>{\n  if(panel!=='backup'&&panel!=='personal')",'useEffect(()=>{if(dataFrameLoaded)syncDataFrame()}');
+const panelSource=section("useEffect(()=>{\n  if(panel!=='personal')",'useEffect(()=>{if(dataFrameLoaded)syncDataFrame()}');
 const dataPollSource=section("useEffect(()=>{if(!dataFrameLoaded||dataFrameStatus==='ready'",'const [settings,SET]');
-const backupSource=fs.readFileSync(path.join(path.dirname(sourcePath),'backup-panel.tsx'),'utf8');
-const operationSource=section('function beginOperation(){','async function capture()',backupSource);
-const captureSource=section('async function capture(){','async function out()',backupSource);
-const exportSource=section('async function out(){','async function read(',backupSource).replaceAll(' as Error','');
-const restoreSource=section('async function restore(){','\n return <section',backupSource).replaceAll('before:any','before').replaceAll(' as Error','');
-const persistSource=section('const persist=()=>{',';persist();');
 function environment({path='/notebook/index.html',state='complete',app=true,frame=true,error=false}={}){
   const actions=[],statuses=[],loads=[],tabs=[],panels=[],navigation=[],themes=[],languages=[],readings=[],timers=new Map(),effects=[],frameListeners=new Map();
   let pauseCalls=0,timerId=0;
@@ -55,30 +49,6 @@ function environment({path='/notebook/index.html',state='complete',app=true,fram
     panelEffect(){vm.runInContext(panelSource,ctx);return effects.at(-1).fn()},
     dataPollingEffect(){vm.runInContext(dataPollSource,ctx);return effects.at(-1).fn()}
   };
-}
-function nativeRestoreEnvironment(){
-  const events=[],messages=[],busyStates=[],storage=new Map([['np-practice-resume-v1','old-resume'],['native-extra','old-extra']]);
-  let finish,rejectRestore,validationError=null,writeError=false;
-  const child={NPRecovery:{validate(){events.push('validate');if(validationError)throw validationError},restore(){events.push('notebook-restore');return new Promise((resolve,reject)=>{finish=resolve;rejectRestore=reject})}}};
-  const ctx={console,Date,operations:{current:0},onBusyChange:value=>busyStates.push(value),restoreInProgress:{current:false},backupKeys:['np-practice-resume-v1','native-extra'],pending:{data:{'np-practice-resume-v1':'imported-resume','native-extra':'imported-extra'},notebook:{}},
-    capture:async()=>{events.push('capture');return {data:Object.fromEntries(storage),notebook:{}}},saveDownload:()=>events.push('backup-download'),notebook:()=>child,
-    onRestoreState:value=>{events.push('restore-state:'+value);ctx.restoreInProgress.current=value},onImported:()=>{events.push('reload:'+ctx.restoreInProgress.current);ctx.persistForTest()},
-    B(){},M:value=>messages.push(value),P(){},
-    localStorage:{setItem(key,value){events.push('write:'+key+':'+value);if(writeError&&key==='native-extra'&&value==='imported-extra')throw Error('write failed');storage.set(key,value)},removeItem(key){events.push('remove:'+key);storage.delete(key)}},
-    session:{id:'ordinary',ranked:false},practiceClock:{current:{elapsed:3000}},grid:[1,0,0,0],notes:{},misses:0,hintCount:{current:0},runId:{current:'run'},done:false,RESUME(){},saveError:{current:''},SP(){}
-  };
-  vm.createContext(ctx);vm.runInContext(operationSource+restoreSource+'\n'+persistSource+';this.persistForTest=persist;',ctx);
-  return {ctx,events,messages,busyStates,storage,finish:()=>finish(),fail:()=>rejectRestore(Error('restore failed')),set validationError(error){validationError=error},set writeError(value){writeError=value}};
-}
-function captureEnvironment(parent){
-  const events=[],busyStates=[];let finish,rejectCapture;
-  const child={NPBeforeBackup:async()=>events.push('prepare'),NPStorage:{flush:async()=>events.push('flush')},NPRecovery:{capture:()=>new Promise((resolve,reject)=>{finish=resolve;rejectCapture=reject})}};
-  const ctx={console,Date,Event,operations:{current:0},backupKeys:['native'],window:{dispatchEvent:event=>events.push(event.type)},notebook:()=>child,
-    localStorage:{getItem:()=> 'current'},B(){},M(){},onBusyChange:value=>{busyStates.push(value);parent?.ctx.setBackupOperationBusy(value)},
-    saveDownload:()=>{events.push('download:'+ctx.operations.current);assert.equal(busyStates.at(-1),true)}
-  };
-  vm.createContext(ctx);vm.runInContext(operationSource+captureSource+exportSource,ctx);
-  return {ctx,events,busyStates,finish:()=>finish({puzzles:[]}),fail:()=>rejectCapture(Error('capture failed'))};
 }
 let passed=0;
 async function check(name,fn){await fn();passed++;console.log('PASS '+name)}
@@ -143,7 +113,7 @@ async function check(name,fn){await fn();passed++;console.log('PASS '+name)}
     assert.equal(e.pollingEffect(),undefined);assert.equal(e.timers.size,0);
   });
   await check('a fresh-home data panel starts only the primary lazy iframe',()=>{
-    const e=environment({frame:false});e.ctx.panel='backup';e.panelEffect();
+    const e=environment({frame:false});e.ctx.panel='personal';e.panelEffect();
     assert.equal(e.ctx.practiceLoaded,true);assert.equal(e.ctx.dataFrameLoaded,false);assert.equal(e.ctx.notebookHasData(null),false);
   });
   await check('a loading index never triggers a duplicate data iframe',()=>{
@@ -151,7 +121,7 @@ async function check(name,fn){await fn();passed++;console.log('PASS '+name)}
     assert.equal(e.ctx.dataFrameLoaded,false);assert.equal(e.ctx.notebookHasData(e.child),false);
   });
   await check('data panels keep an active separate tool open and request the auxiliary notebook',()=>{
-    const e=environment({path:'/notebook/shirupure.html',app:false});e.ctx.panel='backup';e.panelEffect();
+    const e=environment({path:'/notebook/shirupure.html',app:false});e.ctx.panel='personal';e.panelEffect();
     assert.equal(e.ctx.dataFrameLoaded,true);assert.equal(e.ctx.frameRef.current.contentWindow,e.child);assert.deepEqual(e.navigation,[]);assert.equal(e.pauseCalls,0);
     e.ctx.panel='personal';e.panelEffect();assert.equal(e.ctx.dataFrameLoaded,true);assert.deepEqual(e.navigation,[]);
   });
@@ -184,7 +154,7 @@ async function check(name,fn){await fn();passed++;console.log('PASS '+name)}
     assert.equal(retries,1);assert.equal(e.ctx.dataFrameStatus,'loading');assert.deepEqual(e.navigation,[]);
   });
   await check('closing a data panel releases its auxiliary iframe and readiness state',()=>{
-    const e=environment({path:'/notebook/shirupure.html',app:false});e.ctx.panel='backup';e.panelEffect();e.ctx.dataFrameStatus='ready';
+    const e=environment({path:'/notebook/shirupure.html',app:false});e.ctx.panel='personal';e.panelEffect();e.ctx.dataFrameStatus='ready';
     e.ctx.panel=null;e.panelEffect();assert.equal(e.ctx.dataFrameLoaded,false);assert.equal(e.ctx.dataFrameStatus,'loading');
   });
   await check('auxiliary polling stops on failure and restarts for an explicit retry',()=>{
@@ -225,57 +195,16 @@ async function check(name,fn){await fn();passed++;console.log('PASS '+name)}
     const restoring=e.ctx.notebookForData().NPRecovery.restore({});await new Promise(setImmediate);[...e.timers.values()].find(timer=>timer.type==='timeout').fn();
     await assert.rejects(restoring,/読み込みに時間/);assert.equal(restored,false);assert.deepEqual(e.navigation,['about:blank',previous]);assert.equal(e.timers.size,0);
   });
-  await check('native persistence pauses after capture and validation, before imported keys change',async()=>{
-    const e=nativeRestoreEnvironment(),restoring=e.ctx.restore();await new Promise(setImmediate);
-    assert.deepEqual(e.busyStates,[true]);assert.equal(e.ctx.operations.current,1);
-    assert.deepEqual(e.events.slice(0,4),['capture','backup-download','validate','restore-state:true']);
-    assert.equal(e.storage.get('np-practice-resume-v1'),'imported-resume');const count=e.events.length;e.ctx.persistForTest();assert.equal(e.events.length,count);
-    e.finish();await restoring;assert.equal(e.ctx.restoreInProgress.current,true);assert(e.events.includes('reload:true'));assert.equal(e.storage.get('np-practice-resume-v1'),'imported-resume');
-    assert(!e.events.includes('restore-state:false'));assert.deepEqual(e.busyStates,[true,false]);
-  });
-  await check('failed restore rolls native keys back before allowing persistence again',async()=>{
-    const e=nativeRestoreEnvironment(),restoring=e.ctx.restore();await new Promise(setImmediate);e.fail();await restoring;
-    assert.equal(e.storage.get('np-practice-resume-v1'),'old-resume');assert.equal(e.storage.get('native-extra'),'old-extra');assert.equal(e.ctx.restoreInProgress.current,false);
-    assert(e.events.indexOf('write:native-extra:old-extra')<e.events.indexOf('restore-state:false'));assert.equal(e.messages.at(-1),'restore failed');
-    e.ctx.persistForTest();assert.equal(JSON.parse(e.storage.get('np-practice-resume-v1')).session.id,'ordinary');
-  });
-  await check('validation failure never pauses persistence or changes native keys',async()=>{
-    const e=nativeRestoreEnvironment();e.validationError=Error('invalid backup');await e.ctx.restore();
-    assert.deepEqual(e.events,['capture','backup-download','validate']);assert.equal(e.ctx.restoreInProgress.current,false);assert.equal(e.storage.get('np-practice-resume-v1'),'old-resume');
-  });
-  await check('partial native write failure rolls back before clearing the restore pause',async()=>{
-    const e=nativeRestoreEnvironment();e.writeError=true;await e.ctx.restore();
-    assert(!e.events.includes('notebook-restore'));assert.equal(e.storage.get('np-practice-resume-v1'),'old-resume');assert.equal(e.storage.get('native-extra'),'old-extra');
-    assert(e.events.indexOf('write:native-extra:old-extra')<e.events.indexOf('restore-state:false'));assert.equal(e.ctx.restoreInProgress.current,false);
-  });
-  await check('Escape, backdrop and close cannot dismiss a busy or restoring backup panel',()=>{
-    const e=environment();let prevented=0;const surface={};e.ctx.setBackupOperationBusy(true);
+          await check('Escape, backdrop and close cannot dismiss the panel while a restore is in progress',()=>{
+    const e=environment();let prevented=0;const surface={};e.ctx.restoreInProgress.current=true;
     e.ctx.cancelDialogForTest({preventDefault:()=>prevented++});e.ctx.backdropForTest({target:surface,currentTarget:surface});e.ctx.dismissPanel();
     assert.equal(prevented,1);assert.deepEqual(e.panels,[]);
-    e.ctx.restoreInProgress.current=true;e.ctx.setBackupOperationBusy(false);e.ctx.dismissPanel();assert.deepEqual(e.panels,[]);
     e.ctx.restoreInProgress.current=false;e.ctx.cancelDialogForTest({preventDefault:()=>prevented++});assert.deepEqual(e.panels,[null]);assert.equal(prevented,2);
   });
-  await check('an in-flight operation retains the auxiliary iframe even if the panel changes',()=>{
-    const e=environment({path:'/notebook/shirupure.html',app:false});e.ctx.panel='backup';e.panelEffect();e.ctx.setBackupOperationBusy(true);
-    e.ctx.panel=null;e.panelEffect();assert.equal(e.ctx.dataFrameLoaded,true);
-    e.ctx.restoreInProgress.current=true;e.ctx.setBackupOperationBusy(false);e.panelEffect();assert.equal(e.ctx.dataFrameLoaded,true);
+  await check('an in-flight restore retains the auxiliary iframe even if the panel changes',()=>{
+    const e=environment({path:'/notebook/shirupure.html',app:false});e.ctx.panel='personal';e.panelEffect();assert.equal(e.ctx.dataFrameLoaded,true);
+    e.ctx.restoreInProgress.current=true;e.ctx.panel=null;e.panelEffect();assert.equal(e.ctx.dataFrameLoaded,true);
     e.ctx.restoreInProgress.current=false;e.panelEffect();assert.equal(e.ctx.dataFrameLoaded,false);
   });
-  await check('standalone capture holds parent dismissal until its asynchronous snapshot completes',async()=>{
-    const parent=environment(),e=captureEnvironment(parent),capturing=e.ctx.capture();
-    assert.equal(parent.ctx.backupOperation.current,true);parent.ctx.dismissPanel();assert.deepEqual(parent.panels,[]);
-    await new Promise(setImmediate);e.finish();await capturing;assert.deepEqual(e.busyStates,[true,false]);assert.equal(e.ctx.operations.current,0);
-    parent.ctx.dismissPanel();assert.deepEqual(parent.panels,[null]);
-  });
-  await check('nested export capture never releases the parent lock before download finishes',async()=>{
-    const parent=environment(),e=captureEnvironment(parent),exporting=e.ctx.out();assert.equal(e.ctx.operations.current,2);
-    await new Promise(setImmediate);e.finish();await exporting;
-    assert(e.events.includes('download:1'));assert.deepEqual(e.busyStates,[true,false]);assert.equal(parent.ctx.backupOperation.current,false);
-  });
-  await check('capture rejection releases its operation lock and permits closing again',async()=>{
-    const parent=environment(),e=captureEnvironment(parent),capturing=e.ctx.capture();await new Promise(setImmediate);e.fail();
-    await assert.rejects(capturing,/capture failed/);assert.equal(e.ctx.operations.current,0);assert.deepEqual(e.busyStates,[true,false]);
-    parent.ctx.dismissPanel();assert.deepEqual(parent.panels,[null]);
-  });
-  console.log(JSON.stringify({passed,failed:0}));
+        console.log(JSON.stringify({passed,failed:0}));
 })().catch(error=>{console.error(error);process.exitCode=1});

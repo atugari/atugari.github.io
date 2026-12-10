@@ -17,6 +17,12 @@ type RankingResult={
 };
 export default function RankingPanel({level,onLevel,challenges}:{level:number;onLevel:(level:number)=>void;challenges:DailySummary[]}){
  const {locale,t}=useLocale();
+ // Only the levels today's menu actually offers can be picked. Since the
+ // hard-daily switch the menu has a single entry, so the filter follows it
+ // instead of always offering three difficulties.
+ const levels=challenges.length?[...new Set(challenges.map(p=>p.level))]:[1,2,3];
+ const activeLevel=levels.includes(level)?level:levels[0];
+ useEffect(()=>{if(activeLevel!==level)onLevel(activeLevel)},[activeLevel,level,onLevel]);
  const periods:[RankingPeriod,string][]=[['today','今日'],['week','今週'],['month','今月'],['all','累計']];
  const [mode,setMode]=useState<RankingMode>('time');
  const [period,setPeriod]=useState<RankingPeriod>('today');
@@ -32,7 +38,7 @@ export default function RankingPanel({level,onLevel,challenges}:{level:number;on
   const controller=new AbortController();
   const timeout=window.setTimeout(()=>controller.abort(),20000);
   setLoading(true);setError(false);setResult(null);
-  const params=new URLSearchParams({mode,period:mode==='time'?'today':period,level:String(level),page:String(page)});
+  const params=new URLSearchParams({mode,period:mode==='time'?'today':period,level:String(activeLevel),page:String(page)});
   (async()=>{
    try{
     const response=await fetch('/api/ranking?'+params,{signal:controller.signal});
@@ -44,7 +50,7 @@ export default function RankingPanel({level,onLevel,challenges}:{level:number;on
    finally{window.clearTimeout(timeout);if(active)setLoading(false)}
   })();
   return()=>{active=false;window.clearTimeout(timeout);controller.abort()};
- },[mode,period,level,page,revision]);
+ },[mode,period,activeLevel,page,revision]);
  useEffect(()=>{
   let active=true;const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),20000);
   (async()=>{try{
@@ -66,7 +72,7 @@ export default function RankingPanel({level,onLevel,challenges}:{level:number;on
   }catch{setProfileMessage('通信できませんでした。少し待って再試行してください。');}
   finally{window.clearTimeout(timeout);setProfileBusy(false);}
  }
- const selected=result?challenges.find(p=>p.level===level&&p.day===result.day):null;
+ const selected=result?challenges.find(p=>p.level===activeLevel&&p.day===result.day):null;
  const rank=(value:number)=>t('{rank}位',{rank:number(value)});
  const metric=(entry:RankingRow)=>{const milliseconds=Math.max(0,Math.trunc(entry.elapsed));return mode==='time'?formatTime(milliseconds)+'.'+String(milliseconds%1000).padStart(3,'0'):number(entry.score)+' pt'};
  const scoreLabel=mode==='time'?t('クリアタイム'):t('合計スコア');
@@ -86,14 +92,14 @@ export default function RankingPanel({level,onLevel,challenges}:{level:number;on
   </div>
   {mode==='time'?<>
    <p className="ranking-mode-description">{t('同じ日の同じ問題で、クリアタイムを競います。')}</p>
-   <div className="ranking-filters" role="group" aria-label={t('難易度')}>{[1,2,3].map(value=><button type="button" key={value} aria-pressed={level===value} onClick={()=>{onLevel(value);setPage(1)}}>{levelLabel(locale,value)}</button>)}</div>
+   <div className="ranking-filters" role="group" aria-label={t('難易度')}>{levels.map(value=><button type="button" key={value} aria-pressed={activeLevel===value} onClick={()=>{onLevel(value);setPage(1)}}>{levelLabel(locale,value)}</button>)}</div>
   </>:<>
    <p className="ranking-mode-description">{t('クリアした日替わり問題の得点を合計します。')}</p>
    <div className="ranking-filters ranking-periods" role="group" aria-label={t('集計期間')}>{periods.map(([value,label])=><button type="button" key={value} aria-pressed={period===value} onClick={()=>{setPeriod(value);setPage(1)}}>{t(label)}</button>)}</div>
   </>}
   <div className="ranking-results" aria-busy={loading}>
    {loading?<p className="ranking-notice" role="status">{t('ランキングを読み込んでいます…')}</p>:error?<div className="ranking-notice" role="status"><p>{t('ランキングを読み込めませんでした。通信を確認して再試行してください。')}</p><button type="button" className="secondary-action" onClick={()=>refresh(v=>v+1)}>{t('再試行')}</button></div>:result?<>
-    <p className="ranking-range">{mode==='time'?(selected?dailyTitle(locale,selected):date(result.day)+' · '+levelLabel(locale,level)):range}</p>
+    <p className="ranking-range">{mode==='time'?(selected?dailyTitle(locale,selected):date(result.day)+' · '+levelLabel(locale,activeLevel)):range}</p>
     <div className="ranking-summary-line"><span>{t('参加者 {count}人',{count:number(result.totalPlayers)})}</span><button type="button" className="ranking-refresh" onClick={()=>refresh(v=>v+1)}><RefreshCw size={15} aria-hidden="true"/>{t('更新')}</button></div>
     <div className="ranking-my-place" aria-label={t('あなたの順位')}>
      <div><span>{t('あなたの順位')}</span><strong>{result.myEntry?rank(result.myEntry.rank):'—'}</strong></div>
@@ -120,9 +126,9 @@ export default function RankingPanel({level,onLevel,challenges}:{level:number;on
    <p>{t('集計は日本時間。今週は月曜から、今月は1日からです。')}</p>
    <p>{t('同じ問題は1人1記録。練習プレイは集計しません。')}</p>
    <p>{t('自分の順位は、このブラウザの記録で判定します。')}</p>
-   <p>{t('スコアは基本点＋速さボーナス。基本点は簡単1,000点・普通2,000点・難問3,000点です。')}</p>
+   <p>{t('スコアは基本点＋速さボーナス。基本点は難問の3,000点です。')}</p>
    <p>{t('基準時間はマス数×5秒。速さボーナスは「基本点の半分×基準時間÷（基準時間＋クリア時間）」の小数点以下切り捨てです。')}</p>
-   <p>{t('例：9×9の簡単を6分45秒でクリアすると、1,250点です。')}</p>
+   <p>{t('例：9×9の難問を6分45秒でクリアすると、3,750点です。')}</p>
   </details>
  </section>;
 }

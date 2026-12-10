@@ -1,10 +1,10 @@
 'use client';
 import type {ReactNode} from 'react';
 import {currentVersion} from '../lib/releases';
-import {Palette,Music,CalendarDays,SlidersHorizontal,BookOpen,ChartNoAxesColumn,Download,Heart,Mail,HelpCircle,ChevronRight,Sparkles,Shield,ExternalLink,Keyboard} from 'lucide-react';
+import {Palette,Music,CalendarDays,SlidersHorizontal,BookOpen,ChartNoAxesColumn,Heart,Mail,HelpCircle,ChevronRight,Sparkles,Shield,ExternalLink,Keyboard} from 'lucide-react';
 import {useLocale} from './locale-context';
 
-export type MenuPanel='updates'|'help'|'tutorial'|'settings'|'personal'|'backup'|'support'|'contact'|'faq'|'calendar'|'audio'|'theme';
+export type MenuPanel='updates'|'help'|'tutorial'|'settings'|'personal'|'support'|'contact'|'faq'|'calendar'|'audio'|'theme';
 
 export default function SiteMenu({onOpen,daily,unread,newVersion}:{onOpen:(panel:MenuPanel,trigger:HTMLButtonElement)=>void;daily:boolean;unread:boolean;newVersion:boolean}){
  const {t}=useLocale();
@@ -26,10 +26,9 @@ export default function SiteMenu({onOpen,daily,unread,newVersion}:{onOpen:(panel
     <button type="button" className="menu-entry tone-blue" data-np-keyboard-help onClick={()=> (window as any).NPKeyboard?.showHelp()}>{label('キーボード操作','Tab・矢印キー・数字キーの使い方',Keyboard)}</button>
     {item('audio','BGM・効果音','曲・音の種類・音量を選ぶ',Music,'gold')}
    </>)}
-   {group('records','記録・データ','自分の記録・カレンダー・保存',ChartNoAxesColumn,'blue',<div className="menu-records" data-menu-records="">
+   {group('records','記録・データ','自分の記録・カレンダー',ChartNoAxesColumn,'blue',<div className="menu-records" data-menu-records="">
     {item('personal','自分の記録','自分のペースで振り返る',ChartNoAxesColumn,'blue')}
     {item('calendar','日替わりカレンダー','過去の問題・月の達成メダル',CalendarDays,'gold')}
-    {item('backup','保存・引き継ぎ','ファイル・クラウドに保存',Download,'blue')}
    </div>)}
    {group('help','困ったとき・応援','お問い合わせ・よくある質問・更新',HelpCircle,'rose',<>
     {item('contact','お問い合わせ','質問・不具合を送る／返答を見る',Mail,'blue')}

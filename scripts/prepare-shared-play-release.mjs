@@ -10,7 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
 import {publicReleases,announcementVersion} from './public-release-policy.mjs';
+import {buildTranslationAssets} from './i18n/build-assets.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const previous='2026.11.14.103',version='2026.12.01.104';
 const oldBase=`/nanpure/releases/${previous}/`,base=`/nanpure/releases/${version}/`;
@@ -801,4 +804,290 @@ if(notes.some(n=>n.version===crosswordUiVersion)){
  for(const file of Object.keys(manifest15.pareasobiNavigation?.sources||{}))manifest15.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
  fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest15,null,2)+'\n');
  console.log('Prepared crossword UI rework release',crosswordUiVersion,Object.keys(files15).length,'verified files');
+}
+const hardDailyVersion='2026.12.10.125';
+if(notes.some(n=>n.version===hardDailyVersion)){
+ const previous='2026.12.09.124',version=hardDailyVersion;
+ const oldBase=`/nanpure/releases/${previous}/`,base=`/nanpure/releases/${version}/`;
+ const out=path.join(root,'nanpure/releases',version);
+ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+ const require16=createRequire(path.join(root,'nanpure-api','resolver.js'));
+ const {transformSync}=require16('esbuild');
+ const {parse}=require16('acorn');
+ const manifest=JSON.parse(read('nanpure/release-manifest.json'));
+ if(manifest.version!==previous)throw Error(`Expected the pending base release to be ${previous}, got ${manifest.version}`);
+ if(fs.existsSync(out))throw Error(`Release ${version} already exists`);
+// 1. Copy the previous release tree and rebase its asset paths.
+fs.cpSync(path.join(root, 'nanpure/releases', previous), out, { recursive: true });
+const textFile = /\.(?:js|mjs|cjs|html|css|json|txt|svg|xml)$/;
+for (const file of walk(out)) {
+  if (!textFile.test(file)) continue;
+  const text = fs.readFileSync(file, 'utf8');
+  if (text.includes(oldBase) || text.includes(previous)) fs.writeFileSync(file, text.replaceAll(oldBase, base).replaceAll(previous, version));
+}
+// Root pages outside the release tree point at the current release base.
+const nanpureRoot = path.join(root, 'nanpure');
+const touchedPages = [];
+for (const file of walk(nanpureRoot)) {
+  if (file.startsWith(path.join(nanpureRoot, 'releases'))) continue;
+  if (!/\.html$/.test(file)) continue;
+  const text = fs.readFileSync(file, 'utf8');
+  if (text.includes(oldBase)) { fs.writeFileSync(file, text.replaceAll(oldBase, base).replaceAll(previous, version)); touchedPages.push(file); }
+}
+
+// 2. Patch the compiled shell.
+const shellFile = path.join(out, 'shell/main.js');
+let shell = fs.readFileSync(shellFile, 'utf8').replaceAll(previous, version);
+const wSAt = shell.indexOf(',wS=[');
+if (wSAt < 0) throw Error('Missing the embedded release list in the shell');
+const wSEnd = shell.indexOf('];', wSAt);
+shell = shell.slice(0, wSAt) + ',wS=' + JSON.stringify(publicReleases(notes)) + shell.slice(wSEnd + 1);
+
+const groupedSource = read('scripts/client-overrides/app/grouped-home.tsx')
+  .replace("'use client';", '')
+  .replace('export default function GroupedHome', 'function NPGroupedHome');
+const compiledHome = transformSync(groupedSource, { loader: 'tsx', jsx: 'transform', jsxFactory: 'NPHomeJSX', target: 'es2022' }).code.replace(/^"use strict";\n?/, '');
+
+const rankingSource = read('scripts/client-overrides/app/ranking-panel.tsx');
+const rankingSourceSha256 = hash(rankingSource);
+const hook = ' const React=gl,useEffect=gl.useEffect,useState=gl.useState,useLocale=Y,Trophy=Dt,ChartNoAxesColumn=_a,RefreshCw=Uu,dailyTitle=$l,levelLabel=Gt,formatTime=yt,fetch=Oe;\n const {locale,t}=useLocale();';
+const rpSource = rankingSource
+  .replace("'use client';", '')
+  .replace(/^import[^;]+;\s*/gm, '')
+  .replace('export default function RankingPanel', 'function rp')
+  .replace('const {locale,t}=useLocale();', hook);
+const compiledRp = `/* ranking-source:${rankingSourceSha256} */\n` + transformSync(rpSource, { loader: 'tsx', jsx: 'transform', jsxFactory: 'React.createElement', jsxFragment: 'React.Fragment', target: 'es2022' }).code.replace(/^"use strict";\n?/, '');
+
+const textSwaps = new Map([
+  ['別の難易度で遊ぶ', '日替わり問題帳に戻る'],
+  ['まず、画面に並んだ難易度から、好きなものを選んでください。難易度ごとに、問題の種類と盤面の大きさが表示されています。問題が開いたら、空いているマスを選んで数字を入れていき、盤面を完成させればクリアです。途中でやめても、同じ問題をもう一度開けば続きから遊べます。',
+   'その日の問題は1問だけです。いちばん難しい難易度の問題が出て、問題の種類は日替わりで替わります。大きさは9×9だけです。問題が開いたら、空いているマスを選んで数字を入れていき、盤面を完成させればクリアです。途中でやめても、同じ問題をもう一度開けば続きから遊べます。'],
+  ['初めての方は、まず一番やさしい難易度から始めるのがおすすめです。慣れてきたら、上の難易度や速さに挑戦してみてください。家族や友だちとその日の順位を競い合ったり、毎日1問ずつ解く習慣にしたりと、遊び方は自由です。新しい問題は毎日0時に届くので、ぜひ日々の楽しみにしてください。',
+   '出るのは、その日いちばん難しい問題です。家族や友だちとその日の順位を競い合ったり、毎日1問ずつ解く習慣にしたりと、遊び方は自由です。新しい問題は毎日0時に届くので、ぜひ日々の楽しみにしてください。'],
+]);
+const ast = parse(shell, { ecmaVersion: 'latest', sourceType: 'module' });
+const edits = [];
+const seen = new Set();
+const visit = node => {
+  if (!node || typeof node.type !== 'string') return;
+  if (node.type === 'FunctionDeclaration' && (node.id?.name === 'NPGroupedHome' || node.id?.name === 'rp')) {
+    let start = node.start;
+    // The previous release's rp carries a leading ranking-source comment
+    // outside the function span; absorb it so only the new one remains.
+    if (node.id.name === 'rp') {
+      const before = shell.slice(Math.max(0, node.start - 120), node.start);
+      const stale = before.match(/\/\* ranking-source:[0-9a-f]{64} \*\/\s*$/);
+      if (stale) start = node.start - stale[0].length;
+    }
+    edits.push({ start, end: node.end, text: node.id.name === 'rp' ? compiledRp : compiledHome });
+    seen.add(node.id.name);
+    return;
+  }
+  if (node.type === 'Literal' && typeof node.value === 'string' && textSwaps.has(node.value)) {
+    edits.push({ start: node.start, end: node.end, text: JSON.stringify(textSwaps.get(node.value)) });
+    seen.add(node.value);
+  }
+  for (const key of Object.keys(node)) {
+    const value = node[key];
+    if (Array.isArray(value)) value.forEach(visit); else if (value && typeof value === 'object') visit(value);
+  }
+};
+visit(ast);
+for (const key of ['NPGroupedHome', 'rp', ...textSwaps.keys()]) if (!seen.has(key)) throw Error(`Shell patch target not found: ${key.slice(0, 40)}`);
+for (const edit of edits.sort((a, b) => b.start - a.start)) shell = shell.slice(0, edit.start) + edit.text + shell.slice(edit.end);
+parse(shell, { ecmaVersion: 'latest', sourceType: 'module' });
+for (const expected of ['今日の難問ナンプレに挑戦!!', '日替わり問題帳に戻る', 'その日の問題は1問だけです']) if (!shell.includes(expected)) throw Error(`Patched shell is missing: ${expected}`);
+// The old card name may still appear inside the new release note itself,
+// which explains the change to users; it must be gone from the UI strings.
+if (shell.includes('別の難易度で遊ぶ')) throw Error('Patched shell still contains the retired difficulty button');
+if (groupedSource.includes('ランキング問題に挑戦！')) throw Error('Grouped home source still contains the retired title');
+fs.writeFileSync(shellFile, shell);
+
+// 3. Mirror the same card text in the server-rendered home (first paint).
+// The current home markup carries extra static sections the grouped-home
+// component does not produce, so the changed cards are edited in place,
+// keeping the exact <strong> + <small> structure the client renders.
+const homeFile = path.join(root, 'nanpure/index.html');
+let home = fs.readFileSync(homeFile, 'utf8');
+const ssrSwaps = [
+  ['<strong>ランキング問題に挑戦！</strong>', '<strong>今日の難問ナンプレに挑戦!!</strong><small>毎日1問、その日いちばん難しい問題に挑戦できます。ルールは日替わりで替わり、大きさは9×9だけです。クリアすると、かかった時間がランキングに記録されます。</small>'],
+  ['<strong>今日の4問</strong>', '<strong>今日の4問</strong><small>毎日替わる4問の問題に挑戦できます。ナンプレの他に、シルプレや和同開珎、クロスワード、パズル帳の問題も出ます。</small>'],
+  ['<strong>模様を描いて作る</strong>', '<strong>模様を描いて作る</strong><small>数字を置く場所の模様を自分で描いて、その模様のナンプレを作れます。難易度も選べます。</small>'],
+  ['<strong>ナンプレを学ぶ</strong>', '<strong>ナンプレを学ぶ</strong><small>ナンプレの解き方を学べます。候補を一つに絞る考え方など、次の数字の見つけ方を順番に読めます。</small>'],
+];
+for (const [before, after] of ssrSwaps) {
+  if (!home.includes(before)) throw Error(`Server-rendered home is missing: ${before}`);
+  home = home.replace(before, after);
+}
+fs.writeFileSync(homeFile, home);
+if (!touchedPages.includes(homeFile)) touchedPages.push(homeFile);
+
+// 4. Regenerate the translation packs so the new strings ship in every
+// language (buildTranslationAssets fails if any catalog key is untranslated).
+buildTranslationAssets(path.join(out, 'notebook'), version, { previousDirectory: path.join(root, 'nanpure/releases', previous, 'notebook') });
+
+// 5. Version metadata, release list and audio assets.
+const overrideRoot = path.join(root, 'scripts/client-overrides');
+const digest = hash(walk(overrideRoot).sort().map(file => path.relative(overrideRoot, file) + '\0' + fs.readFileSync(file)).join('\0'));
+const info = { ...JSON.parse(read('nanpure/version.json')), version, announcementVersion: announcementVersion(notes), clientOverridesSha256: digest, baseRelease: previous, rankingSourceSha256 };
+fs.writeFileSync(path.join(root, 'nanpure/version.json'), JSON.stringify(info));
+fs.writeFileSync(path.join(out, 'version.json'), JSON.stringify(info));
+fs.writeFileSync(path.join(root, 'nanpure-version.json'), JSON.stringify({ version }));
+fs.writeFileSync(path.join(root, 'nanpure/releases.json'), JSON.stringify({ version, announcementVersion: announcementVersion(notes), releases: publicReleases(notes) }, null, 2) + '\n');
+const audio = path.join(root, 'nanpure-audio', version);
+fs.cpSync(path.join(root, 'nanpure-audio', previous), audio, { recursive: true });
+const audioIndex = JSON.parse(fs.readFileSync(path.join(audio, 'index.json'), 'utf8'));
+audioIndex.version = version;
+fs.writeFileSync(path.join(audio, 'index.json'), JSON.stringify(audioIndex, null, 2) + '\n');
+
+// 6. Recompute the manifest from the final bytes; hashes are never edited by hand.
+const pins = { ...manifest.files };
+for (const [file, fileHash] of Object.entries(manifest.files)) if (file.startsWith(oldBase.slice(1))) pins[file.replace(oldBase.slice(1), base.slice(1))] = fileHash;
+for (const file of [...walk(out), ...touchedPages, ...['nanpure/version.json', 'nanpure/releases.json', 'nanpure-version.json'].map(file => path.join(root, file))]) pins[path.relative(root, file)] = hash(fs.readFileSync(file));
+const versions = [...new Set(Object.keys(pins).map(file => file.match(/^nanpure\/releases\/([^/]+)\//)?.[1]).filter(Boolean))].sort();
+const keep = new Set([...versions.slice(-10), '2026.10.23.43', '2026.10.23.44', '2026.10.27.62', '2026.10.27.65', '2026.11.01.72', '2026.11.02.83', '2026.11.03.85']);
+for (const file of Object.keys(pins)) {
+  const found = file.match(/^nanpure\/releases\/([^/]+)\//)?.[1];
+  if (found && !keep.has(found)) delete pins[file];
+}
+const next = { ...manifest, ...info, base, files: pins };
+for (const record of Object.values(next)) if (record?.sources) for (const file of Object.keys(record.sources)) if (fs.existsSync(path.join(root, file))) record.sources[file] = hash(read(file));
+fs.writeFileSync(path.join(root, 'nanpure/release-manifest.json'), JSON.stringify(next, null, 2) + '\n');
+console.log('Prepared release', version, 'from', previous);
+}
+
+const transferRemovalVersion='2026.12.10.126';
+if(notes.some(n=>n.version===transferRemovalVersion)){
+ const previous='2026.12.10.125',version=transferRemovalVersion;
+ const prior=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json'),'utf8'));
+ if(prior.version!==previous)throw Error('Unexpected release before transfer removal: '+prior.version);
+// バンドル内の日本語は \uXXXX（大文字）で書かれている。
+const E = (str) => str.replace(/[\u0080-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0'));
+function patchOnce(text, from, to, label) {
+  const n = text.split(from).length - 1;
+  if (n !== 1) throw Error(`Bundle patch anchor mismatch (${label}): expected 1, found ${n}`);
+  return text.replace(from, to);
+}
+function patchEither(text, forms, to, label) {
+  // escaped / raw のどちらか一方で1回だけ一致する形を受ける。
+  const hits = forms.map((f) => text.split(f).length - 1);
+  const total = hits.reduce((a, b) => a + b, 0);
+  if (total !== 1) throw Error(`Bundle patch anchor mismatch (${label}): expected 1, found ${total}`);
+  return text.replace(forms[hits.indexOf(1)], to);
+}
+
+const oldBase = `/nanpure/releases/${previous}/`, base = `/nanpure/releases/${version}/`;
+const out = path.join(root, 'nanpure/releases', version);
+fs.cpSync(path.join(root, 'nanpure/releases', previous), out, {recursive: true});
+for (const file of walk(out).filter((f) => /\.(html|js|css)$/.test(f))) {
+  const text = fs.readFileSync(file, 'utf8');
+  if (text.includes(oldBase)) fs.writeFileSync(file, text.replaceAll(oldBase, base));
+}
+
+// --- ノートブックの上書き元を版側へ写す（元のファイルは送信でリポジトリへ入っている） ---
+for (const name of ['app.js', 'access-tools.js']) fs.copyFileSync(path.join(root, 'scripts/client-overrides/public/notebook', name), path.join(out, 'notebook', name));
+
+// --- シェル（shell/main.js）のパッチ ---
+const shellFile = path.join(out, 'shell/main.js');
+let shell = fs.readFileSync(shellFile, 'utf8');
+const B = E('保存・引き継ぎ');
+shell = patchOnce(shell, `, item("backup", "${B}", "${E('ファイル・クラウドに保存')}", hr, "blue")`, '', 'menu item');
+shell = patchOnce(shell, `group("records", "${E('記録・データ')}", "${E('自分の記録・カレンダー・保存')}"`, `group("records", "${E('記録・データ')}", "${E('自分の記録・カレンダー')}"`, 'records group description');
+shell = patchOnce(shell, '$==="backup"?sm?(0,m.jsx)(Cp,{notebook:w,onImported:fx,onRestoreState:i=>{o.current=i},onBusyChange:f}):im:$==="contact"?', '$==="contact"?', 'panel branch');
+shell = patchOnce(shell, '["ranking","backup","calendar","personal","updates","contact","replies","tutorial"]', '["ranking","calendar","personal","updates","contact","replies","tutorial"]', 'initial view list');
+shell = patchOnce(shell, '["personal","backup","ranking","calendar","settings","audio","theme"]', '["personal","ranking","calendar","settings","audio","theme"]', 'np-site-open list');
+shell = patchOnce(shell, 'if($!=="backup"&&$!=="personal")', 'if($!=="personal")', 'data frame condition');
+shell = patchOnce(shell, `,xl&&(0,m.jsx)("button",{className:"secondary-action",onClick:()=>V("backup"),children:t("${B}")})`, '', 'done screen button');
+shell = patchOnce(shell, `(0,m.jsx)("p",{role:"alert",children:t(xl)}),(0,m.jsx)("button",{className:"secondary-action",onClick:()=>V("backup"),children:t("${B}")})`, '(0,m.jsx)("p",{role:"alert",children:t(xl)})', 'play settings button');
+shell = patchOnce(shell,
+  `xl?(0,m.jsx)("button",{type:"button",onClick:()=>V("backup"),children:t("${B}")}):(0,m.jsx)("button",{type:"button",className:"notice-close",onClick:()=>od(be),"aria-label":t("${E('閉じる')}"),children:"\\xD7"})`,
+  `(0,m.jsx)("button",{type:"button",className:"notice-close",onClick:()=>od(be),"aria-label":t("${E('閉じる')}"),children:"\\xD7"})`, 'play notice button');
+shell = patchOnce(shell, E('途中経過を保存できませんでした。閉じる前に引き継ぎファイルを保存してください。'), E('途中経過を保存できませんでした。'), 'save error text');
+shell = patchOnce(shell, `title:t("${B}")`, `title:t("${E('自分の記録')}")`, 'data frame title');
+// 利用案内（プライバシー）の文。
+const PRIV1_OLD = '下書き、練習の進行状況、設定と個人記録はこのブラウザに保存します。引き継ぎファイルは自分で管理してください。ランキングの挑戦資格やお問い合わせの確認リンクは引き継ぎファイルに含めません。';
+const PRIV1_NEW = '下書き、練習の進行状況、設定と個人記録はこのブラウザに保存します。これらを別の端末へ移すことはできません。自由に遊ぶの問題と途中経過は、自由に遊ぶの「データ管理」からバックアップファイルを保存できます。ランキングの挑戦資格・記録と、お問い合わせの内容はバックアップファイルに含めません。お問い合わせは、秘密の確認リンクで別の端末からも確認できます。';
+shell = patchEither(shell, [E(PRIV1_OLD), PRIV1_OLD], E(PRIV1_NEW), 'privacy saving text');
+const PRIV2_OLD = 'クラウド保存・同期は2026年11月9日0時（日本時間）に終了しました。終了時に、クラウドへ保存されていたデータは削除しました。現在は、このブラウザへの保存と、引き継ぎファイルによるバックアップ・移行を利用できます。';
+const PRIV2_NEW = 'クラウド保存・同期は2026年11月9日0時（日本時間）に終了しました。終了時に、クラウドへ保存されていたデータは削除しました。現在は、このブラウザへの保存と、自由に遊ぶの「データ管理」でのバックアップを利用できます。';
+shell = patchEither(shell, [E(PRIV2_OLD), PRIV2_OLD], E(PRIV2_NEW), 'privacy cloud text');
+shell = patchOnce(shell, `(0,Ae.jsx)("h2",{children:e("${B}")})`, `(0,Ae.jsx)("h2",{children:e("${E('保存について')}")})`, 'privacy heading');
+shell = patchOnce(shell, E('基本ルール・始め方・引き継ぎ'), E('基本ルール・始め方・バックアップ'), 'guide link text');
+// 版の目印とお知らせ（run-prepare-124 と同じ）。
+const oldMarker = `var ka="${previous}",wS=`, marker = `var ka="${version}",wS=`;
+if (shell.split(oldMarker).length !== 2) throw Error('Shell version anchor changed (transfer removal)');
+shell = shell.replace(oldMarker, marker);
+const start = shell.indexOf(marker) + marker.length, end = shell.indexOf(';', start);
+shell = shell.slice(0, start) + JSON.stringify(publicReleases(notes)) + shell.slice(end);
+if (shell.split('let p="').length !== 2) throw Error('Shell announcement anchor changed (transfer removal)');
+shell = shell.replace(/let p="[^"]+"/, 'let p="' + announcementVersion(notes) + '"');
+fs.writeFileSync(shellFile, shell);
+
+// --- ノートブック側の保存失敗メッセージ（completion-status.js は元の上書きが無いため版側を直す） ---
+const csFile = path.join(out, 'notebook/completion-status.js');
+let cs = fs.readFileSync(csFile, 'utf8');
+const csPairs = [
+  ['"正解です。保存できませんでした。引き継ぎファイルを保存してください。":{"en":"Your answer is correct, but saving failed. Please download a backup."}',
+   '"正解です。保存できませんでした。":{"en":"Your answer is correct, but saving failed."}'],
+  ['"正解ですが、記録は未保存です。引き継ぎファイルを保存してください。":{"en":"Your answer is correct, but the record was not saved. Please download a backup."}',
+   '"正解ですが、記録は未保存です。":{"en":"Your answer is correct, but the record was not saved."}'],
+  ["t('正解です。保存できませんでした。引き継ぎファイルを保存してください。')", "t('正解です。保存できませんでした。')"],
+];
+for (const [from, to] of csPairs) {
+  const n = cs.split(from).length - 1;
+  if (n < 1) throw Error('completion-status.js anchor missing: ' + from.slice(0, 50));
+  cs = cs.replaceAll(from, to);
+  console.log('completion-status.js:', n, 'x', from.slice(0, 30));
+}
+fs.writeFileSync(csFile, cs);
+
+// --- ノートブック側の入口ボタン（context-entry.js も元の上書きが無いため版側を直す） ---
+// 保存の警告欄に出る「保存・引き継ぎ」ボタン（押すとシェルの画面を開く）を外す。
+const ceFile = path.join(out, 'notebook/context-entry.js');
+let ce = fs.readFileSync(ceFile, 'utf8');
+const ceAnchor = `const warning=document.getElementById('storage-warning');if(warning&&!warning.querySelector('[data-site-backup]')){const b=document.createElement('button');b.dataset.siteBackup='';b.textContent=t('保存・引き継ぎ');b.onclick=()=>send('backup');warning.append(b)}`;
+if (ce.split(ceAnchor).length - 1 !== 1) throw Error('context-entry.js anchor mismatch');
+ce = ce.replace(ceAnchor, '');
+fs.writeFileSync(ceFile, ce);
+console.log('context-entry.js: removed the storage-warning backup button');
+
+// --- 多言語辞書から画面とクラウド保存の文を外す ---
+execFileSync(process.execPath, [path.join(root, 'scripts/strip-i18n-transfer-removal.cjs'), path.join(out, 'notebook'), path.join(root, 'scripts/i18n')], {stdio: 'inherit'});
+
+// --- ホームと各ページの版差し替え（run-prepare-124 と同じ） ---
+const home = path.join(root, 'nanpure/index.html');
+let homeText = fs.readFileSync(home, 'utf8').replaceAll(oldBase, base).replaceAll(previous, version);
+if (homeText.split('基本ルール・始め方・引き継ぎ').length - 1 !== 1) throw Error('Home guide link text anchor changed');
+homeText = homeText.replace('基本ルール・始め方・引き継ぎ', '基本ルール・始め方・バックアップ');
+fs.writeFileSync(home, homeText);
+const changedRootPages = [];
+for (const f of walk(path.join(root, 'nanpure')).filter((x) => x.endsWith('.html') && !x.includes('/releases/'))) {
+  const s = fs.readFileSync(f, 'utf8');
+  const v = s.replaceAll(oldBase, base).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g, base + 'site-theme.js');
+  if (v !== s) { fs.writeFileSync(f, v); changedRootPages.push(path.relative(root, f)); }
+}
+const digest = hash(walk(overrides).sort().map((f) => path.relative(overrides, f) + '\0' + fs.readFileSync(f)).join('\0'));
+const info = {...JSON.parse(fs.readFileSync(path.join(root, 'nanpure/version.json'), 'utf8')), version, announcementVersion: announcementVersion(notes), clientOverridesSha256: digest, baseRelease: previous};
+fs.writeFileSync(path.join(root, 'nanpure/version.json'), JSON.stringify(info));
+fs.writeFileSync(path.join(root, 'nanpure-version.json'), JSON.stringify({version}));
+fs.writeFileSync(path.join(root, 'nanpure/releases.json'), JSON.stringify({version, announcementVersion: announcementVersion(notes), releases: publicReleases(notes)}, null, 2) + '\n');
+const audio = path.join(root, 'nanpure-audio', version);
+fs.cpSync(path.join(root, 'nanpure-audio', previous), audio, {recursive: true});
+const ai = JSON.parse(fs.readFileSync(path.join(audio, 'index.json'), 'utf8'));
+ai.version = version;
+fs.writeFileSync(path.join(audio, 'index.json'), JSON.stringify(ai, null, 2) + '\n');
+const touchedFiles = [...walk(out).map((f) => path.relative(root, f)), ...changedRootPages, 'nanpure/index.html', 'nanpure/version.json', 'nanpure-version.json', 'nanpure/releases.json', 'nanpure/guide/index.html'];
+const files = {...prior.files};
+for (const f of touchedFiles) files[f] = hash(fs.readFileSync(path.join(root, f)));
+const pinned = new Set(['2026.10.23.43', '2026.10.23.44', '2026.10.27.62', '2026.10.27.65', '2026.11.01.72', '2026.11.02.83', '2026.11.03.85']);
+const cmpV = (a, b) => { const pa = a.split('.').map(Number), pb = b.split('.').map(Number); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; } return 0; };
+const versions = fs.readdirSync(path.join(root, 'nanpure/releases'), {withFileTypes: true}).filter((e) => e.isDirectory() && /^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map((e) => e.name).sort(cmpV);
+const keep = new Set([...versions.slice(-10), ...pinned]);
+for (const f of Object.keys(files)) { const mm = f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//); if (mm && !keep.has(mm[1])) delete files[f]; }
+const manifest = {...prior, ...info, base, files};
+for (const file of Object.keys(manifest.pareasobiNavigation?.sources || {})) manifest.pareasobiNavigation.sources[file] = hash(fs.readFileSync(path.join(root, file)));
+fs.writeFileSync(path.join(root, 'nanpure/release-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+console.log('Prepared transfer-removal release', version, Object.keys(files).length, 'verified files');
+console.log('Changed root pages:', changedRootPages.join(', '));
+console.log('次に: scripts/check-release-integrity.cjs と check-public-release-policy.cjs を通し、check-nanpure-cloud.cjs の扱い（README参照）を決めてから送ること。');
 }
