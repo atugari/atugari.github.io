@@ -47,6 +47,7 @@ for(const slug of ['shirupure','wado','crossword','studio']){
 for(const viewport of [{width:1280,height:800},{width:375,height:812},{width:812,height:375}]){
  await page.setViewportSize(viewport);await page.goto(origin+'/guide.html');
  for(const slug of ['shirupure','wado','crossword']){
+  await page.goto(origin+'/guide.html');
   await page.locator('a[href="/puzzles/'+slug+'/"]').first().click();
   if(slug==='wado'){await page.locator('#levels button').first().waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'wado outer width '+viewport.width);assert.equal(await page.locator('#wado-top-link').textContent(),'パレあそびに戻る');assert.equal(await page.locator('#wado-top-link').getAttribute('href'),'/');await page.locator('#wado-top-link').click();await page.locator('.game-list').waitFor();continue;}
   if(slug==='crossword'){await page.locator('.shelfBody:not([hidden]) .tile:not([disabled])').first().click();await page.locator('#boardWrap table.cw').waitFor({timeout:30000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'crossword outer width '+viewport.width);await page.locator('[data-hub]').click();await page.locator('#view-title').waitFor();await page.locator('[data-hub]').click();await page.locator('.game-list').waitFor();continue;}
