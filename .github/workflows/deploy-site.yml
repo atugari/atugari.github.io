@@ -341,3 +341,6 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # The full-site artifact can take more than ten minutes to sync.
+          timeout: 1200000
