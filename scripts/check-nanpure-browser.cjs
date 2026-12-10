@@ -660,4 +660,4 @@ async function checkJigsawCreationAndPrint(page,lang,expected){
  for(const viewport of [{width:390,height:844},{width:375,height:667},{width:320,height:568}])await checkResponsiveDailyPlay(browser,root,viewport,16);
  for(const n of [9,25])await checkResponsiveDailyPlay(browser,root,{width:390,height:844},n);
  console.log('PASS native routes,3responsive Free Play sizes,5native daily cases,2real multitouch pinch cases, live Cloudflare reads,32Jigsaw creation flows,24print confirmations with numeric SVG checks and no private legacy URLs');
- }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(81)});

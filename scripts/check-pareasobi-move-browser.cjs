@@ -58,4 +58,4 @@ for(const viewport of [{width:1280,height:800},{width:375,height:812},{width:812
   console.log('PASS viewport '+viewport.width+'x'+viewport.height+': three starts/returns');
 }
 assert.deepEqual(errors,[]);await context.close();console.log('PASS public relocation: four tools start, hub returns, Sudoku-only shell, audio controls.');
-}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=51});

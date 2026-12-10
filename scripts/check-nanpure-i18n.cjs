@@ -185,5 +185,5 @@ async function asyncChecks(){
 asyncChecks().catch(error=>failures.push({name:'async regression setup',error:error.stack||error.message})).then(()=>{
  const result={date:new Date().toISOString(),passed:checks.length,failed:failures.length,checks,failures};
  fs.writeFileSync(process.env.NP_I18N_REPORT||'/tmp/nanpure-i18n-checks.json',JSON.stringify(result,null,2)+'\n');
- console.log(JSON.stringify({passed:checks.length,failed:failures.length,failures:failures.map(f=>({name:f.name,error:f.error.slice(0,200)}))},null,2));process.exit(failures.length?1:0);
+ console.log(JSON.stringify({passed:checks.length,failed:failures.length,failures:failures.map(f=>({name:f.name,error:f.error.slice(0,200)}))},null,2));process.exit(failures.length?41:0);
 });

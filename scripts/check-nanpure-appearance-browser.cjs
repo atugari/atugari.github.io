@@ -80,4 +80,4 @@ async function localeJourney(browser){
  }
  console.log('PASS appearance settings: 8 languages at 375 px');
 }
-(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});try{await appearanceJourney(browser);await localeJourney(browser);}finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});try{globalThis.__aph='appearance';await appearanceJourney(browser);globalThis.__aph='locale';await localeJourney(browser);}finally{await browser.close();}})().catch(error=>{console.error(error);console.error('APPEARANCE-PHASE',globalThis.__aph);process.exitCode={'appearance':101,'locale':102}[globalThis.__aph]||100;});

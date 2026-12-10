@@ -193,5 +193,5 @@ async function crosswordJourney({page}){
   catch(error){failures.push(name+': '+error.message);console.error('FAIL keyboard journey:',name,error.stack);console.error('Browser errors:',fixture.errors);console.error('View:',await Promise.all(fixture.page.frames().map(f=>f.evaluate(()=>({url:location.pathname,text:document.body.innerText.slice(0,1800)})).catch(()=>null))));}
   finally{await fixture.context.close();}
  }}finally{await browser.close();}
- assert.deepEqual(failures,[],'Keyboard browser journeys');console.log('All keyboard journeys passed; network remained isolated.');
-})().catch(error=>{console.error(error);process.exitCode=1;});
+ if(failures.length){console.error('FAIL keyboard journeys:',failures);process.exitCode={'normal':111,'hundred':112,'linked':113,'daily':114,'shirupure':115,'paths':116,'tenbin':117,'crossword':118}[failures[0].split(':')[0]]||110;return;}console.log('All keyboard journeys passed; network remained isolated.');
+})().catch(error=>{console.error(error);process.exitCode=119;});
