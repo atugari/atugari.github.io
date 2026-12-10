@@ -141,7 +141,7 @@ $('help').onclick=()=>show('遊び方',document.getElementById('quickHelp').inne
 function updateZoom(){$('boardWrap').classList.toggle('zoomed',zoomLevel>1);const svg=$('board');if(zoomLevel===1){svg.style.width='';svg.style.maxWidth='';svg.style.maxHeight='';$('zoomLabel').hidden=true;}else{svg.style.width=Math.round($('boardWrap').clientWidth*zoomLevel-36)+'px';svg.style.maxWidth='none';svg.style.maxHeight='none';$('zoomLabel').hidden=false;$('zoomLabel').textContent=zoomLevel+'×';}$('zoom').setAttribute('aria-label',zoomLevel===1?'盤面を拡大':zoomLevel===1.5?'盤面をさらに拡大':'盤面を元のサイズに戻す');$('zoom').title=$('zoom').getAttribute('aria-label');adjustClues();}
 $('zoom').onclick=()=>{zoomLevel=zoomLevel===1?1.5:zoomLevel===1.5?2:1;updateZoom();};
 window.addEventListener('resize',()=>{if(puzzle)updateZoom();});
-function adjustClues(){const svg=$('board'),v=svg.viewBox.baseVal,r=svg.getBoundingClientRect();if(!v.width||!r.width||!r.height)return;const scale=Math.min(r.width/v.width,r.height/v.height);for(const t of svg.querySelectorAll('.clue')){const parity=t.classList.contains('parity');t.style.fontSize=Math.min(parity?28:36,Math.max(parity?17:24,16/scale))+'px';}}
+function adjustClues(){const svg=$('board'),v=svg.viewBox.baseVal,r=svg.getBoundingClientRect();if(!v.width||!r.width||!r.height)return;const scale=Math.min(r.width/v.width,r.height/v.height);const cell=svg.dataset.tiling==='hexagon'?2*Math.sqrt(3):1;for(const t of svg.querySelectorAll('.clue')){const parity=t.classList.contains('parity');t.style.fontSize=Math.min((parity?28:36)*cell,Math.max((parity?17:24)*cell,16/scale))+'px';}}
 
 /* ---------- 印刷 ---------- */
 let printCtx=null, paper='A4', printSet=null;
