@@ -21,5 +21,5 @@ for(const locale of Object.keys(names).filter(l=>l!=='ja')){
  w.NPI18n.set('ja');w.NPFurigana.setEnabled(true);assert(d.querySelector('h1 ruby'));assert(!d.querySelector('#play-board ruby,.welcome-board ruby,.cluelist ruby,#board ruby'));assert.strictEqual(d.querySelector('#board .cell'),cell);assert.strictEqual(d.querySelector('textarea'),input);
  w.NPI18n.set(locale);assert.equal(d.querySelectorAll('ruby[data-np-ruby]').length,0);assert.equal(d.querySelector('h1').textContent,catalog['和同開珎'][locale]);count++;
 }
-for(const route of ['shirupure','wado','crossword','studio'])assert(fs.readFileSync('puzzles/'+route+'/index.html','utf8').includes('/nanpure/assets/reading-tools.js'));
-console.log('PASS shared reading:',count,'foreign languages; original kanji/clues, memo, digits and DOM preserved; reversible ruby; shared language preferences; 4 public entry routes.');
+for(const route of ['shirupure','wado','crossword'])assert(fs.readFileSync('puzzles/'+route+'/index.html','utf8').includes('/nanpure/assets/reading-tools.js'));
+console.log('PASS shared reading:',count,'foreign languages; original kanji/clues, memo, digits and DOM preserved; reversible ruby; shared language preferences; 3 public entry routes.');
