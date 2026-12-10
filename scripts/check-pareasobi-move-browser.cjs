@@ -9,7 +9,7 @@ try{const context=await browser.newContext({viewport:{width:375,height:812},serv
 page.on('pageerror',e=>errors.push(e.message));
 await context.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{get:()=> '1'}));
 await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin){const file=path.resolve(root,'.'+decodeURIComponent(u.pathname)+(u.pathname.endsWith('/')?'index.html':''));if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:'Missing asset'});return route.fulfill({status:200,contentType:types[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)})}if(u.pathname.startsWith('/api/'))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({items:[],records:[],rows:[],days:[],challenges:[],save:null,unread:0,signedIn:true,serverNow:Date.now()})});return route.fulfill({status:204,body:''})});
-await page.goto(origin+'/');for(const slug of ['shirupure','wado','crossword'])assert.equal(await page.locator('a.game-card[href="/puzzles/'+slug+'/"]').count(),1);
+await page.goto(origin+'/guide.html');for(const slug of ['shirupure','wado','crossword'])assert(await page.locator('a[href="/puzzles/'+slug+'/"]').count()>=1,slug+' linked from the guide');
 await page.goto(origin+'/nanpure/?lang=en');
 await page.getByRole('link',{name:'Support the creator for ¥100/month ♫',exact:true}).waitFor();
 assert.equal(await page.locator('.designed-home [data-pare-entry]').count(),0);
@@ -27,11 +27,12 @@ assert.equal(await notebook.locator('[data-action="open-crossword"]').isVisible(
 assert.equal(await notebook.locator('.homechoices a[href="/puzzles/"]').count(),0,'The Sudoku play menu has no Pareasobi tile');
 assert(await notebook.locator('[data-action="open-notebook"]').isVisible(),'Sudoku remains available from the play menu');
 await page.goto(origin+'/puzzles/');
-// The puzzles index was retired: /puzzles/ now redirects to the top page,
-// which carries the game catalogue instead.
+// The puzzles index was retired: /puzzles/ now redirects to the top page.
+// The relocated works are catalogued in the puzzle book and linked from
+// the guide; the top page itself no longer carries their cards.
 assert.equal(new URL(page.url()).pathname,'/','puzzles index redirects to the top page');
-for(const slug of ['shirupure','wado','crossword'])assert.equal(await page.locator('a.game-card[href="/puzzles/'+slug+'/"]').count(),1);
 assert(await page.locator('a[href="/puzzles/studio/"]').count()>=1,'studio linked from the top page');
+await page.goto(origin+'/guide.html');for(const slug of ['shirupure','wado','crossword'])assert(await page.locator('a[href="/puzzles/'+slug+'/"]').count()>=1,slug+' linked from the guide');
 
 for(const slug of ['shirupure','wado','crossword','studio']){
  await page.goto(origin+'/puzzles/'+slug+'/');if(slug==='wado'){await page.locator('#levels .lv-main').first().waitFor();assert.equal(await page.locator('#levels .lv-main').count(),10,'wado difficulty list');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'wado outer width');assert.equal(await page.locator('[data-sound]').count(),0,'wado sound button removed');assert.equal(await page.locator('#wado-top-link').textContent(),'パレあそびに戻る');assert.equal(await page.locator('#wado-top-link').getAttribute('href'),'/');await page.locator('#wado-top-link').click();await page.locator('.game-list').waitFor();continue;}if(slug==='crossword'){/* クロスワードは今日の3,060問と同じ作り（選ぶ画面→遊ぶ画面）に作り替えたため、難易度ボタンを押して遊ぶ画面を開いてから盤面を確認する。戻るリンクは1回目で選ぶ画面へ、2回目でトップへ戻る */await page.locator('.shelfBody:not([hidden]) .tile:not([disabled])').first().click();await page.locator('#boardWrap table.cw').waitFor({timeout:30000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'crossword outer width');await page.locator('[data-hub]').click();await page.locator('#view-title').waitFor();await page.locator('[data-hub]').click();await page.locator('.game-list').waitFor();continue;}if(slug==='studio'){/* シルプレ工房は単独ページ版（生成はサーバー側）に作り替えたため、iframe前提の確認ではなくアプリ本体の表示を確認する */await page.locator('#studio-app .choice').first().waitFor({timeout:30000});assert.equal(await page.locator('script[src*="../entry.js"]').count(),0,'studio no longer loads the shell entry script');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'studio outer width');await page.locator('[data-hub]').click();await page.locator('.game-list').waitFor();continue;}await page.locator('#game:not([hidden])').waitFor();await page.waitForFunction(()=>document.querySelector('#status').hidden);
@@ -44,9 +45,9 @@ for(const slug of ['shirupure','wado','crossword','studio']){
 // All public cards must start and return at each requested viewport. Verify an
 // actual input survives reload, not just that the same puzzle ID is displayed.
 for(const viewport of [{width:1280,height:800},{width:375,height:812},{width:812,height:375}]){
- await page.setViewportSize(viewport);await page.goto(origin+'/');
+ await page.setViewportSize(viewport);await page.goto(origin+'/guide.html');
  for(const slug of ['shirupure','wado','crossword']){
-  await page.locator('a.game-card[href="/puzzles/'+slug+'/"]').click();
+  await page.locator('a[href="/puzzles/'+slug+'/"]').first().click();
   if(slug==='wado'){await page.locator('#levels button').first().waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'wado outer width '+viewport.width);assert.equal(await page.locator('#wado-top-link').textContent(),'パレあそびに戻る');assert.equal(await page.locator('#wado-top-link').getAttribute('href'),'/');await page.locator('#wado-top-link').click();await page.locator('.game-list').waitFor();continue;}
   if(slug==='crossword'){await page.locator('.shelfBody:not([hidden]) .tile:not([disabled])').first().click();await page.locator('#boardWrap table.cw').waitFor({timeout:30000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'crossword outer width '+viewport.width);await page.locator('[data-hub]').click();await page.locator('#view-title').waitFor();await page.locator('[data-hub]').click();await page.locator('.game-list').waitFor();continue;}
   await page.locator('#game:not([hidden])').waitFor();await page.waitForFunction(()=>document.querySelector('#status').hidden);
@@ -58,4 +59,4 @@ for(const viewport of [{width:1280,height:800},{width:375,height:812},{width:812
   console.log('PASS viewport '+viewport.width+'x'+viewport.height+': three starts/returns');
 }
 assert.deepEqual(errors,[]);await context.close();console.log('PASS public relocation: four tools start, hub returns, Sudoku-only shell, audio controls.');
-}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=51});
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
