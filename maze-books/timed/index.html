@@ -175,6 +175,7 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
 footer a{color:#15596e}
 #qJump{margin-left:.4rem;min-height:33px;padding:.15rem .35rem;border:1px solid #d6ccba;border-radius:.55rem;background:#fffdf7;color:#4a4031;font:inherit;font-size:.82rem}</style></head>
 <body data-game="maze-timed"><header><a id="top-link" href="../">‹ 迷路帳 今日の34万問の一覧へ戻る</a></header><main><section id="view-title"><h1>時間制限迷路</h1><p class="batch-line" id="batch-line">読み込んでいます…</p><p class="intro">その日に新しく公開された問題です。形と大きさと難易度を選ぶと、その組み合わせの100問から1問が出ます。</p><p class="msg msg-err" id="title-msg" role="alert"></p><div id="kind-list"><details class="kind-fold kf-clone" open><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">時間制限迷路</span><span class="kind-chip"></span></summary><div class="kind-body"><p class="kind-desc">残り時間を見ながら出口を急ぐ基本の迷路。</p><p class="kind-desc">時間制限迷路は、残り時間を見ながら出口を急ぐ基本の迷路です。壁のない道へ進みます。最初に動いた時点から、残り時間が減り始めます。残り時間があるうちに「終」に着くとクリアで、制限に達すると時間切れです。</p><p class="kind-desc">道の読み方は四角迷路と同じですが、考える間も残り時間は減っていきます。速さと正確さの両方が求められる迷路です。形は、正方形・横長・縦長・円・楕円・三角形・六角形・星・ハート・十字・ドーナツ（穴あり）・L字の12種類から選べます。</p><div class="shapeRow"><span class="pickerLabel">形</span><div class="chips" id="shapeChips" role="group" aria-label="形の選択"></div></div><div id="shelves"></div></div></details></div><details class="kind-fold about-fold" id="about-fold"><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">このページについて</span><span class="kind-chip"></span></summary><section class="about" aria-label="このページについて"><h2>「時間制限迷路」について</h2><p>時間制限迷路は、残り時間を見ながら出口を急ぐ基本の迷路です。壁のない道へ進みます。最初に動いた時点から、残り時間が減り始めます。残り時間があるうちに「終」に着くとクリアで、制限に達すると時間切れです。</p><p>道の読み方は四角迷路と同じですが、考える間も残り時間は減っていきます。速さと正確さの両方が求められる迷路です。形は、正方形・横長・縦長・円・楕円・三角形・六角形・星・ハート・十字・ドーナツ（穴あり）・L字の12種類から選べます。</p><h2>遊び方</h2><p>タイトル画面で大きさと難易度を選んでください。問題の画面に移ります。</p><p>なぞる・スワイプ・隣のマスを押す・矢印キーで操作。斜めの候補は Shift＋矢印で切り替えられます。</p><h3>進み方</h3><p>壁のない道へ進みます。最初に動いた時点から、残り時間が減ります。</p><h3>ゴール条件</h3><p>残り時間があるうちに「終」に着くとクリア。制限に達したら最初から試せます。</p><h3>最初の一手の例</h3><div class="example"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 58" role="img" aria-label="最初に動く方向を示した例"><rect x="1" y="1" width="130" height="56" rx="10" fill="#faf0d1" stroke="#dfceaa"/><rect x="9" y="11" width="36" height="36" rx="3" fill="#a5d9aa" stroke="#605a48"/><rect x="87" y="11" width="36" height="36" rx="3" fill="#fffdf5" stroke="#605a48"/><path d="M46 29h39m-12-9 12 9-12 9" fill="none" stroke="#246c58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text x="27" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">始</text><text x="105" y="34" font-size="12" text-anchor="middle" font-weight="800" fill="#343527">次</text></svg><span>最初の一歩で、残り時間のカウントが始まります。</span></div><p class="keyGuide">問題は毎日入れ替わります。遊べるのは今日の分だけで、組み合わせごとに100問ずつ出ます。</p><p>間違えたときは「一手戻す」で1手前に戻れます。「最初からやり直し」を押すと、その迷路の最初の状態に戻ります。「前の迷路へ」と「次の迷路へ」で、今日の分を行き来できます。</p><h2>解き方のコツ</h2><p>最初の一手を動かすと時間が減り始めるので、動き出す前に最初の分岐までの道を確認しておくのがコツです。行き止まりでの時間のロスが響くため、迷ったら引き返す判断を早めにしてください。残り時間は盤面の上に表示されます。</p><h2>大きさと難易度</h2><p>大きさは、とても小さい（10×10基準）・小さい（15×15基準）・ふつう（20×20基準）・大きい（30×30基準）・とても大きい（40×40基準）の5段階です。難易度は、やさしい・ふつう・難しい・とても難しい・マスターの5段階です。組み合わせは全300通りあり、問題は組み合わせごとに1日100問ずつ、1日に合計30,000問が出ます。日付が変わると新しい100問になり、前の日の分は遊べなくなります。</p><p>最初は小さい盤面で遊び方に慣れて、慣れてきたら大きな盤面に挑戦するのがおすすめです。</p><h2>楽しみ方</h2><p>同じ組み合わせの問題を順番に解いて全部解き切るのも、大きさや難易度を変えて1問ずつ試すのも楽しめます。印刷すれば、紙と鉛筆でも遊べます。</p><h2>よくある質問</h2><p><strong>Q. 無料で遊べますか？</strong></p><p>A. はい。登録はいりません。どの迷路も無料で遊べます。</p><p><strong>Q. 前の日の問題は遊べますか？</strong></p><p>A. 遊べません。遊べるのは今日の分だけです。日付が変わると、組み合わせごとに新しい100問になります。</p><p><strong>Q. 1日に何問出ますか？</strong></p><p>A. 大きさと難易度の組み合わせごとに100問ずつ出ます。組み合わせは全300通りあるので、1日に合計30,000問が出ます。日付が変わると、新しい100問になります。</p><p><strong>Q. 答えは見られますか？</strong></p><p>A. 印刷の設定で「答え（ゴールまでの道）を付ける」を選ぶと、問題の後に答えが付きます。</p><p><strong>Q. 間違えた道に進んだら、どうすればいいですか？</strong></p><p>A. 「一手戻す」で1手前に戻れます。「最初からやり直し」で、最初の状態にも戻れます。</p></section></details></section><section id="view-play" aria-label="問題を解く"><div class="play-head"><div class="play-head-in"><span class="play-title" id="play-title"></span><span class="play-count" id="play-count"></span><select id="qJump" aria-label="問題の番号"></select></div></div><p class="setnote" id="setNote"></p><div class="boardHead"><p id="state" class="state" role="status" aria-live="polite"></p><div class="headRight"><span id="meta" class="meta"></span><output class="times" id="clock" aria-live="off"></output></div></div><div class="viewtools"><span id="board-info"></span><label>表示<select id="zoom" aria-label="盤面の表示倍率"><option value="1">全体</option><option value="2">拡大 2倍</option><option value="3">拡大 3倍</option><option value="4">拡大 4倍</option></select></label></div><div class="boardWrap" id="boardWrap"><svg id="board" class="board" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-label="迷路の盤面" aria-describedby="guide"></svg></div><div class="btns"><button type="button" class="btn" id="undo" disabled>一手戻す</button><button type="button" class="btn" id="retry">最初からやり直し</button></div><div class="btns"><button type="button" class="btn btn-next" id="prevQ">前の迷路へ</button><button type="button" class="btn btn-next" id="nextQ">次の迷路へ</button></div><div class="btns"><button type="button" class="btn" id="printOne">この迷路を印刷</button></div><p class="instructions" id="guide">なぞる・スワイプ・隣のマスを押す・矢印キーで操作。斜めの候補は Shift＋矢印で切り替えられます。</p></section></main><footer>時間制限迷路は、形12種類・大きさ5段階・難易度5段階の全300通りの組み合わせごとに100問ずつ、毎日合計30,000問が入れ替わります。<br><a href="https://pareasobi.com/">パレあそびトップ</a> ・ <a href="https://pareasobi.com/privacy.html">プライバシーポリシー</a> ・ <a href="https://pareasobi.com/terms.html">利用規約</a> ・ <a href="https://pareasobi.com/contact.html">お問い合わせ</a></footer><div id="print-chooser" hidden><div class="pc-backdrop"></div><div class="pc-panel" role="dialog" aria-modal="true" aria-label="印刷の並べ方"><p class="pc-title">印刷の並べ方</p><p class="pc-combo" id="dlgSub"></p><p class="pc-label">紙の大きさ</p><div class="pc-papers"><button type="button" class="pc-paper sel" id="paperA4">A4</button><button type="button" class="pc-paper" id="paperA3">A3</button></div><label class="pc-check"><input type="checkbox" id="dlgAnswer"> 答え（ゴールまでの道）を付ける</label><p class="pc-label">並べ方</p><div class="pc-layouts"><button type="button" class="pc-layout" id="per1">1ページに1問</button><button type="button" class="pc-layout" id="per2">1ページに2問</button><button type="button" class="pc-layout" id="per4">1ページに4問</button><button type="button" class="pc-layout" id="per6">1ページに6問</button></div><button type="button" class="pc-cancel" id="dlgCancel">印刷をやめる</button></div></div><div id="printArea" aria-hidden="true"></div>
+<script src="/assets/maze-book-daily.js"></script>
 <script>const CAT=["timed", "時間制限迷路", "進み方", "残り時間を見ながら出口を急ぐ基本の迷路。", "壁のない道へ進みます。最初に動いた時点から、残り時間が減ります。", "残り時間があるうちに「終」に着くとクリア。制限に達したら最初から試せます。", "最初の一歩で、残り時間のカウントが始まります。"];
 // Original masked maze rule variants. All carving uses the shared grid's
 // geometric adjacency; mechanics decorate, rather than punch holes in, it.
@@ -537,7 +538,6 @@ const polyStr=p=>p.map(a=>a.join(',')).join(' ');
 const xyKey=p=>p.map(x=>Math.round(x*100000)).join(',');
 const sclock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 let p,run,s,unit,wallMap,fullBox,viewport,sceneLayer,symbolLayer,dynamicLayer,sceneKey, started=0, doneAt=0,outcome='', steps=[],visited=[], entryCursor=0, drag=null;
-const japaneseDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replaceAll('-','');
 function configure(){
   const outline=t==='dots'?mazeGrid(selSize,selShape).nodes:p.nodes;
   const pts=outline.concat(p.rocks||[]).flatMap(n=>n.poly||[[n.x,n.y]]);
@@ -582,9 +582,9 @@ function reset(){
   updateViewport(true);draw();tick();
 }
 function load(seed){
-  seed=String(seed).replace(/^0+(?=\d)/,'');
-  p=MazeCommon.make(t,selSize,selLevel,seed,selShape);run=MazeCommon.runtime(p);
-  configure();reset();return true;
+  const maze=dailyBatch.make(seed,candidate=>MazeCommon.make(t,selSize,selLevel,candidate,selShape));
+  p=maze.puzzle;run=MazeCommon.runtime(p);
+  configure();reset();return maze.seed;
 }
 function chooseEntry(id){
   if(!p.entries.includes(id)||s)return;
@@ -766,10 +766,10 @@ const levelNames=['やさしい','ふつう','難しい','とても難しい','�
 const sizeNames=['とても小さい','小さい','ふつう','大きい','とても大きい'];
 const sizeUnits=t==='radial'?[5,8,12,16,20].map(x=>x+'輪'):t==='amidakuji'?[5,8,12,16,20].map(x=>x+'本'):t==='hex'?[6,9,12,18,24].map(x=>'一辺 '+x+'マス'):t==='triangle'?MAZE_SIZES.map(x=>'一辺 '+x+'マス'):MAZE_SIZES.map(x=>x+'×'+x+'基準');
 const shapeName=id=>(MAZE_SHAPES.find(x=>x[0]===id)||[])[1]||id;
-const DAILY_OK=typeof DAILY!=="undefined"&&DAILY.date===japaneseDay();
-const seedsFor=(shape,size,level)=>DAILY_OK?(DAILY.combos[shape+"|"+size+"|"+level]||[]).map(s=>typeof s==="number"?"mzapp1:"+s:s):[];
+let dailyBatch=MazeBookDaily.open(DAILY);
+const seedsFor=(shape,size,level)=>dailyBatch.seedsFor(shape,size,level);
 const todaySeeds=()=>seedsFor(selShape,selSize,selLevel);
-const dailyLabel=()=>{const d=DAILY.date;return d.slice(0,4)+"年"+Number(d.slice(4,6))+"月"+Number(d.slice(6,8))+"日";};const dailyLine=()=>{const d=DAILY.date;const wd="日月火水木金土".charAt(new Date(Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8))).getUTCDay());return dailyLabel()+"（"+wd+"）に公開された問題";};
+const dailyLabel=()=>{const d=dailyBatch.date;return d.slice(0,4)+"年"+Number(d.slice(4,6))+"月"+Number(d.slice(6,8))+"日";};const dailyLine=()=>{const d=dailyBatch.date;const wd="日月火水木金土".charAt(new Date(Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8))).getUTCDay());return dailyLabel()+"（"+wd+"）に公開された問題";};
 const seedLabel=s=>String(s).replace("mzapp1:","");
 let curSeeds=[], qIndex=0, curSeed="";
 function bindButton(id,fn){
@@ -800,6 +800,7 @@ function showPlay(){
 }
 function showSelect(){
   inPlay=false;
+  refreshDailyBatch();
   by('view-play').style.display='none';
   by('view-title').style.display='';
   topLink.textContent='‹ 迷路帳 今日の34万問の一覧へ戻る';
@@ -860,17 +861,18 @@ function markTiles(){
 function updateNow(){by('title-msg').textContent='';
   by('play-title').textContent=CAT[1]+(hasShape?' '+shapeName(selShape):'')+' '+sizeUnits[selSize]+' '+levelNames[selLevel];
   by('play-count').textContent=(qIndex+1)+'問目／'+curSeeds.length+'問中（迷路番号 '+seedLabel(curSeed)+'）';
-  by('setNote').textContent=DAILY_OK?dailyLabel()+'の、この組み合わせの100問です。前の日の分は遊べません。':'今日の分はまだ出ていません。';
+  by('setNote').textContent=dailyLabel()+'の、この組み合わせの100問です。前の日の分は遊べません。';
   const qj=by('qJump');
   if(qj&&qj.options.length!==curSeeds.length){qj.innerHTML='';curSeeds.forEach((_,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+'問目';qj.append(o);});}
   if(qj)qj.value=String(qIndex);
   if(inPlay)fitHead();
 }
 function playQuestion(i){
+  if(!inPlay)refreshDailyBatch();
   curSeeds=todaySeeds();
-  if(!curSeeds.length){by('title-msg').textContent=DAILY_OK?'この組み合わせの今日の分はありません。':'今日の分はまだ出ていません。';return false;}
-  qIndex=Math.max(0,Math.min(curSeeds.length-1,i));curSeed=curSeeds[qIndex];
-  load(curSeed);markTiles();updateNow();
+  if(!curSeeds.length){by('title-msg').textContent='この組み合わせの今日の分はありません。';return false;}
+  qIndex=Math.max(0,Math.min(curSeeds.length-1,i));
+  curSeed=load(curSeeds[qIndex]);markTiles();updateNow();
   by('prevQ').disabled=qIndex===0;by('nextQ').disabled=qIndex===curSeeds.length-1;
   return true;
 }
@@ -885,6 +887,7 @@ const printArea=by('printArea');
 const pageStyle=document.createElement('style');document.head.append(pageStyle);
 let dlgCtx=null, paperSel='A4';
 function openDlg(ctx){
+  if(!inPlay)refreshDailyBatch();
   dlgCtx=ctx;
   by('dlgSub').textContent=ctx?CAT[1]+(hasShape?'・'+shapeName(selShape):'')+'・'+sizeNames[ctx.size]+'（'+sizeUnits[ctx.size]+'）・'+levelNames[ctx.level]+' の'+seedsFor(selShape,ctx.size,ctx.level).length+'問':CAT[1]+'　'+(qIndex+1)+'問目／'+curSeeds.length+'問中（迷路番号 '+seedLabel(curSeed)+'）';
   by('print-chooser').hidden=false;
@@ -907,7 +910,7 @@ function doPrint(per){
     const items=seedsFor(selShape,ctx.size,ctx.level).map((seed,i)=>({seed,size:ctx.size,level:ctx.level,shape:selShape,no:i+1}));
     if(items.length)printItems(items,paperSel,per,ans);
   }else{
-    printItems([{seed:curSeed,size:selSize,level:selLevel,shape:selShape,no:qIndex+1}],paperSel,per,ans);
+    printItems([{seed:curSeeds[qIndex],size:selSize,level:selLevel,shape:selShape,no:qIndex+1}],paperSel,per,ans);
   }
 }
 bindButton('per1',()=>doPrint(1));
@@ -942,7 +945,7 @@ function solveMoves(){
   return result?{entry:p.start,moves:result}:null;
 }
 function renderStatic(seed,withAnswer){
-  load(seed);
+  const actualSeed=load(seed);
   if(withAnswer){
     const sol=solveMoves();
     if(sol){
@@ -959,14 +962,15 @@ function renderStatic(seed,withAnswer){
   const clone=svg.cloneNode(true);
   clone.removeAttribute('id');clone.removeAttribute('tabindex');clone.removeAttribute('role');clone.removeAttribute('aria-label');clone.removeAttribute('aria-describedby');
   clone.setAttribute('class','board pBoard');clone.setAttribute('viewBox',fullBox.join(' '));
-  return clone;
+  return {board:clone,seed:actualSeed};
 }
 function makeCell(it,answer){
   selShape=it.shape;selSize=it.size;selLevel=it.level;
   const cell=document.createElement('div');cell.className='pItem';
   const cap=document.createElement('p');cap.className='pCap';
-  cap.textContent=(answer?'答え：':'')+CAT[1]+(hasShape?'・'+shapeName(it.shape):'')+'・'+sizeNames[it.size]+'（'+sizeUnits[it.size]+'）・'+levelNames[it.level]+'　'+it.no+'問目（迷路番号 '+String(it.seed).replace('mzapp1:','')+'）';
-  cell.append(cap);cell.append(renderStatic(it.seed,answer));
+  const rendered=renderStatic(it.seed,answer);
+  cap.textContent=(answer?'答え：':'')+CAT[1]+(hasShape?'・'+shapeName(it.shape):'')+'・'+sizeNames[it.size]+'（'+sizeUnits[it.size]+'）・'+levelNames[it.level]+'　'+it.no+'問目（迷路番号 '+seedLabel(rendered.seed)+'）';
+  cell.append(cap,rendered.board);
   return cell;
 }
 function paginate(cells,per){
@@ -992,7 +996,12 @@ function printItems(items,paper,per,ans){
   setTimeout(()=>window.print(),30);
 }
 if(t==='amidakuji')by('guide').textContent='入口を押すか、盤面にフォーカスして ← → で入口を選び、↓ で開始。道をなぞるか矢印キーで横棒を渡ります。';
-by('batch-line').textContent=DAILY_OK?dailyLine():'今日の分はまだ出ていません。';if(playQuestion(0))setInterval(tick,125);
+function refreshDailyBatch(){
+  dailyBatch=MazeBookDaily.open(DAILY);
+  by('batch-line').textContent=dailyLine();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!inPlay)refreshDailyBatch();});
+if(playQuestion(0))setInterval(tick,125);
 })();
 
 </script>

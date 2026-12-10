@@ -238,6 +238,7 @@ body[data-game="pareasobi"] .app :is(.about, .footer) {
 body[data-game="pareasobi"] .app .about { font-size: 1rem; }
 
 body[data-game="pareasobi"] .app :is(.about, .footer) a {
+  overflow-wrap: anywhere;
   color: var(--pare-link);
   text-underline-offset: 0.18em;
 }

@@ -437,10 +437,6 @@ body.lock .wrap{padding:5px 4px 6px}
 .lang-label{display:flex;align-items:center;gap:10px;font-weight:900;font-size:.85rem;color:var(--muted)}
 textarea.text-input{resize:vertical;min-height:7rem;font-weight:500;line-height:1.6}
 select.text-input{appearance:auto}
-.ad-slot{margin-top:150px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;text-align:center;background:var(--surface-2)}
-.ad-slot[hidden]{display:none}
-.ad-slot .ad-label{margin:0 0 6px;font-size:.72rem;font-weight:900;letter-spacing:.18em;color:var(--muted)}
-.ad-slot .ad-body{min-height:90px}
 .greet-row{display:flex;flex-wrap:wrap;gap:8px}
 .greet-row .btn{flex:1 1 40%}
 .contact-done{border:1.5px solid var(--teal);border-radius:12px;padding:12px 14px;font-size:.95rem;margin:0 0 18px;display:none}
@@ -695,7 +691,6 @@ select.text-input{appearance:auto}
       <button type="button" class="menu-row ba ba-teal" id="menuContact"><span data-i18n="contact">お問い合わせ</span><span class="chev">›</span></button>
     </nav>
     <p class="menu-note" data-i18n="menuOnlineNote">オンライン対戦は「対戦する」から、観戦とランキングは「観戦・ランキング」から使えます</p>
-    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== 対戦を選ぶ ===== -->
@@ -708,7 +703,6 @@ select.text-input{appearance:auto}
       <button type="button" class="menu-row ba ba-olive" id="menuTutorial"><span data-i18n="tutorial">チュートリアル</span><span class="chev">›</span></button>
       <button type="button" class="menu-row ba ba-letter" id="playMyTurns"><span data-i18n="myTurns">あなたの番の対戦</span><span class="chev">›</span></button>
     </nav>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== CPU設定 ===== -->
@@ -804,7 +798,6 @@ select.text-input{appearance:auto}
         <p class="online-prep js-online-count" style="margin:0"><strong data-i18n="onlinePrepStrong">読み込み中</strong></p>
       </div>
     </div>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== ルール ===== -->
@@ -995,7 +988,6 @@ select.text-input{appearance:auto}
       </div>
     </div>
     <p class="sound-credit"><span data-i18n="creditBgm">BGM：</span><a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener">甘茶の音楽工房</a><span data-i18n="creditSe"> ／ 効果音：</span><a href="https://pocket-se.info/" target="_blank" rel="noopener">ポケットサウンド</a></p>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== 対戦 ===== -->
@@ -1010,7 +1002,6 @@ select.text-input{appearance:auto}
       <div class="board-card"><div class="board-face" id="boardFace"></div></div>
       <div class="banner" id="banner" role="status"></div>
       <div class="start-overlay" id="startOverlay" hidden><div class="start-card"><p class="start-en">START</p><p class="start-ja" data-i18n="startWord">対戦開始</p><p class="start-sub" id="startSub"></p></div></div>
-      <div class="ad-slot" id="adGame" style="margin-top:150px" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
       <div class="end-actions" id="endActions">
         <button type="button" class="btn-gold" id="againBtn" data-i18n="again">もう一戦</button>
         <button type="button" class="btn" id="logBtn2" data-i18n="logTitle">記録</button>
@@ -1078,7 +1069,6 @@ select.text-input{appearance:auto}
       <p class="online-status" id="myTurnsStatus" role="status" aria-live="polite"></p>
       <div id="myTurnsList"></div>
     </div>
-    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== お問い合わせ ===== -->
@@ -1113,7 +1103,6 @@ select.text-input{appearance:auto}
       <p style="margin:0 0 6px;font-size:.92rem;color:var(--muted)" data-i18n="myInqPrep">ここで自分の送信内容と返答を見られます。</p>
       <div id="myInqList"></div>
     </div>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== 観戦・ランキング（観戦・ランキング・対戦中の人数） ===== -->
@@ -1128,7 +1117,6 @@ select.text-input{appearance:auto}
         <p class="online-prep js-online-count" style="margin:0"><strong data-i18n="onlinePrepStrong">読み込み中</strong></p>
       </div>
     </div>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== アップデート ===== -->
@@ -1147,7 +1135,6 @@ select.text-input{appearance:auto}
       <div class="upd-row"><span class="upd-ver">v21</span><span class="upd-text" data-i18n="upd21">引き分け3種、モラバラバの作り直し禁止</span></div>
       <div class="upd-row"><span class="upd-ver">v20</span><span class="upd-text" data-i18n="upd20">音を4つずつ追加、駒デザインを8種類に、STARTの消え方、オンラインボタン</span></div>
     </div>
-    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== ランキング ===== -->
@@ -1177,7 +1164,6 @@ select.text-input{appearance:auto}
         </select>
       </div>
     </div>
-    <div class="ad-slot" data-ad-slot="" data-ad-allow="1" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
   <!-- ===== 観戦 ===== -->
@@ -1188,7 +1174,6 @@ select.text-input{appearance:auto}
       <p class="online-status" id="spectateStatus" role="status" aria-live="polite"></p>
       <div id="spectateList"></div>
     </div>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </section>
 
 </div>
@@ -1197,7 +1182,6 @@ select.text-input{appearance:auto}
   <div class="logsheet-card">
     <div class="logsheet-head"><span data-i18n="logTitle">記録</span><button type="button" class="btn" id="logClose" data-i18n="close">閉じる</button></div>
     <ol class="log" id="log"><li class="empty-note" data-i18n="logEmpty">まだ手がありません。</li></ol>
-    <div class="ad-slot" data-ad-slot="" hidden><p class="ad-label" data-i18n="adLabel">広告</p><div class="ad-body"></div></div>
   </div>
 </div>
 <script src="assets/i18n-100.js"></script>
@@ -1227,17 +1211,13 @@ function detectLang(){var nav=(navigator.language||"en").toLowerCase();if(nav.in
 var langCur=(savedSettings.lang&&LANG_LIST.indexOf(savedSettings.lang)>=0)?savedSettings.lang:detectLang();
 /* 広告ライブラリは、AdSenseが対応している言語で表示しているときだけ読み込む。
    対応外の言語のページ・表示に広告コードを置くことはGoogleの決まりで認められていないため。 */
-var AD_LANGS=["ja","en","zh-Hans","zh-Hant","ko","es","fr","de","pt","it","nl","sv","pl","cs","ru","id","vi","th","hi","ar","da","no","fi","el","hu","ro","bg","uk","hr","sr","sk","sl","et","lv","lt","ca","tr","ur","he","bn","pa","ta","te","ml","kn","mr","gu","ms","fil"];
-function adsLangOk(){return AD_LANGS.indexOf(langCur)>=0;}
-function loadAdsLib(){if(!adsLangOk())return;if(document.querySelector('script[src*="adsbygoogle.js"]'))return;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5560584474086870";document.head.appendChild(s);}
-loadAdsLib();
 function t(k,v){var d=(window.I18N&&window.I18N[langCur])||{};var ja=(window.I18N&&window.I18N.ja)||{};var str=(k in d)?d[k]:(ja[k]||k);if(v)for(var key in v)str=str.split("{"+key+"}").join(String(v[key]));return str;}
 function applyLang(redraw){refreshMorrisLanguagePickers();if(window.NPFurigana)window.NPFurigana.beforeLanguageChange();document.documentElement.setAttribute("lang",langCur);document.documentElement.setAttribute("dir",window.GAME_RTL.indexOf(langCur)>=0?"rtl":"ltr");document.title=t("docTitle");
 document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
 document.querySelectorAll("[data-i18n-ph]").forEach(function(el){el.setAttribute("placeholder",t(el.getAttribute("data-i18n-ph")));});
 ["langSelDoor","langSelSettings"].forEach(function(id){var sel=document.getElementById(id);if(sel)sel.value=langCur;});
 if(redraw){buildSvg();render();buildDemos();drawPieceButtons();if(S)renderPanel();tutRefresh();renderTitles();renderRankingList();renderMyTurns();renderMyInq();paintOnlineCounts();if(serverSpectate)renderSpectateList();}}
-var languageRequest=0;function setLang(l){if(LANG_LIST.indexOf(l)<0)return;var token=++languageRequest;return window.ensureMorrisLanguage(l).then(function(){if(token!==languageRequest)return;langCur=l;saveSettings();loadAdsLib();applyLang(true);}).catch(function(e){console.warn(e);refreshMorrisLanguagePickers();});}
+var languageRequest=0;function setLang(l){if(LANG_LIST.indexOf(l)<0)return;var token=++languageRequest;return window.ensureMorrisLanguage(l).then(function(){if(token!==languageRequest)return;langCur=l;saveSettings();applyLang(true);}).catch(function(e){console.warn(e);refreshMorrisLanguagePickers();});}
 function saveSettings(){var o={lang:langCur,theme:curTheme(),piece:pieceStyle,updatesSeen:updatesSeenVer,bgm:{track:audioSet.bgmTrack,placeSe:audioSet.placeSe,bgmVol:audioSet.bgmVol,seVol:audioSet.seVol,bgmOn:audioSet.bgmOn,seOn:audioSet.seOn}};storeSet(o);savedSettings=o;}
 function loadSettings(){var o=savedSettings;if(!o||typeof o!=="object")return;
 if(o.theme&&THEME_PAINT[o.theme]){document.documentElement.setAttribute("data-theme",o.theme);document.querySelectorAll("[data-theme-set]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-theme-set")===o.theme?"true":"false");});}
@@ -1247,14 +1227,6 @@ var bv=document.getElementById("bgmVol");if(bv)bv.value=audioSet.bgmVol;var sv=d
 var morrisLanguagePickers=[];function refreshMorrisLanguagePickers(){if(!morrisLanguagePickers)return;morrisLanguagePickers.forEach(function(p){p.search.placeholder=t('languageSearch');p.search.setAttribute('aria-label',t('languageSearch'));p.render();});}
 ["langSelDoor","langSelSettings"].forEach(function(id){var sel=document.getElementById(id);if(!sel)return;var search=document.createElement('input');search.type='search';search.id=id+'Search';search.autocomplete='off';search.className='lang-search';var count=document.createElement('small');count.setAttribute('aria-live','polite');var wrap=document.createElement('span');wrap.className='language-picker';sel.replaceWith(wrap);wrap.append(search,sel,count);function render(){sel.innerHTML='';var n=0;LANG_LIST.forEach(function(l){if(!window.gameLanguageMatches(l,search.value))return;var option=document.createElement('option');option.value=l;option.textContent=window.GAME_LANG_NAMES[l];sel.appendChild(option);n++;});sel.value=langCur;count.textContent=n+' / '+LANG_LIST.length;}search.addEventListener('input',render);search.addEventListener('keydown',function(e){if(e.key==='Escape'){search.value='';render();}});sel.addEventListener('change',function(){setLang(sel.value);});morrisLanguagePickers.push({search:search,render:render});render();});
 window.addEventListener('load',function(){window.ensureMorrisLanguage(langCur).then(function(){applyLang(true);}).catch(function(e){console.warn(e);});});
-/* 広告枠の表示ルール：次の3つを全て満たす枠だけを表示する。
-   1. 表示言語がAdSense対応言語であること（adsLangOk）。
-   2. 枠の番号（data-ad-slot）が設定されていること（空の間は表示しない）。
-   3. 広告掲載可の画面の枠であること（data-ad-allow="1" が付いた枠だけ）。
-   掲載可は、メニュー・あなたの番の対戦一覧・アップデート・ランキングの各画面だけ。
-   設定・お問い合わせ・オンラインの待合せ・観戦・記録の枠と、対戦画面の枠
-   （待機・接続中・結果の状態が同じ画面に混ざるため）は、番号を設定しても表示しない。 */
-function refreshAds(){document.querySelectorAll(".ad-slot").forEach(function(el){var slot=el.getAttribute("data-ad-slot");el.hidden=!(adsLangOk()&&slot&&el.getAttribute("data-ad-allow")==="1");});}
 /* お問い合わせの送り先（ナンプレ帳・オセロと同じ puzzle-api Worker＋D1 の /api/contact） */
 var CONTACT_ENDPOINT="https://puzzle-api.puzzle-hub-4826.workers.dev/api/contact";
 function refreshContactUI(){var ready=!!CONTACT_ENDPOINT;var scr=document.getElementById("screen-contact");if(scr)scr.classList.toggle("is-locked",!ready);var prep=document.getElementById("contactPrep");if(prep)prep.style.display=ready?"none":"";var mp=document.getElementById("contactMyPrep");if(mp)mp.style.display=ready?"none":"";["contactKind","contactTopic","contactBody","contactEmail","contactSend"].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=!ready;});}
@@ -1851,7 +1823,7 @@ function renderSpectateList(){var box=document.getElementById("spectateList");if
 function refreshSpectate(){if(!ONLINE_SERVER_URL)return;fetch(ONLINE_SERVER_URL+"/api/spectate",{method:"GET"}).then(function(r){return r.json();}).then(function(d){if(d&&Array.isArray(d.games)){var note=document.getElementById("spectatePrepNote");if(note)note.style.display="none";serverSpectate=d.games;renderSpectateList();}}).catch(function(){});}
 renderMyInq();renderMyRating();
 renderTitles();renderRankingList();renderMyTurns();updateTurnTimer();refreshNewBadge();
-loadSettings();applyLang(false);refreshAds();buildSvg();startGame();buildDemos();drawPieceButtons();gShow(0);
+loadSettings();applyLang(false);buildSvg();startGame();buildDemos();drawPieceButtons();gShow(0);
 </script>
 <script src="assets/reading.js"></script>
 </body>

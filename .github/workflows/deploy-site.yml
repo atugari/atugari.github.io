@@ -123,6 +123,7 @@ jobs:
           PARE_ADSENSE_FAQ_SLOT: ${{ vars.PARE_ADSENSE_FAQ_SLOT }}
           PARE_ADSENSE_GUIDE_SLOT: ${{ vars.PARE_ADSENSE_GUIDE_SLOT }}
         run: |
+          node --test scripts/test-maze-book-daily.cjs
           python3 scripts/test-pareasobi-ads.py
           python3 scripts/apply-pareasobi-ui.py _site
 
