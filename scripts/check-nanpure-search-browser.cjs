@@ -60,4 +60,4 @@ async function setup(browser,javaScriptEnabled=true){
     await context.close();
     console.log('PASS browser search: 20 mobile pages without JS, Arabic RTL at 320px, 19 translated game handoffs and no content below the home support link');
   }finally{await browser.close();}
-})().catch(error=>{console.error(error);process.exitCode=52;});
+})().catch(error=>{console.error(error);process.exitCode=1;});

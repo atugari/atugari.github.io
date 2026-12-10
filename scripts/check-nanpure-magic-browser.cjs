@@ -124,4 +124,4 @@ async function languages(browser,fixture){
  }
  await finish(f);console.log('PASS magic browser: all 19 translated languages, saved previews and disabled play on mobile');
 }
-(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});try{globalThis.__mph='journey';const fixture=await journey(browser);globalThis.__mph='library';await library(browser);globalThis.__mph='corrupt';await corrupt(browser);globalThis.__mph='languages';await languages(browser,fixture);}finally{await browser.close();}})().catch(error=>{console.error(error);console.error('MAGIC-PHASE',globalThis.__mph);process.exitCode={'journey':61,'library':62,'corrupt':63,'languages':64}[globalThis.__mph]||60;});
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});try{const fixture=await journey(browser);await library(browser);await corrupt(browser);await languages(browser,fixture);}finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

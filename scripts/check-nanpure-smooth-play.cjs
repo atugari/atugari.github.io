@@ -36,7 +36,7 @@ async function setup(browser,n,viewport){
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
   for(const [n,viewport] of [[9,{width:360,height:720}],[9,{width:390,height:844}],[16,{width:375,height:667}],[25,{width:412,height:820}]]){
-   globalThis.__ph='setup:'+n+'x'+viewport.width;const {context,page,errors}=await setup(browser,n,viewport);globalThis.__ph='main:'+n+'x'+viewport.width;
+   const {context,page,errors}=await setup(browser,n,viewport);
    // Reproduce slow storage: feedback must not resize the board while a save waits.
    await page.evaluate(()=>{const original=NPStorage.save;NPStorage.save=function(...args){const result=original.apply(this,args);return Promise.all([result,new Promise(resolve=>setTimeout(resolve,120))]).then(([value])=>value);};});
    await page.locator('#board [data-cell="0"]').tap();
@@ -64,4 +64,4 @@ async function setup(browser,n,viewport){
    await context.close();
   }
  }finally{await browser.close();}
-})().catch(error=>{console.error(error);console.error('SMOOTH-PHASE',globalThis.__ph);process.exitCode={'setup:9x360':31,'main:9x360':32,'setup:9x390':33,'main:9x390':34,'setup:16x375':35,'main:16x375':36,'setup:25x412':37,'main:25x412':38}[globalThis.__ph]||39;});
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -205,4 +205,4 @@ async function isOpen(page, selector) {return page.evaluate(selector => !!docume
     });
     console.log(`Keyboard dialogs: ${passed} Chromium checks passed.`);
   } finally {await browser.close();}
-})().catch(error => {console.error(error); process.exitCode = 53;});
+})().catch(error => {console.error(error); process.exitCode = 1;});
