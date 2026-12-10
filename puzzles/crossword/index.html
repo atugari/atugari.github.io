@@ -165,7 +165,7 @@ a.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;b
 <div class="picker" id="picker">
 <div class="pickerRow"><span class="pickerLabel">ジャンル</span><div class="chips" id="genreChips" role="group" aria-label="ジャンルの選択"></div></div>
 <div class="pickerRow"><span class="pickerLabel">ヒントの具体性</span><div class="chips" id="clueChips" role="group" aria-label="ヒントの具体性の選択"></div></div>
-<div class="setbar"><span class="pickerLabel">遊ぶ10問</span><button id="todaySet" type="button">今日の10問</button><span><input id="setStart" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="10問の開始番号"><button id="setApply" type="button">この10問にする</button></span><span class="setnote" id="setNote"></span></div>
+<div class="setbar"><span class="pickerLabel">遊ぶ10問</span><span><input id="setStart" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="10問の開始番号"><button id="setApply" type="button">この10問にする</button></span><span class="setnote" id="setNote"></span></div>
 <div class="shelves" id="shelves"></div>
 </div>
 </details>
@@ -235,7 +235,6 @@ const CLUES=['具体的','ほどよく広い','広い'];
 const GENRES=[['all','すべて'],['nature','自然・生き物'],['life','暮らし・食べ物'],['science','科学・技術'],['culture','歴史・文化・遊び']];
 const by=id=>document.getElementById(id);
 const comboKey=(s,l,c,g)=>'s'+s+'-l'+(l+1)+'-c'+c+'-'+g;
-const japaneseDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replaceAll('-','');
 let manifest=null;           // stock/index.json
 const stockCache={};         // key -> problems[]
 let selSize=1, selLevel=0, selClue=0, selGenre='all';
@@ -267,11 +266,6 @@ async function loadStock(s,l,c,g){
 }
 function stockCount(s,l,c,g){ return (manifest&&manifest[comboKey(s,l,c,g)])||0; }
 function setSize(){ return Math.min(10, stockCount(selSize,selLevel,selClue,selGenre)); }
-function todayStart(){
-  const n=stockCount(selSize,selLevel,selClue,selGenre);
-  if(!n) return 1;
-  return (Number(japaneseDay())%n)+1;
-}
 /* ---------- 選び方（チップ・棚・タイル） ---------- */
 function buildChips(wrapId,items,current,onPick){
   const wrap=by(wrapId); wrap.replaceChildren();
@@ -300,7 +294,7 @@ function buildShelves(){
       tb.innerHTML=''; tb.textContent=ln;
       const sm=document.createElement('small'); sm.textContent=cnt?('Lv.'+(li+1)+' ・ 全'+cnt+'問'):'準備中'; tb.append(sm);
       tb.disabled=!cnt;
-      tb.addEventListener('click',()=>{ selSize=si; selLevel=li; setStart=todayStart(); playQuestion(0); by('boardWrap').scrollIntoView({block:'nearest'}); });
+      tb.addEventListener('click',()=>{ selSize=si; selLevel=li; setStart=1; playQuestion(0); by('boardWrap').scrollIntoView({block:'nearest'}); });
       const pb=document.createElement('button'); pb.type='button'; pb.className='tilePrint'; pb.textContent=Math.min(10,cnt)+'問を印刷';
       pb.disabled=!cnt;
       pb.addEventListener('click',()=>openDlg({size:si,level:li}));
@@ -321,15 +315,15 @@ function markTiles(){
   tileBtns.forEach((row,si)=>row.forEach((b,li)=>b.setAttribute('aria-current',String(si===selSize&&li===selLevel))));
 }
 function refreshPickers(){
-  buildChips('genreChips',GENRES,selGenre,v=>{ selGenre=v; refreshPickers(); setStart=todayStart(); playQuestion(0); });
-  buildChips('clueChips',CLUES.map((c,i)=>[i,c]),selClue,v=>{ selClue=v; refreshPickers(); setStart=todayStart(); playQuestion(0); });
+  buildChips('genreChips',GENRES,selGenre,v=>{ selGenre=v; refreshPickers(); setStart=1; playQuestion(0); });
+  buildChips('clueChips',CLUES.map((c,i)=>[i,c]),selClue,v=>{ selClue=v; refreshPickers(); setStart=1; playQuestion(0); });
   buildShelves(); markTiles();
 }
 /* ---------- 遊ぶ画面 ---------- */
 function updateNow(){
   const n=stockCount(selSize,selLevel,selClue,selGenre);
   by('nowline').textContent='クロスワード・'+comboLabel(selSize,selLevel,selClue,selGenre)+'　'+(qIndex+1)+'問目／'+setSize()+'問中（第'+curNo+'問／全'+n+'問）';
-  by('setNote').textContent='いまの組は 第'+setStart+'問から'+setSize()+'問'+(setStart===todayStart()?'（今日の10問）':'');
+  by('setNote').textContent='いまの組は 第'+setStart+'問から'+setSize()+'問';
   by('setStart').value=String(setStart);
   by('meta').textContent=cur?('問題番号 '+cur.id):'';
 }
@@ -483,7 +477,6 @@ by('checkBtn').addEventListener('click',()=>{
 });
 by('prevQ').addEventListener('click',()=>playQuestion(qIndex-1));
 by('nextQ').addEventListener('click',()=>playQuestion(qIndex+1));
-by('todaySet').addEventListener('click',()=>{ setStart=todayStart(); playQuestion(0); });
 by('setApply').addEventListener('click',()=>{
   const v=by('setStart').value.trim().normalize('NFKC');
   const n=stockCount(selSize,selLevel,selClue,selGenre);
@@ -516,17 +509,13 @@ by('dlgGo').addEventListener('click',async()=>{
     const problems=await loadStock(ctx.size,ctx.level,selClue,selGenre);
     const n=problems.length; if(!n) return;
     const items=[];
-    const start=todayStartFor(ctx.size,ctx.level);
+    const start=1;
     for(let i=0;i<Math.min(10,n);i++){ const no=((start-1+i)%n)+1; items.push({p:problems[no-1],no,size:ctx.size,level:ctx.level}); }
     printItems(items,paper,per,ans);
   }else{
     printItems([{p:cur,no:curNo,size:selSize,level:selLevel}],paper,per,ans);
   }
 });
-function todayStartFor(s,l){
-  const n=stockCount(s,l,selClue,selGenre);
-  return n?((Number(japaneseDay())%n)+1):1;
-}
 function staticBoard(p,withAnswer,cellMm){
   const table=document.createElement('table'); table.className='pCw';
   const numAt={};
@@ -581,7 +570,7 @@ function printItems(items,paper,per,ans){
   try{
     await loadManifest();
     refreshPickers();
-    setStart=todayStart();
+    setStart=1;
     await playQuestion(0);
     setInterval(tick,250);
   }catch(e){
