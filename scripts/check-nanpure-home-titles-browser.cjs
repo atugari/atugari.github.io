@@ -78,7 +78,7 @@ async function setup(browser,width,height,theme='color'){
    return Math.abs((circle.left+circle.right)-(icon.left+icon.right))<1&&Math.abs((circle.top+circle.bottom)-(icon.top+icon.bottom))<1;
   }));
   assert(centered,'Each chevron is centered in its circle');
-  assert.deepEqual(await page.locator('.designed-home .start-choices strong').allTextContents(),['ランキング問題に挑戦！','今日の4問','自作マルチナンプレを作る','今日の3,060問','模様を描いて作る','ナンプレを学ぶ']);
+  assert.deepEqual(await page.locator('.designed-home .start-choices strong').allTextContents(),['今日の難問ナンプレに挑戦!!','今日の4問','自作マルチナンプレを作る','今日の3,060問','模様を描いて作る','ナンプレを学ぶ']);
   assert.equal(await page.locator('.designed-home [data-collection-entry]').count(),0);
   assert.equal(await page.locator('.designed-home :is(.home-bottom-links,.home-version,[data-home-guide],[data-pare-entry])').count(),0);
   const support=page.locator('.home-support-button');
@@ -89,7 +89,11 @@ async function setup(browser,width,height,theme='color'){
   assert(supportSize.height>0&&supportSize.height<playSize.height,'Support button stays smaller than the play card');
   const cards=await page.locator('.start-choices .choice-card').evaluateAll(nodes=>nodes.map(e=>({height:e.offsetHeight,width:e.offsetWidth,background:getComputedStyle(e).backgroundColor})));
   for(const card of cards)assert.equal(card.width,cards[0].width,'All home entry cards have the same width');
-  for(const card of [cards[0],cards[1],cards[4],cards[5]])assert.equal(card.height,cards[0].height,'Home entry cards without a description have the same height');
+  // 2026.12.10.125 からは全カードに説明文が付いたため、説明なしカードの高さ
+  // 揃えは廃止し、全カードに説明文があることを確かめる形に変えた。
+  const cardDescriptions=await page.locator('.start-choices .choice-card small').allTextContents();
+  assert.equal(cardDescriptions.length,6,'Every home entry card carries a description');
+  for(const text of cardDescriptions)assert(text.trim().length>0,'Every home entry card description is non-empty');
   assert.equal(await page.locator('.main-choice small').textContent(),'4×4から25×25の大きさのナンプレを重ね、難易度や重ねる個数などを選ぶ事で自作の問題を作る事が出来ます。','The multi creation card carries its description');
   assert(await page.locator('.main-choice small').isVisible(),'The multi creation description is visible');
   assert.equal(await page.locator('.learn-choice').getAttribute('href'),'/nanpure/learn/');
