@@ -1088,8 +1088,10 @@ ce = ce.replace(ceAnchor, '');
 fs.writeFileSync(ceFile, ce);
 console.log('context-entry.js: removed the storage-warning backup button');
 
-// --- 多言語辞書から画面とクラウド保存の文を外す ---
-execFileSync(process.execPath, [path.join(root, 'scripts/strip-i18n-transfer-removal.cjs'), path.join(out, 'notebook'), path.join(root, 'scripts/i18n')], {stdio: 'inherit'});
+// --- 多言語辞書について ---
+// 画面の文はコード側で差し替える。辞書の土台パックは公開済みの物と
+// バイト単位で同じに保つ決まり（check-nanpure-i18n-delta）のため、
+// 辞書からは文を外さない。新しい文は catalog-transfer-removal-126.json で足す。
 
 // --- ホームと各ページの版差し替え（run-prepare-124 と同じ） ---
 const home = path.join(root, 'nanpure/index.html');
@@ -1169,11 +1171,8 @@ if(notes.some(n=>n.version===notebookFixVersion)){
  if(shell.split('let p="').length!==2)throw Error('Shell announcement anchor changed (notebook fix)');
  shell=shell.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
  fs.writeFileSync(shellFile,shell);
- // 辞書の作り直しは、.126 で文を外す前の .125 を比べ元にする
- // （.126 の辞書は外した文が欠けていて、そのまま比べると作り直しが止まるため）。
- buildTranslationAssets(path.join(out,'notebook'),version,{previousDirectory:path.join(root,'nanpure/releases','2026.12.10.125','notebook')});
- // .126 で外した保存・引き継ぎの文は、辞書を作り直したあとも外したままにする。
- execFileSync(process.execPath,[path.join(root,'scripts/strip-i18n-transfer-removal.cjs'),path.join(out,'notebook'),path.join(root,'scripts/i18n')],{stdio:'inherit'});
+ // 辞書の作り直しは、直前の .126 と比べる（土台パックはそのまま引き継ぐ）。
+ buildTranslationAssets(path.join(out,'notebook'),version,{previousDirectory:path.join(root,'nanpure/releases','2026.12.10.126','notebook')});
  // ホームと各ページの版差し替え。
  const home=path.join(root,'nanpure/index.html');
  fs.writeFileSync(home,fs.readFileSync(home,'utf8').replaceAll(oldBase,base).replaceAll(previous,version));

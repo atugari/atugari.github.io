@@ -91,3 +91,5 @@ Object.assign(module.exports,require('./catalog-multi-300.cjs'));
 
 
 Object.assign(module.exports,require('./catalog-hard-daily-125.json'));
+
+Object.assign(module.exports,require('./catalog-transfer-removal-126.json'));
