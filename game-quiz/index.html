@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="パレあそびのゲームクイズ。家庭用・携帯・スマホのゲームを、10秒四択の対戦クイズで。">
-<title>ゲームクイズ | パレあそび</title><link rel="icon" href="https://pare-quiz-online.puzzle-hub-4826.workers.dev/art/cat.png"><link rel="stylesheet" href="./arena.css">
-<script defer src="./questions.js"></script><script defer src="./solo.js"></script><script defer src="./quiz-audio.js?v=4"></script><script>window.QUIZ_API_BASE="https://pare-quiz-online.puzzle-hub-4826.workers.dev";</script><script defer src="./online.js"></script><script defer src="./arena.js?v=4"></script></head>
+<meta name="description" content="家庭用・携帯・スマホゲームから全1,000問。1問10秒の四択クイズを一人で5問ずつ遊べます。全問の解説と出典も読めます。">
+<title>ゲームクイズ | パレあそび</title><link rel="icon" href="./art/cat.png"><link rel="stylesheet" href="./arena.css?v=2">
+<script defer src="./questions.js"></script><script defer src="./solo.js"></script><script defer src="./quiz-audio.js?v=4"></script><script>window.QUIZ_API_BASE="https://pare-quiz-online.puzzle-hub-4826.workers.dev";</script><script defer src="./online.js"></script><script defer src="./arena.js?v=5"></script></head>
 <body data-game="game-quiz">
-<a href="#quiz" class="skip">対戦へ</a>
+<a href="#quiz" class="skip">クイズへ</a>
 <header class="site-head" id="home"><div class="wrap mast">
-<a class="brand" href="#home"><img src="https://pare-quiz-online.puzzle-hub-4826.workers.dev/art/cat.png" width="54" height="54" alt=""><span><small>パレあそび</small><strong>ゲームクイズ</strong></span></a>
-<nav aria-label="メインメニュー"><a href="#home">ホーム</a><a href="#quiz" class="selected">対戦</a><button type="button" data-dialog="rank-dialog">ランキング</button><button type="button" data-dialog="my-dialog">マイページ</button><button type="button" data-dialog="help-dialog">ヘルプ</button></nav>
+<a class="brand" href="#home"><img src="./art/cat.png" width="54" height="54" alt=""><span><small>パレあそび</small><strong>ゲームクイズ</strong></span></a>
+<nav aria-label="メインメニュー"><a href="#home">ホーム</a><a href="#quiz" class="selected">クイズ</a><button type="button" data-dialog="rank-dialog">ランキング</button><button type="button" data-dialog="my-dialog">マイページ</button><button type="button" data-dialog="help-dialog">ヘルプ</button></nav>
 </div></header>
 <main class="wrap">
 <h1 class="mobile-title"><small>パレあそび</small>ゲームクイズ</h1>
@@ -18,13 +18,13 @@
    <ol id="leader-top" class="leader"></ol>
    <button class="all-rank" type="button" data-dialog="rank-dialog" aria-label="すべての順位を見る">すべて見る</button>
  </aside>
- <section class="center" id="quiz" aria-label="クイズ">
+ <section class="center" aria-label="クイズ">
   <h1 class="desktop-title">ゲームクイズ</h1>
-  <div class="paper">
+  <div class="paper" id="quiz">
   <div id="round-view">
    <div class="question-line"><span id="round-label">問題の見本</span><div class="timer"><span class="clock" aria-hidden="true"></span><span class="time-label">残り</span><strong id="seconds">10秒</strong></div></div>
    <progress id="timebar" class="progress" max="10000" value="10000" aria-label="回答できる残り時間"></progress>
-   <div class="question"><img src="https://pare-quiz-online.puzzle-hub-4826.workers.dev/art/pad.png" alt=""><h2 id="question" tabindex="-1">問題を読み込んでいます。</h2></div>
+   <div class="question"><img src="./art/pad.png" alt=""><h2 id="question" tabindex="-1">問題を読み込んでいます。</h2></div>
    <div id="answer-options" class="choices" aria-label="選択肢"></div>
    <p id="turn-status" class="turn-state" role="status" hidden></p>
    <div id="pass-panel" class="pass" hidden><p>端末を相手に渡してね。回答はまだ公開しません。</p><button id="pass-go" type="button" class="action">2人目の回答を始める</button></div>
@@ -41,10 +41,10 @@
   <noscript><p>クイズにはJavaScriptが必要です。<a href="./library.html">解説と出典を読む</a></p></noscript>
   </div>
  </section>
- <aside class="night online" aria-label="対戦状況">
+ <aside class="night online" aria-label="クイズの状況">
    <h2><span class="signal" aria-hidden="true">✦</span> クイズ</h2>
-   <div class="desktop-status"><p class="person-count"><strong id="desktop-count">0</strong> 人</p><p id="desk-status-note">この端末で対戦中</p></div>
-   <p id="mobile-count" class="mobile-status">対戦中 0人 参加中</p>
+   <div class="desktop-status"><p class="person-count"><strong id="desktop-count">0</strong> 人</p><p id="desk-status-note">この端末では遊んでいません</p></div>
+   <p id="mobile-count" class="mobile-status">待機中</p>
    <p class="local-note">一人で遊ぶクイズです。スタートを押すと5問のクイズが始まります。成績は週間ランキングに残せます。</p>
    <button class="start" id="start" type="button"><span aria-hidden="true">✦</span> クイズスタート！</button>
    <div class="sound-switches" role="group" aria-label="音の設定"><button type="button" class="sound-toggle" id="bgm-toggle" aria-pressed="true" aria-label="BGM">BGM <span>入り</span></button><button type="button" class="sound-toggle" id="se-toggle" aria-pressed="true" aria-label="効果音">効果音 <span>入り</span></button></div>

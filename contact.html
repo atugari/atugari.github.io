@@ -25,8 +25,8 @@
     .card-desc:last-child{margin-bottom:0;}
     label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px;margin-top:12px;}
     label:first-of-type{margin-top:0;}
-    select,textarea,input[type=text]{width:100%;font-size:13px;padding:10px 12px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:'Noto Sans JP',sans-serif;-webkit-appearance:none;}
-    select:focus,textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue);}
+    select,textarea,input[type=email]{width:100%;font-size:13px;padding:10px 12px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:'Noto Sans JP',sans-serif;-webkit-appearance:none;}
+    select:focus,textarea:focus,input[type=email]:focus{outline:none;border-color:var(--blue);}
     textarea{resize:vertical;min-height:120px;line-height:1.7;}
     .char-count{font-size:11px;color:var(--text3);text-align:right;margin-top:3px;}
     .submit-btn{display:block;width:100%;padding:13px 0;border-radius:var(--r);border:none;background:var(--green);font-size:15px;font-weight:500;color:#fff;cursor:pointer;font-family:'Noto Sans JP',sans-serif;margin-top:16px;transition:background 0.1s;}
@@ -69,7 +69,7 @@
     <div class="char-count"><span id="char-count">0</span> / 1000文字</div>
 
     <label for="contact-email">メールアドレス（返信が必要な場合）</label>
-    <input type="text" id="contact-email" placeholder="例：example@email.com（任意）">
+    <input type="email" id="contact-email" autocomplete="email" placeholder="例：example@email.com（任意）">
 
     <button class="submit-btn" id="submit-btn" onclick="submitContact()">送信する</button>
     <div class="notice">「送信する」を押すと、種類・本文・受付日時・入力した返信先を運営者のFirebaseに保存します。運営者がお問い合わせや報告を確認し、必要に応じて返信します。<a href="privacy.html">プライバシーポリシー</a></div>
@@ -111,11 +111,13 @@
   async function submitContact(){
     const type  = document.getElementById('contact-type').value;
     const body  = document.getElementById('contact-body').value.trim();
-    const email = document.getElementById('contact-email').value.trim();
+    const emailField = document.getElementById('contact-email');
+    const email = emailField.value.trim();
 
     if(!type){ alert('お問い合わせの種類を選択してください。'); return; }
     if(!body){ alert('お問い合わせ内容を入力してください。'); return; }
     if(body.length > 1000){ alert('1000文字以内でご入力ください。'); return; }
+    if(!emailField.reportValidity()) return;
 
     const btn = document.getElementById('submit-btn');
     btn.disabled = true;
@@ -144,10 +146,10 @@
       btn.style.display = 'none';
       document.getElementById('success-msg').style.display = 'block';
 
-    } catch(e) {
+    } catch {
       btn.disabled = false;
       btn.textContent = '送信する';
-      alert('送信に失敗しました。\n' + e.message + '\n\nネットワーク接続を確認してください。');
+      alert('送信できませんでした。通信状況を確認し、時間をおいてもう一度お試しください。');
     }
   }
 </script>

@@ -125,7 +125,8 @@ function startWithEngine(eng,usedMode){
  $("results").hidden=true;$("round-view").hidden=false;
  $("start").disabled=true;$("start").lastChild.textContent=" クイズ中";
  toggleSettings(true);
- $("quiz").scrollIntoView({block:"start",behavior:"instant"});cap(engine.startRound(),true);
+ $("round-view").scrollIntoView({block:"start",behavior:"instant"});
+ cap(engine.startRound(),true);
  clearInterval(poll);poll=setInterval(()=>{if(engine)cap(engine.tick());},45);
 }
 function beginSolo(){
@@ -140,7 +141,11 @@ function begin(){
 function next(){
  if(!engine||engine.state.phase!=="recap")return;
  let s=engine.next();picked=null;stoppedAt=10000;
- if(s.phase==="ready"){s=engine.startRound();sound.play("ready");}
+ if(s.phase==="ready"){
+  $("round-view").scrollIntoView({block:"start",behavior:"instant"});
+  s=engine.startRound();
+  sound.play("ready");
+ }
  cap(s,true);
 }
 function finish(s){
@@ -178,33 +183,38 @@ function lastName(){try{return storage?.getItem("pare-quiz-nickname-v1")??""}cat
 function rankRows(){
  function row(entry,i,container){
   const li=only("li"),rk=only("span",(i+1)+"位","place"),pic=only("img",undefined,"face"),name=only("span",entry?entry.name:"未登録","nickname"),pt=only("span",entry?entry.points.toLocaleString("ja-JP")+" 点":"－","points");
-  pic.src="https://pare-quiz-online.puzzle-hub-4826.workers.dev/art/"+(i===1?"robot":"cat")+".png";pic.alt="";
+  pic.src="./art/"+(i===1?"robot":"cat")+".png";pic.alt="";
   li.append(rk,pic,name,pt);container.append(li);
  }
  const render=(entries)=>{
   $("leader-top").replaceChildren();for(let i=0;i<3;i++)row(entries[i],i,$("leader-top"));
   $("leader-all").replaceChildren();
-  if(entries.length)entries.forEach((e,i)=>row(e,i,$("leader-all")));else $("leader-all").append(only("li","今週の記録はまだありません。"));
-  $("my-summary").textContent=entries.length?"今週のランキングは "+entries.length+" 件。最高 "+entries[0].points+" 点です。":"今週のクイズの記録はありません。";
+  const message=entries===null?"週間ランキングを読み込めませんでした。":entries.length?"今週のランキングは "+entries.length+" 件。最高 "+entries[0].points+" 点です。":"今週の記録はまだありません。";
+  if(entries?.length)entries.forEach((e,i)=>row(e,i,$("leader-all")));else $("leader-all").append(only("li",message));
+  $("my-summary").textContent=message;
  };
  if(window.QuizOnline&&window.QuizOnline.available){
-  window.QuizOnline.fetchRanking().then(entries=>{if(entries)render(entries);});
- }else render([]);
+  window.QuizOnline.fetchRanking().then(render);
+ }else render(null);
 }
-$("rank-form").addEventListener("submit",e=>{
+$("rank-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!engine||engine.state.phase!=="finished"||saved)return;
  const name=$("player-name").value.trim();if(!name){$("save-note").textContent="名前を入力してください。";return;}
  saved=true;try{storage?.setItem("pare-quiz-nickname-v1",name)}catch{}
- $("rank-form").querySelector('button[type="submit"]').disabled=true;
- if(window.QuizOnline&&window.QuizOnline.available){
-  const results=records.filter(Boolean).map(r=>{const ans=r.reveal.answers[0];return{id:r.id,choiceText:ans.choice===null?null:r.options[ans.choice],elapsedMs:ans.elapsedMs};});
-  window.QuizOnline.submitScore(name,results).then(ok=>{
-   $("save-note").textContent=ok?name+" の成績を、オンラインの週間ランキングに保存しました。":"オンラインに接続できなかったので、保存できませんでした。";
-   rankRows();
-  });
- }else{
-  $("save-note").textContent="オンラインに接続できないため、保存できませんでした。";
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),completedQuiz=engine;
+ button.disabled=true;
+ $("save-note").textContent="週間ランキングに保存しています。";
+ const results=records.map(r=>{const ans=r.reveal.answers[0];return{id:r.id,choiceText:ans.choice===null?null:r.options[ans.choice],elapsedMs:ans.elapsedMs};});
+ const receipt=await window.QuizOnline?.submitScore(name,results);
+ if(receipt)rankRows();
+ if(engine!==completedQuiz)return;
+ if(receipt){
+  $("save-note").textContent=name+" の成績を、オンラインの週間ランキングに保存しました。";
+  return;
  }
+ saved=false;
+ button.disabled=false;
+ $("save-note").textContent="成績を保存できませんでした。時間をおいて、もう一度お試しください。";
 });
 $("start").addEventListener("click",()=>{if(engine?.state.phase==="finished")reset();begin();});
 $("next").addEventListener("click",next);$("back-home").addEventListener("click",reset);
@@ -221,5 +231,5 @@ document.addEventListener("keydown",e=>{
  if(e.key.length===1&&(i>=0||n>=0)){e.preventDefault();respond(i>=0?i:n);}
 });
 rankRows();showPreview();
-if(!B)$("available").textContent="対戦処理を読み込めませんでした。";
+if(!SQ)$("available").textContent="クイズを読み込めませんでした。";
 })();
