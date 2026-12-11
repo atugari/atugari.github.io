@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ゲームクイズ | パレあそび</title><link rel="icon" href="./art/cat.png"><link rel="stylesheet" href="./arena.css">
+<title>ゲームクイズ | パレあそび</title><link rel="icon" href="./art/cat.png"><link rel="stylesheet" href="./arena.css?v=2">
 <meta property="og:title" content="ゲームクイズ | パレあそび">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pareasobi.com/game-quiz/">
 <script defer src="/assets/pare-analytics.js"></script>
-<script defer src="./questions.js"></script><script defer src="./battle.js"></script><script defer src="./quiz-audio.js"></script><script defer src="./arena.js"></script><link rel="canonical" href="https://pareasobi.com/game-quiz/">
+<script defer src="./questions.js?v=2"></script><script defer src="./battle.js"></script><script defer src="./quiz-audio.js?v=2"></script><script defer src="./arena.js?v=2"></script><link rel="canonical" href="https://pareasobi.com/game-quiz/">
 <meta name="description" content="家庭用・携帯・スマホのゲームから全1,000問。1問10秒の四択クイズを、CPUまたは同じ端末の2人で対戦できます。">
 </head>
 <body data-game="game-quiz">
@@ -17,7 +17,7 @@
 </div></header>
 <main class="wrap">
 <h1 class="mobile-title"><small>パレあそび</small>ゲームクイズ</h1>
-<p class="quiz-intro">テレビゲーム・携帯ゲーム機・スマホゲームから全1,000問。CPU対戦と、同じ端末を交代で使う2人対戦ができます。</p>
+<p class="quiz-intro">テレビゲーム・携帯ゲーム機・スマホゲームから全1,000問。CPU対戦と、同じ端末を交代で使う2人対戦ができます。<br><a href="./library.html">全1,000問の解説</a> <button type="button" class="intro-help" data-dialog="help-dialog">遊び方</button></p>
 <div class="arena">
  <aside class="night modes" id="modes" aria-label="ゲームモード">
   <h2><img src="./art/pad.png" alt=""> ゲームモード</h2>
@@ -43,9 +43,11 @@
    <div class="duelist right"><div class="avatar robot"><img src="./art/robot.png" alt="青と紫のロボット"></div><span id="rival-label">相手のCPU</span><small id="rival-score"></small></div>
   </div>
   <div class="paper" id="question-panel">
+  <div class="panel-accent" aria-hidden="true"></div>
   <div id="round-view">
    <div class="question-line"><span id="round-label">問題の見本</span><div class="timer"><span class="clock" aria-hidden="true"></span><span class="time-label">残り</span><strong id="seconds">10秒</strong></div></div>
    <progress id="timebar" class="progress" max="10000" value="10000" aria-label="回答できる残り時間"></progress>
+   <div class="round-scores" id="round-scores" aria-label="現在の得点" hidden><span id="round-my-score"></span><span id="round-rival-score"></span></div>
    <div class="question"><img src="./art/pad.png" alt=""><h2 id="question" tabindex="-1">問題を読み込んでいます。</h2></div>
    <div id="answer-options" class="choices" aria-label="選択肢"></div>
    <p id="turn-status" class="turn-state" role="status" hidden></p>
@@ -80,5 +82,5 @@
 <dialog id="mode-dialog"><div class="dialog-head"><h2>対戦を選ぶ</h2><form method="dialog"><button class="close">閉じる</button></form></div><div id="mode-mount"></div></dialog>
 <dialog id="rank-dialog"><div class="dialog-head"><h2>週間ランキング（端末内）</h2><form method="dialog"><button class="close">閉じる</button></form></div><p>この端末の成績。対戦後に保存した点数が、今週のランキングに残ります。</p><ol class="dialog-list" id="leader-all"></ol></dialog>
 <dialog id="my-dialog"><div class="dialog-head"><h2>マイページ</h2><form method="dialog"><button class="close">閉じる</button></form></div><p id="my-summary"></p><p>この端末に保存した記録だけが表示されます。ログインやオンライン共有はありません。</p></dialog>
-<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。合計点が同じ場合は引き分けです。</li><li>クイック・ランク対戦はCPUが相手。ランク対戦のCPUはクイック対戦より強めです。</li><li>フレンド対戦は、同じ端末を2人で交代して使います。2人とも答えるまでは正解を表示しません。対戦後はプレイヤー1の得点を記録できます。</li><li>解答後に出典と公式ページ内の確認箇所が見られます。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。ブラウザーが自動再生を止めているときは、画面を一度タップすると音が始まります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
+<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。合計点が同じ場合は引き分けです。</li><li>クイック・ランク対戦はCPUが相手。ランク対戦のCPUはクイック対戦より強めです。</li><li>フレンド対戦は、同じ端末を2人で交代して使います。2人とも答えるまでは正解を表示しません。対戦後はプレイヤー1の得点を記録できます。</li><li>解答後に出典と公式ページ内の確認箇所が見られます。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。モードを選ぶか対戦を始めると音が鳴ります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
 </body></html>
