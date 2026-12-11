@@ -1,85 +1,200 @@
 (() => {
-"use strict";
-const storageKey="pare-quiz-audio-v1";
-const tracks={home:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/menu.mp3",battle:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/battle.mp3"};
-const effects={tap:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/tap.mp3",start:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/start.mp3",ready:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/ready.mp3",correct:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/correct.mp3",wrong:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/wrong.mp3",warn:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/warn.mp3",timeout:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/timeout.mp3",win:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/win.mp3",end:"https://pare-quiz-online.puzzle-hub-4826.workers.dev/audio/end.mp3"};
-const gainFor={tap:.20,start:.24,ready:.17,correct:.25,wrong:.20,warn:.12,timeout:.18,win:.22,end:.19};
-const all={...tracks,...effects};
-const prefs={music:true,effects:true};try{const s=JSON.parse(localStorage.getItem(storageKey));for(const k of Object.keys(prefs))if(typeof s?.[k]==="boolean")prefs[k]=s[k];}catch{}
-let ctx,musicGain,fxGain,scene="home",loop=null,token=0,visual=false,loaded=new Map(),active=new Set();
-function create(){
- if(ctx)return true;
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)return false;
- try{ctx=new AC();musicGain=ctx.createGain();fxGain=ctx.createGain();
-  musicGain.connect(ctx.destination);fxGain.connect(ctx.destination);return true;
- }catch{return false;}
-}
-function buffer(key){
- if(!loaded.has(key))loaded.set(key,(async()=>{
-   const response=await fetch(all[key]);if(!response.ok)throw Error("audio");
-   return ctx.decodeAudioData(await response.arrayBuffer());
- })().catch(()=>{loaded.delete(key);return null;}));
- return loaded.get(key);
-}
-function stopMusic(){
- token++;
- if(loop){try{loop.stop()}catch{}loop=null;}
-}
-function stopEffects(){for(const source of active)try{source.stop()}catch{}active.clear();}
-function setScene(name,force=false){
- if(!force&&scene===name)return;
- scene=name;stopMusic();
- if(!visual||!ctx||!prefs.music||document.hidden||!tracks[name])return;
- const request=token;
- buffer(name).then(b=>{
-  if(!b||request!==token||document.hidden||!prefs.music||ctx.state!=="running")return;
-  const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(musicGain);
-  musicGain.gain.setValueAtTime(0,ctx.currentTime);
-  musicGain.gain.linearRampToValueAtTime(name==="battle"?.095:.15,ctx.currentTime+.28);
-  loop=s;s.start();
- });
-}
-function play(key){
- if(!visual||!prefs.effects||!ctx||ctx.state!=="running"||document.hidden||!effects[key])return;
- const startTime=performance.now();const was=token;
- buffer(key).then(b=>{
-  if(!b||!prefs.effects||document.hidden||ctx.state!=="running"||was!==token||performance.now()-startTime>260)return;
-  const source=ctx.createBufferSource(), volume=ctx.createGain();source.buffer=b;volume.gain.value=gainFor[key];
-  source.connect(volume).connect(fxGain);active.add(source);
-  source.onended=()=>{active.delete(source);source.disconnect();volume.disconnect();};
-  source.start();
- });
-}
-function unlock(){
- if(!prefs.music&&!prefs.effects)return;
- if(!create())return;
- visual=true;
- if(prefs.music&&tracks[scene])void buffer(scene);
- if(prefs.effects)for(const k of Object.keys(effects))void buffer(k);
- const resume=ctx.state==="running"?Promise.resolve():ctx.resume();
- resume.then(()=>{
-  if(prefs.music){void buffer("home");void buffer("battle");if(!loop)setScene(scene,true);}
- }).catch(()=>{});
-}
-const keys={music:"bgm-toggle",effects:"se-toggle"};
-function paint(){
- for(const [k,id] of Object.entries(keys)){const e=document.getElementById(id);e.setAttribute("aria-pressed",String(prefs[k]));e.querySelector("span").textContent=prefs[k]?"入り":"切り";}
-}
-for(const [k,id] of Object.entries(keys)) document.getElementById(id).addEventListener("click",()=>{
- prefs[k]=!prefs[k];try{localStorage.setItem(storageKey,JSON.stringify(prefs))}catch{}
- if(!prefs.effects)stopEffects();
- if(!prefs.music)stopMusic();
- paint();unlock();
- if(k==="effects"&&prefs.effects)play("tap");
-});
-for(const event of ["pointerdown","pointerup","touchend","click","keydown"]){
- document.addEventListener(event,()=>{if(!visual||ctx?.state!=="running")unlock();},{capture:true,passive:true});
-}
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopMusic();stopEffects();}else setScene(scene,true);});
-window.addEventListener("pagehide",()=>{stopMusic();stopEffects();});
-window.addEventListener("pageshow",e=>{if(e.persisted)setScene(scene,true);});
-paint();
-window.QuizSound={setScene,play,unlock};
-unlock();
+  "use strict";
+
+  const storageKey = "pare-quiz-audio-v1";
+  const tracks = { home: "menu", battle: "battle", result: "result" };
+  const musicLevel = { home: .25, battle: .20, result: .22 };
+  const effectLevel = {
+    tap: .13, start: .48, ready: .24, correct: .40, wrong: .40,
+    warn: .16, "warn-final": .22, timeout: .40, handoff: .25,
+    mixed: .40, win: .46, end: .33,
+  };
+  const prefs = { music: true, effects: true };
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    for (const key of Object.keys(prefs)) {
+      if (typeof saved?.[key] === "boolean") prefs[key] = saved[key];
+    }
+  } catch {}
+
+  const buffers = new Map();
+  const activeEffects = new Set();
+  let context, music, effects, loop, resume;
+  let scene = "home";
+  let musicRequest = 0;
+  let effectEpoch = 0;
+  let paused = false;
+  let duckUntil = 0;
+
+  function load(name) {
+    if (name === "timeout") name = "wrong";
+    if (!buffers.has(name)) {
+      const buffer = fetch("./audio/" + name + ".mp3?v=4")
+        .then(response => {
+          if (!response.ok) throw new Error("Audio unavailable");
+          return response.arrayBuffer();
+        })
+        .then(bytes => context.decodeAudioData(bytes))
+        .catch(() => {
+          buffers.delete(name);
+          return null;
+        });
+      buffers.set(name, buffer);
+    }
+    return buffers.get(name);
+  }
+
+  function stopMusic() {
+    musicRequest += 1;
+    if (loop) {
+      loop.stop();
+      loop = null;
+    }
+  }
+
+  async function startMusic() {
+    const request = ++musicRequest;
+    if (!context || !prefs.music || paused || document.hidden) return;
+    const buffer = await load(tracks[scene]);
+    if (!buffer || request !== musicRequest || context.state !== "running") return;
+
+    loop = context.createBufferSource();
+    loop.buffer = buffer;
+    loop.loop = true;
+    loop.connect(music);
+    loop.onended = event => event.target.disconnect();
+    const now = context.currentTime;
+    music.gain.cancelScheduledValues(now);
+    music.gain.setValueAtTime(0, now);
+    const level = musicLevel[scene];
+    const rampEnd = now + .32;
+    music.gain.linearRampToValueAtTime(duckUntil > now ? level * .42 : level, rampEnd);
+    if (duckUntil > now) music.gain.setTargetAtTime(level, Math.max(rampEnd, duckUntil), .15);
+    loop.start();
+  }
+
+  function setScene(nextScene) {
+    if (scene === nextScene) return;
+    scene = nextScene;
+    stopMusic();
+    void startMusic();
+  }
+
+  function unlock() {
+    if (!prefs.music && !prefs.effects) return Promise.resolve(false);
+    if (!context) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return Promise.resolve(false);
+      try {
+        context = new AudioContext();
+        music = context.createGain();
+        effects = context.createGain();
+        music.connect(context.destination);
+        effects.connect(context.destination);
+      } catch {
+        context = null;
+        return Promise.resolve(false);
+      }
+    }
+
+    if (resume) return resume;
+    const started = context.state === "running" ? Promise.resolve() : context.resume();
+    resume = started.then(() => {
+      if (prefs.music && !loop) void startMusic();
+      if (prefs.effects) {
+        for (const cue of Object.keys(effectLevel)) void load(cue);
+      }
+      return true;
+    }).catch(() => false).finally(() => { resume = null; });
+    return resume;
+  }
+
+  async function play(cue) {
+    if (!context || !prefs.effects || paused || document.hidden || !effectLevel[cue]) return;
+    const requested = performance.now();
+    const epoch = effectEpoch;
+    const buffer = await load(cue);
+    if (resume) await resume;
+    if (!buffer || epoch !== effectEpoch || document.hidden || context.state !== "running" ||
+        performance.now() - requested > 900) return;
+
+    const source = context.createBufferSource();
+    const volume = context.createGain();
+    source.buffer = buffer;
+    volume.gain.value = effectLevel[cue];
+    source.connect(volume).connect(effects);
+    activeEffects.add(source);
+    source.onended = () => {
+      activeEffects.delete(source);
+      source.disconnect();
+      volume.disconnect();
+    };
+    if (!["tap", "ready", "warn", "warn-final"].includes(cue)) {
+      const now = context.currentTime;
+      duckUntil = Math.max(duckUntil, now + buffer.duration);
+      if (loop) {
+        music.gain.cancelScheduledValues(now);
+        music.gain.setTargetAtTime(musicLevel[scene] * .42, now, .035);
+        music.gain.setTargetAtTime(musicLevel[scene], duckUntil, .15);
+      }
+    }
+    source.start();
+  }
+
+  function stopEffects() {
+    effectEpoch += 1;
+    duckUntil = 0;
+    if (loop) {
+      const now = context.currentTime;
+      music.gain.cancelScheduledValues(now);
+      music.gain.setTargetAtTime(musicLevel[scene], now, .035);
+    }
+    for (const source of activeEffects) source.stop();
+    activeEffects.clear();
+  }
+
+  function pause() {
+    paused = true;
+    stopMusic();
+    stopEffects();
+  }
+
+  function restore() {
+    paused = false;
+    if (context) void unlock();
+  }
+
+  for (const [key, id] of [["music", "bgm-toggle"], ["effects", "se-toggle"]]) {
+    const button = document.getElementById(id);
+    const paint = () => {
+      button.setAttribute("aria-pressed", String(prefs[key]));
+      button.querySelector("span").textContent = prefs[key] ? "入り" : "切り";
+    };
+    paint();
+    button.addEventListener("click", () => {
+      prefs[key] = !prefs[key];
+      try { localStorage.setItem(storageKey, JSON.stringify(prefs)); } catch {}
+      paint();
+      if (!prefs.music) stopMusic();
+      if (!prefs.effects) stopEffects();
+      if (key === "effects" && prefs.effects) void unlock().then(() => play("tap"));
+      else if (prefs.music) void unlock();
+    });
+  }
+
+  for (const event of ["pointerdown", "touchend", "keydown", "click"]) {
+    document.addEventListener(event, () => {
+      if (!context || context.state !== "running") void unlock();
+    }, {capture: true, passive: true});
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+    else restore();
+  });
+  window.addEventListener("pagehide", pause);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) restore();
+  });
+  window.QuizSound = { setScene, play, unlock };
 })();

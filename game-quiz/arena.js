@@ -84,7 +84,12 @@ function cap(s,force=false){
  }
  if(phase==="recap"){
   cleanChoiceMarkers();const rev=s.reveal, player=s.mode==="friend"?1:0, ans=rev.answers[player];
-  sound.play(s.mode==="friend"?"ready":ans.timeout?"timeout":ans.correct?"correct":"wrong");
+  let cue=ans.correct?"correct":"wrong";
+  if(s.mode==="friend"&&!engine.isOnline){
+   const [first,second]=rev.answers;
+   cue=first.correct&&second.correct?"correct":first.correct||second.correct?"mixed":"wrong";
+  }
+  sound.play(cue);
   for(const b of $("answer-options").querySelectorAll("button")){
    const i=+b.dataset.choice;
    if(i===rev.correctIndex){b.dataset.result="correct";b.lastElementChild.append(only("small","正解"));}
