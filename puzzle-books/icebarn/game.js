@@ -1,6 +1,27 @@
-if(typeof STOCK==='undefined'||!STOCK||!Array.isArray(STOCK.items)||!STOCK.items.length||STOCK.items.some(i=>!i.p||!i.p.id||!Array.isArray(i.shape)||!Array.isArray(i.palette))){document.body.innerHTML='<main><h1>問題を読み込めません</h1><p>在庫が空か、ファイルが不完全です。再読み込みしても変わらない場合は管理者にお知らせください。</p><a href="https://pareasobi.com/">パレあそびへ戻る</a></main>';throw Error('Invalid puzzle stock');}
 'use strict';
-const $=id=>document.getElementById(id),{name,type,mode,rule,items}=STOCK,L={easy:'やさしい',normal:'ふつう',hard:'難しい',expert:'上級',master:'最上級'},ns='http://www.w3.org/2000/svg',dir=['↑','→','↓','←'],lines=['','╵','╶','└','╷','│','┌','├','╴','┘','─','┴','┐','┤','┬','┼'];
+
+const icebarnLevels = {easy:'やさしい',normal:'ふつう',hard:'難しい',expert:'上級',master:'最上級'};
+const icebarnPalette = [0, 18, 20, 24, 33, 36, 40, 65, 66, 72, 129, 130, 132, 60, 105, 150, 195];
+
+function withBoardMetadata(item) {
+  const problem = item?.p;
+  if (problem?.type !== 'icebarn' || !problem.id ||
+      !Number.isSafeInteger(problem.width) || problem.width < 1 ||
+      !Number.isSafeInteger(problem.height) || problem.height < 1 ||
+      !Object.hasOwn(icebarnLevels, problem.difficulty)) return item;
+
+  // Daily stock can contain the problem without the display metadata.
+  const {level = problem.difficulty, palette = icebarnPalette,
+    shape = Array(problem.width * problem.height).fill(0)} = item;
+  return {...item, level, palette, shape};
+}
+
+if (typeof STOCK !== 'undefined' && Array.isArray(STOCK?.items)) {
+  STOCK.items = STOCK.items.map(withBoardMetadata);
+}
+if(typeof STOCK==='undefined'||!STOCK||!Array.isArray(STOCK.items)||!STOCK.items.length||STOCK.items.some(i=>!i?.p?.id||!Array.isArray(i.shape)||!Array.isArray(i.palette))){document.body.innerHTML='<main><h1>問題を読み込めません</h1><p>在庫が空か、ファイルが不完全です。再読み込みしても変わらない場合は管理者にお知らせください。</p><a href="https://pareasobi.com/">パレあそびへ戻る</a></main>';throw Error('Invalid puzzle stock');}
+
+const $=id=>document.getElementById(id),{name,type,mode,rule,items}=STOCK,L=icebarnLevels,ns='http://www.w3.org/2000/svg',dir=['↑','→','↓','←'],lines=['','╵','╶','└','╷','│','┌','├','╴','┘','─','┴','┐','┤','┬','┼'];
 function options(el,pairs){el.replaceChildren(...pairs.map(([v,t])=>new Option(t,v)))}
 const dims=i=>i.p.width+'×'+i.p.height;
 options($('level'),Object.entries(L).filter(([k])=>items.some(i=>i.level===k)));
