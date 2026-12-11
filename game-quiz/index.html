@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="パレあそびのゲームクイズ。家庭用・携帯・スマホのゲームを、10秒四択の対戦クイズで。">
 <title>ゲームクイズ | パレあそび</title><link rel="icon" href="https://pare-quiz-online.puzzle-hub-4826.workers.dev/art/cat.png"><link rel="stylesheet" href="./arena.css">
-<script defer src="./questions.js"></script><script defer src="./battle.js"></script><script defer src="./quiz-audio.js?v=4"></script><script>window.QUIZ_API_BASE="https://pare-quiz-online.puzzle-hub-4826.workers.dev";</script><script defer src="./online.js"></script><script defer src="./arena.js?v=4"></script></head>
+<script defer src="./questions.js"></script><script defer src="./solo.js"></script><script defer src="./quiz-audio.js?v=4"></script><script>window.QUIZ_API_BASE="https://pare-quiz-online.puzzle-hub-4826.workers.dev";</script><script defer src="./online.js"></script><script defer src="./arena.js?v=4"></script></head>
 <body data-game="game-quiz">
 <a href="#quiz" class="skip">対戦へ</a>
 <header class="site-head" id="home"><div class="wrap mast">
@@ -18,13 +18,8 @@
    <ol id="leader-top" class="leader"></ol>
    <button class="all-rank" type="button" data-dialog="rank-dialog" aria-label="すべての順位を見る">すべて見る</button>
  </aside>
- <section class="center" id="quiz" aria-label="対戦クイズ">
+ <section class="center" id="quiz" aria-label="クイズ">
   <h1 class="desktop-title">ゲームクイズ</h1>
-  <div class="duel">
-   <div class="duelist left"><div class="avatar cat"><img src="https://pare-quiz-online.puzzle-hub-4826.workers.dev/art/cat.png" alt="ヘッドセットを着けたオレンジの猫"></div><span id="my-label">あなた</span><small id="my-score"></small></div>
-   <div class="versus" aria-label="対戦">VS</div>
-   <div class="duelist right"><div class="avatar robot"><img src="https://pare-quiz-online.puzzle-hub-4826.workers.dev/art/robot.png" alt="青と紫のロボット"></div><span id="rival-label">相手のCPU</span><small id="rival-score"></small></div>
-  </div>
   <div class="paper">
   <div id="round-view">
    <div class="question-line"><span id="round-label">問題の見本</span><div class="timer"><span class="clock" aria-hidden="true"></span><span class="time-label">残り</span><strong id="seconds">10秒</strong></div></div>
@@ -39,24 +34,19 @@
     <p id="opponent-feedback"></p><button id="next" class="action" type="button">次の問題</button>
    </section>
   </div>
-  <section id="results" class="results" hidden><p class="pill">対戦結果</p><h2 id="result-title" tabindex="-1"></h2><p class="result-scores" id="result-scores"></p><p id="result-totals"></p><form id="rank-form" hidden>
+  <section id="results" class="results" hidden><p class="pill">クイズ結果</p><h2 id="result-title" tabindex="-1"></h2><p class="result-scores" id="result-scores"></p><p id="result-totals"></p><form id="rank-form" hidden>
    <label for="player-name">ランキングに残す名前</label><div class="save-row"><input id="player-name" name="player" maxlength="16" autocomplete="nickname" placeholder="ニックネーム" required><button class="action" type="submit">記録を保存</button></div>
   </form><p id="save-note" role="status"></p><details id="review"><summary>全問の解説・出典を見る</summary><ol id="recap-list"></ol></details>
-  <button class="action" id="back-home" type="button">対戦メニューに戻る</button></section>
-  <noscript><p>対戦にはJavaScriptが必要です。<a href="./library.html">解説と出典を読む</a></p></noscript>
+  <button class="action" id="back-home" type="button">メニューに戻る</button></section>
+  <noscript><p>クイズにはJavaScriptが必要です。<a href="./library.html">解説と出典を読む</a></p></noscript>
   </div>
  </section>
  <aside class="night online" aria-label="対戦状況">
-   <h2><span class="signal" aria-hidden="true">✦</span> オンライン状況</h2>
+   <h2><span class="signal" aria-hidden="true">✦</span> クイズ</h2>
    <div class="desktop-status"><p class="person-count"><strong id="desktop-count">0</strong> 人</p><p id="desk-status-note">この端末で対戦中</p></div>
    <p id="mobile-count" class="mobile-status">対戦中 0人 参加中</p>
-   <p class="local-note">ランク対戦はオンラインで相手を探します。見つからなければCPU対戦になります。フレンド対戦は合言葉で遊べます。</p>
-   <div id="online-panel" hidden>
-    <button type="button" class="mode-button" id="friend-create"><span aria-hidden="true">🔑</span>合言葉を作って待つ</button>
-    <div class="save-row"><input id="friend-code" maxlength="6" autocomplete="off" placeholder="合言葉（6文字）" aria-label="合言葉"><button type="button" class="mode-button" id="friend-join">合言葉で入る</button></div>
-    <p class="night-note" id="online-status" role="status"></p>
-   </div>
-   <button class="start" id="start" type="button"><span aria-hidden="true">✦</span> バトルスタート！</button>
+   <p class="local-note">一人で遊ぶクイズです。スタートを押すと5問のクイズが始まります。成績は週間ランキングに残せます。</p>
+   <button class="start" id="start" type="button"><span aria-hidden="true">✦</span> クイズスタート！</button>
    <div class="sound-switches" role="group" aria-label="音の設定"><button type="button" class="sound-toggle" id="bgm-toggle" aria-pressed="true" aria-label="BGM">BGM <span>入り</span></button><button type="button" class="sound-toggle" id="se-toggle" aria-pressed="true" aria-label="効果音">効果音 <span>入り</span></button></div>
    <p class="ready-note">1問10秒・四択5問</p>
    <p class="available" id="available"></p>
@@ -64,8 +54,8 @@
 </div>
 </main>
 <footer class="wrap site-foot"><span>パレあそび · 非公式のビデオゲームクイズ</span><nav aria-label="サイト情報"><a href="./library.html">全問と解説</a><a href="./about.html">出典の方針</a><a href="./privacy.html">プライバシー</a><a href="./ads-policy.html">広告の方針</a><button type="button" data-dialog="help-dialog">ヘルプ</button></nav></footer>
-<dialog id="rank-dialog"><div class="dialog-head"><h2>週間ランキング</h2><form method="dialog"><button class="close">閉じる</button></form></div><p>みんなの成績（オンラインの週間ランキング）です。オンライン対戦の得点は自動で記録され、この端末の対戦も保存すると入ります。</p><ol class="dialog-list" id="leader-all"></ol></dialog>
+<dialog id="rank-dialog"><div class="dialog-head"><h2>週間ランキング</h2><form method="dialog"><button class="close">閉じる</button></form></div><p>みんなの成績（週間ランキング）です。クイズの結果画面で記録を保存すると、ここに入ります。</p><ol class="dialog-list" id="leader-all"></ol></dialog>
 <dialog id="my-dialog"><div class="dialog-head"><h2>マイページ</h2><form method="dialog"><button class="close">閉じる</button></form></div><p id="my-summary"></p><p>週間ランキングの記録が表示されます。</p></dialog>
-<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。合計点が同じ場合は引き分けです。</li><li>バトルスタートでオンラインの対戦相手を自動で探します。相手が見つからなければ、強めのCPUが相手になります。</li><li>フレンド対戦は、片方が作った6文字の合言葉を、もう片方が入力すると始まります。対戦の得点は週間ランキングに自動で記録されます。</li><li>解答後に出典と公式ページ内の確認箇所が見られます。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。ブラウザーが自動再生を止めているときは、画面を一度タップすると音が始まります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
+<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。</li><li>クイズスタートで、一人で5問のクイズが始まります。結果画面で名前を入れて保存すると、週間ランキングに記録されます。</li><li>解答後に出典と公式ページ内の確認箇所が見られます。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。ブラウザーが自動再生を止めているときは、画面を一度タップすると音が始まります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
 <script defer src="/assets/pare-analytics.js"></script>
 </body></html>

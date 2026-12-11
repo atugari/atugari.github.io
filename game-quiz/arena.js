@@ -1,11 +1,11 @@
 (() => {
 "use strict";
 const sound=window.QuizSound??{play(){},setScene(){},unlock(){}};
-const B=window.QuizBattle,$=s=>document.getElementById(s),letters=["A","B","C","D"],qt=Array.isArray(window.QUESTIONS)?window.QUESTIONS:[];
+const SQ=window.SoloQuiz,$=s=>document.getElementById(s),letters=["A","B","C","D"],qt=Array.isArray(window.QUESTIONS)?window.QUESTIONS:[];
 let mode="rank", engine=null,modeUsed=null,poll=0,picked=null,records=[],saved=false,lastPaint="",roundChoiceKey="",storage=null;
 try{storage=window.localStorage}catch{}
 const qmap=new Map(qt.map(q=>[q.id,q]));
-const byMode={quick:"CPUと5問勝負。",rank:"強めのCPUと5問勝負。",friend:"ひとつの端末を渡しながら、2人が同じ問題に挑戦。"};
+const byMode={quick:"オンラインで相手と5問勝負。",rank:"オンラインで相手と5問勝負。",friend:"ひとつの端末を渡しながら、2人が同じ問題に挑戦。"};
 const selectQ=()=>qt.filter(q=>Array.isArray(q.options)&&q.options.length===4);
 const only=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
 function shuffleChoices(q){
@@ -19,15 +19,16 @@ function clock(ms){
  $("timebar").value=ms;
 }
 function displayPeople(n){
- $("desktop-count").textContent=n;$("mobile-count").textContent="対戦中 "+n+"人 参加中";
- $("desk-status-note").textContent=n===0?"この端末では対戦していません":"この端末で対戦中";
+ $("desktop-count").textContent=n;$("mobile-count").textContent=n?"クイズ中":"待機中";
+ $("desk-status-note").textContent=n===0?"この端末では遊んでいません":"この端末でクイズ中";
 }
 function avatars(s=null){
  const friend=(s?.mode??mode)==="friend";
- $("my-label").textContent=s?.labels?s.labels[0]:friend?"プレイヤー1":"あなた";
- $("rival-label").textContent=s?.labels?s.labels[1]:friend?"プレイヤー2":"相手のCPU";
- $("my-score").textContent=s?s.scores[0].points+" 点":"";
- $("rival-score").textContent=s?s.scores[1].points+" 点":"";
+ const set=(id,text)=>{const el=$(id);if(el)el.textContent=text;};
+ set("my-label",s?.labels?s.labels[0]:friend?"プレイヤー1":"あなた");
+ set("rival-label",s?.labels?s.labels[1]:friend?"プレイヤー2":"相手");
+ set("my-score",s?s.scores[0].points+" 点":"");
+ set("rival-score",s?s.scores[1].points+" 点":"");
 }
 function toggleSettings(b){
  for(const button of document.querySelectorAll("[data-mode]"))button.disabled=b;
@@ -50,8 +51,8 @@ function showPreview(){
  $("round-label").textContent="問題の見本";
  btnChoices(q,true);clock(10000);avatars();displayPeople(0);
  $("available").textContent=pool.length?"全"+pool.length+"問から出題":"出題できる問題がありません";
- $("start").disabled=!pool.length||!B;
- $("start").lastChild.textContent=" バトルスタート！";
+ $("start").disabled=!pool.length||!SQ;
+ $("start").lastChild.textContent=" クイズスタート！";
  toggleSettings(false);
 }
 function cleanChoiceMarkers(){
@@ -76,7 +77,7 @@ function cap(s,force=false){
  const resetChoice=roundChoiceKey!==question.id||phase==="playing";
  if(resetChoice){btnChoices(question);roundChoiceKey=question.id;}
  $("feedback").hidden=phase!=="recap";$("turn-status").hidden=!(phase==="waiting"||(phase==="playing"&&s.mode==="friend"));
- $("turn-status").textContent=phase==="waiting"?(s.waitingText||"CPUの回答を待っています。"):"プレイヤー"+(s.activePlayer+1)+"の番";
+ $("turn-status").textContent=phase==="waiting"?(s.waitingText||"相手の回答を待っています。"):"プレイヤー"+(s.activePlayer+1)+"の番";
  for(const b of $("answer-options").querySelectorAll("button")){
   const i=+b.dataset.choice;
   b.disabled=phase!=="playing";
@@ -102,7 +103,7 @@ function cap(s,force=false){
   const source=$("source"), citation=q?.source;source.closest(".cit").hidden=!citation;
   source.textContent=citation?.title??"";if(citation)source.href=citation.url;else source.removeAttribute("href");
   $("locator").textContent=q?.source?.locator?"確認する箇所："+q.source.locator:"";
-  $("opponent-feedback").textContent=rev.answers.map((a,i)=>(s.mode==="friend"?"プレイヤー"+(i+1):s.labels?s.labels[i]:i===0?"あなた":"相手のCPU")+"："+(a.timeout?"時間切れ":a.correct?"正解":"不正解")+"（"+a.points+"点）").join(" ／ ");
+  $("opponent-feedback").textContent=rev.answers.map((a,i)=>(s.mode==="friend"?"プレイヤー"+(i+1):s.labels?s.labels[i]:i===0?"あなた":"相手")+"："+(a.timeout?"時間切れ":a.correct?"正解":"不正解")+"（"+a.points+"点）").join(" ／ ");
   $("next").textContent=s.roundNumber===s.roundCount?"結果を見る":"次の問題";
   records[s.roundIndex]={id:question.id,options:question.choices,reveal:rev};
   $("verdict").focus({preventScroll:true});
@@ -122,29 +123,19 @@ function startWithEngine(eng,usedMode){
  engine=eng;modeUsed=usedMode;
  picked=null;records=[];saved=false;lastPaint="";roundChoiceKey="";
  $("results").hidden=true;$("round-view").hidden=false;
- $("start").disabled=true;$("start").lastChild.textContent=" 対戦中";
+ $("start").disabled=true;$("start").lastChild.textContent=" クイズ中";
  toggleSettings(true);
  $("quiz").scrollIntoView({block:"start",behavior:"instant"});cap(engine.startRound(),true);
  clearInterval(poll);poll=setInterval(()=>{if(engine)cap(engine.tick());},45);
 }
-function beginLocal(){
+function beginSolo(){
  if(engine&&engine.state.phase!=="finished")return;
- const pool=selectQ();if(!pool.length||!B)return;
+ const pool=selectQ();if(!pool.length||!SQ)return;
  sound.unlock();sound.setScene("battle");sound.play("start");warningKey="";
- startWithEngine(B.create(pool.map(shuffleChoices),{mode,count:5}),mode);
+ startWithEngine(SQ.create(pool.map(shuffleChoices),{count:5}),"solo");
 }
-const onlineCtx={
- name:()=>lastName()||"ゲスト",
- platform:()=>"all",
- status:(t)=>{const el=$("online-status");if(el)el.textContent=t;if(t)$("available").textContent=t;},
- startLocal:()=>beginLocal(),
- startWithEngine:(eng,usedMode)=>{sound.unlock();sound.setScene("battle");sound.play("start");warningKey="";startWithEngine(eng,usedMode);}
-};
-window.__quizOnlineCtx=onlineCtx;
 function begin(){
- if(window.QuizOnline&&window.QuizOnline.handles(mode)){window.QuizOnline.begin(mode,onlineCtx);return;}
- if(window.QuizOnline)window.QuizOnline.abandonWaits();
- beginLocal();
+ beginSolo();
 }
 function next(){
  if(!engine||engine.state.phase!=="recap")return;
@@ -157,9 +148,15 @@ function finish(s){
  clearInterval(poll);poll=0;displayPeople(0);
  $("round-view").hidden=true;$("results").hidden=false;$("save-note").textContent="";
  avatars(s);const [a,b]=s.scores;
- $("result-title").textContent=s.winner==="tie"?"引き分け！":s.mode==="friend"?"プレイヤー"+(s.winner+1)+"の勝ち！":s.winner===0?"あなたの勝利！":s.labels?s.labels[1]+"の勝利！":"CPUの勝利";
- $("result-scores").textContent=(s.mode==="friend"?"プレイヤー1":s.labels?s.labels[0]:"あなた")+" "+a.points+" 点 : "+b.points+" 点 "+(s.mode==="friend"?"プレイヤー2":s.labels?s.labels[1]:"相手のCPU");
- $("result-totals").textContent="正解数 "+a.correct+" / "+s.roundCount+" 問 対 "+b.correct+" / "+s.roundCount+" 問";
+ if(s.mode==="solo"){
+  $("result-title").textContent="結果発表";
+  $("result-scores").textContent="あなた "+a.points+" 点";
+  $("result-totals").textContent="正解数 "+a.correct+" / "+s.roundCount+" 問";
+ }else{
+  $("result-title").textContent=s.winner==="tie"?"引き分け！":s.mode==="friend"?"プレイヤー"+(s.winner+1)+"の勝ち！":s.winner===0?"あなたの勝利！":s.labels?s.labels[1]+"の勝利！":"相手の勝利";
+  $("result-scores").textContent=(s.mode==="friend"?"プレイヤー1":s.labels?s.labels[0]:"あなた")+" "+a.points+" 点 : "+b.points+" 点 "+(s.mode==="friend"?"プレイヤー2":s.labels?s.labels[1]:"相手");
+  $("result-totals").textContent="正解数 "+a.correct+" / "+s.roundCount+" 問 対 "+b.correct+" / "+s.roundCount+" 問";
+ }
  const isOnline=!!(engine&&engine.isOnline);
  $("rank-form").hidden=isOnline;
  if(isOnline)$("save-note").textContent="オンライン対戦の成績は、週間ランキングに自動で記録されました。";
@@ -170,7 +167,7 @@ function finish(s){
   const li=only("li"),d=only("details"),summary=only("summary",q.question),p=only("p","正解："+row.options[row.reveal.correctIndex]+"。"+q.explanation);
   const link=only("a",q.source?"この問題の解説と出典":"この問題の解説");link.href="./library.html#"+q.id;d.append(summary,p,link);li.append(d);$("recap-list").append(li);
  }
- $("start").disabled=false;$("start").lastChild.textContent=" もう一度バトル！";toggleSettings(false);
+ $("start").disabled=false;$("start").lastChild.textContent=" もう一度クイズ！";toggleSettings(false);
  $("result-title").focus({preventScroll:true});
 }
 function reset(){
@@ -188,7 +185,7 @@ function rankRows(){
   $("leader-top").replaceChildren();for(let i=0;i<3;i++)row(entries[i],i,$("leader-top"));
   $("leader-all").replaceChildren();
   if(entries.length)entries.forEach((e,i)=>row(e,i,$("leader-all")));else $("leader-all").append(only("li","今週の記録はまだありません。"));
-  $("my-summary").textContent=entries.length?"今週のオンラインランキングは "+entries.length+" 件。最高 "+entries[0].points+" 点です。":"今週の対戦の記録はありません。";
+  $("my-summary").textContent=entries.length?"今週のランキングは "+entries.length+" 件。最高 "+entries[0].points+" 点です。":"今週のクイズの記録はありません。";
  };
  if(window.QuizOnline&&window.QuizOnline.available){
   window.QuizOnline.fetchRanking().then(entries=>{if(entries)render(entries);});

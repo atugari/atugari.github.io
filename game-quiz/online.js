@@ -71,7 +71,7 @@ class OnlineBattle {
       scores: [{ ...mine }, { ...theirs }],
       reveal,
       winner: s.winner === null || s.winner === undefined ? null : s.winner === "tie" ? "tie" : s.winner === slot ? 0 : 1,
-      labels: [s.me.name, s.opponent ? s.opponent.name + (s.opponent.cpu ? "（CPU）" : "") : "相手"],
+      labels: [s.me.name, s.opponent ? s.opponent.name : "相手"],
       waitingText: "相手の回答を待っています。"
     };
   }
@@ -128,11 +128,9 @@ const QuizOnline = {
     try {
       created = await api("POST", "/api/match/quick", { name: ctx.name(), platform: ctx.platform() });
     } catch (_) {
-      ctx.status("オンラインに接続できなかったので、CPU対戦に切り替えました。");
-      ctx.startLocal();
+      ctx.status("オンラインに接続できませんでした。");
       return;
     }
-    const startedAt = Date.now();
     wait = { kind: "rank", matchId: created.matchId, token: created.token, timer: 0 };
     const check = async () => {
       if (!wait || wait.matchId !== created.matchId) return;
@@ -145,11 +143,6 @@ const QuizOnline = {
         ctx.status("");
         ctx.startWithEngine(new OnlineBattle({ matchId: created.matchId, token: created.token, mode: "rank" }, s), "rank");
         return;
-      }
-      if (Date.now() - startedAt > 9000) {
-        await cancelWait();
-        ctx.status("相手が見つからなかったので、CPU対戦に切り替えました。");
-        ctx.startLocal();
       }
     };
     wait.timer = setInterval(check, 800);
