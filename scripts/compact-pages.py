@@ -72,6 +72,32 @@ def share_translations(root, notebooks):
             shutil.rmtree(copy)
 
 
+def share_notebook_audio(root, notebooks):
+    by_content = defaultdict(list)
+    for notebook in notebooks:
+        audio = notebook.parent / 'audio'
+        if not audio.is_dir():
+            continue
+        files = sorted(audio.iterdir())
+        if files and all(file.is_file() for file in files):
+            fingerprint = tuple((file.name, digest(file)) for file in files)
+            by_content[fingerprint].append(audio)
+
+    for directories in by_content.values():
+        canonical = public_path(root, directories[0]) + '/'
+        for copy in directories[1:]:
+            former = public_path(root, copy) + '/'
+            clients = [copy.parent / name for name in ('site-audio.js', 'shell/main.js')]
+            if not all(client.is_file() for client in clients):
+                continue
+            changes = {client: client.read_text(encoding='utf-8') for client in clients}
+            if not all(former in code for code in changes.values()):
+                continue
+            for client, code in changes.items():
+                client.write_text(code.replace(former, canonical), encoding='utf-8')
+            shutil.rmtree(copy)
+
+
 def remove_puzzle_book_source_copies(root):
     # The browser players and print views use stock.js and answers.js.
     # Keep the editable JSON in Git, and only omit an identical pair's
@@ -111,6 +137,7 @@ def main(root):
     before = size(root)
     share_wado_files(root, notebooks)
     share_translations(root, notebooks)
+    share_notebook_audio(root, notebooks)
     remove_puzzle_book_source_copies(root)
     after = size(root)
     print(f'Pages payload: {before:,} → {after:,} bytes (before archive overhead)')
