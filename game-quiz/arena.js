@@ -187,7 +187,7 @@ function rankRows(){
   li.append(rk,pic,name,pt);container.append(li);
  }
  const render=(entries)=>{
-  $("leader-top").replaceChildren();for(let i=0;i<3;i++)row(entries[i],i,$("leader-top"));
+  $("leader-top").replaceChildren();for(let i=0;i<3;i++)row(entries?.[i],i,$("leader-top"));
   $("leader-all").replaceChildren();
   const message=entries===null?"週間ランキングを読み込めませんでした。":entries.length?"今週のランキングは "+entries.length+" 件。最高 "+entries[0].points+" 点です。":"今週の記録はまだありません。";
   if(entries?.length)entries.forEach((e,i)=>row(e,i,$("leader-all")));else $("leader-all").append(only("li",message));
