@@ -39,6 +39,21 @@ class AdsPlacementTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             update_page(DOC, Path("index.html"), SLOT)
 
+    def test_only_quiz_keeps_shared_visual_overrides(self):
+        for path in ("index.html", "about.html", "maze-books/square/index.html",
+                     "puzzle-books/title/index.html", "nanpure/index.html"):
+            with self.subTest(path=path):
+                result, _ = update_page(DOC, Path(path))
+                self.assertNotIn("/assets/pare-ui.css", result)
+                self.assertNotIn("/assets/pare-game.css", result)
+        result, _ = update_page(DOC, Path("game-quiz/index.html"))
+        self.assertIn("/assets/pare-ui.css", result)
+        self.assertIn("/assets/pare-game.css", result)
+        self.assertNotIn("pare-advertising", result)
+        result, _ = update_page(DOC, Path("guide.html"), SLOT)
+        self.assertIn("/assets/pare-advertising.css", result)
+        self.assertNotIn("/assets/pare-ui.css", result)
+
     def test_ready_flag_and_slot_validation(self):
         self.assertEqual(configured_slots({"PARE_ADSENSE_GUIDE_SLOT": SLOT}), {})
         self.assertEqual(configured_slots({

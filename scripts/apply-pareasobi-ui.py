@@ -160,6 +160,7 @@ def ad_markup(slot):
 def update_page(html, path, slot=None):
     markup = PageMarkup(html)
     edits = list(markup.ads)
+    keep_quiz_style = path.parts[0] == "game-quiz"
     eligible = markup.body_start is not None and not markup.redirect
     if slot and (path.as_posix() not in ADSENSE_ARTICLES or not eligible
                  or markup.footer_start is None or markup.publisher != ADS_CLIENT):
@@ -175,11 +176,11 @@ def update_page(html, path, slot=None):
         offset = markup.head_end if markup.head_end is not None else markup.body_start
         kind = page_kind(path)
         resources = []
-        if UI_CSS not in markup.styles:
+        if keep_quiz_style and UI_CSS not in markup.styles:
             resources.append(
                 f'<link rel="stylesheet" href="{UI_CSS}" media="screen" data-pare-ui="{kind}">'
             )
-        if GAME_CSS not in markup.styles:
+        if keep_quiz_style and GAME_CSS not in markup.styles:
             resources.append(f'<link rel="stylesheet" href="{GAME_CSS}" media="screen">')
         if GAME_JS not in markup.scripts and kind in {"puzzle-book", "pencil-and-maze"}:
             resources.append(f'<script defer src="{GAME_JS}"></script>')
@@ -198,7 +199,8 @@ def update_page(html, path, slot=None):
                 edits.append((markup.ad_block, markup.ad_block_end, ad_markup(slot)))
         if resources:
             edits.append((offset, offset, "".join(resources)))
-        edits.extend(markup.policy_edits)
+        if keep_quiz_style or slot:
+            edits.extend(markup.policy_edits)
 
     for start, end, replacement in sorted(edits, reverse=True):
         html = html[:start] + replacement + html[end:]

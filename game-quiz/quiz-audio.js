@@ -3,11 +3,11 @@
 
   const storageKey = "pare-quiz-audio-v1";
   const tracks = { home: "menu", battle: "battle", result: "result" };
-  const musicLevel = { home: .25, battle: .23, result: .22 };
+  const musicLevel = { home: .25, battle: .20, result: .22 };
   const effectLevel = {
-    tap: .13, start: .48, ready: .24, correct: .40, wrong: .34,
-    warn: .16, "warn-final": .22, timeout: .36, handoff: .25,
-    mixed: .30, win: .46, end: .33,
+    tap: .13, start: .48, ready: .24, correct: .40, wrong: .40,
+    warn: .16, "warn-final": .22, timeout: .40, handoff: .25,
+    mixed: .40, win: .46, end: .33,
   };
   const prefs = { music: true, effects: true };
   try {
@@ -24,10 +24,12 @@
   let musicRequest = 0;
   let effectEpoch = 0;
   let paused = false;
+  let duckUntil = 0;
 
   function load(name) {
+    if (name === "timeout") name = "wrong";
     if (!buffers.has(name)) {
-      const buffer = fetch("./audio/" + name + ".mp3?v=3")
+      const buffer = fetch("./audio/" + name + ".mp3?v=4")
         .then(response => {
           if (!response.ok) throw new Error("Audio unavailable");
           return response.arrayBuffer();
@@ -64,7 +66,10 @@
     const now = context.currentTime;
     music.gain.cancelScheduledValues(now);
     music.gain.setValueAtTime(0, now);
-    music.gain.linearRampToValueAtTime(musicLevel[scene], now + .32);
+    const level = musicLevel[scene];
+    const rampEnd = now + .32;
+    music.gain.linearRampToValueAtTime(duckUntil > now ? level * .42 : level, rampEnd);
+    if (duckUntil > now) music.gain.setTargetAtTime(level, Math.max(rampEnd, duckUntil), .15);
     loop.start();
   }
 
@@ -124,17 +129,26 @@
       source.disconnect();
       volume.disconnect();
     };
-    if (loop && !["tap", "ready", "warn", "warn-final"].includes(cue)) {
+    if (!["tap", "ready", "warn", "warn-final"].includes(cue)) {
       const now = context.currentTime;
-      music.gain.cancelScheduledValues(now);
-      music.gain.setTargetAtTime(musicLevel[scene] * .42, now, .035);
-      music.gain.setTargetAtTime(musicLevel[scene], now + buffer.duration, .15);
+      duckUntil = Math.max(duckUntil, now + buffer.duration);
+      if (loop) {
+        music.gain.cancelScheduledValues(now);
+        music.gain.setTargetAtTime(musicLevel[scene] * .42, now, .035);
+        music.gain.setTargetAtTime(musicLevel[scene], duckUntil, .15);
+      }
     }
     source.start();
   }
 
   function stopEffects() {
     effectEpoch += 1;
+    duckUntil = 0;
+    if (loop) {
+      const now = context.currentTime;
+      music.gain.cancelScheduledValues(now);
+      music.gain.setTargetAtTime(musicLevel[scene], now, .035);
+    }
     for (const source of activeEffects) source.stop();
     activeEffects.clear();
   }
