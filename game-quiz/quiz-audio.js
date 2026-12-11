@@ -3,7 +3,7 @@
 
   const storageKey = "pare-quiz-audio-v1";
   const tracks = { home: "menu", battle: "battle", result: "result" };
-  const musicLevel = { home: .16, battle: .13, result: .14 };
+  const musicLevel = { home: .25, battle: .23, result: .22 };
   const effectLevel = {
     tap: .13, start: .48, ready: .24, correct: .40, wrong: .34,
     warn: .16, "warn-final": .22, timeout: .36, handoff: .25,
@@ -27,7 +27,7 @@
 
   function load(name) {
     if (!buffers.has(name)) {
-      const buffer = fetch("./audio/" + name + ".mp3?v=2")
+      const buffer = fetch("./audio/" + name + ".mp3?v=3")
         .then(response => {
           if (!response.ok) throw new Error("Audio unavailable");
           return response.arrayBuffer();

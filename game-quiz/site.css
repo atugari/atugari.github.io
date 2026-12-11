@@ -1,11 +1,11 @@
 :root {
   color-scheme: light;
-  --cream: #fff8e7;
-  --ink: #162946;
-  --muted: #405975;
-  --line: #c8d6d9;
-  --link: #204b74;
-  --panel: #fffdf7;
+  --bg: #f3f5fb;
+  --ink: #18254b;
+  --muted: #515d7f;
+  --line: #d8dfee;
+  --link: #2c449d;
+  --panel: #fff;
 }
 
 * { box-sizing: border-box; }
@@ -13,8 +13,7 @@
 html, body { margin: 0; min-height: 100%; }
 body {
   color: var(--ink);
-  background: radial-gradient(ellipse at 10% 0, #fff 0, transparent 44%),
-              linear-gradient(145deg, var(--cream) 16%, #f7f1da 54%, #e3eef1);
+  background: var(--bg);
   font: 16px/1.7 system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
 }
 a { color: var(--link); text-underline-offset: .22em; }
@@ -24,7 +23,7 @@ a:hover { text-decoration-thickness: .14em; }
 .skip:focus { top: 8px; }
 
 .shell { width: min(100% - 32px, 950px); margin-inline: auto; }
-.top { background: #fff9; border-bottom: 1px solid #d8dbd3; }
+.top { background: #fff; border-bottom: 1px solid var(--line); }
 .mast, .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .mast { gap: 6px 16px; padding-block: 12px; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; }
@@ -48,7 +47,7 @@ nav a[aria-current="page"] { background: #e3effa; color: #183d62; }
   margin-block: 20px;
   padding: clamp(15px, 4vw, 36px);
   background: var(--panel);
-  border: 1px solid #e4d9b9;
+  border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow: 0 12px 35px #19233b16;
   overflow-wrap: anywhere;
@@ -58,7 +57,7 @@ nav a[aria-current="page"] { background: #e3effa; color: #183d62; }
 .article h2 {
   margin: 26px 0 10px;
   padding-inline-start: 12px;
-  border-inline-start: 5px solid #84baa7;
+  border-inline-start: 5px solid #7653cb;
   font-size: clamp(1.16rem, 3vw, 1.4rem);
 }
 .article h3 { margin: 0 0 6px; font-size: 1.08rem; }
@@ -70,7 +69,7 @@ nav a[aria-current="page"] { background: #e3effa; color: #183d62; }
 .qrow:target { border-color: #a26b23; background: #fff1cb; }
 .qrow b { color: #23583e; }
 .qmeta { color: var(--muted); font-size: .86rem; font-weight: 650; }
-.cite { padding: 8px 10px; background: #eef5fa; border-radius: 9px; }
+.cite { padding: 8px 10px; background: #f2f5fd; border-radius: 9px; }
 .cite span { margin-inline-end: 6px; font-weight: 750; }
 .cite small { display: block; color: var(--muted); font-size: .86rem; }
 .footer {
