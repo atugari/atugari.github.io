@@ -22,17 +22,12 @@ function displayPeople(n){
  $("desktop-count").textContent=n;$("mobile-count").textContent="対戦中の人数 "+n+"人";
  $("desk-status-note").textContent=n===0?"この端末では対戦していません":"この端末で対戦中";
 }
-function avatars(s=null){
- const friend=(s?.mode??mode)==="friend";
- $("my-label").textContent=friend?"プレイヤー1":"あなた";
- $("rival-label").textContent=friend?"プレイヤー2":"相手のCPU";
- $("my-score").textContent=s?s.scores[0].points+" 点":"";
- $("rival-score").textContent=s?s.scores[1].points+" 点":"";
+function displayScores(s){
  $("round-scores").hidden=!s;
- if(s){
-  $("round-my-score").textContent=$("my-label").textContent+" "+$("my-score").textContent;
-  $("round-rival-score").textContent=$("rival-label").textContent+" "+$("rival-score").textContent;
- }
+ if(!s)return;
+ const friend=s.mode==="friend";
+ $("round-my-score").textContent=(friend?"プレイヤー1":"あなた")+" "+s.scores[0].points+" 点";
+ $("round-rival-score").textContent=(friend?"プレイヤー2":"CPU")+" "+s.scores[1].points+" 点";
 }
 function toggleSettings(b){
  for(const button of document.querySelectorAll("[data-mode]"))button.disabled=b;
@@ -57,7 +52,7 @@ function showPreview(){
  const pool=selectQ(),q=pool[0];
  $("question").textContent=q?"Q. "+q.question:"この機種には出題できる問題がありません。";
  $("round-label").textContent="問題の見本";
- btnChoices(q,true);clock(10000);avatars();displayPeople(0);
+ btnChoices(q,true);clock(10000);displayScores();displayPeople(0);
  $("available").textContent=pool.length?"この区分は"+pool.length+"問":"出題できる問題がありません";
  $("start").disabled=!pool.length||!B;
  $("start").lastChild.textContent=" バトルスタート！";
@@ -87,7 +82,7 @@ function cap(s,force=false){
  panel.dataset.phase=phase;
  delete panel.dataset.outcome;
  if(phase==="finished"){finish(s);return;}
- avatars(s);displayPeople(s.mode==="friend"?2:1);
+ displayScores(s);displayPeople(s.mode==="friend"?2:1);
  const blocked=phase==="pass";
  $("pass-panel").hidden=!blocked;$("answer-options").hidden=blocked;
  $("question").textContent=blocked?"プレイヤー2へ交代":("Q. "+question.text);
@@ -171,7 +166,7 @@ function finish(s){
  sound.setScene("result");sound.play(won?"win":"end");
  clearInterval(poll);poll=0;displayPeople(0);
  $("round-view").hidden=true;$("results").hidden=false;$("save-note").textContent="";
- avatars(s);const [a,b]=s.scores;
+ const [a,b]=s.scores;
  $("result-title").textContent=s.winner==="tie"?"引き分け！":s.mode==="friend"?"プレイヤー"+(s.winner+1)+"の勝ち！":s.winner===0?"あなたの勝利！":"CPUの勝利";
  $("result-scores").textContent=(s.mode==="friend"?"プレイヤー1":"あなた")+" "+a.points+" 点 : "+b.points+" 点 "+(s.mode==="friend"?"プレイヤー2":"相手のCPU");
  $("result-totals").textContent="正解数 "+a.correct+" / "+s.roundCount+" 問 対 "+b.correct+" / "+s.roundCount+" 問";
@@ -223,7 +218,7 @@ $("pass-go").addEventListener("click",()=>{if(engine?.state.phase==="pass"){soun
 for(const b of document.querySelectorAll("[data-mode]"))b.addEventListener("click",()=>{
  if(engine&&engine.state.phase!=="finished")return;
  sound.unlock();sound.play("tap");mode=b.dataset.mode;for(const x of document.querySelectorAll("[data-mode]"))x.setAttribute("aria-pressed",String(x===b));
- $("mode-note").textContent=byMode[mode];if(engine) reset();else{avatars();showPreview();}
+ $("mode-note").textContent=byMode[mode];if(engine) reset();else showPreview();
 });
 $("platform").addEventListener("change",()=>{if(engine)reset();else showPreview()});
 for(const x of document.querySelectorAll("[data-dialog]"))x.addEventListener("click",()=>{rankRows();$(x.dataset.dialog).showModal();});
