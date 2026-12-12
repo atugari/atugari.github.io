@@ -137,6 +137,7 @@ function persist() {
   }
 }
 function setProject(q) {
+  resetTimeline();mapLive=false;
   p = Adv.extend(q);
   mapCopy = null;
   duplicate = null;
@@ -154,8 +155,14 @@ function setProject(q) {
   future = [];
   save();
 }
+const selections=new WeakMap();
+function historyCopy(){
+  const q=C.clone(p);
+  if(tab==="pixel")selections.set(q,{art,frame,animMode,cel});
+  return q;
+}
 function snapshot() {
-  past.push(C.clone(p));
+  past.push(historyCopy());
   if (past.length > 45) past.shift();
   future = [];
 }
@@ -163,6 +170,12 @@ function restore(q) {
   const i = projects.findIndex((x) => x.id === q.id);
   if (i >= 0) projects[i] = q;
   p = q;
+  const focus=selections.get(q);
+  if(tab==="pixel"&&focus){
+    ({art,frame,animMode,cel}=focus);
+    mobile="canvas";
+  }
+  previewing=false;
   map = Math.min(p.maps.length - 1, map);
   art = Math.min(p.art.length - 1, art);
   tile = Math.min(p.art.length - 1, tile);
@@ -172,6 +185,7 @@ function restore(q) {
   editor();
 }
 function open(name) {
+  clearInterval(previewTimer);
   if (pointer) {
     pointer = null;
     save();
@@ -371,7 +385,100 @@ function colorPreview() {
     match < 0 ? palette[pxCol][0]+"（GBA）" : palette[match][0] + " と同色";
 }
 
+// Playback never changes the selected drawing or the direction/step artwork.
+let animMode=false,cel=0,ghost=false,previewing=false,loopStart=0,
+    previewTimer=0,gameStart=0,lastBeat="",mapLive=false;
+const sequence=a=>a?.clip?.on && a.clip.cells.length>1 ? a.clip : null;
+const atTime=(a,ms)=>{const clip=sequence(a);return clip?.cells[clip?Adv.celAt(clip,ms):0];};
+function resetTimeline(){
+  animMode=false;cel=0;previewing=false;ghost=false;showFrames=false;
+}
+function sequenceTools(a){
+  const c=a.clip;
+  if(!c)return `<div class="movie"><p>元の絵を残して、最大8コマで動かせます。</p><div class="row"><button class="primary" data-movie="make">絵を複製して始める</button>${a.frames?'<button data-movie="walk">歩く2コマを使う</button>':""}<button data-png>PNGから</button></div></div>`;
+  const count=c.cells.length;
+  return `<div class="movie">
+  <div class="movie-top"><canvas id="motion-preview" width="16" height="16" aria-label="再生見本"></canvas>
+  <button class="primary" data-movie="play" ${count<2?"disabled":""}>${previewing?"Ⅱ 停止":"▶ 再生"}</button>
+  <label>速さ<select data-rate>${[1,2,3,4,5,6,10,12].map(v=>`<option value="${v}" ${v===c.fps?"selected":""}>毎秒${v}コマ</option>`).join("")}</select></label></div>
+  <div class="film">${c.cells.map((_,i)=>`<button data-cel="${i}" aria-label="${i+1}コマ目を編集" aria-pressed="${cel===i}"><canvas width="16" height="16"></canvas>${i+1}</button>`).join("")}</div>
+  <div class="celbar"><b>${cel+1} / ${count}</b>
+  <button data-movie="copy" ${count>=8?"disabled":""}>＋ 複製</button>
+  <button data-movie="left" aria-label="前へ移動" ${cel?"":"disabled"}>←</button>
+  <button data-movie="right" aria-label="後ろへ移動" ${cel+1<count?"":"disabled"}>→</button>
+  <button data-movie="remove" ${count<2?"disabled":""}>削除</button></div>
+  <div class="toggles"><label><input type="checkbox" data-loop-flag="on" ${c.on?"checked":""}>ゲームで再生</label>
+  <label><input type="checkbox" data-loop-flag="bounce" ${c.bounce?"checked":""}>往復</label>
+  <label><input type="checkbox" data-ghost ${ghost?"checked":""}>前を透かす</label></div>
+  ${count===1?'<small>「＋ 複製」で2コマ目を追加。</small>':'<small id="same-frames" hidden>同じ絵です。選んだコマを描き変えよう。</small>'}
+  </div>`;
+}
+function motionAction(op){
+  const a=p.art[art],c=a.clip;
+  if(op==="base"||op==="sequence"){
+    animMode=op==="sequence";previewing=false;
+    editor();return;
+  }
+  if(op==="play"){
+    previewing=!previewing;loopStart=performance.now();
+    editor();return;
+  }
+  snapshot();previewing=false;
+  if(op==="make"||op==="walk"){
+    const n=op==="walk"?frame&~1:frame;
+    const source=i=>i===6?a.pixels:a.frames?.[i]||a.pixels;
+    a.clip={on:true,bounce:false,fps:4,cells:[source(n).slice(),source(op==="walk"?n+1:n).slice()]};
+    cel=1;
+    previewing=op==="walk";loopStart=performance.now();
+  }else if(op==="copy"){
+    c.cells.splice(cel+1,0,c.cells[cel].slice());cel++;
+  }else if(op==="remove"){
+    c.cells.splice(cel,1);cel=Math.min(cel,c.cells.length-1);
+  }else{
+    const target=cel+(op==="left"?-1:1);
+    [c.cells[cel],c.cells[target]]=[c.cells[target],c.cells[cel]];cel=target;
+  }
+  save();editor();
+  if(op==="make"||op==="walk")$(".movie")?.scrollIntoView({block:"start"});
+}
+function paintFrames(previewOnly=false){
+  if(!animMode||!p.art[art].clip)return;
+  const a=p.art[art],c=a.clip;
+  const draw=(canvas,row)=>{
+    const ctx=canvas.getContext("2d");ctx.clearRect(0,0,16,16);
+    artDraw(ctx,p,art,0,0,1,transparentSprite(art),false,row);
+  };
+  if(!previewOnly)document.querySelectorAll("[data-cel]").forEach((b,i)=>draw(b.querySelector("canvas"),c.cells[i]));
+  const hint=$("#same-frames");
+  if(!previewOnly&&hint)hint.hidden=c.cells.some(row=>row.some((v,i)=>v!==c.cells[0][i]));
+  const preview=$("#motion-preview");
+  if(preview)draw(preview,c.cells[previewing?Adv.celAt(c,performance.now()-loopStart):cel]);
+}
+function syncPreview(){
+  clearInterval(previewTimer);
+  if(tab==="pixel"&&animMode&&previewing&&$("#motion-preview")){
+    previewTimer=setInterval(()=>{if(!document.hidden&&!modal.open)paintFrames(true)},33);
+  }else if(tab==="map"&&mapLive&&$("#board")){
+    let last="";
+    previewTimer=setInterval(()=>{
+      if(document.hidden||modal.open||pointer)return;
+      const key=beatKey(p,performance.now());
+      if(key!==last){last=key;drawEditor();}
+    },33);
+  }
+}
+function beatKey(q,ms){
+  let key="";
+  for(const a of q.art){const c=sequence(a);if(c)key+=Adv.celAt(c,ms);}
+  return key;
+}
+
 function editor() {
+  if(p){
+    const clip=p.art[art]?.clip;
+    cel=Math.min(cel,(clip?.cells.length||1)-1);
+    if(!clip||clip.cells.length<2)previewing=false;
+  }
   if (!p) {
     screen = "list";
     render();
@@ -415,8 +522,10 @@ function editor() {
       `<button data-resize>大きさを変える</button><p class="muted">同じ絵のマスすべてに反映。</p>`;
   } else if (tab === "pixel") {
     side = `<button data-png>PNGを取り込む</button><div class="row">${["pen", "erase", "fill", "pick", "line", "rect", "move"].map((x) => button(x, x === pixelTool, "ptool")).join("")}</div><div class="row" style="margin:.6rem 0"><button data-transform="flipX">左右反転</button><button data-transform="flipY">上下反転</button><button data-transform="turn">右に回転</button></div>${tiles("art", art)}<button data-art-add ${p.art.length >= 20 ? "disabled" : ""}>絵を追加</button>`;
-    middle = `<button data-poses aria-expanded="${showFrames}" aria-controls="poses">向きと動き　${poses[frame]} ${showFrames?"▴":"▾"}</button>
-      <div id="poses" ${showFrames?"":"hidden"}><div class="row frames">${poses.map((x,i)=>`<button data-frame="${i}" aria-pressed="${i===frame}"><canvas width="16" height="16" data-pose="${i}"></canvas>${x}</button>`).join("")}</div></div><div class="native"><canvas id="native" width="16" height="16"></canvas>等倍 <i id="swatch"></i><span id="native-info"></span></div><div class="mapframe pixel"><canvas id="pixels" width="384" height="384" aria-label="ドット絵編集盤"></canvas></div>`;
+    const body = `${sequence(p.art[art])?'<small>ゲームではアニメを表示中。基本の絵に戻すには「ゲームで再生」をオフ。</small>':""}<button data-poses aria-expanded="${showFrames}" aria-controls="poses">向きと動き　${poses[frame]} ${showFrames?"▴":"▾"}</button>
+      <div id="poses" ${showFrames?"":"hidden"}><div class="row frames">${poses.map((x,i)=>`<button data-frame="${i}" aria-pressed="${i===frame}"><canvas width="16" height="16" data-pose="${i}"></canvas>${x}</button>`).join("")}</div></div>`;
+    middle=`<div class="edit-switch"><button data-movie="base" aria-pressed="${!animMode}">基本の絵</button><button data-movie="sequence" aria-pressed="${animMode}">アニメ${sequence(p.art[art])?" ●":""}</button></div>${animMode?sequenceTools(p.art[art]):body}<div class="native"><canvas id="native" width="16" height="16"></canvas>等倍 <i id="swatch"></i><span id="native-info"></span></div><div class="mapframe pixel"><canvas id="pixels" width="384" height="384" aria-label="ドット絵編集盤"></canvas></div>`;
+    if(animMode&&!p.art[art].clip)middle=middle.split('<div class="native">')[0];
     const sorted = p.palette
       .map((x, i) => ({ x, i, v: brightness(x[1]) }))
       .sort((a, b) => a.v - b.v);
@@ -612,6 +721,7 @@ function editor() {
     const special={5:["start","主人公の開始位置にする"],6:["talk","話せる人を置く"],7:["chest","開けられる宝箱を置く"],8:["sign","読める看板を置く"],9:["door","移動できるドアを置く"],13:["battle","戦える敵を置く"]}[tile];
     if(special) middle=middle.replace('<div class="mapframe">',`<div class="tile-note">今は絵だけ <button data-interact="${special[0]}">${special[1]}</button></div><div class="mapframe">`);
   }
+  if(tab==="map")middle+=`<div class="map-actions"><button data-open-animation>${escape(p.art[tile].name)}を動かす</button>${p.art.some(sequence)?`<button data-map-motion aria-pressed="${mapLive}">${mapLive?"■ 停止":"▶ 地図で再生"}</button>`:""}</div>`;
   const spatial = ["map", "pixel", "events"].includes(tab);
   const quick =
     tab === "map"
@@ -664,6 +774,7 @@ function editor() {
   $(".modes").scrollLeft = tabPos;
   drawEditor();
   bindCanvas();
+  syncPreview();
   const mode = $(".modes [aria-pressed=true]");
   if (mode) {
     const bar = $(".modes");
@@ -833,6 +944,7 @@ function eventPose(q,e){
  return e.look===3?sprite?.pixels:sprite?.frames?.[e.look*2];
 }
 function drawEditor() {
+  const stamp=performance.now();
   colorPreview();
   document
     .querySelectorAll("canvas[data-thumb]")
@@ -847,14 +959,14 @@ function drawEditor() {
       m = p.maps[map];
     for (let y = 0; y < m.h; y++)
       for (let x = 0; x < m.w; x++) {
-        artDraw(ctx, p, m.tiles[y * m.w + x], x * 16, y * 16, 1);
+        artDraw(ctx,p,m.tiles[y*m.w+x],x*16,y*16,1,false,false,tab==="map"&&mapLive?atTime(p.art[m.tiles[y*m.w+x]],stamp):undefined);
         ctx.strokeStyle = "#172c263d";
         if (showGrid) ctx.strokeRect(x * 16 + 0.5, y * 16 + 0.5, 15, 15);
       }
     p.events.forEach((e, i) => {
       if (e.m !== map) return;
       if (e.sprite !== 255)
-        artDraw(ctx, p, e.sprite, e.x * 16, e.y * 16, 1, true,false,eventPose(p,e));
+        artDraw(ctx, p, e.sprite, e.x * 16, e.y * 16, 1, true,false,(tab==="map"&&mapLive?atTime(p.art[e.sprite],stamp):null)??eventPose(p,e));
       if (tab === "events") {
         ctx.fillStyle = e.id === evId ? "#853c13" : "#23343e";
         ctx.fillRect(e.x * 16, e.y * 16, 16, 14);
@@ -865,7 +977,7 @@ function drawEditor() {
     });
     if (p.spawn.m === map) {
       const s = p.spawn;
-      artDraw(ctx, p, p.hero, s.x * 16, s.y * 16, 1, true);
+      artDraw(ctx,p,p.hero,s.x*16,s.y*16,1,true,false,tab==="map"&&mapLive?atTime(p.art[p.hero],stamp):undefined);
       ctx.strokeStyle = "#fff5af";
       ctx.lineWidth = 2;
       ctx.strokeRect(s.x * 16 + 1, s.y * 16 + 1, 14, 14);
@@ -874,6 +986,7 @@ function drawEditor() {
   }
   const pixels = $("#pixels");
   if (pixels) {
+    paintFrames();
     if(showFrames)document.querySelectorAll("[data-pose]").forEach(c=>{
       const n=Number(c.dataset.pose),sheet=p.art[art];
       const g=c.getContext("2d");g.clearRect(0,0,16,16);
@@ -882,6 +995,11 @@ function drawEditor() {
     const ctx = pixels.getContext("2d");
     ctx.clearRect(0,0,384,384);
     artDraw(ctx,p,art,0,0,24,transparentSprite(art),true,displayedPixels());
+    if(animMode&&ghost&&cel>0){
+      ctx.save();ctx.globalAlpha=.25;
+      artDraw(ctx,p,art,0,0,24,transparentSprite(art),true,p.art[art].clip.cells[cel-1]);
+      ctx.restore();
+    }
     ctx.strokeStyle = "#102d3a60";
     if (showGrid)
       for (let i = 0; i < 16; i++) {
@@ -894,7 +1012,8 @@ function drawEditor() {
       }
   }
 }
-function drawGame(canvas, q, s) {
+function drawGame(canvas, q, s,refresh=false) {
+  const ms=canvas?.id==="game"?Math.max(0,performance.now()-gameStart):0;
   if (!canvas || !s) return;
   const ctx = canvas.getContext("2d"),
     m = q.maps[s.m];
@@ -904,14 +1023,14 @@ function drawGame(canvas, q, s) {
   ctx.fillRect(0, 0, 240, 160);
   for (let y = 0; y < m.h; y++)
     for (let x = 0; x < m.w; x++)
-      artDraw(ctx, q, m.tiles[y * m.w + x], (x + ox) * 16, (y + oy) * 16, 1);
+      artDraw(ctx,q,m.tiles[y*m.w+x],(x+ox)*16,(y+oy)*16,1,false,false,atTime(q.art[m.tiles[y*m.w+x]],ms));
   q.events.forEach((e) => {
     if (
       e.m === s.m &&
       e.sprite !== 255 &&
       !(["chest", "battle"].includes(e.kind) && s.done[e.id])
     )
-      artDraw(ctx, q, e.sprite, (e.x + ox) * 16, (e.y + oy) * 16, 1, true,false,eventPose(q,e));
+      artDraw(ctx, q, e.sprite, (e.x + ox) * 16, (e.y + oy) * 16, 1, true,false,atTime(q.art[e.sprite],ms)??eventPose(q,e));
   });
   const hero = q.art[q.hero],
     k = Adv.keys.indexOf(s.dir) * 2 + s.frame;
@@ -924,9 +1043,9 @@ function drawGame(canvas, q, s) {
     1,
     true,
     false,
-    k === 6 ? hero.pixels : hero.frames?.[k],
+    atTime(hero,ms)??(k === 6 ? hero.pixels : hero.frames?.[k]),
   );
-  if(canvas.id==="game"){
+  if(!refresh&&canvas.id==="game"){
     const box=$("#dialogue");
     box.hidden=!s.dialog;
     box.classList.toggle("above",s.y+oy>=5);
@@ -1011,7 +1130,7 @@ let duplicate = null,
   frame = 6,
   ownMute = false;
 const displayedPixels = () =>
-  frame === 6 ? p.art[art].pixels : Adv.ensureFrames(p.art[art])[frame];
+  animMode&&p.art[art].clip?p.art[art].clip.cells[cel]:frame === 6 ? p.art[art].pixels : Adv.ensureFrames(p.art[art])[frame];
 function place(x, y) {
   const m = p.maps[map],
     i = y * m.w + x,
@@ -1260,6 +1379,7 @@ function bindCanvas() {
 function goPlay(q, sample = false, event = null) {
   if (C.verify(q).some((x) => x.label === "開始位置"))
     return toast("開始位置を通れるマスに置いてください。");
+  gameStart=performance.now();lastBeat="";
   view = q;
   Snd.stop(); Snd.mute(ownMute);
   Snd.start();
@@ -1422,6 +1542,10 @@ function pad(ms) {
   if (screen !== "play") {
     gameLoop = 0;
     return;
+  }
+  if(!document.hidden&&!modal.open&&view&&playing&&!playing.dialog){
+    const next=beatKey(view,Math.max(0,ms-gameStart));
+    if(next!==lastBeat){lastBeat=next;drawGame($("#game"),view,playing,true);}
   }
   const g = Array.from(navigator.getGamepads?.() ?? []).find(Boolean);
   const s = $("#pad");
@@ -1607,6 +1731,15 @@ function editChange(el) {
   } else editor();
 }
 document.addEventListener("change", (e) => {
+  const d=e.target.dataset;
+  if("ghost" in d){ghost=e.target.checked;drawEditor();return;}
+  if("rate" in d||"loopFlag" in d){
+    const c=p.art[art].clip;
+    snapshot();
+    if("rate" in d)c.fps=+e.target.value;
+    else c[d.loopFlag]=e.target.checked;
+    loopStart=performance.now();save();editor();return;
+  }
   if(e.target.id==="target")$("#cart-help").hidden=e.target.value!=="cart";
   if ("trialSlot" in e.target.dataset) {
     trialSlot = +e.target.value;
@@ -1719,6 +1852,7 @@ async function applyPNG() {
   try {
     const bytes = new Uint8Array(await f.arrayBuffer()),
       { w, h } = Proj.pngSize(bytes);
+    if (mode === "sequence" && (h!==16||w<32||w>128||w%16))throw Error("高さ16、幅32〜128の横一列に2〜8コマ並べてください。");
     if (mode === "sheet" && (w !== 64 || h !== 32))
       throw Error("8コマは横64×縦32のPNGにしてください。");
     const bitmap = await createImageBitmap(
@@ -1734,11 +1868,11 @@ async function applyPNG() {
     const c = canvas.getContext("2d", { willReadFrequently: true });
     c.drawImage(bitmap, 0, 0);
     bitmap.close();
-    const result = Array.from({ length: mode === "sheet" ? 8 : 1 }, (_, i) => {
-      const w2 = mode === "sheet" ? 16 : w,
+    const result = Array.from({ length: mode === "sequence" ? w/16 : mode === "sheet" ? 8 : 1 }, (_, i) => {
+      const w2 = mode !== "one" ? 16 : w,
         h2 = mode === "sheet" ? 16 : h;
       return Proj.fromRGBA(
-        c.getImageData((i % 4) * 16, Math.floor(i / 4) * 16, w2, h2).data,
+        c.getImageData((mode==="sequence"?i:i%4)*16, mode==="sequence"?0:Math.floor(i / 4)*16, w2, h2).data,
         w2,
         h2,
         p.palette,
@@ -1746,9 +1880,16 @@ async function applyPNG() {
     });
     snapshot();
     const a = p.art[slot];
-    if (mode === "sheet") {
+    if(mode==="sequence"){
+      a.clip={on:true,bounce:false,fps:4,cells:result};
+      cel=0;animMode=true;previewing=true;loopStart=performance.now();
+    }else if (mode === "sheet") {
+      resetTimeline();frame=6;
       a.frames = result;
       a.pixels = result[6].slice();
+    } else if(animMode){
+      if(!a.clip){cel=0;a.clip={on:true,bounce:false,fps:4,cells:[result[0]]};}
+      else a.clip.cells[cel]=result[0];
     } else if (n === 6) {
       a.pixels = result[0];
     } else {
@@ -1756,7 +1897,7 @@ async function applyPNG() {
     }
     save();
     closeBox();
-    editor();
+    mobile="canvas";editor();
     toast("PNGを取り込みました。元の画像は変更していません。");
   } catch (e) {
     toast(e.message || "PNGを取り込めませんでした。");
@@ -1770,6 +1911,12 @@ function clicked(el) {
     if(tool!=="start")tab="events";
     editor();return;
   }
+  if("openAnimation" in d){
+    resetTimeline();art=tile;frame=6;animMode=true;tab="pixel";mobile="canvas";editor();$(".edit-switch")?.scrollIntoView({block:"nearest"});return;
+  }
+  if("mapMotion" in d){mapLive=!mapLive;editor();return;}
+  if("movie" in d)return motionAction(d.movie);
+  if("cel" in d){cel=+d.cel;previewing=false;editor();return;}
   if ("grid" in d) {
     showGrid = !showGrid;
     editor();
@@ -1817,10 +1964,13 @@ function clicked(el) {
       `<h2>作品を入れ替えますか？</h2><p>「${escape(q.title)}」が作品一覧から置き換わります。必要なら先に保存してください。</p><button data-backup="${escape(q.id)}">古い作品を保存</button> <button data-import-replace="${+v}">確定して入れ替える</button> <button data-close>やめる</button>`);
   }
   if ("importReplace" in d) return useImport(+d.importReplace);
-  if ("png" in d)
-    return box(
-      '<h2>PNGを取り込む</h2><p>大きさを合わせ、いまのパレットの色に直して、選んだ絵に入れます。</p><div class="dropzone"><input id="png-file" aria-label="PNG画像" type="file" accept="image/png,.png"></div><label class="field"><span>取り込む先</span><select id="png-mode"><option value="one">いま選んでいるコマだけ</option><option value="sheet">8コマセット（64×32：左・右・上・下の順で2コマずつ）</option></select></label><label><input id="png-rights" type="checkbox">自分の絵、または使ってよい絵です</label><div class="row"><button data-png-apply>絵に入れる</button><button data-close>やめる</button></div>',
+  if ("png" in d){
+    box(
+      '<h2>PNGを取り込む</h2><p>大きさを合わせ、いまのパレットの色に直して、選んだ絵に入れます。</p><div class="dropzone"><input id="png-file" aria-label="PNG画像" type="file" accept="image/png,.png"></div><label class="field"><span>取り込む先</span><select id="png-mode"><option value="one">いま選んでいるコマだけ</option><option value="sequence">アニメ（16×16を横に2〜8コマ）</option><option value="sheet">歩行8コマ（64×32：左・右・上・下の順で2コマずつ）</option></select></label><label><input id="png-rights" type="checkbox">自分の絵、または使ってよい絵です</label><div class="row"><button data-png-apply>絵に入れる</button><button data-close>やめる</button></div>',
     );
+    if(animMode&&!p.art[art].clip)$("#png-mode").value="sequence";
+    return;
+  }
   if ("pngApply" in d) return applyPNG();
   if ("page" in d) return open(d.page);
   if ("close" in d) return closeBox();
@@ -1892,12 +2042,12 @@ function clicked(el) {
     return;
   }
   if ("undo" in d && past.length) {
-    future.push(C.clone(p));
+    future.push(historyCopy());
     restore(past.pop());
     return;
   }
   if ("redo" in d && future.length) {
-    past.push(C.clone(p));
+    past.push(historyCopy());
     restore(future.pop());
     return;
   }
@@ -1923,7 +2073,8 @@ function clicked(el) {
     return;
   }
   if ("art" in d) {
-    art = Number(d.art);
+    resetTimeline();art = Number(d.art);
+    animMode=!!p.art[art].clip;
     frame = 6;
     mobile = "canvas";
     editor();
@@ -2060,6 +2211,7 @@ function clicked(el) {
     snapshot();
     frame = 6;
     mobile = "canvas";
+    resetTimeline();
     p.art.push({
       name: "あたらしい え",
       solid: false,
@@ -2071,6 +2223,7 @@ function clicked(el) {
     return;
   }
   if ("transform" in d) {
+    if(animMode&&!p.art[art].clip)return toast("先にアニメのコマを作ってください。");
     snapshot();
     const a = displayedPixels(),
       f = a.slice();
@@ -2265,7 +2418,13 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (screen === "edit") {
-    if (e.key === "F2") {
+    if(tab==="pixel"&&animMode&&p.art[art].clip&&!e.ctrlKey&&!e.metaKey&&["ArrowLeft","ArrowRight"].includes(e.key)){
+      e.preventDefault();
+      cel=Math.max(0,Math.min(p.art[art].clip.cells.length-1,cel+(e.key==="ArrowLeft"?-1:1)));
+      previewing=false;editor();
+    }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){
+      e.preventDefault();$("[data-redo]")?.click();
+    }else if (e.key === "F2") {
       e.preventDefault();
       goPlay(p);
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {

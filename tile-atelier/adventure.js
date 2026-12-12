@@ -100,6 +100,20 @@
     p.events[6].other = "ぼたんを おしてね。";
     return p;
   }
+  // Sequence artwork is independent of the still and directional walk cycle.
+  function validClip(c){
+    return c===undefined || (!!c && typeof c==="object" &&
+      [1,2,3,4,5,6,10,12].includes(c.fps) && typeof c.on==="boolean" &&
+      typeof c.bounce==="boolean" && Array.isArray(c.cells) &&
+      c.cells.length>=1 && c.cells.length<=8 && c.cells.every(a=>
+        Array.isArray(a)&&a.length===256&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=15)));
+  }
+  function celAt(c,ms){
+    const n=c.cells.length;
+    if(n<2)return 0;
+    const step=Math.floor(ms*c.fps/1000)%(c.bounce?2*n-2:n);
+    return step<n?step:2*n-2-step;
+  }
   function verify(p, C) {
     const issues = [];
     const report = (label, reason) => issues.push({ label, reason });
@@ -111,6 +125,7 @@
       return !t.bad.length && !t.overflow;
     };
     p.art.forEach((a) => {
+      if(!validClip(a.clip)) report(a.name,"アニメのコマや速さを確認してください。");
       if (
         a.frames !== undefined &&
         (!Array.isArray(a.frames) ||
@@ -398,7 +413,7 @@
     extend,
     starter,
     ensureFrames,
-    verify,
+    verify,validClip,celAt,
     encode,
     state,
     act,

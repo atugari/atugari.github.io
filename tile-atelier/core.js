@@ -322,8 +322,9 @@
     const issues = verify(p);
     if (issues.length) throw Error(issues[0].label + "：" + issues[0].reason);
     // 32KiB engine followed by uncompressed fixed-alignment project data.
+    const animated=p.art.some(a=>a.clip?.on && a.clip.cells.length>1);
     const out = new Uint8Array(
-      2 ** Math.ceil(Math.log2(32768 + SIZE + TileAdventure.SIZE)),
+      animated ? 262144 : 2 ** Math.ceil(Math.log2(32768 + SIZE + TileAdventure.SIZE)),
     );
     out.fill(255);
     out.set(engine, 0);
@@ -353,7 +354,7 @@
         p.maps.length,
         p.events.length,
         p.art.length,
-        0,
+        animated ? 0xa8 : 0,
       ],
       o + 144,
     );
@@ -363,6 +364,14 @@
     p.art.forEach((a, i) => {
       out[o + 184 + i] = +a.solid;
       out.set(a.pixels, o + 204 + i * 256);
+      if(animated){
+        const offset=131072+i*2052,c=a.clip;
+        out[offset]=0;
+        if(c?.on&&c.cells.length>1){
+          out.set([c.cells.length,60/c.fps,+c.bounce,0],offset);
+          c.cells.forEach((cel,j)=>out.set(cel,offset+4+j*256));
+        }
+      }
     });
     p.maps.forEach((m, i) => {
       const z = o + 5324 + i * 322;

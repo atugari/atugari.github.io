@@ -38,10 +38,62 @@ static U8 done[MAXE],items[16],map,px,py,face,slot,mode,pg,eventIndex,checkpoint
 static U16 gold;
 static const U8 *message;
 static const char save_signature[] __attribute__((used,section(".rodata.savesig")))="SRAM_V113";
-static U16 screen[240*160];
-static void present(void){while(R16(0x04000006)<160){} *(volatile U32*)0x040000d4=(U32)screen;*(volatile U32*)0x040000d8=(U32)VR;*(volatile U32*)0x040000dc=(1u<<31)|(1u<<26)|19200u;}
+static U16 screen[240*160] __attribute__((aligned(4)));
+static U32 opaque[TILES][128];
+static const U8 *cached[TILES];
+// Retain short presses during a redraw, including a release and re-press.
+static U16 pending,previous;
+static U16 sampleKeys(void){
+ U16 k=(~R16(0x04000130))&1023;
+ pending|=k&~previous;previous=k;return k;
+}
+static void present(void){sampleKeys();while(R16(0x04000006)<160){} *(volatile U32*)0x040000d4=(U32)screen;*(volatile U32*)0x040000d8=(U32)VR;*(volatile U32*)0x040000dc=(1u<<31)|(1u<<26)|19200u;}
 static void rect(int x,int y,int w,int h,U16 color){if(x<0){w+=x;x=0;}if(y<0){h+=y;y=0;}if(x+w>W)w=W-x;if(y+h>160)h=160-y;if(w<=0||h<=0)return;for(int r=0;r<h;r++){U16 *p=screen+(y+r)*W+x;for(int c=0;c<w;c++)p[c]=color;}}
-static void tileArt(int x,int y,int idx,int transparent,const U8 *a){if(idx>=G->tiles)return;for(int r=0;r<16;r++)if(y+r>=0&&y+r<160){U16 *row=screen+(y+r)*W;for(int c=0;c<16;c++)if(x+c>=0&&x+c<W){U8 v=a[r*16+c];if(v||!transparent)row[x+c]=G->colors[v&15];}}}
+typedef struct { U8 count,period,bounce,pad,pixels[8][256]; } Clip;
+#define CLIPS ((const Clip*)0x08020000)
+static U8 cel[TILES],clockTicks[TILES],reverse[TILES];
+static U16 lastTick;
+static U32 remainder;
+static int advance(void){
+ if(G->pad!=0xa8)return 0;
+ // Timer 0 continues to run while the framebuffer is redrawn.
+ U16 now=R16(0x04000100);
+ remainder+=(U16)(now-lastTick)*60u;lastTick=now;
+ unsigned frames=remainder>>14;remainder&=16383;
+ int changed=0;
+ for(int i=0;i<G->tiles&&i<TILES;i++){
+  const Clip *c=CLIPS+i;
+  if(c->count<2||c->count>8||c->period<5)continue;
+  unsigned ticks=clockTicks[i]+frames;
+  if(ticks>=c->period){
+   ticks-=c->period;changed|=1u<<i;
+   if(c->bounce){
+    if(!cel[i])reverse[i]=0;
+    if(cel[i]+1==c->count)reverse[i]=1;
+    cel[i]+=reverse[i]?-1:1;
+   }else if(++cel[i]>=c->count)cel[i]=0;
+  }
+  clockTicks[i]=ticks>=c->period?0:ticks;
+ }
+ return changed;
+}
+static void tileArt(int x,int y,int idx,int transparent,const U8 *a){if(idx>=G->tiles||x<=-16||y<=-16||x>=240||y>=160)return;
+ if(G->pad==0xa8 && idx<TILES && CLIPS[idx].count>=2 && CLIPS[idx].count<=8)
+   a=CLIPS[idx].pixels[cel[idx]];
+ if(!transparent && !(x&15) && !(y&15) && idx<TILES){
+  U32 *src=opaque[idx];
+  if(cached[idx]!=a){
+   for(int i=0;i<128;i++)src[i]=G->colors[a[2*i]&15]|((U32)G->colors[a[2*i+1]&15]<<16);
+   cached[idx]=a;
+  }
+  for(int r=0;r<16;r++,src+=8){
+   U32 *dst=(U32*)(screen+(y+r)*240+x);
+   __asm__ volatile("ldmia %0, {r2-r5}\n stmia %1, {r2-r5}"::"r"(src),"r"(dst):"r2","r3","r4","r5","memory");
+   __asm__ volatile("ldmia %0, {r2-r5}\n stmia %1, {r2-r5}"::"r"(src+4),"r"(dst+4):"r2","r3","r4","r5","memory");
+  }
+  return;
+ }
+ for(int r=0;r<16;r++)if(y+r>=0&&y+r<160){U16 *row=screen+(y+r)*W;for(int c=0;c<16;c++)if(x+c>=0&&x+c<W){U8 v=a[r*16+c];if(v||!transparent)row[x+c]=G->colors[v&15];}}}
 static void tile(int x,int y,int idx,int transparent){if(idx<G->tiles)tileArt(x,y,idx,transparent,G->art[idx]);}
 static void sprite(int x,int y,int idx,int dir,int step){
  if(idx>=G->tiles)return;
@@ -104,7 +156,7 @@ static void audio(void){
   R16(0x0400007c)=0x8000|(!k?0x64:k==4?0x35:0x13);
  }
 }
-static void glyph(int x,int y,int ch,U16 col){
+static void glyph(int x,int y,int ch,U16 col){sampleKeys();
  for(int r=0;r<16;r++){
   U16 bits=letters[ch][r];
   for(int c=0;bits;c++,bits>>=1)if((bits&1)&&x+c<240&&y+r<160)screen[(y+r)*240+x+c]=col;
@@ -170,8 +222,9 @@ static void draw(void){U16 white=RGB(31,31,30),ink=RGB(4,9,13);
  if(mode==0){rect(0,0,240,160,RGB(4,12,16));paper(5,4,230,152);tile(112,7,HAS2?X->titleArt:G->hero,1);
  lines(8,24,G->title,224,2,RGB(4,8,18));rect(9,58,222,1,RGB(13,23,23));lines(8,60,G->intro,224,3,ink);
  rect(5,112,230,44,RGB(4,11,16));ink=white;ascii(14,116,"A: NEW   B: LOAD",ink);ascii(14,135,"L/R: SLOT",ink);glyph(98,135,'1'+slot,ink);ascii(125,135,"SELECT: FONT",ink);return;}
- rect(0,0,240,160,RGB(6,12,12));int ox=(15-(int)G->map[map].w)/2,oy=(10-(int)G->map[map].h)/2;if(ox<0)ox=-(px>7?px-7:0);if(oy<0)oy=-(py>5?py-5:0);
- for(int y=0;y<G->map[map].h;y++)for(int x=0;x<G->map[map].w;x++)tile((x+ox)*16,(y+oy)*16,cell(x,y),0);
+ int ox=(15-(int)G->map[map].w)/2,oy=(10-(int)G->map[map].h)/2;if(ox<0)ox=-(px>7?px-7:0);if(oy<0)oy=-(py>5?py-5:0);
+ if(G->map[map].w+ox<15||G->map[map].h+oy<10)rect(0,0,240,160,RGB(6,12,12));
+ for(int y=0;y<G->map[map].h;y++){sampleKeys();for(int x=0;x<G->map[map].w;x++)tile((x+ox)*16,(y+oy)*16,cell(x,y),0);}
  for(int i=0;i<G->events;i++){const Event *e=&G->event[i];if(e->map==map&&e->sprite!=255&&!((e->kind==3||e->kind==7)&&done[i]))sprite((e->x+ox)*16,(e->y+oy)*16,e->sprite,e->look,0);}
  sprite((px+ox)*16,(py+oy)*16,G->hero,face,anim);
  if(mode==2||mode==3){int y=py+oy>=5?1:77;rect(3,y,234,82,ink);paper(5,y+2,230,78);
@@ -207,8 +260,9 @@ static void fire(int idx){if(idx<0)return;const Event *e=&G->event[idx];eventInd
 }
 void game_main(void){
  (void)save_signature[0];R16(0x04000000)=0x0403;R16(0x04000084)=0x0080;R16(0x04000080)=0xff77;R16(0x04000082)=0x0002;initWave();if(G->magic!=MAGIC||!G->maps||G->maps>8||G->events>MAXE){rect(0,0,240,160,RGB(31,3,3));for(;;){}}
- U16 prev=0;unsigned held=0;draw();present();
- for(;;){while(R16(0x04000006)>=160){}while(R16(0x04000006)<160){} U16 key=(~R16(0x04000130))&1023,hit=key&~prev;prev=key;int changed=0;audio();if(!(key&240)||(hit&240))held=0;else held++;
+ if(G->pad==0xa8){R16(0x04000100)=0;R16(0x04000102)=0x83;}
+ unsigned held=0;draw();present();
+ for(;;){while(R16(0x04000006)>=160){}while(R16(0x04000006)<160){} U16 key=sampleKeys();U16 hit=pending;key|=hit;pending=0;int changed=0;audio();if(!(key&240)||(hit&240))held=0;else held++;
  if(mode==10){
   if(hit&B)mode=0;
   else if((hit&LEFT)&&licensePage)licensePage--;
@@ -247,6 +301,15 @@ void game_main(void){
  else if(hit&A){int dx=face==0?-1:face==1?1:0,dy=face==2?-1:face==3?1:0;int i=event_at(px+dx,py+dy);if(i<0)i=event_at(px,py);if(i>=0){fire(i);changed=1;}}
  else if((key&240)&&((hit&240)||!(held%12))){int dx=0,dy=0;if(key&LEFT){dx=-1;face=0;}else if(key&RIGHT){dx=1;face=1;}else if(key&UP){dy=-1;face=2;}else{dy=1;face=3;}
  int x=px+dx,y=py+dy,t=cell(x,y),i=event_at(x,y);if(i>=0&&G->event[i].kind==4&&condition(&G->event[i]))fire(i);else if(t>=0&&t<G->tiles&&!G->solid[t]&&(i<0||G->event[i].sprite==255||((G->event[i].kind==3||G->event[i].kind==7)&&done[i]))){px=x;py=y;anim^=1;walks++;if(HAS2){const Rule2*r=&X->rule[map];if(r->encounter<G->events&&r->stepRate&&walks%r->stepRate==0&&G->event[r->encounter].kind==7)fight(r->encounter,1);}}changed=1;}
+ unsigned motion=advance();
+ if(motion){
+  int idx=mode==0?(HAS2?X->titleArt:G->hero):mode==7?G->event[eventIndex].sprite:255;
+  if(mode==1)changed=1;
+  if(!changed && idx<TILES && (motion&(1u<<idx))){
+   int y=mode==0?7:15;
+   rect(112,y,16,16,RGB(31,31,26));tile(112,y,idx,1);present();
+  }
+ }
  if(changed){draw();present();}
  }
 }

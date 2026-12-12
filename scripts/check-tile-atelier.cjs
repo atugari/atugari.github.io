@@ -74,3 +74,19 @@ demo.art.forEach((a,i)=>{
   assert.deepEqual(poses[1],a.pixels);
   assert.deepEqual(copy.pixels,a.pixels);
 });
+{
+  const project=TileCore.fresh(false);
+  const clip=project.art[0].clip={on:true,bounce:true,fps:4,cells:project.art.slice(0,3).map(a=>a.pixels.slice())};
+  assert.deepEqual(TileProject.decode(TileProject.encode(project)),project);
+  assert.deepEqual([0,250,500,750,1000].map(ms=>TileAdventure.celAt(clip,ms)),[0,1,2,1,0]);
+  const rom=TileCore.pack(project,engine,true);
+  assert.equal(rom.length,262144);
+  assert.equal(rom[32768+151],0xa8);
+  assert.deepEqual([...rom.slice(131072,131076)],[3,15,1,0]);
+  assert.deepEqual([...rom.slice(131076,131076+768)],clip.cells.flat());
+  clip.on=false;
+  assert.equal(TileCore.pack(project,engine,true).length,131072);
+  for(const bad of [{fps:0},{cells:[]},{cells:Array(9).fill(clip.cells[0])},{cells:[Array(256).fill(16)]}]){
+    assert.equal(TileAdventure.validClip({...clip,...bad}),false);
+  }
+}

@@ -64,6 +64,7 @@
           !text(a.name, 100) ||
           typeof a.solid !== "boolean" ||
           !px(a.pixels) ||
+          !root.TileAdventure.validClip(a.clip) ||
           (a.frames !== undefined &&
             (!array(a.frames, 8, 8) || a.frames.some((f) => !px(f)))),
       )
