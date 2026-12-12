@@ -2,6 +2,3 @@
 
 html,body{height:auto;overflow:visible;overscroll-behavior:auto}
 #back,#sky,#app{position:absolute;inset:0}
-.mode:disabled,.how:disabled{opacity:.55;filter:grayscale(.45);cursor:default;transform:none!important}
-.mode:disabled b{font-size:.8em;white-space:nowrap}
-.how:disabled{font-size:.82em;white-space:nowrap}
