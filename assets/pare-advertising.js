@@ -24,7 +24,7 @@
     return;
 
   const kind = block.dataset.guideBanner;
-  const title = kind === "title";
+  const title = kind === "title" || kind === "fox-title";
   if (kind) {
     const allowed = {
       "home": "/",
@@ -40,10 +40,13 @@
       "sudoku-daily-sudoku": "/nanpure/daily-sudoku/",
       "sudoku-shirupure": "/nanpure/shirupure/",
 
+      "fox-title": "/kitsunemeguri/",
+      "fox-guide": "/kitsunemeguri/guide/",
       title: "/paledrop/",
       guide: "/paledrop/guide/",
       slither: "/slitherlink/guide.html",
     };
+    if (kind === "fox-title" && location.search) return;
     if (kind.startsWith("sudoku-") && location.search) return;
     if (location.pathname.replace(/index\.html$/, "") !== allowed[kind]) return;
   }

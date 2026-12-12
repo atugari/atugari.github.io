@@ -1058,7 +1058,15 @@
     .game-card { padding-top: 0px; }
 </style>
 <meta property="og:site_name" content="パレあそび">
-<script defer src="/nanpure/assets/guide-banner.js"></script></head>
+<script defer src="/nanpure/assets/guide-banner.js"></script><style>
+@font-face{font-family:KitsuneBrush;src:url(/kitsunemeguri/font.ttf)}
+.game-card.fox-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:0;gap:0;background:#071e2a;color:#fff4db;border:2px solid #b79963;box-shadow:0 5px 15px #14253324}
+.fox-card .fox-scene{display:flex;flex:1;align-items:center;min-height:118px;background:linear-gradient(0deg,#071e2a,transparent 25%),linear-gradient(90deg,#071e2a max(16%,calc(100% - 264px)),transparent 73%),url(/kitsunemeguri/forest.webp) right 40%/auto 129% no-repeat}
+.fox-card strong{font:normal clamp(36px,5.5vw,52px)/1.1 KitsuneBrush,serif;color:#fff5da;text-shadow:0 2px 7px #03111c;transform:rotate(-4deg);margin-left:6%}
+.fox-card .fox-copy{display:block;padding:4px 16px 14px;font:500 14px/1.75 "Yu Gothic",sans-serif;color:#faedd7;letter-spacing:.025em}
+.fox-card .fox-copy b{color:#ffda93}
+.fox-card:focus-visible{outline:3px solid #cd7533}
+</style></head>
 <body data-game="pareasobi">
 
 <div class="app">
@@ -1158,6 +1166,11 @@
         <div class="card-desc">各行・各列・各色の区画にリィを1人ずつ置くパズルです。リィ同士は斜めにも隣り合えません。進むほど難しくなる全300問。</div>
       </div>
     </a>
+    <a class="game-card fox-card" href="/kitsunemeguri/" id="card-96" data-published="2026-12-13" data-title="狐廻り">
+      <span class="fox-scene"><strong>狐廻り</strong></span>
+      <span class="fox-copy">桜で左、笹で右。同じ花の曲がり方を一度に変えて、こぎつねを鳥居まで導きます。<b>全48問</b>。庭園では自分の問題を公開したり、みんなの問題を遊んだりできます。</span>
+    </a>
+
     <div class="section-label group-label board"><span class="group-name framed">対戦・ボードゲーム</span></div>
 
     <a class="game-card reversi-bg card-pink" href="/reversi/" id="card-23" data-published="2026-11-16" data-title="オセロ">
