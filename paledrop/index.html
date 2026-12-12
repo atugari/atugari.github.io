@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#241947" />
     <title>パレドロップ｜落ちものパズル</title>
@@ -22,6 +22,14 @@
       content="ピースを回して積み、横一列をそろえて消す落ちものパズルです。40ライン検定で自己ベストを目指したり、CPU対戦やオンライン対戦を楽しめます。"
     />
     <meta property="og:url" content="https://pareasobi.com/paledrop/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      property="og:image"
+      content="https://pareasobi.com/paledrop/share.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="夕焼けの街とパレドロップのロゴ" />
     <link rel="icon" href="star.svg" />
     <style>
       html,
@@ -32,6 +40,7 @@
       }
       #stage {
         position: relative;
+        height: 100vh;
         height: 100dvh;
         overflow: hidden;
       }
@@ -48,127 +57,231 @@
         cursor: default;
         transform: none !important;
       }
+      body.ingame #about,
+      body:has(#app[inert]) #about {
+        display: none;
+      }
+
       #about {
-        background: #171337;
-        color: #fffaf1;
-        padding: 28px 18px 44px;
-        line-height: 1.8;
+        background:
+          linear-gradient(#141035f5, #100e2a),
+          url("sky.jpg") center top/cover;
+        color: #fff9ed;
+        padding: 26px 14px max(32px, env(safe-area-inset-bottom));
+        font:
+          500 15px/1.8 "Hiragino Kaku Gothic ProN",
+          "Yu Gothic",
+          Meiryo,
+          sans-serif;
         user-select: text;
       }
       #about .inner {
-        max-width: 760px;
-        margin: 0 auto;
+        max-width: 710px;
+        margin: auto;
+        padding: clamp(15px, 3vw, 28px);
+        background: #19153c;
+        border: 2px solid #9189df;
+        border-radius: 14px;
+        box-shadow:
+          0 4px #0c0923,
+          inset 0 0 0 4px #252153;
       }
       #about h2 {
-        font-size: 24px;
-        margin: 0 0 14px;
+        margin: 0;
+        color: #fff7de;
+        font-size: clamp(18px, 4vw, 23px);
+        line-height: 1.5;
       }
-      #about h3 {
-        font-size: 18px;
-        margin: 26px 0 8px;
-        color: #ffdf76;
+      #about h2:before {
+        content: "✦";
+        color: #ffdb59;
+        margin-right: 0.45em;
       }
-      #about p,
-      #about li {
-        font-size: 15px;
-        font-weight: 600;
+      #about p {
+        margin: 0.65em 0 1em;
       }
-      #about ul {
-        padding-left: 1.3em;
-        margin: 8px 0;
+      #about details {
+        border-radius: 8px;
+        background: #272259;
+        border: 1px solid #59519a;
+        margin-top: 9px;
+        padding: 0 14px;
+      }
+      #about summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        list-style: none;
+        font-weight: 700;
+        padding: 12px 0;
+        line-height: 1.6;
+      }
+      #about summary::-webkit-details-marker {
+        display: none;
+      }
+      #about summary:before {
+        content: "";
+        border: solid #ffdb59;
+        border-width: 3px 3px 0 0;
+        width: 8px;
+        height: 8px;
+        transform: rotate(45deg);
+        flex: none;
+      }
+      #about details[open] summary:before {
+        transform: rotate(135deg);
+      }
+      #about summary:hover,
+      #about details[open] summary,
+      #about b {
+        color: #ffdf7f;
+      }
+      #about details p {
+        margin-top: 0;
+      }
+      #about nav {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 20px;
+        margin-top: 14px;
+        justify-content: center;
       }
       #about a {
-        color: #83f5ed;
+        display: inline-block;
+        color: #92f6ee;
+        text-underline-offset: 4px;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 6px 0;
+      }
+      #about :focus-visible {
+        outline: 3px solid #ffd666;
+        outline-offset: 3px;
+      }
+      #about .back {
+        text-align: center;
+        margin: 0;
+      }
+      #about .back a {
+        color: #ffdf7f;
+      }
+
+      @media (max-width: 365px) {
+        .more a[href="privacy/"] {
+          display: none;
+        }
       }
     </style>
     <script type="module" src="assets/game.js"></script>
-    <link rel="stylesheet" href="assets/game.css">
+    <link rel="stylesheet" href="assets/game.css" />
   </head>
   <body data-game="paledrop">
-    <div id="stage">
+    <div id="stage" tabindex="-1">
       <div id="back"></div>
       <div id="sky" aria-hidden="true"></div>
       <main id="app">
         <h1>パレドロップ</h1>
-        <p>ピースを回して横一列をそろえる落ちものパズル。ひとり用とCPU対戦、オンライン対戦を遊べます。</p>
+        <p>
+          ピースを回して横一列をそろえる落ちものパズル。ひとり用とCPU対戦、オンライン対戦を遊べます。
+        </p>
         <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript
-        ><a href="guide/">プレイガイド</a>　<a href="privacy/">プライバシーポリシー</a>
+        ><a href="guide/">プレイガイド</a>　<a href="privacy/"
+          >プライバシーポリシー</a
+        >
       </main>
       <div id="modal"></div>
     </div>
-    <section id="about">
+    <section id="about" aria-labelledby="about-title">
       <div class="inner">
-        <h2>パレドロップについて</h2>
+        <h2 id="about-title">パレドロップの遊び方</h2>
         <p>
-          ピースを回して積み、横一列をそろえて消す落ちものパズルです。夕焼けの街を眺めながら、ひとり用4種目とCPU対戦、オンライン対戦を遊べます。登録は要りません。自己ベストはこのブラウザに保存され、ランキングにも載ります。
+          ピースを回して積み、横一列をそろえて消す落ちものパズルです。スマホでもPCでも、登録なしでひとり用4種目とCPU対戦、オンライン対戦を遊べます。
         </p>
-        <h3>遊び方</h3>
-        <p>
-          落ちてくるピースを左右に動かし、回転させて積みます。横一列がそろうとその段が消えて、上の段が下がります。新しいピースが出せなくなったら終了です。着地点の輪郭が出るので、置く場所を見ながら落とせます。ホールドを使うと、手元のピースを一つだけ取っておいて後で使えます。
-        </p>
-        <h3>種目</h3>
-        <ul>
-          <li>
-            <b>スコアアタック</b>…盤面が埋まるまで積んで、最高得点を目指します。10ライン消すごとにレベルが上がり、落下が速くなります。
-          </li>
-          <li>
-            <b>40ライン検定</b>…40ラインを消し切るまでのタイムを競います。速さと複数同時消しの割合、4ライン消去の回数で、初段から十段までの段位が決まります。
-          </li>
-          <li><b>60秒チャレンジ</b>…60秒以内に10ライン消せば成功です。速いほど上位の記録になります。</li>
-          <li><b>2分アタック</b>…2分間で得点を競います。</li>
-          <li>
-            <b>CPU対戦</b>…初級・中級・上級のCPUと対戦できます。2ライン以上を同時に消すと、相手におじゃまラインを送れます。
-          </li>
-          <li>
-            <b>オンライン対戦</b>…全国のプレイヤーと対戦できます。ピースの順番は2人とも同じで、2ライン以上を同時に消すと相手におじゃまラインを送れます。勝敗でレートが動き、ランキングに載ります。
-          </li>
-        </ul>
-        <h3>操作</h3>
-        <p>
-          PCでは、左右キーで移動、Zキーと上キーで回転、下キーでソフトドロップ、スペースキーで一気に落として固定、Cキーでホールド、Escキーで一時停止です。スマホでは画面のボタンで操作します。歯車のボタンから音量や曲、キーの割り当てを変えられます。
-        </p>
-        <h3>得点とコツ</h3>
-        <p>
-          同時に消したライン数で基礎点が変わります。1ライン100点、2ライン300点、3ライン500点、4ライン800点に、今のレベルを掛けた点が入ります。端に1列空けて9列を4段まで積み、棒のピースを縦に入れると4ライン同時消しになります。棒が先に来たらホールドで取っておくのがおすすめです。高く積みすぎたら、まず1段だけ消して足場を整えましょう。
-        </p>
-        <h3>オンライン対戦とランキング</h3>
-        <p>オンライン対戦は「オンライン対戦」のボタンから相手を探して始まります。ランキングはひとり用の記録と対戦レートの両方が載り、通算と週間を切り替えられます。称号は16種類あり、条件を満たすと使えるようになります。</p>
-        <p>
-          <a href="guide/">プレイガイド</a>　<a href="privacy/">プライバシーポリシー</a>　<a href="/">パレあそびのトップへ戻る</a>
-        </p>
+        <details>
+          <summary>最初の1ラインを消すには？</summary>
+          <p>
+            「スコアアタック」を選んだら、まずは一番下の段に注目。ピースの下に見える輪郭が着地点です。隣の段差にはまる向きに回して、下に穴が残らない場所を探しましょう。
+          </p>
+          <p>
+            横10マスが埋まるとその段が消え、上の段が下がります。新しいピースを出せなくなったら終了です。
+          </p>
+        </details>
+        <details>
+          <summary>ひとり用4種目と対戦の選び方</summary>
+          <p>
+            じっくり遊ぶなら<b>スコアアタック</b>。10ライン消すごとにレベルが上がり、落下が速くなります。ほかの種目はタイトルの「ひとり用」から選べます。
+          </p>
+          <p>
+            短い休憩には<b>60秒チャレンジ</b>。1分以内に10ラインを消せば成功です。<b>2分アタック</b>では限られた時間で高得点を狙います。
+          </p>
+          <p>
+            <b>40ライン検定</b
+            >では完走タイムと消し方で段位が決まります。<b>CPU対戦</b>は初級・中級・上級の3段階で、<b>オンライン対戦</b>では全国のプレイヤーと対戦できます。ピースの順番は2人とも同じで、勝敗でレートが動きます。ひとり用の記録と対戦レートはランキングに載り、通算と週間を切り替えられます。
+          </p>
+        </details>
+        <details>
+          <summary>スマホとキーボードの操作方法</summary>
+          <p>
+            スマホでは盤面の下や左右にあるボタンを使います。今は置きにくい形が来たら、ホールドで1個だけ取っておけます。次のピースを固定すると、また交換できます。
+          </p>
+          <p>
+            PCの初期設定では、←と→で移動、Zで左回転、↑で右回転。↓で落下を速め、スペースで着地点まで一気に落とします。Cでホールド、Escで一時停止です。キーや音量は歯車から変更できます。
+          </p>
+        </details>
+        <details>
+          <summary>4ライン同時消しのコツと得点</summary>
+          <p>
+            片側を縦に1列だけ空け、残りの9列をなるべく平らに積みます。すき間が4段になったら、棒のピースを縦に入れてみましょう。
+          </p>
+          <p>
+            レベル1で1ラインずつ4回消すと400点。まとめて消すと<b>800点</b>です。高さに余裕がないときは、棒を待ち続けずに1段ずつ消して立て直しましょう。
+          </p>
+          <p><a href="guide/#points">得点表とCPU対戦の例を見る</a></p>
+        </details>
+        <nav aria-label="パレドロップの関連ページ">
+          <a href="guide/">プレイガイド</a><a href="privacy/">プライバシー</a
+          ><a href="/privacy.html#advertising">広告とCookie</a
+          ><a href="/contact.html">お問い合わせ</a><a href="/">パレあそび</a>
+        </nav>
+        <p class="back"><a href="#stage">▲ ゲームに戻る</a></p>
       </div>
     </section>
     <script>
+      document.getElementById("about").addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+      });
       // Static publication: audio files ship as base64 text under data/ and are
       // decoded here in answer to the game's fetch('audio/<file>') calls.
-      ;(() => {
-        const nativeFetch = window.fetch.bind(window)
-        const cache = new Map()
+      (() => {
+        const nativeFetch = window.fetch.bind(window);
+        const cache = new Map();
         window.fetch = (input, init) => {
-          const url = typeof input === 'string' ? input : input.url
-          const m = /(?:^|\/)audio\/([\w.-]+)$/.exec(url)
-          if (!m) return nativeFetch(input, init)
+          const url = typeof input === "string" ? input : input.url;
+          const m = /(?:^|\/)audio\/([\w.-]+)$/.exec(url);
+          if (!m) return nativeFetch(input, init);
           if (!cache.has(m[1])) {
             cache.set(
               m[1],
-              nativeFetch('data/' + m[1] + '.b64.txt')
+              nativeFetch("data/" + m[1] + ".b64.txt")
                 .then((r) => {
-                  if (!r.ok) throw new Error('audio ' + r.status)
-                  return r.text()
+                  if (!r.ok) throw new Error("audio " + r.status);
+                  return r.text();
                 })
                 .then((b64) => {
-                  const bin = atob(b64.trim())
-                  const bytes = new Uint8Array(bin.length)
-                  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-                  return bytes.buffer
-                })
-            )
+                  const bin = atob(b64.trim());
+                  const bytes = new Uint8Array(bin.length);
+                  for (let i = 0; i < bin.length; i++)
+                    bytes[i] = bin.charCodeAt(i);
+                  return bytes.buffer;
+                }),
+            );
           }
           return cache
             .get(m[1])
-            .then((buf) => new Response(buf.slice(0), { status: 200 }))
-        }
-      })()
+            .then((buf) => new Response(buf.slice(0), { status: 200 }));
+        };
+      })();
     </script>
     <script src="/assets/pare-analytics.js" defer></script>
   </body>
