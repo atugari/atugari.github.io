@@ -35,8 +35,6 @@ GAME_GUIDES = {
     "nanpure/daily-sudoku/index.html": ("sudoku-daily-sudoku", "</main>"),
     "nanpure/shirupure/index.html": ("sudoku-shirupure", "</main>"),
 
-    "kitsunemeguri/index.html": ("fox-title", '</section>'),
-    "kitsunemeguri/guide/index.html": ("fox-guide", '</main>'),
     "paledrop/index.html": ("title", '</section>'),
     "paledrop/guide/index.html": ("guide", '</main>'),
     "slitherlink/guide.html": ("slither", '</main>'),
@@ -234,7 +232,7 @@ def game_guide_banner(html, path, slot):
     kind, end = GAME_GUIDES[path]
     # The common loader replaces the optional standalone Sudoku banner.
     html = html.replace('<script defer src="/nanpure/assets/guide-banner.js"></script>', '')
-    marker = {'fox-title': '<section id="about"', 'title': '<section id="about"', 'casual': 'id="noHit"'}.get(kind, '<main')
+    marker = {'title': '<section id="about"', 'casual': 'id="noHit"'}.get(kind, '<main')
     if marker not in html or end not in html[html.index(marker):]:
         return html
     start = html.index(marker)
