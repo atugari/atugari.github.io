@@ -4,6 +4,35 @@ const sound=window.QuizSound??{play(){},setScene(){},unlock(){}};
 const SQ=window.SoloQuiz,$=s=>document.getElementById(s),letters=["A","B","C","D"],qt=Array.isArray(window.QUESTIONS)?window.QUESTIONS:[];
 const ROUND_COUNT=10;
 let engine=null,poll=0,records=[],lastPaint="",warningKey="";
+const quitDialog=$("quit-dialog");
+let pausedAt=null, pausedTime=0;
+const quizTime=()=> (pausedAt ?? performance.now())-pausedTime;
+function askToQuit(){
+ if(!engine||quitDialog.open||engine.state.phase==="finished")return;
+ pausedAt=performance.now();
+ cap(engine.tick());
+ quitDialog.showModal();
+}
+function resumeClock(){
+ if(pausedAt===null)return;
+ pausedTime+=performance.now()-pausedAt;
+ pausedAt=null;
+}
+$("quit").addEventListener("click",askToQuit);
+$("recap-quit").addEventListener("click",askToQuit);
+$("resume-quiz").addEventListener("click",()=>quitDialog.close());
+quitDialog.addEventListener("close",resumeClock);
+$("return-menu").addEventListener("click",()=>{
+ quitDialog.close();
+ reset();
+});
+for(const link of document.querySelectorAll("[data-portal]")){
+ link.addEventListener("click",e=>{
+  if(engine&&engine.state.phase!=="finished"&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+   e.preventDefault();askToQuit();
+  }
+ });
+}
 const qmap=new Map(qt.map(q=>[q.id,q]));
 const selectQ=()=>qt.filter(q=>Array.isArray(q.options)&&q.options.length===4);
 const only=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
@@ -29,6 +58,8 @@ function btnChoices(q,preview=false){
  });
 }
 function showPreview(){
+ $("quit").hidden=true;
+ $("portal-link").hidden=false;
  sound.setScene("home");
  $("results").hidden=true;$("round-view").hidden=false;
  $("feedback").hidden=true;
@@ -53,9 +84,10 @@ function cap(s,force=false){
  if(phase==="finished"){finish(s);return;}
  displayPeople(1);
  $("question").textContent="Q. "+question.text;
- if(phase==="playing")btnChoices(question);
+ if(phase==="playing"){$("quit").hidden=false;btnChoices(question);}
  $("feedback").hidden=phase!=="recap";
  if(phase==="recap"){
+  $("quit").hidden=true;
   const rev=s.reveal,ans=rev.answers[0];
   sound.play(ans.correct?"correct":"wrong");
   for(const b of $("answer-options").querySelectorAll("button")){
@@ -85,13 +117,16 @@ function begin(){
  if(engine&&engine.state.phase!=="finished")return;
  const pool=selectQ();if(!pool.length||!SQ)return;
  sound.unlock();sound.setScene("battle");sound.play("start");
- engine=SQ.create(pool.map(shuffleChoices),{count:ROUND_COUNT});
+ pausedAt=null;pausedTime=0;
+ $("quit").hidden=false;
+ $("portal-link").hidden=true;
+ engine=SQ.create(pool.map(shuffleChoices),{count:ROUND_COUNT,now:quizTime});
  records=[];lastPaint="";warningKey="";
  $("results").hidden=true;$("round-view").hidden=false;
  $("start").disabled=true;$("start").lastChild.textContent=" クイズ中";
  $("round-view").scrollIntoView({block:"start",behavior:"instant"});
  cap(engine.startRound(),true);
- clearInterval(poll);poll=setInterval(()=>{if(engine)cap(engine.tick());},45);
+ clearInterval(poll);poll=setInterval(()=>{if(engine&&pausedAt===null)cap(engine.tick());},45);
 }
 function next(){
  if(!engine||engine.state.phase!=="recap")return;
@@ -122,7 +157,10 @@ function finish(s){
 }
 function reset(){
  clearInterval(poll);poll=0;engine=null;records=[];
+ pausedAt=null;pausedTime=0;
  showPreview();
+ $("start").focus({preventScroll:true});
+ window.scrollTo({top:0,behavior:"instant"});
 }
 $("start").addEventListener("click",()=>{if(engine?.state.phase==="finished")reset();begin();});
 $("next").addEventListener("click",next);$("back-home").addEventListener("click",reset);

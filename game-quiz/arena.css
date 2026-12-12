@@ -27,3 +27,17 @@ dialog{max-width:min(92vw,510px);max-height:82svh;padding:16px;border:1px solid 
 #online-panel{margin-top:10px;border-top:1px solid #b9bdfa55;padding-top:8px}
 #online-panel .save-row input{text-transform:uppercase}
 #friend-online{display:grid;gap:8px}
+
+/* A separate exit action for the timer and the answer explanation. */
+.quit:not([hidden]){display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:6px 12px;border:1px solid #b9abe3;border-radius:10px;color:#432482;background:#f7f4ff;font:700 15px/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.quit:hover{background:#ebe5ff}
+#quit[hidden],#portal-link[hidden]{display:none}
+#quit{margin-left:6px;font-size:14px}
+#recap-quit{margin-top:10px}
+.question-line .timer{margin-left:auto}
+#portal-link{color:inherit;padding:10px;font-weight:700;display:block;text-align:center;text-underline-offset:4px}
+#quit-dialog{width:min(92vw,360px);padding:22px;text-align:center}
+#quit-dialog h2{font-size:1.18rem;margin:0}
+#quit-dialog p{font-size:.9rem;margin:10px 0 18px}
+#quit-dialog :is(button,a){width:100%;min-height:46px;margin:4px 0;font-size:16px}
+@media(max-width:420px){#quit{padding-inline:8px;margin:0}.question-line>span{font-size:.74rem}}
