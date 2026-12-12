@@ -1046,3 +1046,12 @@ details{background:linear-gradient(115deg,#eaf4fa,#e9f7f4)}
 }
 .movie{scroll-margin-top:10px}
 #same-frames[hidden]{display:block;visibility:hidden}
+.pick-art{background:linear-gradient(120deg,#174b83,#076b66);color:white;border-color:#185577;margin-bottom:8px}
+.center>.pick-art{display:none}
+.categories{margin-block:12px}
+.shelf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:8px}
+.shelf-grid button{flex-direction:column;padding:7px 2px;font-size:14px;gap:4px;background:linear-gradient(#e8f5fb,#fff)}
+.shelf-grid button:hover{border-color:#038371;background:#daf6ec}
+.shelf-grid canvas{width:48px;image-rendering:pixelated}
+.shelf-grid small{font-size:12px;color:#12615a}
+@media(max-width:960px){.center>.pick-art{display:flex}}

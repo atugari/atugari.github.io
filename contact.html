@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>お問い合わせ | パレあそび</title>
-  <meta name="description" content="パレあそびへのお問い合わせです。遊び方や不具合の報告、要望などを送ることができます。">
+  <title>お問い合わせ・感想・要望 | パレあそび</title>
+  <meta name="description" content="パレあそびへのお問い合わせです。遊んだ感想、要望、質問、不具合の報告などを送ることができます。">
   <link rel="canonical" href="https://pareasobi.com/contact.html">
 <meta name="google-adsense-account" content="ca-pub-5560584474086870">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,41 +39,51 @@
     .info-label{color:var(--text3);flex-shrink:0;width:80px;}
     footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border2);text-align:center;font-size:11px;color:var(--text3);line-height:2.2;}
     footer a{color:var(--text3);text-decoration:underline;}
+    .card-desc,label,.notice,.char-count{font-size:14px;color:var(--text)}
+    .notice{font-size:13px;text-align:left}
+    select,textarea,input[type=email]{font-size:16px;min-height:46px}
+    .back-btn{padding:12px 6px;color:var(--text)}
+    .page-header{margin-bottom:14px;padding-bottom:6px}
+    #send-error:not(:empty){padding:10px;border-left:4px solid #e87532}
+    .success-msg{overflow-wrap:anywhere;font-size:15px}
   </style>
 <script defer src="/nanpure/assets/guide-banner.js"></script></head>
 <body>
 <div class="app">
   <div class="page-header">
-    <a class="back-btn" href="index.html">←</a>
-    <h1 class="page-title">お問い合わせ</h1>
+    <a class="back-btn" href="/" aria-label="パレあそびへ戻る">←</a>
+    <h1 class="page-title">お問い合わせ・感想・要望</h1>
   </div>
 
   <div class="card">
-    <div class="card-desc">パレあそびについての不具合の報告・ご意見・ご質問などはこちらからお送りください。内容を確認の上、対応いたします。返信が必要な場合はメールアドレスをご記入ください。</div>
+    <div class="card-desc">「このゲームが好き」「こんな機能がほしい」など、ひとことでも大歓迎です。名前やメールアドレスなしで送れます。</div>
   </div>
 
   <div class="card">
-    <label for="contact-type">お問い合わせの種類</label>
+    <label for="contact-type">何を伝えたいですか？</label>
     <select id="contact-type">
       <option value="">選択してください</option>
+      <option value="feedback">遊んだ感想</option>
+      <option value="suggest">要望・アイデア</option>
+      <option value="question">遊び方の質問</option>
       <option value="bug">不具合・バグの報告</option>
       <option value="name-report">不適切なランキング名を報告</option>
       <option value="nick">ニックネームについて</option>
       <option value="ranking">ランキングについて</option>
-      <option value="suggest">改善のご提案</option>
       <option value="other">その他</option>
     </select>
 
-    <label for="contact-body">お問い合わせ内容</label>
-    <textarea id="contact-body" maxlength="1000" placeholder="できるだけ詳しくご記入ください。不具合の場合は、いつ・どんな操作をした時に起きたか教えていただけると助かります。" oninput="updateCount()"></textarea>
-    <div class="char-count"><span id="char-count">0</span> / 1000文字</div>
+    <label for="contact-body">メッセージ</label>
+    <textarea id="contact-body" maxlength="1000" placeholder="ゲーム名や、遊んでみた感想などを自由にどうぞ。" oninput="updateCount()"></textarea>
+    <div class="char-count"><span id="char-count">0</span></div>
 
     <label for="contact-email">メールアドレス（返信が必要な場合）</label>
-    <input type="email" id="contact-email" autocomplete="email" placeholder="例：example@email.com（任意）">
+    <input type="email" maxlength="254" id="contact-email" autocomplete="email" placeholder="例：example@email.com（任意）">
 
+    <p role="alert" id="send-error"></p>
     <button class="submit-btn" id="submit-btn" onclick="submitContact()">送信する</button>
-    <div class="notice">「送信する」を押すと、種類・本文・受付日時・入力した返信先を運営者のFirebaseに保存します。運営者がお問い合わせや報告を確認し、必要に応じて返信します。<a href="privacy.html">プライバシーポリシー</a></div>
-    <div class="success-msg" id="success-msg">
+    <div class="notice">「送信する」を押すと、種類・本文・受付日時・入力した返信先を管理室に送ります。返信先は本文に含まれます。<a href="privacy.html">プライバシーポリシー</a></div>
+    <div class="success-msg" role="status" tabindex="-1" id="success-msg">
       お問い合わせを受け付けました。<br>ご連絡ありがとうございます。
     </div>
   </div>
@@ -94,62 +104,76 @@
   </footer>
 </div>
 <script>
-  const DB_URL = 'https://ad-game-7b40a-default-rtdb.asia-southeast1.firebasedatabase.app';
-
+  const endpoint='https://puzzle-api.puzzle-hub-4826.workers.dev/api/contact';
+  const typeField=document.getElementById('contact-type');
+  const bodyField=document.getElementById('contact-body');
+  const emailField=document.getElementById('contact-email');
+  const btn=document.getElementById('submit-btn');
+  const statusBox=document.getElementById('success-msg');
+  const err=document.getElementById('send-error');
+  const kinds={
+    feedback:['other','other','感想'],suggest:['suggestion','other','要望'],
+    question:['question','howto','質問'],bug:['bug','other','不具合'],
+    'name-report':['bug','ranking','ランキング名の報告'],
+    nick:['question','ranking','ニックネーム'],ranking:['question','ranking','ランキング'],
+    other:['other','other','その他']
+  };
+  const reportedName=new URLSearchParams(location.hash.slice(1)).get('report');
+  if(reportedName){
+    typeField.value='name-report';
+    bodyField.value='パレあそびのランキング名「'+reportedName.slice(0,100)+'」を報告します。\n気になった点：';
+  }
+  const screenName=new URLSearchParams(location.search).get('game')?.trim().slice(0,50);
+  if(screenName&&!reportedName)bodyField.value='「'+screenName+'」について\n';
+  let key,previous,requestId;
+  function deviceKey(){
+    if(key)return key;
+    try {key=localStorage.getItem('pare-contact-device-v1')}catch{}
+    if(!/^[a-f0-9]{64}$/.test(key)){
+      key=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+      try{localStorage.setItem('pare-contact-device-v1',key)}catch{}
+    }
+    return key;
+  }
+  function message(){
+    const topic=kinds[typeField.value]?.[2]||'その他';
+    const email=emailField.value.trim();
+    return '【パレあそび・'+topic+'】\n'+bodyField.value.trim()+(email?'\n返信先：'+email:'');
+  }
   function updateCount(){
-    const len = document.getElementById('contact-body').value.length;
-    document.getElementById('char-count').textContent = len;
+    const left=1000-[...message()].length;
+    document.getElementById('char-count').textContent=left>=0?'あと'+left+'文字':(-left)+'文字超過';
+    return left;
   }
-
-  const reportedName = new URLSearchParams(location.hash.slice(1)).get('report');
-  if (reportedName) {
-    document.getElementById('contact-type').value = 'name-report';
-    document.getElementById('contact-body').value = 'パレあそびのランキング名「' + reportedName.slice(0, 100) + '」を報告します。\n気になった点：';
-    updateCount();
-  }
-
+  typeField.onchange=emailField.oninput=updateCount;
+  updateCount();
   async function submitContact(){
-    const type  = document.getElementById('contact-type').value;
-    const body  = document.getElementById('contact-body').value.trim();
-    const emailField = document.getElementById('contact-email');
-    const email = emailField.value.trim();
-
-    if(!type){ alert('お問い合わせの種類を選択してください。'); return; }
-    if(!body){ alert('お問い合わせ内容を入力してください。'); return; }
-    if(body.length > 1000){ alert('1000文字以内でご入力ください。'); return; }
-    if(!emailField.reportValidity()) return;
-
-    const btn = document.getElementById('submit-btn');
-    btn.disabled = true;
-    btn.textContent = '送信中...';
-
-    try {
-      const key = 'contact_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
-
-      const res = await fetch(DB_URL + '/contacts/' + key + '.json', {
-        method: 'PUT',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({
-          type,
-          body,
-          email: email || null,
-          sentAt: Date.now(),
-        })
-      });
-
-      // レスポンス確認
-      const resData = await res.json();
-      if(res.status !== 200 || (resData && resData.error)){
-        throw new Error('status:' + res.status + ' ' + JSON.stringify(resData));
-      }
-
-      btn.style.display = 'none';
-      document.getElementById('success-msg').style.display = 'block';
-
-    } catch {
-      btn.disabled = false;
-      btn.textContent = '送信する';
-      alert('送信できませんでした。通信状況を確認し、時間をおいてもう一度お試しください。');
+    if(btn.disabled)return;
+    err.textContent='';
+    if(!typeField.value){typeField.focus();err.textContent='種類を選んでください。';return;}
+    if(!bodyField.value.trim()||updateCount()<0){bodyField.focus();err.textContent='本文を入力し、文字数をご確認ください。';return;}
+    if(!emailField.reportValidity())return;
+    const detail=message(),[category,topic]=kinds[typeField.value];
+    const controls=[btn,typeField,emailField,bodyField];
+    controls.forEach(e=>e.disabled=true);btn.textContent='送信中…';
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      if(previous!==detail){requestId=crypto.randomUUID();previous=detail;}
+      const res=await fetch(endpoint,{method:'POST',signal:controller.signal,
+        headers:{'Content-Type':'application/json','X-Nanpure-Key':deviceKey()},
+        body:JSON.stringify({category,topic,detail,requestId,locale:'ja',context:{screen:'パレあそび 共通フォーム'}})});
+      if(res.status===429){err.textContent='続けて送るときは1分ほどお待ちください。繰り返し表示される場合は、翌日お試しください。';return;}
+      const data=await res.json();
+      if(!res.ok||!data.ok||!data.id)throw Error();
+      statusBox.style.display='block';
+      statusBox.textContent='ありがとうございます。受け付けました。受付番号 '+data.id;
+      statusBox.focus();
+      btn.hidden=true;btn.style.display='none';
+    }catch{
+      err.textContent='受付を確認できませんでした。入力内容を残しています。通信環境を確認してもう一度送信してください。';
+    }finally{
+      clearTimeout(timer);
+      if(!btn.hidden){controls.forEach(e=>e.disabled=false);btn.textContent='送信する';}
     }
   }
 </script>

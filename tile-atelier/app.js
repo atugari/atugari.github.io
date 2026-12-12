@@ -137,7 +137,7 @@ function persist() {
   }
 }
 function setProject(q) {
-  resetTimeline();mapLive=false;
+  brushSprite=null;resetTimeline();mapLive=false;
   p = Adv.extend(q);
   mapCopy = null;
   duplicate = null;
@@ -169,7 +169,7 @@ function snapshot() {
 function restore(q) {
   const i = projects.findIndex((x) => x.id === q.id);
   if (i >= 0) projects[i] = q;
-  p = q;
+  p = q;brushSprite=null;
   const focus=selections.get(q);
   if(tab==="pixel"&&focus){
     ({art,frame,animMode,cel}=focus);
@@ -323,6 +323,72 @@ function opt(arr, n, disabled = false) {
 function field(title, html) {
   return `<label class="field"><span>${title}</span>${html}</label>`;
 }
+let brushSprite=null, shelfTarget="map", shelfGroup=0;
+const shelfButton=(target,label)=>`<button class="pick-art" data-shelf="${target}">${label}</button>`;
+function shelfItem(i){
+  const [,kind,rows]=TileShelf[shelfGroup];
+  const [name,solid,...data]=rows[i];
+  const frames=data.map(str=>Array.from(str,h=>parseInt(h,16)));
+  const pixels=(frames[6]||frames[0]).slice();
+  if(kind==="map"&&shelfTarget!=="event"){
+    const grass=C.fresh(true).art[0].pixels;
+    pixels.forEach((v,j)=>{if(!v)pixels[j]=grass[j]});
+  }
+  return {name,solid:kind==="map"&&solid,pixels,...(frames.length===8?{frames}:{}),sourceKind:kind};
+}
+function shelfMatch(a){
+  return p.art.findIndex(b=>!b.clip&&b.name===a.name&&b.solid===a.solid&&b.pixels.join()===a.pixels.join()&&JSON.stringify(b.frames)===JSON.stringify(a.frames));
+}
+function showShelf(group){
+  shelfGroup=group;
+  const [,kind,rows]=TileShelf[group];
+  const action={event:"選んだ出来事の絵を変更",pixel:"選んだ絵を編集"}[shelfTarget]||{map:"地図に置く絵を選択",battle:"戦える敵を選択",talk:"話せる人を選択"}[kind];
+  box(`<div class="header2"><h2>絵を選ぶ</h2><button data-close>閉じる</button></div>
+  <div class="row categories">${TileShelf.map(([name],i)=>`<button data-group="${i}" aria-pressed="${i===group}">${name}</button>`).join("")}</div>
+  <p>${action}　<small>使用枠 ${p.art.length}/20</small></p>
+  <div class="shelf-grid">${rows.map(([name],i)=>`<button data-take="${i}"><canvas width="16" height="16"></canvas>${name}</button>`).join("")}</div>`);
+  modal.scrollTop=0;
+  document.querySelectorAll("[data-take]").forEach((b,i)=>{
+    const a=shelfItem(i);
+    artDraw(b.querySelector("canvas").getContext("2d"),{palette:p.palette,art:[a]},0,0,0,1,true);
+    if(shelfMatch(a)>=0)b.insertAdjacentHTML("beforeend","<small>追加済み</small>");
+  });
+}
+function freeSlots(){
+  const inUse=new Set([p.hero,p.cover,p.titleArt,...p.events.map(e=>e.sprite)]);
+  p.maps.forEach(m=>m.tiles.forEach(i=>inUse.add(i)));
+  return p.art.map((_,i)=>i).filter(i=>i>=14&&!inUse.has(i));
+}
+function takeArt(i,replace){
+  const a=shelfItem(i),kind=a.sourceKind;
+  let slot=shelfMatch(a);
+  const event=p.events.find(e=>e.id===evId);
+  if(slot<0){
+    if(p.art.length>=20&&replace===undefined){
+      const slots=freeSlots();
+      box(`<h2>絵は1作品に20種類まで</h2><p>${slots.length?"「"+escape(a.name)+"」と入れ替える未使用の絵を選んでください。元の絵とアニメは消えます。":"地図や出来事で使っている絵を外すと入れ替えられます。"}</p><div class="row">${slots.map(n=>`<button data-take="${i}" data-replace="${n}">${n+1} · ${escape(p.art[n].name)}と交換</button>`).join("")}</div><div class="row"><button data-group="${shelfGroup}">戻る</button><button data-close>やめる</button></div>`);
+      return;
+    }
+    if(replace!==undefined&&!freeSlots().includes(replace))return;
+    snapshot();
+    slot=replace??p.art.length;
+    p.art[slot]=a;
+    if(replace!==undefined){mapCopy=null;duplicate=null;}
+  }else if(shelfTarget==="event")snapshot();
+  closeBox();
+  resetTimeline();frame=6;
+  if(shelfTarget==="event"&&event){
+    event.sprite=slot;mobile="details";
+  }else{
+    mobile="canvas";evId="";duplicate=null;corner=null;
+    if(shelfTarget==="pixel"){tab="pixel";art=slot;}
+    else if(kind==="map"){tab="map";tool="pen";tile=slot;}
+    else{tab="events";tool=kind;brushSprite=slot;}
+  }
+  save();editor();
+  if(shelfTarget!=="event")$(".workspace .center")?.scrollIntoView({block:"start"});
+}
+
 function tiles(what, selected) {
   return (
     '<div class="tile-grid">' +
@@ -717,8 +783,16 @@ function editor() {
         `<input maxlength="22" data-item-name value="${escape(p.items[0].name)}">`,
       );
   }
+  if(tab==="map"||tab==="pixel"||tab==="events"){
+    const pick=shelfButton(tab,"＋ 絵を選ぶ（マモノ・人物など）");
+    middle=pick+middle;
+    side=pick+side;
+    if(tab==="events"&&["talk","battle"].includes(tool)&&brushSprite!=null&&p.art[brushSprite]?.sourceKind===tool){
+      middle=middle.replace("数字で編集、空きマスで追加",escape(p.art[brushSprite].name)+"を空きマスに置く");
+    }
+  }
   if(tab==="map"&&["pen","fill"].includes(tool)){
-    const special={5:["start","主人公の開始位置にする"],6:["talk","話せる人を置く"],7:["chest","開けられる宝箱を置く"],8:["sign","読める看板を置く"],9:["door","移動できるドアを置く"],13:["battle","戦える敵を置く"]}[tile];
+    const special=({battle:["battle","戦える敵を置く"],talk:["talk","話せる人を置く"]})[p.art[tile].sourceKind]||{5:["start","主人公の開始位置にする"],6:["talk","話せる人を置く"],7:["chest","開けられる宝箱を置く"],8:["sign","読める看板を置く"],9:["door","移動できるドアを置く"],13:["battle","戦える敵を置く"]}[tile];
     if(special) middle=middle.replace('<div class="mapframe">',`<div class="tile-note">今は絵だけ <button data-interact="${special[0]}">${special[1]}</button></div><div class="mapframe">`);
   }
   if(tab==="map")middle+=`<div class="map-actions"><button data-open-animation>${escape(p.art[tile].name)}を動かす</button>${p.art.some(sequence)?`<button data-map-motion aria-pressed="${mapLive}">${mapLive?"■ 停止":"▶ 地図で再生"}</button>`:""}</div>`;
@@ -832,7 +906,7 @@ function eventForm(e) {
     `<input data-efield="${name}" type="${type}" value="${escape(v)}" ${type === "number" ? 'min="0" max="65535"' : ""}>`;
   const idx = p.events.indexOf(e);
   return (
-    field("出来事の名前", ef("title", e.title)) +
+    shelfButton("event",e.kind==="battle"?"マモノの絵を変える":"絵を変える") + field("出来事の名前", ef("title", e.title)) +
     field(
       "種類",
       `<select data-efield="kind">${Object.keys(C.KINDS)
@@ -1162,7 +1236,8 @@ function place(x, y) {
       clear: [7, "おめでとう。"],
     };
     const type = duplicate?.kind ?? k,
-      [sprite, text] = defaults[type];
+      [baseSprite, text] = defaults[type],
+      sprite=brushSprite!=null&&p.art[brushSprite]?.sourceKind===type?brushSprite:baseSprite;
     const ev = C.evt(
       map,
       x,
@@ -1905,7 +1980,15 @@ async function applyPNG() {
 }
 function clicked(el) {
   const d = el.dataset;
+  if("shelf" in d){
+    shelfTarget=d.shelf;
+    const e=p.events.find(e=>e.id===evId);
+    return showShelf(d.shelf==="event"&&e?.kind==="talk"?1:0);
+  }
+  if("group" in d)return showShelf(+d.group);
+  if("take" in d)return takeArt(+d.take,"replace" in d?+d.replace:undefined);
   if("interact" in d){
+    brushSprite=tile;
     tool=d.interact;
     duplicate=null;evId="";mobile="canvas";
     if(tool!=="start")tab="events";
@@ -2054,7 +2137,7 @@ function clicked(el) {
   if ("tool" in d || "kind" in d) {
     tool = d.tool ?? d.kind;
     corner = null;
-    if (d.kind) duplicate = null;
+    if (d.kind) {duplicate = null;brushSprite=null;}
     mobile = "canvas";
     editor();
     return;
