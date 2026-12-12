@@ -53,31 +53,10 @@
     });
     return p;
   }
-  function newFrame(a, dir, n) {
-    if (dir === 3 && n === 0) return a.slice();
-    const out = Array(256).fill(0);
-    // Start from the drawn figure but provide independent silhouette adjustments for the four directions.
-    for (let y = 0; y < 16; y++)
-      for (let x = 0; x < 16; x++) {
-        const dx = dir === 0 ? -1 : dir === 1 ? 1 : 0;
-        const i = y * 16 + x,
-          xx = x + dx,
-          yy = y - (n && y < 12 ? 1 : 0);
-        if (xx < 0 || xx > 15 || yy < 0 || yy > 15) continue;
-        let col = a[i];
-        if (dir === 2 && [2, 13].includes(col) && y >= 3 && y <= 7) col = 5;
-        out[yy * 16 + xx] = col;
-      }
-    return out;
-  }
-  function framesFor(a) {
-    return Array.from({ length: 8 }, (_, i) =>
-      newFrame(a.pixels, i >> 1, i & 1),
-    );
-  }
+  // A still stays unchanged until the author edits a pose. Never infer artwork.
   function ensureFrames(a) {
     if (!Array.isArray(a.frames) || a.frames.length !== 8)
-      a.frames = framesFor(a);
+      a.frames = Array.from({ length: 8 }, () => a.pixels.slice());
     return a.frames;
   }
   function starter(p, C) {
@@ -119,7 +98,6 @@
     p.events[6].condition = 2;
     p.events[6].arg = gate;
     p.events[6].other = "ぼたんを おしてね。";
-    for (const a of [p.art[5], p.art[6], p.art[13]]) ensureFrames(a);
     return p;
   }
   function verify(p, C) {

@@ -53,3 +53,24 @@ for(const [i,set] of A.clips.entries()){
 const [ka,mark] = TileCore.jtext('が').bytes;
 assert.equal(mark,246);
 assert.ok(TILE_FONT.large[TILE_FONT.combined[ka][0]].some(Boolean));
+
+// Verified against the CC0 source sheets. Tile coordinates are zero-based.
+// Kenney Tiny Town (1,0) (5,3) (4,0..1) (11,6) (1,7) (7,3) (4,8) (2,0)
+// Tiny Battle (1,3) (10,3), Tiny Dungeon (6,7) (2,9).
+// Shade, Puny Characters: Mage-Red and Human-Worker-Cyan, rows 6,2,4,0 columns 0,2.
+const artHash = require('node:crypto').createHash('sha256')
+  .update(JSON.stringify(demo.art.map(a=>a.frames||[a.pixels]))).digest('hex');
+assert.equal(artHash,'cb5377eb8b31f671df3d46e8d25485cb6e3c4f3a2f3edef0f3c629adcfcd5b75');
+assert.deepEqual(demo.art,TileCore.fresh(true).art);
+const packed=TileCore.pack(demo,engine,true);
+demo.art.forEach((a,i)=>{
+  const start=32768+48348+1696+i*1793;
+  assert.equal(packed[start],a.frames ? 1 : 0);
+  if(a.frames) return;
+  const copy=structuredClone(a);
+  const poses=A.ensureFrames(copy);
+  poses.forEach(frame=>assert.deepEqual(frame,a.pixels));
+  poses[0][0]^=1;
+  assert.deepEqual(poses[1],a.pixels);
+  assert.deepEqual(copy.pixels,a.pixels);
+});
