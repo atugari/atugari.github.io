@@ -20,6 +20,12 @@ ADSENSE_ARTICLES = {
     "faq.html": "PARE_ADSENSE_FAQ_SLOT",
     "guide.html": "PARE_ADSENSE_GUIDE_SLOT",
 }
+# Reuse the approved responsive guide display unit. Never apply this to all games.
+GAME_GUIDES = {
+    "paledrop/index.html": ("title", '</section>'),
+    "paledrop/guide/index.html": ("guide", '</main>'),
+    "slitherlink/guide.html": ("slither", '</main>'),
+}
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 CLOSED_PAGES = {"/puzzles/studio/"}
 SITE_INFORMATION = {
@@ -207,6 +213,27 @@ def update_page(html, path, slot=None):
     return html, len(markup.ads)
 
 
+def game_guide_banner(html, path, slot):
+    if path not in GAME_GUIDES or not slot:
+        return html
+    kind, end = GAME_GUIDES[path]
+    if kind == "title":
+        start = html.index('<section id="about"')
+    else:
+        start = html.index('<main')
+    offset = html.index(end, start)
+    markup = ad_markup(slot).replace('data-ad-format="auto"', 'data-ad-format="horizontal"')
+    markup = markup.replace('data-full-width-responsive="true"', 'data-full-width-responsive="false"')
+    markup = markup.replace('<aside ', f'<aside data-guide-banner="{kind}" ')
+    markup += '<button type="button" id="pare-ad-privacy" hidden>広告のプライバシー設定</button>'
+    html = html[:offset] + markup + html[offset:]
+    resources = (f'<link rel="stylesheet" href="{ADS_CSS}">'
+                 f'<script defer src="{ADS_JS}"></script>')
+    if 'name="google-adsense-account"' not in html:
+        resources += f'<meta name="google-adsense-account" content="{ADS_CLIENT}">'
+    return html.replace("</head>", resources + "</head>", 1)
+
+
 def check_crawl_files(root):
     ads = (root / "ads.txt").read_text(encoding="utf-8")
     seller = ADS_CLIENT.removeprefix("ca-")
@@ -269,6 +296,7 @@ def main(root):
             continue
         old = page.read_bytes().decode("utf-8")
         updated, removed = update_page(old, relative, slots.get(relative.as_posix()))
+        updated = game_guide_banner(updated, relative.as_posix(), slots.get("guide.html"))
         if updated != old:
             page.write_bytes(updated.encode("utf-8"))
             changed += 1

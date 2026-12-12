@@ -54,6 +54,24 @@ class AdsPlacementTest(unittest.TestCase):
         self.assertIn("/assets/pare-advertising.css", result)
         self.assertNotIn("/assets/pare-ui.css", result)
 
+    def test_game_banner_scope(self):
+        banner = site["game_guide_banner"]
+        for name in ("paledrop/index.html", "paledrop/guide/index.html", "slitherlink/guide.html"):
+            html = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
+            clean = update_page(html, Path(name))[0]
+            self.assertEqual(banner(clean, name, None), clean)
+            enabled = banner(clean, name, SLOT)
+            self.assertEqual(enabled.count('data-guide-banner="'), 1)
+            self.assertIn('data-ad-format="horizontal"', enabled)
+            self.assertIn('data-ad-slot="' + SLOT + '"', enabled)
+            if name == "paledrop/index.html":
+                self.assertLess(enabled.index('id="about"'), enabled.index('data-guide-banner="'))
+            disabled = update_page(enabled, Path(name))[0]
+            self.assertNotIn("data-guide-banner=", disabled)
+            self.assertNotIn("/assets/pare-advertising.js", disabled)
+        for name in ("paledrop/privacy/index.html", "slitherlink/index.html", "index.html"):
+            self.assertEqual(banner(DOC, name, SLOT), DOC)
+
     def test_ready_flag_and_slot_validation(self):
         self.assertEqual(configured_slots({"PARE_ADSENSE_GUIDE_SLOT": SLOT}), {})
         self.assertEqual(configured_slots({

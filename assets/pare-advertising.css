@@ -33,3 +33,47 @@
     display: none;
   }
 }
+
+/* In-flow only. Keep clear of game inputs, disclosure controls and return links. */
+.pare-advertising[data-guide-banner] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 740px;
+  margin: 64px auto 48px;
+  text-align: center;
+}
+.pare-advertising[data-guide-banner]:not([data-guide-banner="slither"]) {
+  --border2: #59519a;
+  --text2: #cec8fa;
+}
+.pare-advertising[data-guide-banner] + #pare-ad-privacy {
+  display: block;
+  margin: 12px auto;
+  font-size: 14px;
+}
+.pare-advertising[data-guide-banner]:not([data-guide-banner="slither"]) + #pare-ad-privacy {
+  color: #92f6ee;
+  background: #19153c;
+  border-color: #59519a;
+}
+.pare-advertising[data-guide-banner] + #pare-ad-privacy[hidden],
+body:not([data-mode="home"]) #about:has([data-guide-banner="title"]) {
+  display: none;
+}
+@media print {
+  .pare-advertising[data-guide-banner] + #pare-ad-privacy { display:none }
+}
+#about aside[data-guide-banner="title"] {
+  position: static;
+  text-shadow: none;
+}
+@media screen {
+  #about aside[data-guide-banner="title"]:not([hidden]):not(:has(ins[data-ad-status="unfilled"])) {
+    display: block;
+  }
+}
+.pare-advertising[data-guide-banner="slither"] {
+  margin-top: 160px;
+  --border2: #b9d2c0;
+  --text2: #285849;
+}
