@@ -56,7 +56,7 @@ class AdsPlacementTest(unittest.TestCase):
 
     def test_game_banner_scope(self):
         banner = site["game_guide_banner"]
-        for name in ("paledrop/index.html", "paledrop/guide/index.html", "slitherlink/guide.html"):
+        for name in ("kitsunemeguri/index.html", "kitsunemeguri/guide/index.html", "paledrop/index.html", "paledrop/guide/index.html", "slitherlink/guide.html"):
             html = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
             clean = update_page(html, Path(name))[0]
             self.assertEqual(banner(clean, name, None), clean)
@@ -64,18 +64,19 @@ class AdsPlacementTest(unittest.TestCase):
             self.assertEqual(enabled.count('data-guide-banner="'), 1)
             self.assertIn('data-ad-format="horizontal"', enabled)
             self.assertIn('data-ad-slot="' + SLOT + '"', enabled)
-            if name == "paledrop/index.html":
+            if name in ("paledrop/index.html", "kitsunemeguri/index.html"):
                 self.assertLess(enabled.index('id="about"'), enabled.index('data-guide-banner="'))
+                self.assertLess(enabled.index('data-guide-banner="'), enabled.index("</section>", enabled.index('id="about"')))
             disabled = update_page(enabled, Path(name))[0]
             self.assertNotIn("data-guide-banner=", disabled)
             self.assertNotIn("/assets/pare-advertising.js", disabled)
-        for name in ("paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
+        for name in ("kitsunemeguri/privacy/index.html", "paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
             self.assertEqual(banner(DOC, name, SLOT), DOC)
 
     def test_listing_units(self):
         banner = site["game_guide_banner"]
         for name, (kind, end) in site["GAME_GUIDES"].items():
-            if kind in ("title", "guide", "slither"):
+            if kind in ("title", "guide", "slither", "fox-title", "fox-guide"):
                 continue
             sample = '<html><head></head><body><main><p id="noHit"></p><footer></footer></main></body></html>'
             self.assertEqual(banner(sample, name, None), sample)
