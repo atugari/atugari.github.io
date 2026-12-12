@@ -13,6 +13,7 @@ assert target.is_file(), 'Analytics asset was not published'
 script_tag = '<script defer src="/assets/pare-analytics.js?v=1"></script>'
 # Note: puzzles/studio (シルプレ工房) was closed and removed, so it is not listed.
 game_pages = {
+    "tile-atelier/index.html": "tile-atelier",
     "plaza.html": "pareasobi", "nanpure/index.html": "nanpure",
     "index.html": "maru", "dungeon.html": "tobe", "speed.html": "speed",
     "kuroshiro/index.html": "kuroshiro", "combination-blocks.html": "combination-blocks",
