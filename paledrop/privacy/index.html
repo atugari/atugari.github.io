@@ -1,0 +1,387 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>プライバシーポリシー ｜ パレドロップ</title><meta name="description" content="端末に残る記録と、来場者数の集計に関するご案内です。"><link rel="canonical" href="https://pareasobi.com/paledrop/privacy/"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzI3MTU0ZSIgZD0iTTAgMGgxNnYxNkgweiIvPjxwYXRoIGZpbGw9IiNmZmIzMmMiIGQ9Ik03IDFoMnY0aDJ2Mmg0djJoLTR2Mkg5djRIN3YtNEg1VjlIMVY3aDRWNWgyeiIvPjxwYXRoIGZpbGw9IiNmZmZiYWEiIGQ9Ik03IDRoMnYzaDN2Mkg5djNIN1Y5SDRWN2gzeiIvPjwvc3ZnPgo="><style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: auto;
+  width: min(94%, 710px);
+  color: #fff9f1;
+  background: #16123b;
+  font:
+    16px/1.85 'Hiragino Kaku Gothic ProN',
+    'Yu Gothic',
+    Meiryo,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+body:before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(#18123a15, #11083088),
+    url(../dusk.png) center/cover;
+  z-index: -1;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 28px 4px;
+}
+header img {
+  display: block;
+  max-width: 45vw;
+  image-rendering: pixelated;
+}
+a {
+  color: #99f4ff;
+  text-underline-offset: 4px;
+}
+:focus-visible {
+  outline: solid 3px #ffd363;
+  outline-offset: 3px;
+}
+.play {
+  color: #22103c;
+  background: #ffdc69;
+  border: 3px solid #24133c;
+  box-shadow:
+    inset 0 -4px #f29d42,
+    inset 0 3px #fff7b8,
+    0 3px #24133c;
+  font-weight: 900;
+  border-radius: 8px;
+  padding: 4px 17px 8px;
+  text-decoration: none;
+}
+.play:before {
+  content: '▶ ';
+  font-size: 0.8em;
+}
+main {
+  background: #171437f7;
+  padding: clamp(14px, 4vw, 36px);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 3px #231346,
+    inset 0 0 0 2px #9992df,
+    0 6px #170f31;
+}
+h1 {
+  font-size: clamp(19px, 5vw, 26px);
+  margin: 0 0 18px;
+  letter-spacing: 0.05em;
+}
+h1:before {
+  content: '✦';
+  color: #ffda56;
+  margin-right: 0.5em;
+}
+h2 {
+  color: #ffd976;
+  font-size: 1.1em;
+  margin: 1.4em 0 0.45em;
+}
+em {
+  font-weight: bold;
+  color: #80f4ef;
+  font-style: normal;
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+figure {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  width: 146px;
+  flex-shrink: 0;
+  gap: 1px;
+  padding: 6px;
+  background: #0e0d29;
+  border: 2px solid #8078bd;
+  border-radius: 5px;
+  margin: 0;
+}
+i {
+  aspect-ratio: 1;
+  background: #211f47;
+}
+.pv,
+.po,
+.pr,
+.pg,
+.py,
+.pb,
+.pi {
+  background: #ae71ed;
+  box-shadow:
+    inset 1px 2px #ffffff65,
+    inset -1px -2px #02002b50;
+}
+.po {
+  background: #fa7a43;
+}
+.pr {
+  background: #ed5073;
+}
+.pg {
+  background: #32d2a6;
+}
+.py {
+  background: #ffca43;
+}
+.pb {
+  background: #6474fa;
+}
+.pi {
+  background: #41d5fc;
+}
+.pI {
+  border: 1px dashed #41d5fc;
+}
+p {
+  margin: 0.6em 0;
+}
+details {
+  border: 1px solid #554f94;
+  border-radius: 8px;
+  margin-top: 9px;
+  background: #252256;
+  padding: 0 1em;
+}
+summary {
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.6;
+  padding: 0.95em 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border: solid #ffd763;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
+}
+details[open] summary:before {
+  transform: rotate(135deg);
+}
+summary:hover,
+details[open] summary {
+  color: #ffe48e;
+}
+details[open] {
+  padding-bottom: 12px;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+}
+dt,
+th {
+  color: #93efec;
+}
+dd {
+  margin: 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: center;
+}
+th,
+td {
+  border-bottom: 1px solid #635a97;
+  padding: 6px 0;
+}
+.example {
+  background: #151336;
+  border-left: 3px solid #ffce61;
+  padding: 0.7em 1em;
+  color: #ffdf90;
+}
+footer {
+  font-size: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+footer a {
+  color: white;
+  text-shadow: 1px 2px 2px #100b26;
+}
+body.sample {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: #f7f6ff;
+}
+.sample:before {
+  display: none;
+}
+.sample main {
+  width: min(calc(100% - 24px), 336px);
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+@media (max-width: 560px) {
+  body {
+    font-size: 14px;
+  }
+  .tip {
+    display: block;
+  }
+  figure {
+    float: right;
+    width: 112px;
+    margin: 7px 0 4px 12px;
+  }
+  details {
+    padding: 0 0.75em;
+  }
+  h2 {
+    clear: both;
+  }
+  dl {
+    grid-template-columns: minmax(0, 41%) 1fr;
+  }
+  header {
+    padding: 18px 2px;
+  }
+}
+
+a.pale-drop-entry {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  text-decoration: none;
+  text-align: left;
+  border: 3px solid #21133e;
+  border-radius: 13px;
+  padding: 0 8px 8px;
+  margin: 0;
+  color: #fff;
+  background: #241950 url('sky.jpg') center -64px / 100% 148px no-repeat;
+  box-shadow:
+    inset 0 0 0 2px #f9bc60,
+    inset 0 0 0 4px #361c5a88,
+    0 3px 0 #130c36;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', sans-serif;
+  transition: transform 0.15s;
+}
+a.pale-drop-entry:focus-visible {
+  outline: 3px solid #008eca;
+  outline-offset: 5px;
+}
+a.pale-drop-entry:hover {
+  transform: translateY(-2px);
+}
+a.pale-drop-entry:active {
+  transform: translateY(1px);
+}
+a.pale-drop-entry strong {
+  margin: 0;
+  padding: 0 0 0 5px;
+  position: relative;
+  color: #fffbea;
+  display: flex;
+  align-items: center;
+  height: 55px;
+  letter-spacing: 0.06em;
+  font-size: 23px;
+  line-height: 1.2;
+  font-weight: 900;
+  text-shadow:
+    0 3px #23113c,
+    0 4px 1px #23113c80;
+  -webkit-text-stroke: 4px #241242;
+  paint-order: stroke fill;
+}
+a.pale-drop-entry strong:before,
+a.pale-drop-entry strong:after {
+  content: '';
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  right: 48px;
+  top: 0;
+  background: center/contain no-repeat url('plum.png');
+  image-rendering: pixelated;
+  transform: rotate(-13deg);
+  filter: drop-shadow(0 3px #24124266);
+}
+a.pale-drop-entry strong:after {
+  background-image: url('mint.png');
+  right: 0;
+  top: 1px;
+  transform: rotate(12deg);
+  width: 52px;
+  height: 52px;
+}
+a.pale-drop-entry span {
+  position: relative;
+  display: block;
+  background: #171337ed;
+  color: #fffaf1;
+  padding: 9px 12px 10px;
+  margin: 0;
+  border: 1px solid #b89cf0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px #281447bb;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: 0.025em;
+  word-break: normal;
+  line-break: strict;
+}
+a.pale-drop-entry b {
+  white-space: nowrap;
+  color: #ffdf76;
+  font: inherit;
+  letter-spacing: inherit;
+}
+a.pale-drop-entry b:last-child {
+  color: #83f5ed;
+}
+@media (max-width: 340px) {
+  a.pale-drop-entry strong {
+    font-size: 21px;
+  }
+  a.pale-drop-entry strong:before {
+    right: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.pale-drop-entry:hover,
+  a.pale-drop-entry:active {
+    transform: none;
+  }
+}
+</style></head><body><header><a href="../"><img width="176" src="data:image/png;base64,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" alt="パレドロップ"></a><a class="play" href="../">ゲームへ</a></header>
+ <main><h1>プライバシーポリシー</h1>
+<p>パレドロップは登録なしで遊べます。オンライン対戦とランキングは準備中のため、現在は記録をサーバーへ送信していません。</p>
+<h2>この端末に保存する情報</h2><p>ブラウザに、操作や音量の設定、自己ベスト、称号の取得状況などを保存します。サイトデータを消すと、これらの記録も消えます。</p>
+<h2>来場者数の集計</h2><p>パレあそびでは、どのゲームがどれだけ遊ばれているかを数えるため、ページを開いた回数などを集計しています。個人を特定する情報は集めていません。詳しくは<a href="/privacy.html">パレあそびのプライバシーポリシー</a>をご覧ください。</p>
+<h2>広告とCookie</h2><p>現在、このゲームでは広告を配信していません。ゲームの保存に広告用Cookieは使いません。</p>
+</main>
+ <footer><a href="../">ゲーム</a><a href="../guide/">プレイガイド</a><a href="../privacy/">プライバシーポリシー</a></footer></body></html>

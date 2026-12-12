@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#241947" />
+    <title>パレドロップ｜落ちものパズル</title>
+    <meta
+      name="description"
+      content="ピースを回して積み、横一列をそろえて消す落ちものパズルです。スコアアタック、40ライン検定、60秒チャレンジ、2分アタック、CPU対戦を、登録なしでスマホとPCで遊べます。"
+    />
+    <link rel="canonical" href="https://pareasobi.com/paledrop/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content="パレドロップ｜落ちものパズル" />
+    <meta property="og:site_name" content="パレあそび" />
+    <meta
+      property="og:description"
+      content="ピースを回して積み、横一列をそろえて消す落ちものパズルです。40ライン検定で自己ベストを目指したり、CPU対戦を楽しめます。"
+    />
+    <meta property="og:url" content="https://pareasobi.com/paledrop/" />
+    <link rel="icon" href="star.svg" />
+    <style>
+      html,
+      body {
+        height: auto;
+        overflow: visible;
+        overscroll-behavior: auto;
+      }
+      #stage {
+        position: relative;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      #back,
+      #sky,
+      #app {
+        position: absolute;
+        inset: 0;
+      }
+      .mode:disabled,
+      .how:disabled {
+        opacity: 0.55;
+        filter: grayscale(0.45);
+        cursor: default;
+        transform: none !important;
+      }
+      #about {
+        background: #171337;
+        color: #fffaf1;
+        padding: 28px 18px 44px;
+        line-height: 1.8;
+        user-select: text;
+      }
+      #about .inner {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      #about h2 {
+        font-size: 24px;
+        margin: 0 0 14px;
+      }
+      #about h3 {
+        font-size: 18px;
+        margin: 26px 0 8px;
+        color: #ffdf76;
+      }
+      #about p,
+      #about li {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      #about ul {
+        padding-left: 1.3em;
+        margin: 8px 0;
+      }
+      #about a {
+        color: #83f5ed;
+      }
+    </style>
+    <script type="module" src="assets/game.js"></script>
+    <link rel="stylesheet" href="assets/game.css">
+  </head>
+  <body data-game="paledrop">
+    <div id="stage">
+      <div id="back"></div>
+      <div id="sky" aria-hidden="true"></div>
+      <main id="app">
+        <h1>パレドロップ</h1>
+        <p>ピースを回して横一列をそろえる落ちものパズル。ひとり用とCPU対戦を遊べます。</p>
+        <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript
+        ><a href="guide/">プレイガイド</a>　<a href="privacy/">プライバシーポリシー</a>
+      </main>
+      <div id="modal"></div>
+    </div>
+    <section id="about">
+      <div class="inner">
+        <h2>パレドロップについて</h2>
+        <p>
+          ピースを回して積み、横一列をそろえて消す落ちものパズルです。夕焼けの街を眺めながら、ひとり用4種目とCPU対戦を遊べます。登録は要りません。自己ベストはこのブラウザに保存されます。
+        </p>
+        <h3>遊び方</h3>
+        <p>
+          落ちてくるピースを左右に動かし、回転させて積みます。横一列がそろうとその段が消えて、上の段が下がります。新しいピースが出せなくなったら終了です。着地点の輪郭が出るので、置く場所を見ながら落とせます。ホールドを使うと、手元のピースを一つだけ取っておいて後で使えます。
+        </p>
+        <h3>種目</h3>
+        <ul>
+          <li>
+            <b>スコアアタック</b>…盤面が埋まるまで積んで、最高得点を目指します。10ライン消すごとにレベルが上がり、落下が速くなります。
+          </li>
+          <li>
+            <b>40ライン検定</b>…40ラインを消し切るまでのタイムを競います。速さと複数同時消しの割合、4ライン消去の回数で、初段から十段までの段位が決まります。
+          </li>
+          <li><b>60秒チャレンジ</b>…60秒以内に10ライン消せば成功です。速いほど上位の記録になります。</li>
+          <li><b>2分アタック</b>…2分間で得点を競います。</li>
+          <li>
+            <b>CPU対戦</b>…初級・中級・上級のCPUと対戦できます。2ライン以上を同時に消すと、相手におじゃまラインを送れます。
+          </li>
+        </ul>
+        <h3>操作</h3>
+        <p>
+          PCでは、左右キーで移動、Zキーと上キーで回転、下キーでソフトドロップ、スペースキーで一気に落として固定、Cキーでホールド、Escキーで一時停止です。スマホでは画面のボタンで操作します。歯車のボタンから音量や曲、キーの割り当てを変えられます。
+        </p>
+        <h3>得点とコツ</h3>
+        <p>
+          同時に消したライン数で基礎点が変わります。1ライン100点、2ライン300点、3ライン500点、4ライン800点に、今のレベルを掛けた点が入ります。端に1列空けて9列を4段まで積み、棒のピースを縦に入れると4ライン同時消しになります。棒が先に来たらホールドで取っておくのがおすすめです。高く積みすぎたら、まず1段だけ消して足場を整えましょう。
+        </p>
+        <h3>オンライン対戦とランキング</h3>
+        <p>オンライン対戦とランキングは準備中です。公開までは、ひとり用とCPU対戦をお楽しみください。</p>
+        <p>
+          <a href="guide/">プレイガイド</a>　<a href="privacy/">プライバシーポリシー</a>　<a href="/">パレあそびのトップへ戻る</a>
+        </p>
+      </div>
+    </section>
+    <script>
+      // Static publication: audio files ship as base64 text under data/ and are
+      // decoded here in answer to the game's fetch('audio/<file>') calls.
+      ;(() => {
+        const nativeFetch = window.fetch.bind(window)
+        const cache = new Map()
+        window.fetch = (input, init) => {
+          const url = typeof input === 'string' ? input : input.url
+          const m = /(?:^|\/)audio\/([\w.-]+)$/.exec(url)
+          if (!m) return nativeFetch(input, init)
+          if (!cache.has(m[1])) {
+            cache.set(
+              m[1],
+              nativeFetch('data/' + m[1] + '.b64.txt')
+                .then((r) => {
+                  if (!r.ok) throw new Error('audio ' + r.status)
+                  return r.text()
+                })
+                .then((b64) => {
+                  const bin = atob(b64.trim())
+                  const bytes = new Uint8Array(bin.length)
+                  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+                  return bytes.buffer
+                })
+            )
+          }
+          return cache
+            .get(m[1])
+            .then((buf) => new Response(buf.slice(0), { status: 200 }))
+        }
+      })()
+    </script>
+    <script src="/assets/pare-analytics.js" defer></script>
+  </body>
+</html>

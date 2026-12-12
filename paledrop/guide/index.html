@@ -1,0 +1,413 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>プレイガイド ｜ パレドロップ</title><meta name="description" content="積み方のコツ、得点の早見表、40ライン検定の段位を紹介します。"><link rel="canonical" href="https://pareasobi.com/paledrop/guide/"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0iIzI3MTU0ZSIgZD0iTTAgMGgxNnYxNkgweiIvPjxwYXRoIGZpbGw9IiNmZmIzMmMiIGQ9Ik03IDFoMnY0aDJ2Mmg0djJoLTR2Mkg5djRIN3YtNEg1VjlIMVY3aDRWNWgyeiIvPjxwYXRoIGZpbGw9IiNmZmZiYWEiIGQ9Ik03IDRoMnYzaDN2Mkg5djNIN1Y5SDRWN2gzeiIvPjwvc3ZnPgo="><style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: auto;
+  width: min(94%, 710px);
+  color: #fff9f1;
+  background: #16123b;
+  font:
+    16px/1.85 'Hiragino Kaku Gothic ProN',
+    'Yu Gothic',
+    Meiryo,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+body:before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(#18123a15, #11083088),
+    url(../dusk.png) center/cover;
+  z-index: -1;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 28px 4px;
+}
+header img {
+  display: block;
+  max-width: 45vw;
+  image-rendering: pixelated;
+}
+a {
+  color: #99f4ff;
+  text-underline-offset: 4px;
+}
+:focus-visible {
+  outline: solid 3px #ffd363;
+  outline-offset: 3px;
+}
+.play {
+  color: #22103c;
+  background: #ffdc69;
+  border: 3px solid #24133c;
+  box-shadow:
+    inset 0 -4px #f29d42,
+    inset 0 3px #fff7b8,
+    0 3px #24133c;
+  font-weight: 900;
+  border-radius: 8px;
+  padding: 4px 17px 8px;
+  text-decoration: none;
+}
+.play:before {
+  content: '▶ ';
+  font-size: 0.8em;
+}
+main {
+  background: #171437f7;
+  padding: clamp(14px, 4vw, 36px);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 3px #231346,
+    inset 0 0 0 2px #9992df,
+    0 6px #170f31;
+}
+h1 {
+  font-size: clamp(19px, 5vw, 26px);
+  margin: 0 0 18px;
+  letter-spacing: 0.05em;
+}
+h1:before {
+  content: '✦';
+  color: #ffda56;
+  margin-right: 0.5em;
+}
+h2 {
+  color: #ffd976;
+  font-size: 1.1em;
+  margin: 1.4em 0 0.45em;
+}
+em {
+  font-weight: bold;
+  color: #80f4ef;
+  font-style: normal;
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+figure {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  width: 146px;
+  flex-shrink: 0;
+  gap: 1px;
+  padding: 6px;
+  background: #0e0d29;
+  border: 2px solid #8078bd;
+  border-radius: 5px;
+  margin: 0;
+}
+i {
+  aspect-ratio: 1;
+  background: #211f47;
+}
+.pv,
+.po,
+.pr,
+.pg,
+.py,
+.pb,
+.pi {
+  background: #ae71ed;
+  box-shadow:
+    inset 1px 2px #ffffff65,
+    inset -1px -2px #02002b50;
+}
+.po {
+  background: #fa7a43;
+}
+.pr {
+  background: #ed5073;
+}
+.pg {
+  background: #32d2a6;
+}
+.py {
+  background: #ffca43;
+}
+.pb {
+  background: #6474fa;
+}
+.pi {
+  background: #41d5fc;
+}
+.pI {
+  border: 1px dashed #41d5fc;
+}
+p {
+  margin: 0.6em 0;
+}
+details {
+  border: 1px solid #554f94;
+  border-radius: 8px;
+  margin-top: 9px;
+  background: #252256;
+  padding: 0 1em;
+}
+summary {
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.6;
+  padding: 0.95em 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border: solid #ffd763;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
+}
+details[open] summary:before {
+  transform: rotate(135deg);
+}
+summary:hover,
+details[open] summary {
+  color: #ffe48e;
+}
+details[open] {
+  padding-bottom: 12px;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+}
+dt,
+th {
+  color: #93efec;
+}
+dd {
+  margin: 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: center;
+}
+th,
+td {
+  border-bottom: 1px solid #635a97;
+  padding: 6px 0;
+}
+.example {
+  background: #151336;
+  border-left: 3px solid #ffce61;
+  padding: 0.7em 1em;
+  color: #ffdf90;
+}
+footer {
+  font-size: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+footer a {
+  color: white;
+  text-shadow: 1px 2px 2px #100b26;
+}
+body.sample {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: #f7f6ff;
+}
+.sample:before {
+  display: none;
+}
+.sample main {
+  width: min(calc(100% - 24px), 336px);
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+@media (max-width: 560px) {
+  body {
+    font-size: 14px;
+  }
+  .tip {
+    display: block;
+  }
+  figure {
+    float: right;
+    width: 112px;
+    margin: 7px 0 4px 12px;
+  }
+  details {
+    padding: 0 0.75em;
+  }
+  h2 {
+    clear: both;
+  }
+  dl {
+    grid-template-columns: minmax(0, 41%) 1fr;
+  }
+  header {
+    padding: 18px 2px;
+  }
+}
+
+a.pale-drop-entry {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  text-decoration: none;
+  text-align: left;
+  border: 3px solid #21133e;
+  border-radius: 13px;
+  padding: 0 8px 8px;
+  margin: 0;
+  color: #fff;
+  background: #241950 url('sky.jpg') center -64px / 100% 148px no-repeat;
+  box-shadow:
+    inset 0 0 0 2px #f9bc60,
+    inset 0 0 0 4px #361c5a88,
+    0 3px 0 #130c36;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', sans-serif;
+  transition: transform 0.15s;
+}
+a.pale-drop-entry:focus-visible {
+  outline: 3px solid #008eca;
+  outline-offset: 5px;
+}
+a.pale-drop-entry:hover {
+  transform: translateY(-2px);
+}
+a.pale-drop-entry:active {
+  transform: translateY(1px);
+}
+a.pale-drop-entry strong {
+  margin: 0;
+  padding: 0 0 0 5px;
+  position: relative;
+  color: #fffbea;
+  display: flex;
+  align-items: center;
+  height: 55px;
+  letter-spacing: 0.06em;
+  font-size: 23px;
+  line-height: 1.2;
+  font-weight: 900;
+  text-shadow:
+    0 3px #23113c,
+    0 4px 1px #23113c80;
+  -webkit-text-stroke: 4px #241242;
+  paint-order: stroke fill;
+}
+a.pale-drop-entry strong:before,
+a.pale-drop-entry strong:after {
+  content: '';
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  right: 48px;
+  top: 0;
+  background: center/contain no-repeat url('plum.png');
+  image-rendering: pixelated;
+  transform: rotate(-13deg);
+  filter: drop-shadow(0 3px #24124266);
+}
+a.pale-drop-entry strong:after {
+  background-image: url('mint.png');
+  right: 0;
+  top: 1px;
+  transform: rotate(12deg);
+  width: 52px;
+  height: 52px;
+}
+a.pale-drop-entry span {
+  position: relative;
+  display: block;
+  background: #171337ed;
+  color: #fffaf1;
+  padding: 9px 12px 10px;
+  margin: 0;
+  border: 1px solid #b89cf0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px #281447bb;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: 0.025em;
+  word-break: normal;
+  line-break: strict;
+}
+a.pale-drop-entry b {
+  white-space: nowrap;
+  color: #ffdf76;
+  font: inherit;
+  letter-spacing: inherit;
+}
+a.pale-drop-entry b:last-child {
+  color: #83f5ed;
+}
+@media (max-width: 340px) {
+  a.pale-drop-entry strong {
+    font-size: 21px;
+  }
+  a.pale-drop-entry strong:before {
+    right: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.pale-drop-entry:hover,
+  a.pale-drop-entry:active {
+    transform: none;
+  }
+}
+</style></head><body><header><a href="../"><img width="176" src="data:image/png;base64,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" alt="パレドロップ"></a><a class="play" href="../">ゲームへ</a></header>
+ <main><h1>プレイガイド</h1>
+<a class="pale-drop-entry" href="../"><strong>パレドロップ</strong><span>ピースを回して積み、横一列をそろえて消す落ちものパズルです。<b>40ライン検定</b>で自己ベストを目指したり、CPU対戦を楽しめます。オンライン対戦とランキングは準備中です。</span></a>
+<h2>まずは、端に1列空けてみよう</h2>
+<div class="tip">
+<figure aria-label="右端のすき間に縦長のピースを入れると、4段が同時に消えます" role="img"><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="pi"></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="pi"></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="pi"></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="p."></i><i class="pi"></i><i class="py"></i><i class="py"></i><i class="pv"></i><i class="pv"></i><i class="po"></i><i class="po"></i><i class="pg"></i><i class="pg"></i><i class="pg"></i><i class="pI"></i><i class="py"></i><i class="py"></i><i class="pv"></i><i class="po"></i><i class="po"></i><i class="po"></i><i class="pb"></i><i class="pb"></i><i class="pv"></i><i class="pI"></i><i class="pg"></i><i class="pg"></i><i class="po"></i><i class="pv"></i><i class="pb"></i><i class="pb"></i><i class="pv"></i><i class="pv"></i><i class="pv"></i><i class="pI"></i><i class="pr"></i><i class="pg"></i><i class="pg"></i><i class="py"></i><i class="py"></i><i class="pg"></i><i class="pb"></i><i class="pb"></i><i class="pr"></i><i class="pI"></i></figure>
+<p>右端を空けて、残りの9列を4段まで積みます。棒のピースを縦にしてすき間に落とせば、<em>4ライン同時消し</em>。棒が先に来たらホールドで取っておきましょう。<br>高く積みすぎたら、まずは1段だけ消して足場を整えるのも手です。</p>
+</div>
+<h2>遊び方と記録</h2>
+<details><summary>キーボードとスマホの操作</summary>
+<p>着地点に出る輪郭を見ながら左右に動かし、向きが決まったら一気に落とせます。ホールドで手元のピースを一つだけ取っておけます。次に固定するまで、もう一度交換することはできません。</p>
+<dl><dt>移動</dt><dd>← と →</dd><dt>左回転 / 右回転</dt><dd>Z / ↑</dd><dt>ソフトドロップ</dt><dd>↓ を長押し</dd><dt>すぐに落として固定</dt><dd>スペース</dd><dt>ホールド</dt><dd>C</dd><dt>一時停止 / 退出確認</dt><dd>Esc</dd></dl>
+<p>スマホでは縦持ちなら盤面の下、横持ちで高さが足りないときは盤面の両側にボタンが並びます。歯車から音量、画面揺れ、点滅を調整できます。</p>
+<p>キーを長押しすると最初は140ミリ秒後に動き始め、その後は30ミリ秒ごとに移動します。行き過ぎるときは繰り返し間隔を長くしてみてください。0ミリ秒にすると一気に端まで移動します。</p></details>
+<details><summary>ひとり用の種目と40ライン検定の段位</summary>
+<p>時間を気にせず遊ぶなら「スコアアタック」。新しいピースが出せなくなるまで、何点取れるかに挑みます。ほかの種目はタイトルの「ひとり用」から選べます。</p>
+<dl><dt>40ライン検定</dt><dd>40ラインを消すまでのタイムを計測</dd><dt>60秒チャレンジ</dt><dd>1分以内に10ラインを消せば成功</dd><dt>2分アタック</dt><dd>制限時間内の得点を競う短期戦</dd><dt>CPU対戦</dt><dd>初級・中級・上級の相手と練習。レートは変わりません。</dd></dl>
+<p>検定は完走で初段以上。タイムが55％、複数ラインで消した割合が25％、4ライン消しの回数が20％を占めます。例えば、1分で完走してもすべて1ラインずつなら五段です。次は2段ずつまとめることを意識してみましょう。</p></details>
+<details><summary>得点の早見表と落下速度</summary>
+<p>同時に消したライン数に応じて、下の基礎点に消す前のレベルを掛けます。10ライン消すごとにレベルが1上がり、落下も速くなります。</p>
+<table><thead><tr><th>同時消し</th><th>基礎点</th><th>対戦の攻撃量</th></tr></thead><tbody>
+<tr><td>1ライン</td><td>100点</td><td>0ライン</td></tr><tr><td>2ライン</td><td>300点</td><td>1ライン</td></tr><tr><td>3ライン</td><td>500点</td><td>2ライン</td></tr><tr><td>4ライン</td><td>800点</td><td>4ライン</td></tr>
+</tbody></table><p>レベル2で4ラインをまとめて消すと1,600点。1ラインずつ4回消すと合計800点です。自分で落とした距離にも、ソフトドロップは1段1点、ハードドロップは1段2点が付きます。</p></details>
+<details><summary>対戦でおじゃまラインを打ち消すには？（オンライン対戦は準備中）</summary>
+<p>「オンライン対戦」を押すと対戦相手を探し、2人がそろうと3秒のカウントダウンで始まります。ピースの順番は2人とも同じです。</p>
+<p>盤面の右に赤い予告が出たら、着弾までの2.4秒がチャンス。2ライン以上を一度に消すと、先に届いた予告から攻撃量のぶんだけ打ち消せます。</p>
+<p class="example">予告が3ラインあるときに4ライン同時消し<br>攻撃4 − 予告3 ＝ 相手に1ライン</p><p>逆に、3ライン同時消しでは攻撃量が2なので、予告が1ライン残ります。次のピースで消せる段数も見ておきましょう。</p></details>
+<details><summary>レート・ランキング・称号の仕組み（準備中）</summary>
+<p>対戦レートは1500から始まり、格上の相手に勝つほど多く上がります。同じレートなら、どちらかが10戦未満のときは勝つと20上がり、両者が10戦以上なら12上がります。負けた側は同じ分だけ下がります。引き分けでは変わりません。</p><p>ランキングは通算と週間を切り替えられます。週間は日本時間の月曜0時に更新され、週間レートにはその週に対戦した人の現在値が載ります。左上のメダルから16種類の称号と獲得条件を確認できます。</p></details>
+<h2>よくある質問</h2>
+<details><summary>通信が切れたらどうなる？</summary><p>開始前に相手が抜けると、自動で相手探しに戻ります。試合中はサーバーが切断を検知してから最長12秒間、双方の盤面が止まります。そのまま同じタブで復帰を待ってください。期限を過ぎると切断した側の負けです。結果は5分間保持されます。</p></details>
+<details><summary>オフラインでも遊べる？</summary><p>ひとり用とCPU対戦は、このページを開けば遊べます。自己ベストはこのブラウザに保存されます。</p></details>
+<details><summary>自己ベストはどこに保存されますか？</summary><p>自己ベストはこのブラウザに保存されます。ブラウザのサイトデータを消すと記録も消えます。ランキングは準備中です。</p></details></main>
+ <footer><a href="../">ゲーム</a><a href="../guide/">プレイガイド</a><a href="../privacy/">プライバシーポリシー</a></footer></body></html>
