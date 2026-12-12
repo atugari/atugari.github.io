@@ -54,6 +54,23 @@ class AdsPlacementTest(unittest.TestCase):
         self.assertIn("/assets/pare-advertising.css", result)
         self.assertNotIn("/assets/pare-ui.css", result)
 
+    def test_game_navigation(self):
+        root = Path(__file__).resolve().parents[1]
+        for name in ("tile-atelier/index.html", "game-quiz/index.html",
+                     "puzzles/crossword/index.html", "maze-books/warp/index.html",
+                     "snake/index.html", "puzzle-books/kakuro/index.html",
+                     "nanpure/index.html", "four/index.html", "en/reversi/index.html"):
+            page = Path(name)
+            html, _ = update_page((root / page).read_text(encoding="utf8"), page)
+            repeated, _ = update_page(html, page)
+            for key in ("LINK_JS", "LINK_CSS"):
+                self.assertEqual(repeated.count(site[key]), 1, name)
+                self.assertTrue((root / site[key][1:]).is_file())
+            if name == "maze-books/warp/index.html":
+                self.assertIn("style-src 'unsafe-inline' 'self'", html)
+        for name in ("contact.html", "privacy.html", "paledrop/privacy/index.html"):
+            self.assertNotIn("pare-links", update_page(DOC, Path(name))[0])
+
     def test_game_banner_scope(self):
         banner = site["game_guide_banner"]
         for name in ("tile-atelier/guide/index.html", "paledrop/guide/index.html", "slitherlink/guide.html"):

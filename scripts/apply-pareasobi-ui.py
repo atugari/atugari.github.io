@@ -13,6 +13,36 @@ import xml.etree.ElementTree as ET
 UI_CSS = "/assets/pare-ui.css"
 GAME_CSS = "/assets/pare-game.css"
 GAME_JS = "/assets/pare-game.js"
+LINK_CSS = "/assets/pare-links.css"
+LINK_JS = "/assets/pare-links.js"
+GAME_ROOTS = set("""
+    15puzzle 2048 breakout dodge game-quiz gomoku-osego kuuki lightsout mahjong
+    mahjong-solitaire memory merge-catch minesweeper mole morris nanpure ochimono
+    paledrop pong reversi samegame simon slitherlink snake sokoban solitaire
+    tile-atelier tube-sort four puzzles puzzle-books maze-books
+""".split())
+
+
+def game_navigation(path):
+    parts = path.parts
+    if len(parts) == 2:
+        return ((parts[0] in GAME_ROOTS and parts[1] == "index.html")
+                or path.as_posix() in {"four/pb-play.html", "nanpure/share.html"})
+    if len(parts) != 3 or parts[-1] != "index.html":
+        return False
+    root, section, _ = parts
+    if section in {"morris", "reversi"}:
+        return True
+    if root in {"puzzles", "puzzle-books", "maze-books"}:
+        return True
+    if root == "kuuki":
+        return section == "ranking"
+    return root == "nanpure" and section in {
+        "play", "learn", "guide", "daily-sudoku", "killer-sudoku", "large-sudoku",
+        "shirupure", "print", "sudoku-types",
+    }
+
+
 ADS_CSS = "/assets/pare-advertising.css"
 ADS_JS = "/assets/pare-advertising.js"
 ADS_CLIENT = "ca-pub-5560584474086870"
@@ -203,6 +233,11 @@ def update_page(html, path, slot=None):
         offset = markup.head_end if markup.head_end is not None else markup.body_start
         kind = page_kind(path)
         resources = []
+        if game_navigation(path):
+            if LINK_CSS not in markup.styles:
+                resources.append(f'<link rel="stylesheet" href="{LINK_CSS}">')
+            if LINK_JS not in markup.scripts:
+                resources.append(f'<script defer src="{LINK_JS}"></script>')
         if keep_quiz_style and UI_CSS not in markup.styles:
             resources.append(
                 f'<link rel="stylesheet" href="{UI_CSS}" media="screen" data-pare-ui="{kind}">'
@@ -226,7 +261,7 @@ def update_page(html, path, slot=None):
                 edits.append((markup.ad_block, markup.ad_block_end, ad_markup(slot)))
         if resources:
             edits.append((offset, offset, "".join(resources)))
-        if keep_quiz_style or slot:
+        if keep_quiz_style or slot or game_navigation(path):
             edits.extend(markup.policy_edits)
 
     for start, end, replacement in sorted(edits, reverse=True):
@@ -313,7 +348,7 @@ def main(root):
     for path in slots:
         if not (root / path).is_file():
             raise FileNotFoundError(root / path)
-    for resource in (UI_CSS, GAME_CSS, GAME_JS, ADS_CSS, ADS_JS):
+    for resource in (UI_CSS, GAME_CSS, GAME_JS, ADS_CSS, ADS_JS, LINK_JS, LINK_CSS):
         file = root / resource.lstrip("/")
         if not file.is_file():
             raise FileNotFoundError(file)
