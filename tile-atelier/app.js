@@ -7,7 +7,7 @@ const Proj = TileProject,
   main = $("#main"),
   modal = $("#modal");
 const escape = (v) =>
-  String(v ?? "").replace(
+  readable(v ?? "").replace(
     /[&<>"']/g,
     (ch) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
@@ -66,8 +66,8 @@ const label = {
     pixel: "ドット絵",
     events: "出来事",
     data: "品物",
-    sound: "音",
-    graph: "全体図",
+    sound: "音楽・効果音",
+    graph: "地図の接続",
     settings: "設定",
   },
   tools = {
@@ -76,7 +76,7 @@ const label = {
     fill: "塗りつぶし",
     pick: "スポイト",
     start: "開始位置",
-    checkpoint: "再開地点",
+    checkpoint: "復活地点",
     copytiles: "範囲をコピー",
     pastetiles: "はりつけ",
     line: "直線",
@@ -204,24 +204,25 @@ function boxError(message) {
 function closeBox() {
   if (modal.open) modal.close();
 }
+// Lucide and Feather, ISC/MIT. See icons-license.txt.
 const iconPaths = {
-  map: "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16",
-  pixel: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-  events: "M3 4h18v13H9l-6 4zM7 9h10M7 13h6",
-  data: "M3 7h18v14H3zM8 7V3h8v4M3 12h18M10 11v3h4v-3",
-  sound: "M9 17V5l11-2v12M9 17a3 3 0 1 1-3-3h3M20 15a3 3 0 1 1-3-3h3",
-  graph: "M9 3h6v6H9zM3 15h6v6H3zM15 15h6v6h-6zM12 9v3M6 15v-3h12v3",
-  settings: "M3 6h5m4 0h9M3 17h10m4 0h4M8 4h4v4H8zM13 15h4v4h-4z",
-  plus: "M12 4v16M4 12h16",
-  play: "M6 3l14 9-14 9z",
-  up: "M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6",
-  down: "M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5",
-  undo: "M9 5 3 11l6 6M3 11h12q6 0 6 7",
-  folder: "M2 5h8l2 3h10v12H2z",
-  arrow: "M4 12h16m-6-6 6 6-6 6",
+  "map": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" />\n  <path d=\"M15 5.764v15\" />\n  <path d=\"M9 3.236v15\" />",
+  "pixel": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" />\n  <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" />\n  <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" />\n  <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" />\n  <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+  "events": "<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\" />\n  <path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\" />",
+  "data": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" />\n  <path d=\"M12 22V12\" />\n  <polyline points=\"3.29 7 12 12 20.71 7\" />\n  <path d=\"m7.5 4.27 9 5.15\" />",
+  "sound": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" />\n  <path d=\"M16 9a5 5 0 0 1 0 6\" />\n  <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />",
+  "graph": "<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\" />\n  <circle cx=\"18\" cy=\"19\" r=\"3\" />\n  <circle cx=\"6\" cy=\"5\" r=\"3\" />",
+  "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" />\n  <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+  "plus": "<path d=\"M5 12h14\" />\n  <path d=\"M12 5v14\" />",
+  "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />",
+  "up": "<path d=\"M12 3v12\" />\n  <path d=\"m17 8-5-5-5 5\" />\n  <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />",
+  "down": "<path d=\"M12 15V3\" />\n  <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />\n  <path d=\"m7 10 5 5 5-5\" />",
+  "undo": "<path d=\"M9 14 4 9l5-5\" />\n  <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />",
+  "folder": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />",
+  "arrow": "<path d=\"M5 12h14\" />\n  <path d=\"m12 5 7 7-7 7\" />"
 };
 function ico(k) {
-  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${iconPaths[k]}"/></svg>`;
+  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${iconPaths[k]}</svg>`;
 }
 function choice() {
   box(`<div class="header2"><h2>新しい作品</h2><button data-close aria-label="閉じる">×</button></div>
@@ -256,11 +257,11 @@ function home() {
   main.innerHTML = `<section class="shell landing">
  <div class="sky">
  <div class="intro"><span class="kicker">ドット絵ゲーム制作ツール</span>
- <h1>小さな世界を、<br>自分の手で。</h1>
- <p>地図を描いて、物語を置こう。</p>
- <div class="row">${last ? `<button class="primary resume" data-project="${escape(last.id)}">${ico("folder")}続きから</button>` : ""}<button class="${last ? "" : "primary"}" data-create>${ico("plus")}作り始める</button>${last ? "" : `<button class="warm" data-sample>${ico("play")}見本を遊ぶ</button>`}</div>
+ <h1>小さな世界を、<br><span>自分の手で。</span></h1>
+ <p>地図と会話で、冒険ゲームを作ろう。</p>
+ <div class="row">${last ? `<button class="primary resume" data-project="${escape(last.id)}">${ico("folder")}編集を再開</button>` : ""}<button class="${last ? "" : "primary"}" data-create>${ico("plus")}作り始める</button>${last ? "" : `<button class="warm" data-sample>${ico("play")}見本を遊ぶ</button>`}</div>
  ${last ? `<small>前回 · ${escape(last.title)}</small>` : ""}</div>
- <img class="island" src="island.png" alt="川と木々に囲まれた、冒険の始まる小さな島"></div>
+ <img class="island" src="island.png" alt="緑の森と村のマップ例（Kenney）"></div>
  <div class="header2"><h2>アトリエ</h2><small>このブラウザーに自動保存</small></div>
  <div class="actions">${[
    [
@@ -269,8 +270,8 @@ function home() {
      last ? "見本を遊ぶ" : "案内つきで作る",
      last ? "村の秘密を探そう" : "5ステップで体験",
    ],
-   ['page="list"', "box", "作品を開く", projects.length + " 件の作品"],
-   ["import-project", "sign", "読み込む", "編集用の .tile.json"],
+   ['page="list"', "box", "保存した作品", projects.length + " 件の作品"],
+   ["import-project", "sign", "ファイルを開く", "編集用 .tile.json"],
  ]
    .map(
      ([attr, img, name, hint]) =>
@@ -323,7 +324,13 @@ function tiles(what, selected) {
 function panel(name, body, role) {
   return `<div class="card ${role}"><h2>${name}</h2>${body}</div>`;
 }
-let showGrid = true;
+let showGrid = true,showFrames=false;
+const poses=["左・立つ","左・歩く","右・立つ","右・歩く","後・立つ","後・歩く","前・立つ","前・歩く"];
+function actionName(){
+ if(tab==="events")return duplicate?"コピー先を選択":"追加　"+C.LABEL[tool];
+ if(tab==="pixel")return p.art[art].name+"　"+tools[pixelTool];
+ return ({pen:p.art[tile].name+"を置く",erase:"草地に戻す",fill:p.art[tile].name+"で塗りつぶす",pick:"絵を拾う",start:"開始位置を選ぶ",checkpoint:"復活地点を選ぶ"})[tool]||tools[tool];
+}
 function gbaColor(hex) {
   const packed = C.quant(hex);
   return (
@@ -337,10 +344,14 @@ function gbaColor(hex) {
       .join("")
   );
 }
+function transparentSprite(i){
+ return i===p.hero || p.events.some(e=>e.sprite===i) || !!p.art[i]?.frames;
+}
 function colorPreview() {
   const mini = $("#native");
   if (!mini) return;
   const palette = p.palette.map(([name, color]) => [name, gbaColor(color)]);
+  mini.getContext("2d").clearRect(0,0,16,16);
   artDraw(
     mini.getContext("2d"),
     { ...p, palette },
@@ -348,7 +359,7 @@ function colorPreview() {
     0,
     0,
     1,
-    false,
+    transparentSprite(art),
     false,
     displayedPixels(),
   );
@@ -357,7 +368,7 @@ function colorPreview() {
   );
   $("#swatch").style.background = palette[pxCol][1];
   $("#native-info").textContent =
-    match < 0 ? "GBAの色" : palette[match][0] + " と同色";
+    match < 0 ? palette[pxCol][0]+"（GBA）" : palette[match][0] + " と同色";
 }
 
 function editor() {
@@ -390,7 +401,7 @@ function editor() {
       ) +
       `<p class="pill">選んだ絵：${escape(p.art[tile].name)}</p>` +
       field(
-        "この絵の当たり判定",
+        "この絵の上を歩ける？",
         `<select data-solid><option value="0" ${!p.art[tile].solid ? "selected" : ""}>通れる</option><option value="1" ${p.art[tile].solid ? "selected" : ""}>通れない</option></select>`,
       ) +
       field(
@@ -398,13 +409,14 @@ function editor() {
         `<select data-mfield="encounter"><option value="255" ${m.encounter === 255 ? "selected" : ""}>出ない</option>${p.events.map((x, i) => (x.kind === "battle" ? `<option value="${i}" ${m.encounter === i ? "selected" : ""}>${escape(x.title)}</option>` : "")).join("")}</select>`,
       ) +
       field(
-        "遭遇までの歩数",
+        "何歩ごとに出る？",
         `<input type="number" min="2" max="99" data-mfield="stepRate" value="${m.stepRate}">`,
       ) +
-      `<button data-resize>大きさを変える</button><p class="muted">絵を変えると、その絵を使った全マスに反映されます。</p>`;
+      `<button data-resize>大きさを変える</button><p class="muted">同じ絵のマスすべてに反映。</p>`;
   } else if (tab === "pixel") {
     side = `<button data-png>PNGを取り込む</button><div class="row">${["pen", "erase", "fill", "pick", "line", "rect", "move"].map((x) => button(x, x === pixelTool, "ptool")).join("")}</div><div class="row" style="margin:.6rem 0"><button data-transform="flipX">左右反転</button><button data-transform="flipY">上下反転</button><button data-transform="turn">右に回転</button></div>${tiles("art", art)}<button data-art-add ${p.art.length >= 20 ? "disabled" : ""}>絵を追加</button>`;
-    middle = `<p class="muted">${escape(p.art[art].name)} · 16×16</p><div class="row frames">${["左1", "左2", "右1", "右2", "上1", "上2", "下1", "下2"].map((x, i) => `<button data-frame="${i}" aria-pressed="${i === frame}">${x}</button>`).join("")}</div><div class="native"><canvas id="native" width="16" height="16"></canvas>等倍 <i id="swatch"></i><span id="native-info"></span></div><div class="mapframe pixel"><canvas id="pixels" width="384" height="384" aria-label="ドット絵編集盤"></canvas></div>`;
+    middle = `<button data-poses aria-expanded="${showFrames}" aria-controls="poses">向きと動き　${poses[frame]} ${showFrames?"▴":"▾"}</button>
+      <div id="poses" ${showFrames?"":"hidden"}><div class="row frames">${poses.map((x,i)=>`<button data-frame="${i}" aria-pressed="${i===frame}"><canvas width="16" height="16" data-pose="${i}"></canvas>${x}</button>`).join("")}</div></div><div class="native"><canvas id="native" width="16" height="16"></canvas>等倍 <i id="swatch"></i><span id="native-info"></span></div><div class="mapframe pixel"><canvas id="pixels" width="384" height="384" aria-label="ドット絵編集盤"></canvas></div>`;
     const sorted = p.palette
       .map((x, i) => ({ x, i, v: brightness(x[1]) }))
       .sort((a, b) => a.v - b.v);
@@ -415,7 +427,7 @@ function editor() {
       ) +
       `<div class="palette">${sorted.map(({ x, i }) => `<button data-color="${i}" aria-pressed="${i === pxCol}"><b style="background:${x[1]}"></b>${escape(x[0])}</button>`).join("")}</div>` +
       field(
-        "選んだ色を作る",
+        "選んだ色を変更",
         `<input type="color" data-custom value="${p.palette[pxCol][1]}">`,
       ) +
       field(
@@ -445,13 +457,13 @@ function editor() {
         .filter((e) => e.m === map)
         .map(
           (e) =>
-            `<li><button data-event="${escape(e.id)}" aria-pressed="${evId === e.id}">${escape(e.title)} · (${e.x + 1},${e.y + 1})</button></li>`,
+            `<li><button data-event="${escape(e.id)}" aria-pressed="${evId === e.id}">${p.events.indexOf(e)+1}　${escape(e.title)}</button></li>`,
         )
         .join("")}</ul>`;
-    middle = `<p class="muted">${escape(m.name)} · 数字のついたマスが出来事です</p><div class="mapframe"><canvas id="board" width="${m.w * 16}" height="${m.h * 16}" aria-label="出来事を置く盤"></canvas></div>`;
+    middle = `<p class="muted">${escape(m.name)} · 数字で編集、空きマスで追加</p><div class="mapframe"><canvas id="board" width="${m.w * 16}" height="${m.h * 16}" aria-label="出来事を置く盤"></canvas></div>`;
     right = selected
       ? eventForm(selected)
-      : "<p>種類を決めてからマスを押すか、一覧から編集する出来事を選んでください。</p>";
+      : "<p>地図の数字か一覧から選んでください。</p>";
   } else if (tab === "data") {
     side =
       "<p>品物は最大16種類です。</p><button data-add-item>品物を追加</button>";
@@ -467,23 +479,13 @@ function editor() {
       field("最初のお金（0〜999）", numProp("startGold", 0, 999)) +
       '<p class="muted">装備は持っている中で一番強いものを使います。薬は持ち物でA、戦いではBで使います。</p>';
   } else if (tab === "sound") {
-    side =
-      "<button data-audio-stop>試聴を止める</button><p>元から作った短い8音のメロディです。</p>";
-    middle =
-      Adv.music
-        .map(
-          (x, i) =>
-            `<p class="row"><b>${escape(x)}</b><button data-audio-theme="${i}">試聴</button></p>`,
-        )
-        .join("") +
-      `<h3>効果音</h3>${Adv.paletteSfx
-        .slice(1)
-        .map(
-          (x, i) =>
-            `<p class="row"><b>${x}</b><button data-audio-effect="${i + 1}">試聴</button></p>`,
-        )
-        .join("")}`;
-    middle += `<article class="card"><h3>効果音を自作</h3><p class="muted">高い音・短い音・太い音を試して、右の効果音で「自作」を選ぶとゲームで使えます。</p>${field("高さ（90〜1600 Hz）", `<input type="number" min="90" max="1600" data-fxfield="hz" value="${p.customSfx.hz}">`)}${field("長さ（40〜230ミリ秒）", `<input type="number" min="40" max="230" data-fxfield="ms" value="${p.customSfx.ms}">`)}${field("音色", `<select data-fxfield="wave">${opt(["細い", "軽い", "ふつう", "太め"], p.customSfx.wave)}</select>`)}<button data-audio-custom>自作の音を試聴</button></article>`;
+
+    middle = `<div class="studio"><span id="listening" aria-live="polite">試聴だけでは変更されません</span><button data-audio-stop>■ 停止</button><div id="applySound" hidden></div></div><h2>BGM</h2>
+    <div class="tracks">${Adv.music.slice(1).map((name,i)=>`<button data-audio-theme="${i+1}" aria-pressed="false"><span aria-hidden="true">▶</span>${escape(name)}</button>`).join("")}</div>
+    <h2>効果音</h2>
+    <label>試す場面<select id="listen">${opt(["決定","宝箱","回復","攻撃","敗北","購入","勝利","カーソル","セーブ"],1)}</select></label>
+    <div class="tracks">${Adv.paletteSfx.map((name,i)=>!i||i===3?"":`<button data-audio-effect="${i}" aria-pressed="false"><span aria-hidden="true">♪</span>${name}</button>`).join("")}</div>`;
+    side = `<article><h3>効果音を自作</h3><p class="muted">「音の設定」で効果音を「自作」に。</p>${field("高さ（90〜1600 Hz）", `<input type="number" min="90" max="1600" data-fxfield="hz" value="${p.customSfx.hz}">`)}${field("長さ（40〜230ミリ秒）", `<input type="number" min="40" max="230" data-fxfield="ms" value="${p.customSfx.ms}">`)}${field("音色", `<select data-fxfield="wave">${opt(["細い", "軽い", "ふつう", "太め"], p.customSfx.wave)}</select>`)}<button data-audio-custom>自作の音を試聴</button></article>`;
     right =
       field(
         "対象のマップ",
@@ -510,7 +512,7 @@ function editor() {
       );
   } else if (tab === "graph") {
     side =
-      '<p>矢印の代わりに、出発と到着を名前で見られます。</p><button data-tab="events">出来事を直す</button>';
+      '<p>ドアの行き先を確認できます。</p><button data-tab="events">出来事を直す</button>';
     const reachable = new Set([p.spawn.m]);
     let changed = true;
     while (changed) {
@@ -542,10 +544,10 @@ function editor() {
       .join("");
     right = issues.length
       ? `<ul>${issues.map((x) => `<li>${escape(x.label)}：${escape(x.reason)}</li>`).join("")}</ul>`
-      : "<p>✓ 書き出しに必要な設定があります。条件付きのドアは、試しに遊んで確かめてください。</p>";
+      : "<p>✓ 書き出せます。</p>";
   } else {
     side =
-      '<p>題名と主人公を変えて、自分の冒険にしましょう。</p><button data-page="export" class="primary">書き出しへ</button><div class="row"><button data-snapshot>記録を残す</button><button data-restore-points>記録を開く</button></div>';
+      '<p>題名と主人公を変えて、自分の冒険にしましょう。</p><button data-page="export" class="primary">書き出しへ</button><div class="row"><button data-snapshot>今の状態を保存</button><button data-restore-points>以前の状態に戻す</button></div>';
     middle =
       field(
         "ゲームの題名",
@@ -594,17 +596,21 @@ function editor() {
       ) +
       field(
         "終えるとクリアになる出来事",
-        `<select data-pfield="finishEvent" data-num><option value="255">指定なし・クリアイベントを使う</option>${opt(
+        `<select data-pfield="finishEvent" data-num><option value="255">指定なし・クリア出来事を使う</option>${opt(
           p.events.map((x) => x.title),
           p.finishEvent,
         )}</select>`,
       );
     right =
-      `<p>開始位置：${escape(p.maps[p.spawn.m]?.name)} (${p.spawn.x + 1},${p.spawn.y + 1})</p><button data-spawn>マップで位置を指定</button><p>ゲームオーバーのときの再開地点：${escape(p.maps[p.cp.m]?.name)}（${p.cp.x + 1}, ${p.cp.y + 1}）</p><button data-setcp>再開地点をマップで指定</button><h3 style="margin-top:1rem">宝箱の中身</h3>` +
+      `<p>開始位置：${escape(p.maps[p.spawn.m]?.name)} (${p.spawn.x + 1},${p.spawn.y + 1})</p><button data-spawn>開始位置を変更</button><p>復活地点：${escape(p.maps[p.cp.m]?.name)}（${p.cp.x + 1}, ${p.cp.y + 1}）</p><button data-setcp>復活地点を変更</button><h3 style="margin-top:1rem">宝箱の中身</h3>` +
       field(
         "鍵などの名前（編集用）",
         `<input maxlength="22" data-item-name value="${escape(p.items[0].name)}">`,
       );
+  }
+  if(tab==="map"&&["pen","fill"].includes(tool)){
+    const special={5:["start","主人公の開始位置にする"],6:["talk","話せる人を置く"],7:["chest","開けられる宝箱を置く"],8:["sign","読める看板を置く"],9:["door","移動できるドアを置く"],13:["battle","戦える敵を置く"]}[tile];
+    if(special) middle=middle.replace('<div class="mapframe">',`<div class="tile-note">今は絵だけ <button data-interact="${special[0]}">${special[1]}</button></div><div class="mapframe">`);
   }
   const spatial = ["map", "pixel", "events"].includes(tab);
   const quick =
@@ -622,11 +628,11 @@ function editor() {
   const titles = {
     map: ["素材", "地図設定"],
     pixel: ["ツール", "色と名前"],
-    events: ["出来事", "内容"],
-    data: ["追加", "主人公"],
-    sound: ["試聴", "曲の設定"],
-    settings: ["記録", "開始位置"],
-    graph: ["編集", "確認"],
+    events: ["種類と一覧", "内容"],
+    data: ["品物追加", "主人公"],
+    sound: ["自作音", "音の設定"],
+    settings: ["編集履歴", "開始位置"],
+    graph: ["ドア編集", "エラー"],
   }[tab];
   const scroll = $(".quick .tile-grid,.quick .strip")?.scrollLeft || 0;
   const tabPos = $(".modes")?.scrollLeft || 0;
@@ -635,7 +641,7 @@ function editor() {
  <button id="rescue" data-backup-current ${unsaved ? "" : "hidden"}>作品ファイルを保存</button>
  <button data-undo aria-label="元に戻す" title="元に戻す" ${past.length ? "" : "disabled"}>${ico("undo")}</button>
  <button data-redo aria-label="やり直す" title="やり直す" ${future.length ? "" : "disabled"}>${ico("undo")}</button>
- <button class="primary" data-play>${ico("play")}試遊</button><button data-page="export">${ico("down")}書き出す</button></div>
+ <button class="primary" data-play>${ico("play")}試しに遊ぶ</button><button data-page="export">${ico("down")}書き出す</button></div>
  <nav class="modes" aria-label="編集モード">${Object.entries(label)
    .map(
      ([k, n]) =>
@@ -643,16 +649,16 @@ function editor() {
    )
    .join("")}</nav>
  ${guideBar()}
- <div class="mobilebar">${["tools", "canvas", "details"].map((v, i) => `<button data-mobile="${v}" aria-pressed="${v === mobile}">${[titles[0], "編集", titles[1]][i]}</button>`).join("")}</div>
- <div class="workspace" data-mobile="${mobile}">
+ <div class="mobilebar">${["tools", "canvas", "details"].map((v, i) => `<button data-mobile="${v}" aria-pressed="${v === mobile}">${[titles[0], ({map:"地図",events:"配置",data:"品物一覧",settings:"作品情報",graph:"接続先",pixel:"描く",sound:"試聴"})[tab], titles[1]][i]}</button>`).join("")}</div>
+ <div class="workspace" data-mode="${tab}" data-mobile="${mobile}">
  ${panel(titles[0], side, "tools")}
  <div class="card center">
- ${spatial ? `<div class="header2"><strong>${label[tab]}</strong><button data-grid aria-pressed="${showGrid}">グリッド</button></div>` : ""}
+ ${spatial ? `<div class="header2"><strong class="action-name">${escape(actionName())}</strong><button data-grid aria-pressed="${showGrid}">マス目</button></div>` : ""}
  ${middle}
  ${spatial ? `<div class="quick"><div class="row">${actions.map((k) => button(k, k === (tab === "pixel" ? pixelTool : tool), tab === "map" ? "tool" : "ptool")).join("")}</div>${quick}</div>` : ""}
  <details><summary>操作のヒント</summary><p>${notes[tab]}</p></details></div>
  ${panel(titles[1], right, "details")}</div>
- <small id="size">絵 ${p.art.length}/20　地図 ${p.maps.length}/8　出来事 ${p.events.length}/96　${issues.length ? "要確認 " + issues.length + "件" : "✓ 書き出し可能"}</small></section>`;
+ <details class="capacity"><summary>容量とエラー${issues.length?"（"+issues.length+"件）":""}</summary><small id="size">絵 ${p.art.length}/20　地図 ${p.maps.length}/8　出来事 ${p.events.length}/96　${issues.length ? "要確認 " + issues.length + "件" : "✓ 書き出し可能"}</small></details></section>`;
   const rail = $(".quick .tile-grid,.quick .strip");
   if (rail) rail.scrollLeft = scroll;
   $(".modes").scrollLeft = tabPos;
@@ -733,11 +739,11 @@ function eventForm(e) {
       )}</select>`,
     ) +
     field(
-      "向き（編集メモ）",
+      "キャラの向き",
       `<select data-efield="look" data-num>${opt(["左", "右", "上", "下"], e.look)}</select>`,
     ) +
-    field("文章", `<textarea data-efield="text">${escape(e.text)}</textarea>`) +
-    `<div id="textcheck" class="muted">${textCheck(e.text)}</div><div id="textview" class="play-caption">${escape(previewText(e.text))}</div>` +
+    field(e.kind==="talk"?"セリフ":"表示する文", `<textarea data-efield="text">${escape(e.text)}</textarea>`) +
+    `<div id="textcheck" class="muted">${textCheck(e.text)}</div><details><summary>表示を確認</summary><div id="textview" class="play-caption">${escape(previewText(e.text))}</div></details>` +
     (e.kind === "chest"
       ? field(
           "中身",
@@ -822,13 +828,19 @@ function artDraw(ctx, q, idx, x, y, scale, transparent = false, sim = false) {
       }
     }
 }
+function eventPose(q,e){
+ const sprite=q.art[e.sprite];
+ return e.look===3?sprite?.pixels:sprite?.frames?.[e.look*2];
+}
 function drawEditor() {
   colorPreview();
   document
     .querySelectorAll("canvas[data-thumb]")
-    .forEach((el) =>
-      artDraw(el.getContext("2d"), p, Number(el.dataset.thumb), 0, 0, 1),
-    );
+    .forEach(el=>{
+      const i=Number(el.dataset.thumb),ctx=el.getContext("2d");
+      ctx.clearRect(0,0,16,16);
+      artDraw(ctx,p,i,0,0,1,transparentSprite(i));
+    });
   const canvas = $("#board");
   if (canvas) {
     const ctx = canvas.getContext("2d"),
@@ -842,13 +854,13 @@ function drawEditor() {
     p.events.forEach((e, i) => {
       if (e.m !== map) return;
       if (e.sprite !== 255)
-        artDraw(ctx, p, e.sprite, e.x * 16, e.y * 16, 1, true);
+        artDraw(ctx, p, e.sprite, e.x * 16, e.y * 16, 1, true,false,eventPose(p,e));
       if (tab === "events") {
         ctx.fillStyle = e.id === evId ? "#853c13" : "#23343e";
-        ctx.fillRect(e.x * 16, e.y * 16, 11, 9);
+        ctx.fillRect(e.x * 16, e.y * 16, 16, 14);
         ctx.fillStyle = "white";
-        ctx.font = "7px sans-serif";
-        ctx.fillText(i + 1, e.x * 16 + 1, e.y * 16 + 7);
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(i + 1, e.x * 16 + 1, e.y * 16 + 11, 14);
       }
     });
     if (p.spawn.m === map) {
@@ -862,8 +874,14 @@ function drawEditor() {
   }
   const pixels = $("#pixels");
   if (pixels) {
+    if(showFrames)document.querySelectorAll("[data-pose]").forEach(c=>{
+      const n=Number(c.dataset.pose),sheet=p.art[art];
+      const g=c.getContext("2d");g.clearRect(0,0,16,16);
+      artDraw(g,p,art,0,0,1,true,false,n===6?sheet.pixels:sheet.frames?.[n]);
+    });
     const ctx = pixels.getContext("2d");
-    artDraw(ctx, p, art, 0, 0, 24, false, true, displayedPixels());
+    ctx.clearRect(0,0,384,384);
+    artDraw(ctx,p,art,0,0,24,transparentSprite(art),true,displayedPixels());
     ctx.strokeStyle = "#102d3a60";
     if (showGrid)
       for (let i = 0; i < 16; i++) {
@@ -893,7 +911,7 @@ function drawGame(canvas, q, s) {
       e.sprite !== 255 &&
       !(["chest", "battle"].includes(e.kind) && s.done[e.id])
     )
-      artDraw(ctx, q, e.sprite, (e.x + ox) * 16, (e.y + oy) * 16, 1, true);
+      artDraw(ctx, q, e.sprite, (e.x + ox) * 16, (e.y + oy) * 16, 1, true,false,eventPose(q,e));
   });
   const hero = q.art[q.hero],
     k = Adv.keys.indexOf(s.dir) * 2 + s.frame;
@@ -908,33 +926,35 @@ function drawGame(canvas, q, s) {
     false,
     k === 6 ? hero.pixels : hero.frames?.[k],
   );
-  if (s.dialog) {
-    ctx.fillStyle = "#243d40";
-    ctx.fillRect(5, 110, 230, 45);
-    ctx.fillStyle = "#fff6db";
-    ctx.fillRect(7, 112, 226, 41);
-    const encoded = C.jtext(s.dialog).bytes;
-    let x = 12,
-      y = 117,
-      col = 0;
-    for (const k of encoded) {
-      if (k === 10 || col === 27) {
-        y += 11;
-        x = 12;
-        col = 0;
-        if (k === 10) continue;
-      }
-      if (y > 140) break;
-      const glyph = TILE_FONT.rows[k];
-      ctx.fillStyle = "#152d37";
-      glyph.forEach((r, dy) => {
-        for (let j = 0; j < 8; j++)
-          if (r & (128 >> j)) ctx.fillRect(x + j, y + dy, 1, 1);
-      });
-      x += 8;
-      col++;
+  if(canvas.id==="game"){
+    const box=$("#dialogue");
+    box.hidden=!s.dialog;
+    box.classList.toggle("above",s.y+oy>=5);
+    if(s.dialog){
+      const start=(s.dialogPage||0)*4;
+      box.textContent=dialogLines(s.dialog).slice(start,start+4).map(row=>row.map(o=>o.ch).join("")).join("\n");
     }
   }
+}
+function readable(s){
+ return String(s).replaceAll("゛","\u3099").replaceAll("゜","\u309a").normalize("NFC");
+}
+const letters=Object.fromEntries(Object.entries(TILE_FONT.codes).map(([c,n])=>[n,c]));
+letters[32]=" ";
+function dialogLines(s){
+ const lines=[[]],bytes=C.jtext(s).bytes;
+ let x=0;
+ for(let i=0;i<bytes.length;i++){
+   let id=bytes[i];
+   let ch=letters[id];
+   const joined=TILE_FONT.combined[id][bytes[i+1]-246];
+   if(joined){id=joined;ch=readable(ch+letters[bytes[++i]]);}
+   const bits=TILE_FONT.large[id];
+   const w=id>=32&&id<=126&&!bits[0]&&bits.every(v=>v<256)?8:16;
+   if(id===10||x+w>224){lines.push([]);x=0;}
+   if(id!==10){lines.at(-1).push({id,x,ch});x+=w;}
+ }
+ return lines;
 }
 function textCheck(s) {
   const q = C.jtext(s);
@@ -945,11 +965,7 @@ function textCheck(s) {
       : q.bytes.length + " / 179 字分";
 }
 function previewText(s) {
-  return String(s)
-    .split("\n")
-    .flatMap((l) => l.match(/.{1,27}/gu) || [""])
-    .slice(0, 3)
-    .join("\n");
+  return readable(s);
 }
 function fill(a, w, h, x, y, v) {
   const before = a[y * w + x];
@@ -1016,15 +1032,15 @@ function place(x, y) {
     snapshot();
     const defaults = {
       talk: [6, "こんにちは。"],
-      sign: [8, "ここを しらへ゛た。"],
+      sign: [8, "ここを しらべた。"],
       chest: [7, "なかみを みつけた！"],
       door: [9, ""],
-      heal: [6, "け゛んきに なった。"],
+      heal: [6, "げんきに なった。"],
       shop: [6, "いらっしゃい。"],
       battle: [13, "かった！"],
-      switch: [8, "ほ゛たんを おした。"],
-      trade: [6, "ありか゛とう。"],
-      clear: [7, "おめて゛とう。"],
+      switch: [8, "ぼたんを おした。"],
+      trade: [6, "ありがとう。"],
+      clear: [7, "おめでとう。"],
     };
     const type = duplicate?.kind ?? k,
       [sprite, text] = defaults[type];
@@ -1035,13 +1051,13 @@ function place(x, y) {
       type,
       {
         talk: "はなす",
-        sign: "ふた゛",
-        chest: "たからは゛こ",
-        door: "とひ゛ら",
+        sign: "ふだ",
+        chest: "たからばこ",
+        door: "とびら",
         heal: "かいふく",
         shop: "おみせ",
         battle: "たたかい",
-        switch: "ほ゛たん",
+        switch: "ぼたん",
         trade: "こうかん",
         clear: "クリア",
       }[type],
@@ -1245,6 +1261,7 @@ function goPlay(q, sample = false, event = null) {
   if (C.verify(q).some((x) => x.label === "開始位置"))
     return toast("開始位置を通れるマスに置いてください。");
   view = q;
+  Snd.stop(); Snd.mute(ownMute);
   Snd.start();
   fromSample = sample;
   playBack = screen;
@@ -1273,7 +1290,7 @@ function playPage() {
   const problems = C.verify(view);
   main.innerHTML = `<section class="shell play-shell"><div class="header2"><h1>${escape(view.title)}</h1><button data-play-back>${fromSample ? "ホームへ戻る" : "編集へ戻る"}</button></div>
  ${problems.length ? `<div class="note"><b>！ 設定を確認</b><ul>${problems.map((x) => `<li>${escape(x.label)}：${escape(x.reason)}</li>`).join("")}</ul></div>` : ""}
- <div class="playbox"><canvas id="game" width="240" height="160" aria-label="冒険の画面"></canvas><div class="controls"><div class="dpad"><span></span><button data-input="up" aria-label="上">↑</button><span></span><button data-input="left" aria-label="左">←</button><button data-input="down" aria-label="下">↓</button><button data-input="right" aria-label="右">→</button></div><div class="actionpad"><button data-input="a" aria-label="A 調べる">A</button><button data-input="b" aria-label="B 戻る">B</button></div></div><div id="play-status" class="banner"></div><div id="caption" class="play-caption" aria-live="polite"></div></div>
+ <div class="playbox"><div class="viewport"><canvas id="game" width="240" height="160" aria-label="冒険の画面"></canvas><div id="dialogue" role="status" hidden></div></div><div class="controls"><div class="dpad"><span></span><button data-input="up" aria-label="上">↑</button><span></span><button data-input="left" aria-label="左">←</button><button data-input="down" aria-label="下">↓</button><button data-input="right" aria-label="右">→</button></div><div class="actionpad"><button data-input="a" aria-label="A 調べる">A</button><button data-input="b" aria-label="B 戻る">B</button></div></div><div id="play-status" class="banner"></div><div id="caption" class="play-caption" aria-live="polite"></div></div>
  <details><summary>キーとコントローラー</summary><p class="muted">${Object.entries(
    keys,
  )
@@ -1293,12 +1310,18 @@ function playPage() {
      ),
    )
    .join("・")}。<span id="pad">コントローラー未接続</span></p></details>
- <div class="row"><button data-play-reset>最初から</button><label>セーブ枠 <select data-trial-slot aria-label="試遊のセーブ枠">${opt(["1", "2", "3"], trialSlot)}</select></label><button data-play-save>試遊を保存</button><button data-play-load>試遊の続き</button><button data-keysetup>キー設定</button><button data-mute>音の切り替え</button>${fromSample ? '<button data-new="template">見本を複製して作る</button>' : ""}</div><p class="muted">試遊のセーブは、編集の自動保存・書き出したゲームのセーブとは別です。</p></section>`;
+ <div class="row"><button data-play-reset>最初から</button><label>セーブ枠 <select data-trial-slot aria-label="試遊のセーブ枠">${opt(["1", "2", "3"], trialSlot)}</select></label><button data-play-save>セーブ</button><button data-play-load>ロード</button><button data-keysetup>キー設定</button><button data-mute>${ownMute?"音を出す":"消音"}</button>${fromSample ? '<button data-new="template">見本をコピーして編集</button>' : ""}</div><p class="muted">セーブはこの試遊専用です。</p></section>`;
 
   drawPlaying();
   lastInput = 0;
   oldButtons = [];
   if (!gameLoop) gameLoop = requestAnimationFrame(pad);
+}
+function audition(i,fx){
+  $("#listening").textContent=(fx?"試聴　":"試聴中　")+(fx?Adv.paletteSfx:Adv.music)[i];
+  const area=$("#applySound");
+  area.hidden=false;
+  area.innerHTML=(fx?"":`<select id="dest" aria-label="使う場面"><option value="[data-mfield=music]">${escape(p.maps[map].name)}</option><option value="[data-pfield=musicBattle]">戦闘</option><option value="[data-pfield=musicBoss]">ボス</option></select>`)+`<button class="primary" data-sound-use="${fx?"fx":"bgm"}" data-index="${i}">${fx?"効果音に設定":"この曲を使う"}</button>`;
 }
 function drawPlaying() {
   if (!$("#game")) return;
@@ -1346,7 +1369,8 @@ function drawPlaying() {
         )
         .join("\n") +
       "\n上下で選ぶ、Aで薬を使う、Bで閉じる。";
-  $("#caption").textContent = label;
+  $("#caption").textContent = s.dialog ? dialogLines(s.dialog).length>((s.dialogPage||0)+1)*4?"A 次へ　B 閉じる":"A / B 閉じる" : readable(label);
+
   Snd.theme(
     u?.mode === "battle"
       ? e.boss
@@ -1361,7 +1385,15 @@ function command(k) {
     savePlay();
     return;
   }
+  if(playing.dialog && k==="a" && dialogLines(playing.dialog).length>((playing.dialogPage||0)+1)*4){
+    playing.dialogPage=(playing.dialogPage||0)+1;
+    drawPlaying();return;
+  }
+  if(k==="a"||k==="b") playing.dialogPage=0;
+  const menu=playing.ui?.mode;
   C.hit(view, playing, k);
+  if(!playing.lastSfx && playing.dialog && k==="a")playing.lastSfx=1;
+  if(["shop","items"].includes(menu)&&["up","down"].includes(k))playing.lastSfx=8;
   if (playing.lastSfx && view.fx) {
     if (view.fx === 3) Snd.custom(view.customSfx);
     else Snd.effect(playing.lastSfx, view.fx);
@@ -1378,7 +1410,8 @@ function trialSaveKey() {
 function savePlay() {
   try {
     localStorage.setItem(trialSaveKey(), JSON.stringify(playing));
-    toast("試遊を保存しました。");
+    if(view.fx===3)Snd.custom(view.customSfx);else Snd.effect(9,view.fx);
+    toast("試遊をセーブしました。");
   } catch {
     toast("試遊を保存できません。");
   }
@@ -1424,10 +1457,10 @@ function exportPage() {
     return;
   }
   const errs = C.verify(p);
-  main.innerHTML = `<section class="shell help"><div class="header2"><h1>書き出す</h1><button data-page="edit">編集へ戻る</button></div><article class="card"><h2>${escape(p.title)}</h2><canvas id="cover-art" width="16" height="16" class="cover-preview" aria-label="作品の表紙"></canvas><p style="white-space:pre-wrap">${escape(p.description ?? "")}</p><p>マップ ${p.maps.length}枚、出来事 ${p.events.length}個。書き出しはブラウザー内で行います。</p>
+  main.innerHTML = `<section class="shell help"><div class="header2"><h1>書き出す</h1><button data-page="edit">編集へ戻る</button></div><article class="card"><h2>${escape(p.title)}</h2><canvas id="cover-art" width="16" height="16" class="cover-preview" aria-label="作品の表紙"></canvas><p style="white-space:pre-wrap">${escape(p.description ?? "")}</p><p></p>
  ${errs.length ? `<div class="note"><b>先に直すところ</b><ul>${errs.map((e) => `<li>${escape(e.label)}：${escape(e.reason)}</li>`).join("")}</ul></div>` : ""}
- <hr><h3>編集を続ける</h3><button data-backup-current>${ico("down")}作品ファイルを保存</button><hr><h3>ゲームを遊ぶ</h3> <label class="field">遊ぶ環境<select id="target"><option value="mgba">mGBA（内蔵起動）</option><option value="cart">GBA実機（対応カセット）</option></select></label><button class="primary" data-export ${errs.length ? "disabled" : ""}>${ico("down")}.gba を保存</button><p id="export-state" role="status"></p></article>
- <p class="note">実機用は対応カセットに .gba を書き込みます。セーブには SRAM 対応が必要です。実機未検証。<a href="guide/#cart">手順を見る</a></p><h2>遊び方</h2><p>十字キーで移動、Aで調べる、Bで戻る、STARTでセーブ画面、L/Rでセーブ枠の切り替えです。</p></section>`;
+ <hr><h3>あとで編集する</h3><button data-backup-current>${ico("down")}作品ファイルを保存（.tile.json）</button><hr><h3>ゲームとして遊ぶ</h3> <label class="field">遊ぶ環境<select id="target"><option value="mgba">mGBA（エミュレーター）</option><option value="cart">GBA実機（対応カセット）</option></select></label><button class="primary" data-export ${errs.length ? "disabled" : ""}>${ico("down")}.gba を保存</button><p id="export-state" role="status"></p></article>
+ <p class="note" id="cart-help" hidden>実機用は対応カセットに .gba を書き込みます。セーブには SRAM 対応が必要です。実機未検証。<a href="guide/#cart">手順を見る</a></p><details><summary>GBAの操作</summary><p>十字キーで移動、Aで調べる、Bで戻る、STARTでセーブ画面、L/Rでセーブ枠の切り替えです。</p></details></section>`;
   artDraw(
     $("#cover-art")?.getContext("2d"),
     p,
@@ -1459,7 +1492,7 @@ function info(s) {
     ],
     terms: [
       "利用規約",
-      "<p>ユーザーが新たに作った絵・文章・マップなどの権利はユーザーに帰属します。作成者は、同梱の自作エンジンと見本素材を、作成したROMに含めて配ることができます。他人の権利を侵害する素材を使用・配布しないでください。</p><p>初期版は公開投稿、アカウント、作品のアップロードを設けていません。公開機能を将来追加する場合、運営者が連絡・削除窓口を明示します。</p>",
+      "<p>ユーザーが新たに作った絵・文章・マップなどの権利はユーザーに帰属します。作成者は、同梱の自作エンジン・見本素材・BGM・効果音を、作成したROMに含めて配ることができます。同梱フォントのライセンス表示は残してください。他人の権利を侵害する素材を使用・配布しないでください。</p><p>初期版は公開投稿、アカウント、作品のアップロードを設けていません。公開機能を将来追加する場合、運営者が連絡・削除窓口を明示します。</p>",
     ],
     privacy: [
       "プライバシーポリシー",
@@ -1467,7 +1500,7 @@ function info(s) {
     ],
     license: [
       "ライセンス",
-      '<p>サイトのプログラム、ROMのC・アセンブリ、見本の絵、内蔵ドット文字はこのプロジェクトで新規に制作。実機版には起動に必要なヘッダーが含まれます。商用ゲームのROMやBIOSは含みません。第三者の商標・ロゴの権利は各権利者に帰属します。</p><p>ブラウザー試遊は自作の再現ロジックであり、エミュレーターは内蔵しません。外部検証に使用した mGBA は<a href="https://github.com/mgba-emu/mgba/blob/master/LICENSE">MPL-2.0</a>で別配布です。資料：<a href="https://mgba-emu.github.io/gbatek/">GBATEK</a>。</p>',
+      '<p>キャラクターは Shade の <a href="https://opengameart.org/content/puny-characters">Puny Characters</a>。背景・建物・道具・敵は Kenney の <a href="https://opengameart.org/content/tiny-town">Tiny Town</a>、<a href="https://opengameart.org/content/tiny-battle">Tiny Battle</a>、<a href="https://opengameart.org/content/tiny-dungeon">Tiny Dungeon</a>。いずれも <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> の素材を切り出し、ゲーム用に減色しています。</p><p>操作アイコンは <a href="./icons-license.txt">Lucide・Feather（ISC / MIT）</a>。BGM・効果音は本ツール用に制作。実機版には起動に必要なヘッダーが含まれます。商用ゲームのROMやBIOSは含みません。第三者の商標・ロゴの権利は各権利者に帰属します。</p><p>文字は DotGothic16 を変換した Tile Atelier 16 を使用。Copyright 2020 The DotGothic16 Project Authors。<a href="./OFL.txt">SIL Open Font License 1.1 全文</a>。GBA版はタイトルでSELECT、左右でページ移動、Bで戻ります。</p><p>ブラウザー試遊は自作の再現ロジックであり、エミュレーターは内蔵しません。外部検証に使用した mGBA は<a href="https://github.com/mgba-emu/mgba/blob/master/LICENSE">MPL-2.0</a>で別配布です。資料：<a href="https://mgba-emu.github.io/gbatek/">GBATEK</a>。</p>',
     ],
   };
   let [title, html] = content[s] ?? content.help;
@@ -1481,6 +1514,7 @@ function info(s) {
 function editChange(el) {
   if (!p) return;
   const d = el.dataset;
+  if(tab==="sound"&&(d.pfield||d.mfield||"selectmap" in d))Snd.stop();
   if ("selectmap" in d) {
     map = Number(el.value);
     evId = "";
@@ -1535,7 +1569,7 @@ function editChange(el) {
   if ("artName" in d) p.art[art].name = el.value || "絵";
   if ("custom" in d) p.palette[pxCol][1] = el.value;
   if ("colorname" in d) p.palette[pxCol][0] = el.value || "色";
-  if ("itemName" in d) p.items[0].name = el.value || "かき゛";
+  if ("itemName" in d) p.items[0].name = el.value || "かぎ";
   if ("pfield" in d) p[d.pfield] = "num" in d ? Number(el.value) : el.value;
   if ("efield" in d) {
     const e = p.events.find((a) => a.id === evId);
@@ -1573,6 +1607,7 @@ function editChange(el) {
   } else editor();
 }
 document.addEventListener("change", (e) => {
+  if(e.target.id==="target")$("#cart-help").hidden=e.target.value!=="cart";
   if ("trialSlot" in e.target.dataset) {
     trialSlot = +e.target.value;
     return;
@@ -1589,32 +1624,32 @@ document.addEventListener("input", (e) => {
   }
 });
 const guideSteps = [
-  ["ドット絵を好みの色に", "絵と色を選び、マスを一つ塗ってみよう。", "pixel"],
+  ["服を塗る", "下の色を選び、服をタップ。", "pixel"],
   [
-    "地図に目印を置く",
-    "花や木を選び、地図の空いているマスを押そう。通り道はふさがないように。",
+    "地図を描く",
+    "木を選び、草地をタップ。",
     "map",
   ],
   [
     "村人の言葉を変える",
-    "村人の出来事を選び、セリフを自分の言葉にしてみよう。",
+    "「1」を押してミナのセリフを変更。",
     "events",
   ],
   [
-    "自分の作品として仕上げる",
-    "題名を書き換え、紹介文と表紙を選ぼう。",
+    "題名を決める",
+    "「ゲームの題名」を変更。",
     "settings",
   ],
   [
-    "試して、ゲームを持ち出す",
-    "「試しに遊ぶ」で確認して、終わったら「書き出す」を押そう。",
+    "遊んで確認",
+    "「試しに遊ぶ」→「編集へ戻る」。",
     "map",
   ],
 ];
 function guideBar() {
   if (!guided || guided.id !== p?.id) return "";
-  const [a, b] = guideSteps[guided.i];
-  return `<div class="guide-ribbon"><div><b>${guided.i + 1}/5　${a}</b><div>${b}</div></div><div class="row"><button data-guide-go>この画面へ</button><button data-guide-next>${guided.i === 4 ? "案内を閉じる" : "次へ"}</button></div></div>`;
+  const [a, b, target] = guideSteps[guided.i];
+  return `<div class="guide-ribbon"><div><b>${guided.i + 1}/5　${a}</b><div>${b}</div></div><div class="row">${tab===target?"":"<button data-guide-go>手順に戻る</button>"}<button data-guide-next>${guided.i === 4 ? "書き出す" : "次へ"}</button></div></div>`;
 }
 function fileName(q, s) {
   return (
@@ -1729,6 +1764,12 @@ async function applyPNG() {
 }
 function clicked(el) {
   const d = el.dataset;
+  if("interact" in d){
+    tool=d.interact;
+    duplicate=null;evId="";mobile="canvas";
+    if(tool!=="start")tab="events";
+    editor();return;
+  }
   if ("grid" in d) {
     showGrid = !showGrid;
     editor();
@@ -1743,6 +1784,8 @@ function clicked(el) {
   }
   if ("guideGo" in d && guided) {
     tab = guideSteps[guided.i][2];
+    if(tab==="events"){map=0;tool="talk";evId="";}
+    if(tab==="map"){tool="pen";tile=guided.i===1?3:0;}
     mobile = "canvas";
     return editor();
   }
@@ -1752,6 +1795,8 @@ function clicked(el) {
       return open("export");
     }
     tab = guideSteps[guided.i][2];
+    if(tab==="events"){map=0;tool="talk";evId="";}
+    if(tab==="map"){tool="pen";tile=guided.i===1?3:0;}
     mobile = "canvas";
     return editor();
   }
@@ -1831,7 +1876,9 @@ function clicked(el) {
   }
   if ("tab" in d) {
     duplicate = null;
+    if(tab==="sound") Snd.stop();
     tab = d.tab;
+    showFrames=false;
     if (tab === "map" && !tools[tool]) tool = "pen";
     if (tab === "events" && !C.KINDS[tool]) tool = "talk";
     mobile = "canvas";
@@ -1839,6 +1886,7 @@ function clicked(el) {
     return;
   }
   if ("mobile" in d) {
+    if(tab==="sound")Snd.stop();
     mobile = d.mobile;
     editor();
     return;
@@ -1881,6 +1929,7 @@ function clicked(el) {
     editor();
     return;
   }
+  if("poses" in d){showFrames=!showFrames;editor();return;}
   if ("frame" in d) {
     frame = Number(d.frame);
     if (frame !== 6) Adv.ensureFrames(p.art[art]);
@@ -1889,26 +1938,41 @@ function clicked(el) {
   }
   if ("mute" in d) {
     ownMute = !ownMute;
+    $("[data-mute]").textContent=ownMute?"音を出す":"消音";
     Snd.mute(ownMute);
     drawPlaying();
     return;
   }
+  if ("soundUse" in d) {
+    const field=d.soundUse==="fx"?"[data-pfield=fx]":$("#dest").value;
+    const input=$(field);
+    input.value=d.index;
+    Snd.stop();editChange(input);
+    toast("音の設定を更新しました");return;
+  }
   if ("audioCustom" in d) {
-    Snd.start();
+    $("#applySound").hidden=true;$("#listening").textContent="試聴　自作";
+    Snd.mute(false); Snd.start(); Snd.stop();
     Snd.custom(p.customSfx);
     return;
   }
   if ("audioTheme" in d) {
-    Snd.start();
-    Snd.theme(+d.audioTheme);
+    Snd.mute(false); Snd.start();
+    document.querySelectorAll("[data-audio-effect]").forEach(b=>b.setAttribute("aria-pressed","false"));
+    document.querySelectorAll("[data-audio-theme]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.audioTheme===d.audioTheme));
+    Snd.theme(+d.audioTheme); audition(+d.audioTheme,false);
     return;
   }
   if ("audioEffect" in d) {
-    Snd.start();
-    Snd.effect(2, +d.audioEffect);
+    Snd.mute(false); Snd.start(); Snd.stop();
+    document.querySelectorAll("[data-audio-theme]").forEach(b=>b.setAttribute("aria-pressed","false"));
+    document.querySelectorAll("[data-audio-effect]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.audioEffect===d.audioEffect));
+    Snd.effect(1+Number($("#listen").value), +d.audioEffect);audition(+d.audioEffect,true);
     return;
   }
   if ("audioStop" in d) {
+    $("#listening").textContent="試聴を停止しました";$("#applySound").hidden=true;
+    document.querySelectorAll(".tracks button").forEach(b=>b.setAttribute("aria-pressed","false"));
     Snd.stop();
     return;
   }
