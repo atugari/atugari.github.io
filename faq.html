@@ -22,13 +22,13 @@
     .section-label{font-size:11px;color:var(--text3);letter-spacing:0.06em;margin:20px 0 8px 2px;}
     .section-label:first-of-type{margin-top:0;}
     .faq-item{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:8px;}
-    .faq-q{width:100%;background:transparent;border:0;font-family:inherit;text-align:left;padding:14px 16px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0.04);}
+    .faq-q{width:100%;background:transparent;border:0;font-family:inherit;text-align:left;padding:14px 16px;font-size:15px;font-weight:500;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0.04);}
     .faq-q:active{background:var(--surface2);}
     .faq-arrow{font-size:11px;color:var(--text3);flex-shrink:0;transition:transform 0.2s;}
     .faq-arrow.open{transform:rotate(180deg);}
-    .faq-a{max-height:0;overflow:hidden;transition:max-height 0.25s ease;}
-    .faq-a.open{max-height:400px;}
-    .faq-a-inner{padding:0 16px 14px;font-size:12px;color:var(--text2);line-height:1.9;border-top:1px solid var(--border2);}
+    .faq-a{display:none;}
+    .faq-a.open{display:block;}
+    .faq-a-inner{padding:8px 16px 14px;font-size:15px;color:var(--text2);line-height:1.9;border-top:1px solid var(--border2);}
     .faq-a-inner a{color:var(--blue);}
     footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border2);text-align:center;font-size:11px;color:var(--text3);line-height:2.2;}
     footer a{color:var(--text3);text-decoration:underline;}
@@ -109,12 +109,21 @@
     </div>
   </div>
 
+  <div class="section-label">遊び方に迷ったとき</div>
+  <div class="faq-item">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>クイズの途中でホームへ戻れますか？</span><span class="faq-arrow">▼</span></button>
+    <div class="faq-a"><div class="faq-a-inner">「やめる」を押し、「パレあそびへ」を選びます。別の問題を選ぶなら「クイズのメニューへ」、今の問題に戻るなら「続ける」を選んでください。</div></div>
+  </div>
+  <div class="faq-item">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>マモノを置いたのに戦えません。</span><span class="faq-arrow">▼</span></button>
+    <div class="faq-a"><div class="faq-a-inner">地図に描いただけの絵には戦闘がありません。「＋ 絵を選ぶ」からマモノを選び、空きマスに置きます。「出来事」で数字が付いたら、試遊で隣からマモノの方を向いて A を押します。<a href="/tile-atelier/guide/#monsters">配置の手順を見る</a></div></div>
+  </div>
   <div class="section-label">データについて</div>
   <div class="faq-item">
     <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
       <span>タイルアトリエの作品を別の端末で編集できますか？</span><span class="faq-arrow">▼</span>
     </button>
-    <div class="faq-a"><a href="/tile-atelier/">タイルアトリエ</a>の「作品」で .tile.json を保存し、移動先で読み込みます。<a href="/tile-atelier/guide/#transfer">引っ越しの手順</a>をご覧ください。</div>
+    <div class="faq-a"><div class="faq-a-inner"><a href="/tile-atelier/">タイルアトリエ</a>の「作品」で .tile.json を保存し、移動先で読み込みます。<a href="/tile-atelier/guide/#transfer">引っ越しの手順</a>をご覧ください。</div></div>
   </div>
 
   <div class="faq-item">
@@ -126,6 +135,11 @@
     </div>
   </div>
 
+  <div class="section-label">お問い合わせ・感想・要望</div>
+  <div class="faq-item">
+    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>メールアドレスなしで返信を読めますか？</span><span class="faq-arrow">▼</span></button>
+    <div class="faq-a"><div class="faq-a-inner">はい。<a href="/contact.html">共通フォーム</a>で送ったあと、同じブラウザーで「返信を確認」を押します。別の端末では送信時の確認コードが必要です。受付番号だけでは読めません。端末のデータを消す前にコードを控えてください。</div></div>
+  </div>
   <div class="section-label">その他</div>
 
   <div class="faq-item">

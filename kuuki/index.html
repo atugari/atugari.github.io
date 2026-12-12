@@ -90,7 +90,7 @@ footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-heigh
     <a class="card" href="/solitaire/" data-search="ソリティア トランプ カード 場札 組札 定番"><div class="name">ソリティア</div><div class="desc">トランプを場札から組札へ順番にそろえる定番のカードゲーム。1枚めくりと3枚めくりが選べます。</div><div class="go">遊ぶ →</div></a>
   </div>
 
-  <p id="noHit">見つかりませんでした。別の言葉で探してみてください。</p>
+  <div id="noHit" role="status">該当するゲームがありません。<br><button type="button" id="resetSearch" class="chip">全18本を表示</button></div>
 
   <footer>
     <a class="backBtn" href="/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a><br>
@@ -104,6 +104,12 @@ footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-heigh
   var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
   var heads=Array.prototype.slice.call(document.querySelectorAll('h2.genre'));
   var noHit=document.getElementById('noHit');
+  function clearSearch(){
+    box.value='';
+    box.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  document.getElementById('resetSearch').onclick=function(){clearSearch();box.focus()};
+  document.querySelectorAll('a[href^="#genre-"]').forEach(function(a){a.addEventListener('click',clearSearch)});
   function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'')}
   box.addEventListener('input',function(){
     var q=norm(box.value);

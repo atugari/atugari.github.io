@@ -26,7 +26,6 @@
     return;
 
   const kind = block.dataset.guideBanner;
-  const title = kind === "title";
   if (!kind && !["/about.html", "/faq.html", "/guide.html"].includes(location.pathname)) return;
   if (kind) {
     const allowed = {
@@ -44,7 +43,6 @@
       "sudoku-daily-sudoku": "/nanpure/daily-sudoku/",
       "sudoku-shirupure": "/nanpure/shirupure/",
 
-      title: "/paledrop/",
       guide: "/paledrop/guide/",
       slither: "/slitherlink/guide.html",
     };
@@ -97,17 +95,14 @@
   let near = false;
   function maybeRequest() {
     if (!near || document.hidden || !anchor.isConnected || !block.isConnected) return;
-    if (
-      title &&
-      (document.body.dataset.mode !== "home" ||
-        document.getElementById("app")?.inert ||
-        !block.closest("#about"))
-    )
-      return;
+    if (kind === "casual" && document.querySelector("#searchBox")?.value.trim()) return;
+    if (document.querySelector("dialog[open]")) return;
     if (document.querySelector("#pbOverlay:not([hidden])")) return;
     if (kind === "books" && !document.querySelector("#shelves > *")) return;
     if (block.parentElement.getBoundingClientRect().width < 200) return;
     observer.disconnect();
+    stateObserver.disconnect();
+    document.removeEventListener("input", maybeRequest);
     document.removeEventListener("visibilitychange", maybeRequest);
     anchor.remove();
     requestBanner();
@@ -116,6 +111,12 @@
     near = entries[entries.length - 1].isIntersecting;
     maybeRequest();
   }, {rootMargin: "0px 0px 180px"});
+  // Re-evaluate when a dialog closes or a dynamic catalogue finishes loading.
+  const stateObserver = new MutationObserver(maybeRequest);
+  stateObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:["open","hidden"]});
+  const shelves = document.querySelector("#shelves");
+  if (shelves) stateObserver.observe(shelves, {childList:true});
+  document.addEventListener("input", maybeRequest);
   observer.observe(anchor);
   document.addEventListener("visibilitychange", maybeRequest);
 })();

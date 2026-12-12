@@ -46,6 +46,15 @@
     .page-header{margin-bottom:14px;padding-bottom:6px}
     #send-error:not(:empty){padding:10px;border-left:4px solid #e87532}
     .success-msg{overflow-wrap:anywhere;font-size:15px}
+    .inbox-btn{cursor:pointer;display:block;width:100%;font:inherit;font-weight:600;background:var(--surface);color:var(--text);border:1px solid #23856d;border-radius:10px;min-height:46px;padding:8px;margin:10px auto}
+    summary{cursor:pointer;padding:12px 0;font-weight:500}
+    #inbox,#receipt{font-size:14px;overflow-wrap:anywhere}
+    #messages article{border-top:1px solid var(--border2);padding:12px 0}
+    #messages p{white-space:pre-wrap}
+    #messages .answer{border-left:4px solid #258566;background:var(--surface2);padding:12px;margin-block:8px}
+    #receipt-code{padding:10px;width:100%;font-size:16px;color:inherit;background:var(--surface);border:1px solid #888;border-radius:8px}
+    #inbox[hidden],#receipt[hidden]{display:none}
+    #reply-area{scroll-margin-top:12px}
   </style>
 <script defer src="/nanpure/assets/guide-banner.js"></script></head>
 <body>
@@ -55,8 +64,20 @@
     <h1 class="page-title">お問い合わせ・感想・要望</h1>
   </div>
 
-  <div class="card">
-    <div class="card-desc">「このゲームが好き」「こんな機能がほしい」など、ひとことでも大歓迎です。名前やメールアドレスなしで送れます。</div>
+  <div class="card" id="reply-area">
+    <div class="card-desc">「このゲームが好き」「こんな機能がほしい」など、ひとことでも大歓迎です。メールアドレスなしで返信を読めます。</div>
+    <button type="button" id="show-replies" class="inbox-btn" aria-expanded="false" aria-controls="inbox">返信を確認</button>
+    <div id="inbox" hidden>
+      <p>このブラウザーから共通フォームに送った直近50件です。同じブラウザーを使う人も読めます。</p>
+      <button class="inbox-btn" type="button" id="refresh">再読み込み</button>
+      <div id="messages" aria-live="polite"></div>
+      <details id="restore">
+        <summary>別の端末で送った場合</summary>
+        <label for="receipt-code">送信時に控えた確認コード</label>
+        <input type="password" id="receipt-code" autocomplete="off" spellcheck="false" maxlength="104">
+        <button class="inbox-btn" id="recover" type="button">この1件を表示</button>
+      </details>
+    </div>
   </div>
 
   <div class="card">
@@ -77,14 +98,23 @@
     <textarea id="contact-body" maxlength="1000" placeholder="ゲーム名や、遊んでみた感想などを自由にどうぞ。" oninput="updateCount()"></textarea>
     <div class="char-count"><span id="char-count">0</span></div>
 
-    <label for="contact-email">メールアドレス（返信が必要な場合）</label>
+    <label for="contact-email">メールでの連絡も希望する場合のみ</label>
     <input type="email" maxlength="254" id="contact-email" autocomplete="email" placeholder="例：example@email.com（任意）">
 
     <p role="alert" id="send-error"></p>
     <button class="submit-btn" id="submit-btn" onclick="submitContact()">送信する</button>
-    <div class="notice">「送信する」を押すと、種類・本文・受付日時・入力した返信先を管理室に送ります。返信先は本文に含まれます。<a href="privacy.html">プライバシーポリシー</a></div>
+    <div class="notice">「送信する」を押すと、種類・本文・受付日時・入力した返信先を管理室に送ります。返信先は本文に含まれます。共用端末では他の利用者も履歴を読めます。<a href="privacy.html">プライバシーポリシー</a></div>
     <div class="success-msg" role="status" tabindex="-1" id="success-msg">
       お問い合わせを受け付けました。<br>ご連絡ありがとうございます。
+    </div>
+    <div id="receipt" hidden>
+      <button type="button" id="go-inbox" class="inbox-btn">返信を確認</button>
+      <details id="code-panel">
+        <summary>確認コードを控える</summary>
+        <p>別の端末やブラウザーで読む場合に必要です。コードを知る人はこの1件の本文と返信を読めるため、他の人には渡さないでください。</p>
+        <code id="code-value"></code>
+        <button type="button" class="inbox-btn" id="copy-code">コードをコピー</button>
+      </details>
     </div>
   </div>
 
@@ -104,6 +134,59 @@
   </footer>
 </div>
 <script>
+  const byId=id=>document.getElementById(id);
+  const panel=byId('inbox'),messages=byId('messages'),toggle=byId('show-replies');
+  let lookup;
+  function hideReplies(){
+    lookup?.abort();panel.hidden=true;messages.replaceChildren();
+    byId('receipt-code').value='';byId('restore').open=false;
+    toggle.setAttribute('aria-expanded','false');toggle.textContent='返信を確認';
+  }
+  function line(parent,tag,text,style=''){
+    const el=document.createElement(tag);el.textContent=text;el.className=style;parent.append(el);return el;
+  }
+  async function readReplies(code){
+    lookup?.abort();
+    const job=lookup=new AbortController();
+    panel.hidden=false;toggle.textContent='返信を閉じる';toggle.setAttribute('aria-expanded','true');
+    messages.textContent='確認中…';
+    const timer=setTimeout(()=>job.abort(),15000);
+    try{
+      let url=endpoint,headers={};
+      if(code!==undefined){
+        if(!/^[0-9a-f-]{36}\.[0-9a-f]{64}$/.test(code)){messages.textContent='確認コードを省略せずに入力してください。';return;}
+        const [id,secret]=code.split('.');
+        url+='?id='+encodeURIComponent(id);headers['X-Contact-Key']=secret;
+      }else headers['X-Nanpure-Key']=deviceKey();
+      const res=await fetch(url,{headers,signal:job.signal,cache:'no-store',referrerPolicy:'no-referrer'});
+      if(lookup!==job||panel.hidden)return;
+      if(res.status===404){messages.textContent='確認コードをもう一度ご確認ください。';return;}
+      if(!res.ok)throw Error();
+      const {items}=await res.json();
+      if(lookup!==job||panel.hidden)return;
+      messages.textContent=items.length?'':'このブラウザーからの送信履歴はありません。';
+      for(const item of items){
+        const row=line(messages,'article','');
+        const label=item.response?'返信あり':({received:'受付済み',reading:'確認中',closed:'対応完了'})[item.status]||'受付済み';
+        line(row,'strong',new Date(item.created).toLocaleDateString('ja-JP')+'　'+label);
+        if(item.response)line(row,'p',item.response,'answer');
+        const detail=line(row,'details','');
+        line(detail,'summary','送った内容を見る');line(detail,'p',item.detail);line(detail,'small','受付番号 '+item.id);
+      }
+      if(code){byId('receipt-code').value='';byId('restore').open=false;messages.scrollIntoView({block:'nearest'});}
+    }catch{
+      if(job===lookup&&!panel.hidden)messages.textContent='読み込めませんでした。時間をおいて再度お試しください。';
+    }finally{clearTimeout(timer);}
+  }
+  toggle.onclick=()=>panel.hidden?readReplies():hideReplies();
+  byId('refresh').onclick=()=>readReplies();
+  byId('recover').onclick=()=>readReplies(byId('receipt-code').value.trim());
+  byId('go-inbox').onclick=()=>{readReplies();byId('reply-area').scrollIntoView();toggle.focus({preventScroll:true});};
+  byId('copy-code').onclick=async function(){
+    try{await navigator.clipboard.writeText(byId('code-value').textContent);this.textContent='コピーしました';}
+    catch{this.textContent='上のコードを選択してコピーしてください';}
+  };
+  window.addEventListener('pagehide',()=>{hideReplies();byId('code-panel').open=false});
   const endpoint='https://puzzle-api.puzzle-hub-4826.workers.dev/api/contact';
   const typeField=document.getElementById('contact-type');
   const bodyField=document.getElementById('contact-body');
@@ -168,6 +251,11 @@
       statusBox.style.display='block';
       statusBox.textContent='ありがとうございます。受け付けました。受付番号 '+data.id;
       statusBox.focus();
+      const hasCode=/^[a-f0-9]{64}$/.test(data.accessKey||'');
+      document.getElementById('receipt').hidden=false;
+      document.getElementById('code-panel').hidden=!hasCode;
+      if(hasCode)document.getElementById('code-value').textContent=data.id+'.'+data.accessKey;
+      statusBox.textContent+='。返信はこのページで確認できます。'+(hasCode?'ページを離れる前に確認コードを控えてください。':'同じブラウザーで確認してください。');
       btn.hidden=true;btn.style.display='none';
     }catch{
       err.textContent='受付を確認できませんでした。入力内容を残しています。通信環境を確認してもう一度送信してください。';

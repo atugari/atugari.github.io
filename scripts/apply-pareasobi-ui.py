@@ -37,7 +37,6 @@ GAME_GUIDES = {
     "nanpure/daily-sudoku/index.html": ("sudoku-daily-sudoku", "</main>"),
     "nanpure/shirupure/index.html": ("sudoku-shirupure", "</main>"),
 
-    "paledrop/index.html": ("title", '</section>'),
     "paledrop/guide/index.html": ("guide", '</main>'),
     "slitherlink/guide.html": ("slither", '</main>'),
 }
@@ -239,7 +238,7 @@ def game_guide_banner(html, path, slot):
     if path not in GAME_GUIDES or not slot:
         return html
     kind, end = GAME_GUIDES[path]
-    marker = {'title': '<section id="about"', 'casual': 'id="noHit"'}.get(kind, '<main')
+    marker = {'casual': 'id="noHit"'}.get(kind, '<main')
     if marker not in html or end not in html[html.index(marker):]:
         return html
     start = html.index(marker)
@@ -298,6 +297,8 @@ def check_crawl_files(root):
             target = target / "index.html"
         if not target.is_file():
             raise ValueError(f"Missing sitemap target: {loc}")
+        if not robots.can_fetch("Googlebot",loc):
+            raise ValueError(f"Blocked sitemap page: {loc}")
         if target.suffix == ".html":
             content = target.read_text(encoding="utf-8")
             if PageMarkup(content).canonicals != [loc]:
@@ -330,6 +331,9 @@ def main(root):
         updated = game_guide_banner(updated, relative.as_posix(), slots.get("guide.html"))
         public_path = relative.as_posix()
         expected = slots.get("guide.html") if public_path in GAME_GUIDES else slots.get(public_path)
+        # Only the common script may contact AdSense. Also catch obsolete inline embeds.
+        if re.search(r"pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js|adsbygoogle\s*\)?\s*\.push\s*\(", updated, re.I):
+            raise ValueError(f"Direct AdSense request outside the shared loader: {relative}")
         if expected or ADS_JS in updated or 'class="adsbygoogle"' in updated:
             if (not expected or updated.count(ADS_JS) != 1
                     or updated.count('class="adsbygoogle"') != 1
