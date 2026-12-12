@@ -69,8 +69,17 @@ class AdsPlacementTest(unittest.TestCase):
             disabled = update_page(enabled, Path(name))[0]
             self.assertNotIn("data-guide-banner=", disabled)
             self.assertNotIn("/assets/pare-advertising.js", disabled)
-        for name in ("paledrop/privacy/index.html", "slitherlink/index.html", "index.html"):
+        for name in ("paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
             self.assertEqual(banner(DOC, name, SLOT), DOC)
+
+    def test_listing_units(self):
+        banner = site["game_guide_banner"]
+        for name, (kind, end) in site["GAME_GUIDES"].items():
+            if kind in ("title", "guide", "slither"):
+                continue
+            sample = '<html><head></head><body><main><p id="noHit"></p><footer></footer></main></body></html>'
+            self.assertEqual(banner(sample, name, None), sample)
+            self.assertEqual(banner(sample, name, SLOT).count('data-guide-banner='), 1)
 
     def test_ready_flag_and_slot_validation(self):
         self.assertEqual(configured_slots({"PARE_ADSENSE_GUIDE_SLOT": SLOT}), {})

@@ -27,10 +27,24 @@
   const title = kind === "title";
   if (kind) {
     const allowed = {
+      "home": "/",
+      "books": "/puzzle-books/",
+      "casual": "/kuuki/",
+      "quiz": "/game-quiz/library.html",
+      "sources": "/game-quiz/about.html",
+      "sudoku-guide": "/nanpure/guide/",
+      "sudoku-sudoku-types": "/nanpure/sudoku-types/",
+      "sudoku-print": "/nanpure/print/",
+      "sudoku-killer-sudoku": "/nanpure/killer-sudoku/",
+      "sudoku-large-sudoku": "/nanpure/large-sudoku/",
+      "sudoku-daily-sudoku": "/nanpure/daily-sudoku/",
+      "sudoku-shirupure": "/nanpure/shirupure/",
+
       title: "/paledrop/",
       guide: "/paledrop/guide/",
       slither: "/slitherlink/guide.html",
     };
+    if (kind.startsWith("sudoku-") && location.search) return;
     if (location.pathname.replace(/index\.html$/, "") !== allowed[kind]) return;
   }
   const choices = document.querySelector("#pare-ad-privacy");
@@ -70,11 +84,12 @@
   }
 
   if (!kind) return requestBanner();
-  // Observe the preceding article, never a hidden or empty ad unit.
-  const anchor = title
-    ? block.previousElementSibling?.querySelector(".back")
-    : block.previousElementSibling;
-  if (!anchor || !window.IntersectionObserver) return;
+  // Observe the end of the content even for long, filtered or dynamic lists.
+  if (!window.IntersectionObserver) return;
+  const anchor = document.createElement("div");
+  anchor.setAttribute("aria-hidden", "true");
+  anchor.style.cssText = "height:1px;width:100%;pointer-events:none;grid-column:1/-1";
+  block.before(anchor);
   const observer = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting) || document.hidden)
       return;
@@ -85,9 +100,12 @@
         !block.closest("#about"))
     )
       return;
+    if (document.querySelector("#pbOverlay:not([hidden])")) return;
+    if (kind === "books" && !document.querySelector("#shelves > *")) return;
     if (block.parentElement.getBoundingClientRect().width < 200) return;
     observer.disconnect();
+    anchor.remove();
     requestBanner();
-  });
+  }, {rootMargin: "0px 0px 180px"});
   observer.observe(anchor);
 })();

@@ -42,7 +42,7 @@
   margin: 64px auto 48px;
   text-align: center;
 }
-.pare-advertising[data-guide-banner]:not([data-guide-banner="slither"]) {
+.pare-advertising:is([data-guide-banner="title"],[data-guide-banner="guide"]) {
   --border2: #59519a;
   --text2: #cec8fa;
 }
@@ -51,7 +51,7 @@
   margin: 12px auto;
   font-size: 14px;
 }
-.pare-advertising[data-guide-banner]:not([data-guide-banner="slither"]) + #pare-ad-privacy {
+.pare-advertising:is([data-guide-banner="title"],[data-guide-banner="guide"]) + #pare-ad-privacy {
   color: #92f6ee;
   background: #19153c;
   border-color: #59519a;
@@ -76,4 +76,20 @@ body:not([data-mode="home"]) #about:has([data-guide-banner="title"]) {
   margin-top: 160px;
   --border2: #b9d2c0;
   --text2: #285849;
+}
+
+.pare-advertising[data-guide-banner]:not([data-guide-banner="title"],[data-guide-banner="guide"],[data-guide-banner="slither"]) {
+  --text2: inherit;
+  --border2: currentColor;
+  border-block: 0;
+  margin: 160px auto 80px;
+  max-width: min(728px, 94%);
+  position: static;
+  clear: both;
+  grid-column: 1 / -1;
+}
+.pare-advertising[data-guide-banner] .pare-ad-label {font: 500 13px/1.6 sans-serif;}
+body:has(#pbOverlay:not([hidden])) [data-guide-banner="books"],
+body:has(#pbOverlay:not([hidden])) [data-guide-banner="books"] + #pare-ad-privacy {
+  display: none;
 }

@@ -22,6 +22,19 @@ ADSENSE_ARTICLES = {
 }
 # Reuse the approved responsive guide display unit. Never apply this to all games.
 GAME_GUIDES = {
+    "index.html": ("home", "</main>"),
+    "puzzle-books/index.html": ("books", "<footer"),
+    "kuuki/index.html": ("casual", "<footer"),
+    "game-quiz/library.html": ("quiz", "</main>"),
+    "game-quiz/about.html": ("sources", "</main>"),
+    "nanpure/guide/index.html": ("sudoku-guide", "</main>"),
+    "nanpure/sudoku-types/index.html": ("sudoku-sudoku-types", "</main>"),
+    "nanpure/print/index.html": ("sudoku-print", "</main>"),
+    "nanpure/killer-sudoku/index.html": ("sudoku-killer-sudoku", "<footer"),
+    "nanpure/large-sudoku/index.html": ("sudoku-large-sudoku", "<footer"),
+    "nanpure/daily-sudoku/index.html": ("sudoku-daily-sudoku", "</main>"),
+    "nanpure/shirupure/index.html": ("sudoku-shirupure", "</main>"),
+
     "paledrop/index.html": ("title", '</section>'),
     "paledrop/guide/index.html": ("guide", '</main>'),
     "slitherlink/guide.html": ("slither", '</main>'),
@@ -217,10 +230,12 @@ def game_guide_banner(html, path, slot):
     if path not in GAME_GUIDES or not slot:
         return html
     kind, end = GAME_GUIDES[path]
-    if kind == "title":
-        start = html.index('<section id="about"')
-    else:
-        start = html.index('<main')
+    # The common loader replaces the optional standalone Sudoku banner.
+    html = html.replace('<script defer src="/nanpure/assets/guide-banner.js"></script>', '')
+    marker = {'title': '<section id="about"', 'casual': 'id="noHit"'}.get(kind, '<main')
+    if marker not in html or end not in html[html.index(marker):]:
+        return html
+    start = html.index(marker)
     offset = html.index(end, start)
     markup = ad_markup(slot).replace('data-ad-format="auto"', 'data-ad-format="horizontal"')
     markup = markup.replace('data-full-width-responsive="true"', 'data-full-width-responsive="false"')
@@ -231,6 +246,8 @@ def game_guide_banner(html, path, slot):
                  f'<script defer src="{ADS_JS}"></script>')
     if 'name="google-adsense-account"' not in html:
         resources += f'<meta name="google-adsense-account" content="{ADS_CLIENT}">'
+    if "</head>" not in html:
+        return html.replace("<body", resources + "<body", 1)
     return html.replace("</head>", resources + "</head>", 1)
 
 
