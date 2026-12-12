@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import os
 import re
+import shutil
 import sys
 from urllib.parse import unquote, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -61,6 +62,7 @@ class PageMarkup(HTMLParser):
         self.ad_button = None
         self.ad_button_end = None
         self.publisher = None
+        self.canonicals = []
         self.redirect = False
         self.styles = set()
         self.scripts = set()
@@ -90,6 +92,8 @@ class PageMarkup(HTMLParser):
         if tag == "link" and attrs.get("href"):
             href = attrs["href"]
             self.styles.add(href)
+            if "canonical" in (attrs.get("rel") or "").lower().split():
+                self.canonicals.append(href)
             if href == ADS_CSS:
                 self.ad_resources.append((offset, offset + len(self.get_starttag_text()), ""))
         if tag == "meta":
@@ -97,7 +101,7 @@ class PageMarkup(HTMLParser):
         if tag == "script" and attrs.get("src"):
             src = attrs["src"]
             self.scripts.add(src)
-            if src == ADS_JS:
+            if src in (ADS_JS, "/nanpure/assets/guide-banner.js"):
                 self.ad_script_start = offset
             url = urlsplit(src) if "adsbygoogle.js" in src else None
             if (url and url.hostname == "pagead2.googlesyndication.com"
@@ -185,6 +189,10 @@ def update_page(html, path, slot=None):
     if slot and (path.as_posix() not in ADSENSE_ARTICLES or not eligible
                  or markup.footer_start is None or markup.publisher != ADS_CLIENT):
         raise ValueError(f"Invalid article structure or publisher for AdSense: {path}")
+    if slot:
+        # Only the common loader may request an ad, even on a legacy guide.
+        edits.extend(edit for edit in markup.ad_resources
+                     if "/nanpure/assets/guide-banner.js" in html[edit[0]:edit[1]])
     if not slot:
         edits.extend(markup.ad_resources)
         if markup.ad_block is not None and markup.ad_block_end is not None:
@@ -231,8 +239,6 @@ def game_guide_banner(html, path, slot):
     if path not in GAME_GUIDES or not slot:
         return html
     kind, end = GAME_GUIDES[path]
-    # The common loader replaces the optional standalone Sudoku banner.
-    html = html.replace('<script defer src="/nanpure/assets/guide-banner.js"></script>', '')
     marker = {'title': '<section id="about"', 'casual': 'id="noHit"'}.get(kind, '<main')
     if marker not in html or end not in html[html.index(marker):]:
         return html
@@ -264,8 +270,8 @@ def check_crawl_files(root):
 
     robots = RobotFileParser()
     robots.parse((root / "robots.txt").read_text(encoding="utf-8").splitlines())
-    for agent in ("Mediapartners-Google", "Google-Display-Ads-Bot"):
-        for path in ("/", "/ads.txt", "/privacy.html", "/assets/pare-advertising.js", *ADSENSE_ARTICLES):
+    for agent in ("Mediapartners-Google", "Google-Display-Ads-Bot", "Googlebot"):
+        for path in ("/", "/ads.txt", "/privacy.html", "/assets/pare-advertising.js", *ADSENSE_ARTICLES, *GAME_GUIDES):
             url = "https://pareasobi.com/" + path.lstrip("/")
             if not robots.can_fetch(agent, url):
                 raise ValueError(f"{agent} is blocked from {url}")
@@ -292,6 +298,10 @@ def check_crawl_files(root):
             target = target / "index.html"
         if not target.is_file():
             raise ValueError(f"Missing sitemap target: {loc}")
+        if target.suffix == ".html":
+            content = target.read_text(encoding="utf-8")
+            if PageMarkup(content).canonicals != [loc]:
+                raise ValueError(f"Missing or conflicting canonical URL: {loc}")
         checked.add(loc)
     sitemap.write_text(xml, encoding="utf-8")
     print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")
@@ -307,6 +317,9 @@ def main(root):
         if not file.is_file():
             raise FileNotFoundError(file)
 
+    # Keep attribution available even when a versioned notebook release is retired.
+    shutil.copyfile(Path(__file__).parent / "client-overrides/public/notebook/wado-licenses.txt",
+                    root / "puzzles/wado/wado-licenses.txt")
     changed = ads = 0
     for page in sorted(root.rglob("*.html")):
         relative = page.relative_to(root)
@@ -315,6 +328,13 @@ def main(root):
         old = page.read_bytes().decode("utf-8")
         updated, removed = update_page(old, relative, slots.get(relative.as_posix()))
         updated = game_guide_banner(updated, relative.as_posix(), slots.get("guide.html"))
+        public_path = relative.as_posix()
+        expected = slots.get("guide.html") if public_path in GAME_GUIDES else slots.get(public_path)
+        if expected or ADS_JS in updated or 'class="adsbygoogle"' in updated:
+            if (not expected or updated.count(ADS_JS) != 1
+                    or updated.count('class="adsbygoogle"') != 1
+                    or updated.count(f'data-ad-slot="{expected}"') != 1):
+                raise ValueError(f"Unexpected advertising resources: {relative}")
         if updated != old:
             page.write_bytes(updated.encode("utf-8"))
             changed += 1

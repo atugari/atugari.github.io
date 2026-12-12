@@ -73,6 +73,16 @@ class AdsPlacementTest(unittest.TestCase):
         for name in ("tile-atelier/index.html", "paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
             self.assertEqual(banner(DOC, name, SLOT), DOC)
 
+    def test_legacy_loader_is_removed_from_public_html(self):
+        legacy = '<script defer src="/nanpure/assets/guide-banner.js"></script>'
+        original = DOC.replace("</head>", legacy + "</head>")
+        for path, slot in [("about.html", SLOT), ("tile-atelier/index.html", None),
+                           ("nanpure/guide/index.html", None)]:
+            html, _ = update_page(original, Path(path), slot)
+            self.assertNotIn("guide-banner.js", html)
+            self.assertNotIn("adsbygoogle.js", html)
+            self.assertEqual(html.count("pare-advertising.js"), int(bool(slot)))
+
     def test_listing_units(self):
         banner = site["game_guide_banner"]
         for name, (kind, end) in site["GAME_GUIDES"].items():

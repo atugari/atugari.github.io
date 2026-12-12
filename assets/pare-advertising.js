@@ -11,7 +11,9 @@
 
   const block = document.querySelector(".pare-advertising");
   const unit = block?.querySelector("ins.adsbygoogle");
-  if (!unit) return;
+  if (!unit || document.querySelectorAll(".pare-advertising").length !== 1) return;
+  // Do not start a second loader if an extension or legacy page already supplied one.
+  if (document.querySelector('script[src*="/pagead/js/adsbygoogle.js"]')) return;
 
   const publisher = document.querySelector(
     'meta[name="google-adsense-account"]',
@@ -25,6 +27,7 @@
 
   const kind = block.dataset.guideBanner;
   const title = kind === "title";
+  if (!kind && !["/about.html", "/faq.html", "/guide.html"].includes(location.pathname)) return;
   if (kind) {
     const allowed = {
       "atelier-guide": "/tile-atelier/guide/",
@@ -84,16 +87,16 @@
     window.adsbygoogle.push({});
   }
 
-  if (!kind) return requestBanner();
+  // Keep editorial pages free of third-party requests until the unit is near the viewport.
   // Observe the end of the content even for long, filtered or dynamic lists.
   if (!window.IntersectionObserver) return;
   const anchor = document.createElement("div");
   anchor.setAttribute("aria-hidden", "true");
   anchor.style.cssText = "height:1px;width:100%;pointer-events:none;grid-column:1/-1";
   block.before(anchor);
-  const observer = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting) || document.hidden)
-      return;
+  let near = false;
+  function maybeRequest() {
+    if (!near || document.hidden || !anchor.isConnected || !block.isConnected) return;
     if (
       title &&
       (document.body.dataset.mode !== "home" ||
@@ -105,8 +108,14 @@
     if (kind === "books" && !document.querySelector("#shelves > *")) return;
     if (block.parentElement.getBoundingClientRect().width < 200) return;
     observer.disconnect();
+    document.removeEventListener("visibilitychange", maybeRequest);
     anchor.remove();
     requestBanner();
+  }
+  const observer = new IntersectionObserver((entries) => {
+    near = entries[entries.length - 1].isIntersecting;
+    maybeRequest();
   }, {rootMargin: "0px 0px 180px"});
   observer.observe(anchor);
+  document.addEventListener("visibilitychange", maybeRequest);
 })();
