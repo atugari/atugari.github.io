@@ -27,6 +27,7 @@
   const title = kind === "title";
   if (kind) {
     const allowed = {
+      "atelier-guide": "/tile-atelier/guide/",
       "home": "/",
       "books": "/puzzle-books/",
       "casual": "/kuuki/",

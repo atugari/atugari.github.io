@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>村で宝探しを作ろう｜タイルアトリエの使い方｜パレあそび</title>
+    <meta
+      name="description"
+      content="見本の村で鍵を探す冒険を作る手順。村人のセリフ、ドアの条件、作品の引っ越し、GBA実機用の書き出しを紹介します。"
+    />
+    <link rel="canonical" href="https://pareasobi.com/tile-atelier/guide/" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a href="../">▦ タイルアトリエへ</a><a href="/">パレあそびへ</a>
+    </header>
+    <main class="shell help">
+      <p class="eyebrow">タイルアトリエの作り方ガイド</p>
+      <h1>村で宝探しを作ろう</h1>
+      <p>
+        村人のヒントを頼りに鍵を見つけ、ほこらの扉を開ける冒険です。「作り始める」から「見本から作る」を選びます。
+      </p>
+      <img
+        src="../village.png"
+        alt="村の中央を通る道。十字路の一歩下に宝箱、右端にほこらの扉があります。"
+        width="240"
+        height="160"
+        style="
+          display: block;
+          width: min(100%, 480px);
+          height: auto;
+          image-rendering: pixelated;
+          border-radius: 14px;
+          margin: 1rem auto;
+        "
+      />
+      <article class="card">
+        <h2>1　ヒントを変える</h2>
+        <p>
+          「出来事」でミナを選び、セリフを「みちの こうさてんを
+          みてね」に変えます。答えを直接教えず、目印を一つ伝えてみましょう。
+        </p>
+        <h2>2　鍵と扉を合わせる</h2>
+        <p>
+          十字路の下の宝箱を選び、中身を確認します。右端の扉を開く条件に同じ鍵を指定します。宝箱の前と扉の前には、主人公が立てる道を残しましょう。
+        </p>
+        <h2>3　鍵の前後で試す</h2>
+        <p>
+          「試しに遊ぶ」で、まず宝箱を開けずに扉へ。通れなければ成功です。次は宝箱に向かって
+          A
+          を押し、鍵を取ってから扉へ進みます。ほこらに入ったら、村に戻れるかも確認します。
+        </p>
+      </article>
+      <h2 id="transfer">別の端末で続きを作る</h2>
+      <p>
+        「作品」から「作品ファイルを保存」を押し、<b>.tile.json</b>
+        を移します。新しい端末で「作品」→「作品を読み込む」→「別作品として追加」を選びます。新しい端末で開けるまで元の作品は残してください。
+      </p>
+      <p>
+        試遊のセーブは移りません。遊ぶための .gba
+        からは編集を再開できないので、編集用ファイルも保管しましょう。
+      </p>
+      <h2 id="cart">GBA実機で遊ぶ</h2>
+      <p>
+        「書き出す」の「遊ぶ環境」で「GBA実機（対応カセット）」を選び、末尾が
+        <b>-GBA.gba</b> のファイルを保存します。
+      </p>
+      <p>
+        自作ソフト対応のGBA用カセットを使います。SDカード式は説明書に従ってファイルをコピーし、書き込み式は対応ライターと専用ソフトで転送します。上書き前に元のデータとセーブを退避してください。
+      </p>
+      <p>
+        容量は128 KiB、セーブ方式は SRAM です。タイトルで A は最初から、B
+        は続きから。START で保存画面を開き、L・R で枠を選び、もう一度 START
+        で保存します。保存中は電源を切らないでください。
+      </p>
+      <p>
+        実機での動作は未確認です。カセットごとに対応形式と保存方法を確認してください。
+      </p>
+    </main>
+    <footer>
+      <a href="../">ゲームを作る</a
+      ><a href="/privacy.html#advertising">広告とプライバシー</a
+      ><a href="/contact.html">お問い合わせ</a>
+    </footer>
+  </body>
+</html>

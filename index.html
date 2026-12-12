@@ -1059,6 +1059,12 @@
 </style>
 <meta property="og:site_name" content="パレあそび">
 <script defer src="/nanpure/assets/guide-banner.js"></script><style>
+.game-card.atelier{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:#fffdf4;border:2px solid #23634e;color:#174736}
+.atelier .land{display:flex;flex:1;align-items:center;min-height:130px;padding:14px;background:linear-gradient(90deg,#123e30 0%,#123e30dd 24%,transparent 72%),url(/tile-atelier/village.png) right center/cover;image-rendering:pixelated}
+.atelier strong{font-size:clamp(20px,3vw,28px);line-height:1.4;color:white;text-shadow:0 2px 4px #152e26}
+.atelier small{display:block;width:fit-content;padding:3px 8px;background:#ffcf83;border-radius:6px;font-size:12px;color:#432611;text-shadow:none}
+.atelier .copy{padding:12px 18px;font:600 14px/1.7 system-ui;text-align:left}
+@media(max-width:680px){.atelier .land{min-height:100px}.atelier .copy{padding:10px 40px 10px 12px}}
 </style></head>
 <body data-game="pareasobi">
 
@@ -1158,6 +1164,10 @@
         <div class="card-head"><div class="card-title">リィフラーゲ</div></div>
         <div class="card-desc">各行・各列・各色の区画にリィを1人ずつ置くパズルです。リィ同士は斜めにも隣り合えません。進むほど難しくなる全300問。</div>
       </div>
+    </a>
+    <a class="game-card atelier" href="/tile-atelier/" id="card-97" data-published="2026-12-13" data-title="タイルアトリエ">
+      <span class="land"><strong><small>ゲーム制作</small>タイルアトリエ</strong></span>
+      <span class="copy">村を描き、会話や宝箱を置いて冒険を作ろう。すぐ遊べて、GBA用にも書き出せます。</span>
     </a>
 
     <div class="section-label group-label board"><span class="group-name framed">対戦・ボードゲーム</span></div>

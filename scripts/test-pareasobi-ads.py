@@ -56,7 +56,7 @@ class AdsPlacementTest(unittest.TestCase):
 
     def test_game_banner_scope(self):
         banner = site["game_guide_banner"]
-        for name in ("paledrop/index.html", "paledrop/guide/index.html", "slitherlink/guide.html"):
+        for name in ("tile-atelier/guide/index.html", "paledrop/index.html", "paledrop/guide/index.html", "slitherlink/guide.html"):
             html = (Path(__file__).resolve().parents[1] / name).read_text(encoding="utf-8")
             clean = update_page(html, Path(name))[0]
             self.assertEqual(banner(clean, name, None), clean)
@@ -70,7 +70,7 @@ class AdsPlacementTest(unittest.TestCase):
             disabled = update_page(enabled, Path(name))[0]
             self.assertNotIn("data-guide-banner=", disabled)
             self.assertNotIn("/assets/pare-advertising.js", disabled)
-        for name in ("paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
+        for name in ("tile-atelier/index.html", "paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
             self.assertEqual(banner(DOC, name, SLOT), DOC)
 
     def test_listing_units(self):
@@ -93,6 +93,48 @@ class AdsPlacementTest(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 configured_slots(env)
+
+
+class AtelierLinksTest(unittest.TestCase):
+    """Run on each Pages build, including subsequent releases."""
+
+    def test_public_links_and_files(self):
+        from html.parser import HTMLParser
+        from urllib.parse import urljoin, urlsplit, unquote
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        base = "https://pareasobi.com/"
+
+        class Links(HTMLParser):
+            def __init__(self, html):
+                super().__init__()
+                self.refs = []
+                self.feed(html)
+
+            def handle_starttag(self, tag, attrs):
+                self.refs.extend(value for key, value in attrs
+                                 if key in {"src", "href"} and value)
+
+        for page in ("index.html", "guide.html", "faq.html", "privacy.html",
+                     "tile-atelier/index.html", "tile-atelier/guide/index.html"):
+            refs = Links((root / page).read_text(encoding="utf8")).refs
+            if not page.startswith("tile-atelier/"):
+                refs = [ref for ref in refs if ref.startswith("/tile-atelier/")]
+                self.assertTrue(refs, page)
+            if page == "tile-atelier/index.html":
+                worker = (root / "tile-atelier/offline-worker.js").read_text()
+                refs.extend(re.findall(r"'([^']+)'", worker.split("const assets=[")[1].split("].map")[0]))
+            for ref in refs:
+                url = urlsplit(urljoin(base + page, ref))
+                if url.hostname != "pareasobi.com":
+                    continue
+                target = root / unquote(url.path).lstrip("/")
+                if target.is_dir():
+                    target /= "index.html"
+                self.assertTrue(target.is_file(), f"{page} → {ref}")
+                if url.fragment:
+                    self.assertIn(f'id="{url.fragment}"', target.read_text(), ref)
 
 
 if __name__ == "__main__":

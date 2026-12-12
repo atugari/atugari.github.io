@@ -22,6 +22,7 @@ ADSENSE_ARTICLES = {
 }
 # Reuse the approved responsive guide display unit. Never apply this to all games.
 GAME_GUIDES = {
+    "tile-atelier/guide/index.html": ("atelier-guide", "</main>"),
     "index.html": ("home", "</main>"),
     "puzzle-books/index.html": ("books", "<footer"),
     "kuuki/index.html": ("casual", "<footer"),
