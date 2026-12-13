@@ -127,6 +127,12 @@ jobs:
           python3 scripts/test-pareasobi-ads.py
           python3 scripts/apply-pareasobi-ui.py _site
 
+      - name: Test article placements and exclusions with offline ad fixtures
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/nanpure-browser/node_modules/playwright"
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          node scripts/check-pareasobi-ads-browser.cjs _site
+
       - name: Check language and furigana controls
         if: needs.changes.outputs.reading == 'true'
         run: |

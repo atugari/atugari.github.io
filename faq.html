@@ -8,8 +8,6 @@
   <meta name="description" content="ゲームは無料か、会員登録は必要か、スマホで遊べるか。パレあそびの基本をよくある質問で確認できます。ほかにも、途中まで解いた盤面の保存、ナンプレの印刷、オンライン対戦の始め方などを、各機能の案内ページへのリンク付きでまとめます。">
   <link rel="canonical" href="https://pareasobi.com/faq.html">
 <meta name="google-adsense-account" content="ca-pub-5560584474086870">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
     :root{--bg:#f7f6f2;--surface:#fff;--surface2:#f0efe9;--border2:rgba(0,0,0,0.06);--text:#1a1a18;--text2:#6b6b65;--text3:#a8a8a2;--green:#1D9E75;--blue:#378ADD;--accent:#D85A30;--r:14px;--rs:8px;}
@@ -24,159 +22,122 @@
     .faq-item{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:8px;}
     .faq-q{width:100%;background:transparent;border:0;font-family:inherit;text-align:left;padding:14px 16px;font-size:15px;font-weight:500;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0.04);}
     .faq-q:active{background:var(--surface2);}
-    .faq-arrow{font-size:11px;color:var(--text3);flex-shrink:0;transition:transform 0.2s;}
-    .faq-arrow.open{transform:rotate(180deg);}
-    .faq-a{display:none;}
-    .faq-a.open{display:block;}
     .faq-a-inner{padding:8px 16px 14px;font-size:15px;color:var(--text2);line-height:1.9;border-top:1px solid var(--border2);}
     .faq-a-inner a{color:var(--blue);}
     footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border2);text-align:center;font-size:11px;color:var(--text3);line-height:2.2;}
     footer a{color:var(--text3);text-decoration:underline;}
   </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5560584474086870" crossorigin="anonymous"></script>
-<script defer src="/nanpure/assets/guide-banner.js"></script></head>
+  <link rel="stylesheet" href="/assets/pare-info.css">
+</head>
 <body>
-<div class="app">
+<main class="app">
   <div class="page-header">
     <a class="back-btn" href="/" aria-label="パレあそびのトップへ戻る">←</a>
     <h1 class="page-title">よくある質問</h1>
   </div>
 
-  <div class="section-label">パレあそびについて</div>
+  <nav class="contents-nav" aria-label="このページの目次"><a href="#start">登録・ログイン</a><a href="#online">対戦</a><a href="#help">遊び方</a><a href="#paledrop">パレドロップ</a><a href="#save">保存・印刷</a><a href="#contact">返信</a><a href="#other">不具合・広告</a></nav>
+  <h2 class="section-label" id="start">パレあそびについて</h2>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>無料で遊べますか？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">はい、サイトに掲載しているブラウザゲームは無料で遊べます。登録も不要です。市販の問題集など、別の販売ページで案内している商品は任意で、ブラウザで遊ぶために購入する必要はありません。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">無料で遊べますか？</summary>
+    <div class="faq-a-inner">はい、サイトに掲載しているブラウザゲームは無料で遊べます。登録も不要です。市販の問題集など、別の販売ページで案内している商品は任意で、ブラウザで遊ぶために購入する必要はありません。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>アカウントや登録は必要ですか？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">いいえ、登録は不要です。ブラウザーを開くだけでそのまま遊べます。オンライン対戦ではニックネームを任意で入力できます。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">アカウントや登録は必要ですか？</summary>
+    <div class="faq-a-inner">ゲームは登録せずに遊べます。<a href="https://studio.pareasobi.com/">パズル製作ルーム</a>で作品を保存・公開するときやマイページを開くときにはログインが必要です。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>スマホで遊べますか？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">はい、スマホでもパソコンでも遊べます。アプリのインストールは不要です。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">スマホで遊べますか？</summary>
+    <div class="faq-a-inner">はい、スマホでもパソコンでも遊べます。アプリのインストールは不要です。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>問題を作ることはできますか？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">はい、クロスワード、ナンプレ帳では自分で問題を作ることができます。<a href="https://puzzle-books-studio.puzzle-hub-4826.workers.dev/">パズル帳工房</a>では、パズル帳の作品の問題も作れます。作った問題は保存して遊べます。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">問題を作ることはできますか？</summary>
+    <div class="faq-a-inner">ナンプレ帳には模様を描いて問題を作る機能があります。<a href="https://studio.pareasobi.com/">パズル製作ルーム</a>では種類を選んでヒントを配置し、答えが一つに決まるかを確かめられます。</div>
+  </details>
 
-  <div class="section-label">オンライン対戦について</div>
+  <details class="faq-item">
+    <summary class="faq-q">製作ルームで Google に移動せずに戻れますか？</summary>
+    <div class="faq-a-inner">「ログインしますか？」の画面で「キャンセルして製作ルームへ戻る」を選びます。「Google で続ける」を押したときだけ認証へ進みます。作品を保存する予定なら、編集を始める前にログインしておくと安心です。</div>
+  </details>
+  <h2 class="section-label" id="online">オンライン対戦について</h2>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>オンライン対戦はどうやるの？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">オセロとナイン・メンズ・モリス、麻雀でオンライン対戦ができます。オセロとナイン・メンズ・モリスは「対戦する」、麻雀はタイトル画面の「オンライン対戦」を選ぶと、対戦相手を探します。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">オンライン対戦はどうやるの？</summary>
+    <div class="faq-a-inner">オセロ、ナイン・メンズ・モリス、麻雀、<a href="/paledrop/">パレドロップ</a>でオンライン対戦ができます。パレドロップでは「オンライン対戦」を選びます。オセロとナイン・メンズ・モリスは「対戦する」、麻雀はタイトル画面の「オンライン対戦」を選ぶと、対戦相手を探します。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>ニックネームはどうやって決めるの？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">オンライン対戦の画面でニックネームを入力できます。入力しない場合は、ランダムなニックネームが自動で付きます。オセロとナイン・メンズ・モリスでは、ニックネームは対戦中に相手へ表示され、連勝記録などのハイライトで表示されることがあります。ランキング表には、ニックネームではなく、端末ごとの番号から作った短いIDが表示されます。麻雀にはランキングがなく、ニックネームは対戦中の部屋の中だけで使われます。五目オセ碁とリィフラーゲでは、結果画面で登録した名前がランキングに表示されます。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">ニックネームはどうやって決めるの？</summary>
+    <div class="faq-a-inner">オンライン対戦の画面でニックネームを入力できます。入力しない場合は、ランダムなニックネームが自動で付きます。オセロとナイン・メンズ・モリスでは、ニックネームは対戦中に相手へ表示され、連勝記録などのハイライトで表示されることがあります。ランキング表には、ニックネームではなく、端末ごとの番号から作った短いIDが表示されます。麻雀にはランキングがなく、ニックネームは対戦中の部屋の中だけで使われます。五目オセ碁とリィフラーゲでは、結果画面で登録した名前がランキングに表示されます。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>友だちとだけ対戦できますか？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">はい、できます。ゲームの中で部屋を作り、部屋の番号を友だちに伝えると、その友だちと対戦できます。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">友だちとだけ対戦できますか？</summary>
+    <div class="faq-a-inner">はい、できます。ゲームの中で部屋を作り、部屋の番号を友だちに伝えると、その友だちと対戦できます。</div>
+  </details>
 
-  <div class="section-label">遊び方に迷ったとき</div>
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>クイズの途中でホームへ戻れますか？</span><span class="faq-arrow">▼</span></button>
-    <div class="faq-a"><div class="faq-a-inner">「やめる」を押し、「パレあそびへ」を選びます。別の問題を選ぶなら「クイズのメニューへ」、今の問題に戻るなら「続ける」を選んでください。</div></div>
-  </div>
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>マモノを置いたのに戦えません。</span><span class="faq-arrow">▼</span></button>
-    <div class="faq-a"><div class="faq-a-inner">地図に描いただけの絵には戦闘がありません。「＋ 絵を選ぶ」からマモノを選び、空きマスに置きます。「出来事」で数字が付いたら、試遊で隣からマモノの方を向いて A を押します。<a href="/tile-atelier/guide/#monsters">配置の手順を見る</a></div></div>
-  </div>
-  <div class="section-label">パレドロップ</div>
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>固定するとブロックが消えるのはなぜ？</span><span class="faq-arrow">▼</span></button>
-    <div class="faq-a"><div class="faq-a-inner">画面上部に「インビシブル」と出ていれば、固定したブロックが見えなくなるルールです。積んだ場所には次のピースが乗ります。通常の表示で遊ぶには、一時停止からタイトルに戻り「スコアアタック」を選んでください。</div></div>
-  </div>
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>横4マス・横3マスの自己ベストはどこで見られますか？</span><span class="faq-arrow">▼</span></button>
-    <div class="faq-a"><div class="faq-a-inner"><a href="/paledrop/">パレドロップ</a>の「ひとり用」を開くと、各種目の「BEST」に表示されます。<a href="/paledrop/guide/#special">特別ルールの3種目</a>はブラウザごとに保存され、ランキングには送信されません。</div></div>
-  </div>
-  <div class="section-label">データについて</div>
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>タイルアトリエの作品を別の端末で編集できますか？</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a"><div class="faq-a-inner"><a href="/tile-atelier/">タイルアトリエ</a>の「作品」で .tile.json を保存し、移動先で読み込みます。<a href="/tile-atelier/guide/#transfer">引っ越しの手順</a>をご覧ください。</div></div>
-  </div>
+  <h2 class="section-label" id="help">遊び方に迷ったとき</h2>
+  <details class="faq-item">
+    <summary class="faq-q">クイズの途中でホームへ戻れますか？</summary>
+    <div class="faq-a-inner">「やめる」を押し、「パレあそびへ」を選びます。別の問題を選ぶなら「クイズのメニューへ」、今の問題に戻るなら「続ける」を選んでください。</div>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">マモノを置いたのに戦えません。</summary>
+    <div class="faq-a-inner">地図に描いただけの絵には戦闘がありません。「＋ 絵を選ぶ」からマモノを選び、空きマスに置きます。「出来事」で数字が付いたら、試遊で隣からマモノの方を向いて A を押します。<a href="/tile-atelier/guide/#monsters">配置の手順を見る</a></div>
+  </details>
+  <h2 class="section-label" id="paledrop">パレドロップ</h2>
+  <details class="faq-item">
+    <summary class="faq-q">固定するとブロックが消えるのはなぜ？</summary>
+    <div class="faq-a-inner">画面上部に「インビシブル」と出ていれば、固定したブロックが見えなくなるルールです。積んだ場所には次のピースが乗ります。通常の表示で遊ぶには、一時停止からタイトルに戻り「スコアアタック」を選んでください。</div>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">横4マス・横3マスの自己ベストはどこで見られますか？</summary>
+    <div class="faq-a-inner"><a href="/paledrop/">パレドロップ</a>の「ひとり用」を開くと、各種目の「BEST」に表示されます。<a href="/paledrop/guide/#special">特別ルールの3種目</a>はブラウザごとに保存され、ランキングには送信されません。</div>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">一度に2段消したいときは？</summary>
+    <div class="faq-a-inner">「ひとり用」の横3マスで、正方形を左に寄せると右に1マス幅のすき間ができます。縦の棒をそこに落とすと、下の2段が同時にそろいます。<a href="/paledrop/guide/#special">特別ルールの解説</a>もご覧ください。</div>
+  </details>
+  <h2 class="section-label" id="save">データについて</h2>
+  <details class="faq-item">
+    <summary class="faq-q">タイルアトリエの作品を別の端末で編集できますか？</summary>
+    <div class="faq-a-inner"><a href="/tile-atelier/">タイルアトリエ</a>の「作品」で .tile.json を保存し、移動先で読み込みます。<a href="/tile-atelier/guide/#transfer">引っ越しの手順</a>をご覧ください。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>データを消したい</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">端末内に保存した記録と設定は、ブラウザーのデータを消去することで削除できます。ただし、サーバーに登録したランキングの記録はブラウザーのデータを消しても残ります。サーバーのランキング記録の削除を希望する場合は、<a href="contact.html">お問い合わせ</a>からご連絡ください。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">データを消したい</summary>
+    <div class="faq-a-inner">端末内に保存した記録と設定は、ブラウザーのデータを消去することで削除できます。ただし、サーバーに登録したランキングの記録はブラウザーのデータを消しても残ります。サーバーのランキング記録の削除を希望する場合は、<a href="contact.html">お問い合わせ</a>からご連絡ください。</div>
+  </details>
 
-  <div class="section-label">お問い合わせ・感想・要望</div>
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span>メールアドレスなしで返信を読めますか？</span><span class="faq-arrow">▼</span></button>
-    <div class="faq-a"><div class="faq-a-inner">はい。<a href="/contact.html">共通フォーム</a>で送ったあと、同じブラウザーで「返信を確認」を押します。別の端末では送信時の確認コードが必要です。受付番号だけでは読めません。端末のデータを消す前にコードを控えてください。</div></div>
-  </div>
-  <div class="section-label">その他</div>
+  <details class="faq-item">
+    <summary class="faq-q">紙に印刷したいときは？</summary>
+    <div class="faq-a-inner"><a href="/puzzle-books/">パズル帳</a>で「開く」から大きさを選ぶと、難易度の下に「10問を印刷」が表示されます。ナンプレの用紙や解答の設定は<a href="/nanpure/print/">印刷ガイド</a>で確認できます。</div>
+  </details>
+  <h2 class="section-label" id="contact">お問い合わせ・感想・要望</h2>
+  <details class="faq-item">
+    <summary class="faq-q">メールアドレスなしで返信を読めますか？</summary>
+    <div class="faq-a-inner">はい。<a href="/contact.html">共通フォーム</a>で送ったあと、同じブラウザーで「返信を確認」を押します。別の端末では送信時の確認コードが必要です。受付番号だけでは読めません。端末のデータを消す前にコードを控えてください。</div>
+  </details>
+  <h2 class="section-label" id="other">その他</h2>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>不具合を見つけた</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner"><a href="contact.html">お問い合わせページ</a>から教えてください。発生した状況をできるだけ詳しく書いていただけると助かります。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">不具合を見つけた</summary>
+    <div class="faq-a-inner"><a href="contact.html">お問い合わせページ</a>から教えてください。発生した状況をできるだけ詳しく書いていただけると助かります。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>広告について</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">一部の記事や一覧の末尾に「広告」と明記した枠を設ける場合があります。ゲームを始めるために広告を押す必要はありません。設定の変更方法は<a href="/privacy.html#advertising">広告とCookie</a>をご覧ください。操作に重なる表示を見かけたら、<a href="/contact.html">お問い合わせ</a>からページ名と端末の種類をお知らせください。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">広告について</summary>
+    <div class="faq-a-inner">一部の記事や一覧の末尾に「広告」と明記した枠を設ける場合があります。ゲームを始めるために広告を押す必要はありません。設定の変更方法は<a href="/privacy.html#advertising">広告とCookie</a>をご覧ください。操作に重なる表示を見かけたら、<a href="/contact.html">お問い合わせ</a>からページ名と端末の種類をお知らせください。</div>
+  </details>
 
-  <div class="faq-item">
-    <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
-      <span>音を消したい</span><span class="faq-arrow">▼</span>
-    </button>
-    <div class="faq-a">
-      <div class="faq-a-inner">ゲームの設定画面で、BGMと効果音のオン・オフと音量を変えられます。設定の場所や変えられる項目はゲームごとに異なります。</div>
-    </div>
-  </div>
+  <details class="faq-item">
+    <summary class="faq-q">音を消したい</summary>
+    <div class="faq-a-inner">ゲームの設定画面で、BGMと効果音のオン・オフと音量を変えられます。設定の場所や変えられる項目はゲームごとに異なります。</div>
+  </details>
 
   <footer>
     <a href="/">パレあそび</a>　|　
@@ -189,16 +150,7 @@
     &copy; 2026 パレあそび
   </footer>
 
-</div>
-<script>
-  function toggleFaq(el){
-    const arrow = el.querySelector('.faq-arrow');
-    const ans   = el.nextElementSibling;
-    const isOpen = ans.classList.contains('open');
-    ans.classList.toggle('open', !isOpen);
-    el.setAttribute('aria-expanded', String(!isOpen));
-    arrow.classList.toggle('open', !isOpen);
-  }
-</script>
+</main>
+
 </body>
 </html>

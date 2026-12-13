@@ -85,17 +85,20 @@
   grid-column: 1 / -1;
 }
 .pare-advertising[data-guide-banner] .pare-ad-label {font: 500 13px/1.6 sans-serif;}
-body:has(#pbOverlay:not([hidden])) [data-guide-banner="books"],
-body:has(#pbOverlay:not([hidden])) [data-guide-banner="books"] + #pare-ad-privacy {
-  display: none;
+/* Keep a loaded unit away from search results, size selectors and print previews. */
+body:has(
+  #pbOverlay:not([hidden]),
+  #searchBox:not(:placeholder-shown),
+  #shelves .openbtn[aria-expanded="true"],
+  dialog[open]
+) :is(.pare-advertising, #pare-ad-privacy) { display:none !important }
+
+.pare-advertising[data-guide-banner="books"] { --rule:#c9bfa2 }
+.pare-advertising[data-guide-banner="casual"] { --rule:#acd7f5 }
+.pare-advertising[data-guide-banner="first-move"] { --rule:#b9dbce }
+.pare-advertising[data-guide-banner]:is([data-guide-banner="books"],[data-guide-banner="casual"],[data-guide-banner="first-move"]) {
+  border-block:1px solid var(--rule);
 }
-
-/* Search results and dialogs keep the controls clear of any loaded unit. */
-body:has(#searchBox:not(:placeholder-shown)) [data-guide-banner="casual"],
-body:has(dialog[open]) .pare-advertising,
-body:has(dialog[open]) #pare-ad-privacy,
-body:has(#searchBox:not(:placeholder-shown)) [data-guide-banner="casual"] + #pare-ad-privacy { display:none }
-
 /* Reserve space before the deferred display unit is sized. */
 .pare-advertising > ins.adsbygoogle { min-height: 90px }
 @media (max-width: 480px) {

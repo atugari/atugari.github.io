@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff8e7">
+  <title>図で解く、パズルの最初の一手｜パレあそび</title>
+  <meta name="description" content="カックロ、ビルディング、ののぐらむ、ぬりかべ、四角に切れ、和同開珎の6つの例題。小さな図で考えてから、なぜそこに決まるのかを一手ずつ確かめられます。">
+  <link rel="canonical" href="https://pareasobi.com/first-move/">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><a href="/">‹ パレあそび</a><a href="/puzzle-books/">パズル帳へ</a></header>
+<main>
+  <div class="cover">
+    <div>
+      <p class="edition">パレあそびの解き方ノート</p>
+      <h1>パズルの最初の一手</h1>
+      <p>数字を入れる、マスを塗る、線を引く。小さな図を見ながら、理由を説明できる一手を探してみましょう。</p>
+    </div>
+    <svg aria-hidden="true" class="cover-art" viewBox="0 0 160 138">
+      <g transform="rotate(-9 80 70)" stroke="#224d42" stroke-linejoin="round" stroke-width="3">
+        <rect x="23" y="20" width="102" height="102" rx="9" fill="#24816c"/>
+        <rect x="16" y="13" width="102" height="102" rx="9" fill="#fffef6"/>
+        <path fill="#ffb2a3" d="M50 47h34v34H50z"/><path d="M16 47h102M16 81h102M50 13v102M84 13v102" fill="none"/>
+        <path d="M25 67l6 6 12-16M61 22l15 16m0-16L61 38" fill="none" stroke-linecap="round" stroke-width="4"/>
+        <path d="M60 95a8 7 0 1 1 10 6l-2 5" fill="none"/><circle cx="68" cy="110" r="1"/>
+      </g>
+      <g transform="rotate(36 122 72)" stroke="#20433f" stroke-width="3" stroke-linejoin="round">
+        <path d="M112 35h20v76l-10 19-10-19z" fill="#ffd367"/><rect x="112" y="24" width="20" height="18" rx="4" fill="#f89686"/><path d="M112 108l10 22 10-22z" fill="#fff1cc"/><path d="M118 122h8l-4 8z" fill="#20433f"/>
+      </g>
+    </svg>
+  </div>
+  <nav aria-label="例題を選ぶ">
+    <a href="#kakuro">足し算</a><a href="#buildings">高さ</a><a href="#nonogram">長さ</a><a href="#island">島</a><a href="#area">面積</a><a href="#kanji">漢字</a>
+  </nav>
+  <article id="kakuro">
+    <figure>
+      <svg viewBox="0 0 164 150" role="img" aria-label="横は白マス2つで合計4、縦も白マス2つで合計3。左上の白マスで交差。">
+        <rect x="17" y="6" width="132" height="132" rx="5" fill="#385269"/>
+        <path d="M61 6l44 44M17 50l44 44" stroke="#fff" stroke-width="1.5"/>
+        <path d="M61 50h88v44h-44v44H61z" fill="white"/>
+        <path d="M61 50h44v44H61z" fill="#ffe59a"/>
+        <path d="M61 6v132M105 6v132M17 50h132M17 94h132" class="lines"/>
+        <text x="75" y="40" fill="white">3</text><text x="47" y="72" fill="white">4</text><text x="83" y="80">?</text>
+      </svg>
+      <figcaption>カックロの一部分</figcaption>
+    </figure>
+    <div><h2><small>01</small>カックロ</h2>
+      <p>白マスには1〜9を入れます。同じ並びでは数字を重ねられません。横の合計が4、縦の合計が3のとき、両方に入る数字は？</p>
+      <details><summary>考え方と答え</summary><p>横は2＋2が使えないので1＋3。縦は1＋2です。両方にあるのは<strong>1</strong>だけ。交差するマスを1にすると、その右は3、下は2まで決まります。</p></details>
+      <a href="/puzzle-books/kakuro/">カックロを開く</a>
+    </div>
+  </article>
+  <article id="buildings">
+    <figure>
+      <svg viewBox="0 0 184 144" role="img" aria-label="左から見るとビルが4棟見える。手前から順に高さを考える。">
+        <path d="M12 112h162" class="lines"/><g stroke="#365967" stroke-width="2" stroke-dasharray="4 3" fill="#e3f2fa">
+          <rect x="43" y="38" width="26" height="74"/><rect x="77" y="38" width="26" height="74"/><rect x="111" y="38" width="26" height="74"/><rect x="145" y="38" width="26" height="74"/>
+        </g>
+        <path d="M8 76h26m-9-8 9 8-9 8" class="lines"/><text x="19" y="58">4</text>
+        <text x="56" y="82">?</text><text x="90" y="82">?</text><text x="124" y="82">?</text><text x="158" y="82">?</text>
+      </svg><figcaption>左から4棟が見える列</figcaption>
+    </figure>
+    <div><h2><small>02</small>ビルディング</h2>
+      <p>高さ1〜4のビルを1棟ずつ並べます。手前より低いビルは隠れて見えません。左から全部見せるにはどう並べますか？</p>
+      <details><summary>考え方と答え</summary><p>もし手前が2なら、1をどこに置いても隠れます。先頭は1に決まり、残りの3棟でも同じことが言えます。左から<strong>1・2・3・4</strong>です。逆に手がかりが1なら、先頭だけが4と決まります。</p></details>
+      <a href="/puzzle-books/skyscrapers/">ビルディングを開く</a>
+    </div>
+  </article>
+  <article id="nonogram">
+    <figure>
+      <svg viewBox="0 0 192 142" role="img" aria-label="5マスのうち3マスを連続して塗る。左寄せでは1〜3、右寄せでは3〜5を塗れる。">
+        <defs><g id="row"><path d="M39 0h140v28H39zM67 0v28M95 0v28M123 0v28M151 0v28" class="lines"/><text x="19" y="22">3</text></g></defs>
+        <path d="M39 8h84v28H39zM95 56h84v28H95z" fill="#4d8478"/>
+        <use href="#row" y="8"/><use href="#row" y="56"/><use href="#row" y="104"/>
+      </svg><figcaption>左寄せと右寄せを比べる</figcaption>
+    </figure>
+    <div><h2><small>03</small>ののぐらむ</h2>
+      <p>5マスの列にヒントが「3」だけ。続けて3マス塗るとき、どこから塗っても黒くなるマスがあります。どこでしょう？</p>
+      <details><summary>考え方と答え</summary><p>左端から塗ると1〜3番目、右端なら3〜5番目。間の2〜4番目でも、<strong>中央の3番目</strong>は必ず黒です。ここだけを塗り、縦の列のヒントに目を移しましょう。</p></details>
+      <a href="/puzzle-books/nonogram/">ののぐらむを開く</a>
+    </div>
+  </article>
+  <article id="island">
+    <figure>
+      <svg viewBox="0 0 150 150" role="img" aria-label="周囲8マスが空白で、中央に1と書かれた白マスがある。">
+        <path d="M54 54h42v42H54z" fill="#ffe59a"/>
+        <path d="M12 12h126v126H12zM54 12v126M96 12v126M12 54h126M12 96h126" class="lines"/><text x="75" y="83">1</text>
+      </svg><figcaption>大きな盤面の中央付近</figcaption>
+    </figure>
+    <div><h2><small>04</small>ぬりかべ</h2>
+      <p>数字は、そのマスを含む白い島の広さです。上下左右につながる白マスは同じ島になります。「1」のまわりで黒く塗れるのは？</p>
+      <details><summary>考え方と答え</summary><p>数字のマスだけで広さ1になっています。隣が白なら広さが2以上になるので、<strong>上・下・左・右の4マス</strong>は黒。斜めは別の島でもよいので、まだ決めません。</p></details>
+      <a href="/puzzle-books/nurikabe/">ぬりかべを開く</a>
+    </div>
+  </article>
+  <article id="area">
+    <figure>
+      <svg viewBox="0 0 150 150" role="img" aria-label="3行3列。左上に4、右上に2、右下に3。残りは空白。">
+        <path d="M12 12h126v126H12zM54 12v126M96 12v126M12 54h126M12 96h126" class="lines"/>
+        <text x="33" y="41">4</text><text x="117" y="41">2</text><text x="117" y="125">3</text>
+      </svg><figcaption>盤面の全体は3×3</figcaption>
+    </figure>
+    <div><h2><small>05</small>四角に切れ</h2>
+      <p>一つの長方形に数字は一つ。数字と同じ面積になるように区切ります。左上の4を囲む形は何通りでしょう？</p>
+      <details><summary>考え方と答え</summary><p>面積4は1×4、2×2、4×1。盤面の一辺は3なので、細長い二つははみ出します。残るのは<strong>左上の2×2の正方形</strong>だけ。右上は縦2マス、下の一列は横3マスになります。</p></details>
+      <a href="/puzzle-books/shikaku/">四角に切れを開く</a>
+    </div>
+  </article>
+  <article id="kanji">
+    <figure>
+      <svg viewBox="0 0 150 150" role="img" aria-label="火と登の後ろ、道と頂の前に同じ一字を入れる。">
+        <rect x="56" y="56" width="38" height="38" rx="5" fill="#ffe59a"/>
+        <text x="75" y="28">火</text><text x="75" y="83">?</text><text x="75" y="139">道</text>
+        <text x="20" y="83">登</text><text x="130" y="83">頂</text>
+        <path class="lines" d="M75 33v17l-5-5m5 5 5-5M75 100v15l-5-5m5 5 5-5M34 75h16l-5-5m5 5-5 5M100 75h15l-5-5m5 5-5 5"/>
+      </svg><figcaption>矢印の向きに読む</figcaption>
+    </figure>
+    <div><h2><small>06</small>和同開珎</h2>
+      <p>「火□」「登□」「□道」「□頂」。同じ漢字を入れて、四つの二字熟語を作ってみましょう。</p>
+      <details><summary>考え方と答え</summary><p>「火」の次は口、星、山など候補が多いので、「登」と「頂」の組み合わせを先に考えます。登るものに頂があるとすれば、答えは<strong>山</strong>。火山、登山、山道、山頂の四語になります。</p></details>
+      <a href="/puzzles/wado/">和同開珎を開く</a>
+    </div>
+  </article>
+  <p class="next">ほかの解き方も試したい方は、<a href="/puzzle-books/">パズル帳の6分類</a>から選べます。数字を手がかりに線を引くなら、<a href="/slitherlink/guide.html">スリザーリンクの解説</a>もどうぞ。</p>
+</main>
+<footer><a href="/">パレあそび</a><a href="/guide.html">使い方</a><a href="/about.html">運営について</a><a href="/privacy.html#advertising">広告・プライバシー</a><a href="/contact.html">お問い合わせ</a><a href="/terms.html">利用規約</a></footer>
+</body>
+</html>

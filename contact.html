@@ -8,8 +8,6 @@
   <meta name="description" content="パレあそびへのお問い合わせです。遊んだ感想、要望、質問、不具合の報告などを送ることができます。">
   <link rel="canonical" href="https://pareasobi.com/contact.html">
 <meta name="google-adsense-account" content="ca-pub-5560584474086870">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
     :root{--bg:#f7f6f2;--surface:#fff;--surface2:#f0efe9;--border2:rgba(0,0,0,0.06);--text:#1a1a18;--text2:#6b6b65;--text3:#a8a8a2;--green:#1D9E75;--blue:#378ADD;--accent:#D85A30;--r:14px;--rs:8px;}
@@ -56,9 +54,10 @@
     #inbox[hidden],#receipt[hidden]{display:none}
     #reply-area{scroll-margin-top:12px}
   </style>
-<script defer src="/nanpure/assets/guide-banner.js"></script></head>
+  <link rel="stylesheet" href="/assets/pare-info.css">
+</head>
 <body>
-<div class="app">
+<main class="app">
   <div class="page-header">
     <a class="back-btn" href="/" aria-label="パレあそびへ戻る">←</a>
     <h1 class="page-title">お問い合わせ・感想・要望</h1>
@@ -103,6 +102,7 @@
 
     <p role="alert" id="send-error"></p>
     <button class="submit-btn" id="submit-btn" onclick="submitContact()">送信する</button>
+    <p class="notice">問題の誤りや広告の重なりを報告するときは、ページ名・問題番号・端末の種類をお書きください。パスワードや確認コードは送らないでください。</p>
     <div class="notice">「送信する」を押すと、種類・本文・受付日時・入力した返信先を管理室に送ります。返信先は本文に含まれます。共用端末では他の利用者も履歴を読めます。<a href="privacy.html">プライバシーポリシー</a></div>
     <div class="success-msg" role="status" tabindex="-1" id="success-msg">
       お問い合わせを受け付けました。<br>ご連絡ありがとうございます。
@@ -132,7 +132,7 @@
     <a href="about.html">パレあそびについて</a><br>
     &copy; 2026 パレあそび
   </footer>
-</div>
+</main>
 <script>
   const byId=id=>document.getElementById(id);
   const panel=byId('inbox'),messages=byId('messages'),toggle=byId('show-replies');

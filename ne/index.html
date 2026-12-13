@@ -126,15 +126,12 @@
     "@graph":[
       {"@type":"WebSite","@id":"https://pareasobi.com/ne/#website","url":"https://pareasobi.com/ne/","name":"Pare Asobi","inLanguage":"ne"},
       {"@type":"CollectionPage","@id":"https://pareasobi.com/ne/#webpage","url":"https://pareasobi.com/ne/","name":"Pare Asobi | निःशुल्क ब्राउजर गेम र पजलहरू","description":"निःशुल्क ब्राउजर गेम र पजलहरू: Sudoku (Nanpure), Shirupure, Wado Kaichin, Crossword, Reversi (Othello), मिल (Nine Men's Morris), Mahjong, Gomoku Osego र Lee Frage.","inLanguage":"ne","isPartOf":{"@id":"https://pareasobi.com/ne/#website"},"mainEntity":{"@type":"ItemList","itemListElement":[
-        {"@type":"ListItem","position":1,"name":"Nanpure | निःशुल्क Sudoku","url":"https://pareasobi.com/nanpure/"},
+        {"@type":"ListItem","position":1,"name":"सुडोकु","url":"https://pareasobi.com/nanpure/"},
         {"@type":"ListItem","position":2,"name":"Shirupure","url":"https://pareasobi.com/puzzles/shirupure/"},
         {"@type":"ListItem","position":3,"name":"Wado Kaichin","url":"https://pareasobi.com/puzzles/wado/"},
         {"@type":"ListItem","position":4,"name":"क्रसवर्ड","url":"https://pareasobi.com/puzzles/crossword/"},
-        {"@type":"ListItem","position":5,"name":"Reversi (Othello)","url":"https://osero.puzzle-hub-4826.workers.dev"},
-        {"@type":"ListItem","position":6,"name":"मिल (Nine Men's Morris)","url":"https://pareasobi.com/morris/"},
-        {"@type":"ListItem","position":7,"name":"Mahjong","url":"https://pareasobi.com/mahjong/"},
-        {"@type":"ListItem","position":8,"name":"Gomoku Osego","url":"https://pareasobi.com/gomoku-osego/"},
-        {"@type":"ListItem","position":9,"name":"Lee Frage","url":"https://pareasobi.com/puzzles/lee-frage/"}
+        {"@type":"ListItem","position":5,"name":"Othello","url":"https://pareasobi.com/ne/reversi/"},
+        {"@type":"ListItem","position":6,"name":"मिल","url":"https://pareasobi.com/ne/morris/"}
       ]}}
     ]
   }
@@ -823,30 +820,7 @@
 
 </style>
 <meta property="og:site_name" content="Pare Asobi">
-<script type="application/ld+json" data-pareasobi-site>{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://pareasobi.com/ne/#website",
-      "url": "https://pareasobi.com/ne/",
-      "name": "Pare Asobi",
-      "inLanguage": "ne"
-    },
-    {
-      "@type": "CollectionPage",
-      "@id": "https://pareasobi.com/ne/#page",
-      "url": "https://pareasobi.com/ne/",
-      "name": "Pare Asobi | निःशुल्क ब्राउजर गेम र पजलहरू",
-      "description": "Pare Asobi ब्राउजर गेम र पजलहरू खेल्न निःशुल्क ठाउँ हो। तपाईंको फोनमा वा कम्प्युटरमा Sudoku (Nanpure), Shirupure, Wado Kaichin, Crossword, Reversi (Othello), मिल (Nine Men's Morris), Mahjong, Gomoku Osego र Lee Frage खेल्नुहोस्।",
-      "inLanguage": "ne",
-      "isPartOf": {
-        "@id": "https://pareasobi.com/ne/#website"
-      }
-    }
-  ]
-}</script>
-<script defer src="/nanpure/assets/guide-banner.js"></script></head>
+</head>
 <body data-game="pareasobi">
 
 <div class="app">
@@ -891,7 +865,7 @@
 
     <div class="section-label pop"><span class="spark">✦</span> नयाँ! <span class="spark">✦</span></div>
 
-    <a class="game-card reversi-bg card-pink" href="https://osero.puzzle-hub-4826.workers.dev" target="_blank" rel="noopener" id="card-23" data-published="2026-11-16" data-title="Othello">
+    <a class="game-card reversi-bg card-pink" href="/ne/reversi/" id="card-23" data-published="2026-11-16" data-title="Othello">
       <div class="card-slides"><img class="card-shot is-active" src="/assets/game-shots/othello-1.jpg" alt="Othello को स्क्रिनसट" width="960" height="600" loading="lazy"><img class="card-shot" src="/assets/game-shots/othello-2.jpg" alt="" width="960" height="600" loading="lazy"><img class="card-shot" src="/assets/game-shots/othello-3.jpg" alt="" width="960" height="600" loading="lazy"><div class="card-dots" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div></div>
       <div class="card-body">
         <div class="card-head"><div class="card-title">Othello</div><div class="card-tag">REVERSI</div></div>
@@ -900,7 +874,7 @@
       </div>
     </a>
 
-    <a class="game-card morris-bg card-blue" href="/morris/" target="_blank" rel="noopener" id="card-24" data-published="2026-11-16" data-title="Nine Men's Morris">
+    <a class="game-card morris-bg card-blue" href="/ne/morris/" id="card-24" data-published="2026-11-16" data-title="Nine Men's Morris">
       <div class="card-slides"><img class="card-shot is-active" src="/assets/game-shots/morris-1.jpg" alt="मिलको स्क्रिनसट" width="960" height="600" loading="lazy"><img class="card-shot" src="/assets/game-shots/morris-2.jpg" alt="" width="960" height="600" loading="lazy"><img class="card-shot" src="/assets/game-shots/morris-3.jpg" alt="" width="960" height="600" loading="lazy"><div class="card-dots" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div></div>
       <div class="card-body">
         <div class="card-head"><div class="card-title">मिल</div><div class="card-tag">MORRIS</div></div>
@@ -923,6 +897,7 @@
   </section>
 
   <footer class="footer">
+    <a href="/#languages" lang="en" hreflang="ja">🌐 Languages</a><br>
     <a href="/privacy.html#advertising">विज्ञापन र गोपनीयता नीति</a><br>
     <a href="/contact.html">हामीलाई सम्पर्क गर्नुहोस्</a><br>
     <a href="/terms.html">प्रयोगका सर्तहरू</a><br>

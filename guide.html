@@ -8,8 +8,6 @@
   <meta name="description" content="ナンプレやシルプレなどの無料パズルから、オセロや麻雀などの対戦ゲームまで、パレあそびで最初に何を選べばいいかを説明します。スマホ・PCで遊ぶ方法、紙に印刷して解く方法、対戦相手と遊ぶ方法を目的別に探せます。">
   <link rel="canonical" href="https://pareasobi.com/guide.html">
 <meta name="google-adsense-account" content="ca-pub-5560584474086870">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
     :root{--bg:#f7f6f2;--surface:#fff;--surface2:#f0efe9;--border2:rgba(0,0,0,0.06);--text:#1a1a18;--text2:#6b6b65;--text3:#a8a8a2;--green:#1D9E75;--blue:#378ADD;--accent:#D85A30;--r:14px;--rs:8px;}
@@ -41,20 +39,20 @@
     footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border2);text-align:center;font-size:11px;color:var(--text3);line-height:2.2;}
     footer a{color:var(--text3);text-decoration:underline;}
   </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5560584474086870" crossorigin="anonymous"></script>
-<script defer src="/nanpure/assets/guide-banner.js"></script></head>
+  <link rel="stylesheet" href="/assets/pare-info.css">
+</head>
 <body>
-<div class="app">
+<main class="app">
   <div class="page-header">
     <a class="back-btn" href="/" aria-label="パレあそびのトップへ戻る">←</a>
     <h1 class="page-title">使い方ガイド</h1>
   </div>
 
-  <div class="section-label">パレあそびについて</div>
+  <nav class="contents-nav" aria-label="このページの目次"><a href="#first">最初の一手</a><a href="#games">作品別の遊び方</a><a href="#online">対戦</a><a href="#choose">選び方</a><a href="#print">印刷</a></nav>
 
   <div class="info-card">
     <div class="info-desc">
-      パレあそびは、ブラウザーで無料で遊べるゲームとパズルのサイトです。登録やアプリのインストールは不要で、スマホでもパソコンでもそのまま遊べます。
+      <h2 id="first">最初の一手を図で見る</h2><p>カックロで「横は4、縦は3」が重なるマスには何が入るでしょう。<a href="/first-move/">6つの図解と例題</a>では、答えを開く前に自分で一手を考えられます。</p>
     </div>
   </div>
 
@@ -66,7 +64,7 @@
       <p><a href="/tile-atelier/guide/#monsters">タイルアトリエ</a>では、村の道の脇にマモノを1体置いて試遊してみましょう。道をふさがずに置けば、戦うか通り過ぎるかをプレイヤーが選べます。</p>
     </div>
   </div>
-  <div class="section-label">ゲーム一覧</div>
+  <h2 id="games" class="section-label">作品別の遊び方</h2>
 
   <div class="step-card">
     <div class="step-num">1</div>
@@ -96,7 +94,7 @@
     <div class="step-num">4</div>
     <div class="step-body">
       <div class="step-title"><a href="/puzzles/crossword/">クロスワードで遊ぶ</a></div>
-      <div class="step-desc">言葉のヒントでマスを埋めるパズル。タテ・ヨコのヒントを読み、言葉を当てはめます。問題作成・保存・印刷もできます。</div>
+      <div class="step-desc">言葉のヒントでマスを埋めるパズル。タテ・ヨコのヒントを読み、言葉を当てはめます。交差する文字を足がかりに別の言葉を探します。紙に印刷して解くこともできます。</div>
     </div>
   </div>
 
@@ -144,7 +142,7 @@
     <div class="step-num">10</div>
     <div class="step-body">
       <div class="step-title"><a href="/puzzle-books/">パズル帳から選ぶ</a></div>
-      <div class="step-desc">数字・線・塗り分け・部屋分けの85作品があります。初めてなら、<a href="/puzzle-books/shikaku/">四角に切れ</a>で数字を面積に変えてみましょう。各作品の「遊び方・ルール」で、最初の一手の例を読めます。</div>
+      <div class="step-desc">数字・線・塗り分け・部屋分け・言葉・動かすパズルの6分類に分かれた85作品があります。初めてなら、<a href="/puzzle-books/shikaku/">四角に切れ</a>で数字を面積に変えてみましょう。各作品の「遊び方・ルール」で、最初の一手の例を読めます。</div>
     </div>
   </div>
 
@@ -193,7 +191,14 @@
       <div class="step-desc">遊んだことのある機種から挑戦してみましょう。知らない問題は、<a href="/game-quiz/library.html">解説と出典</a>で答えを調べられます。リンク先には正解が載っています。</div>
     </div>
   </div>
-  <div class="section-label">オンライン対戦について</div>
+  <div class="step-card">
+    <div class="step-num">17</div>
+    <div class="step-body">
+      <div class="step-title"><a href="https://studio.pareasobi.com/">パズル製作ルームで作る</a></div>
+      <div class="step-desc">まずは小さい盤にヒントを置き、「試しに解く」で確かめます。答えが複数あるときは、二つの答えで異なるマスを探してヒントを追加してみましょう。保存や公開をしたいときは、先にGoogleアカウントでログインします。</div>
+    </div>
+  </div>
+  <h2 class="section-label" id="online">オンライン対戦について</h2>
 
   <div class="info-card">
     <div class="info-title">対戦の始め方</div>
@@ -210,7 +215,7 @@
   </div>
 
   <div class="info-card">
-<div class="info-title">ゲームの選び方</div>
+<h2 class="info-title" id="choose">ゲームの選び方</h2>
 <div class="info-desc">
 パズルを探すときは、難しさより先に「何を手がかりにしたいか」を考えると選びやすくなります。数字の候補を消したい、線をつないで形を作りたい、言葉を思い出したい。ひとりで解くか、相手と競うかでも、向いている遊びは違います。迷ったら、<a href="/four/">今日の4問</a>でいつもと違う種類を一問だけ試すのも入口になります。
 </div>
@@ -240,14 +245,14 @@
 </div>
 </div>
 <div class="info-card">
-<div class="info-title">画面で解くか、印刷して解くか</div>
+<h2 class="info-title" id="print">画面で解くか、印刷して解くか</h2>
 <div class="info-desc">
 消したり書いたりを繰り返したいときは画面が便利です。紙なら、盤面の外にも候補を自由に書き足せます。ナンプレは<a href="/nanpure/print/">ナンプレの印刷ガイド</a>を参照してください。クロスワードやパズル帳の作品にも、印刷して解けるものがあります。
 </div>
 </div>
 <footer>
     <a href="/">パレあそび</a>　|　
-    <a href="privacy.html">プライバシーポリシー</a>　|　
+    <a href="privacy.html#advertising">広告・プライバシー</a>　|　
     <a href="guide.html">使い方ガイド</a>　|　
     <a href="faq.html">よくある質問</a>　|　
     <a href="contact.html">お問い合わせ</a>　|　
@@ -256,7 +261,7 @@
     &copy; 2026 パレあそび
   </footer>
 
-</div>
+</main>
 <script>
 (() => {
   const link = document.getElementById('wado-print-guide-link');

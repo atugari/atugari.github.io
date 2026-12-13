@@ -133,10 +133,6 @@ dialog h2{font-size:20px;margin:0 0 18px;color:#22301f;font-weight:900}
 .help-input span{background:#f2ede3;padding:9px 16px;border-radius:8px;font-size:13px}
 .noscript{padding:15px}
 /* ---- ad placement (site.js が使う) ---- */
-.ad-placement{width:min(calc(100% - 32px),970px);margin:150px auto 0;padding:0;text-align:center;min-height:0;clear:both}
-.ad-placement>p{font-size:12px;color:#71859a;margin:0 0 8px}
-#adSlot{max-width:100%;overflow:hidden}
-body:has(.ad-placement:not([hidden])) footer{margin-top:40px}
 /* ---- print chooser ---- */
 #print-chooser{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
 #print-chooser[hidden]{display:none}
@@ -156,7 +152,7 @@ body:has(.ad-placement:not([hidden])) footer{margin-top:40px}
 .pc-cancel{margin-top:14px;width:100%;min-height:44px;border-radius:12px;border:2px solid #c4c4c4;background:#fff;color:#555;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 #print-area{display:none}
 @media print{
- header,main,footer,#print-chooser,#postGameAd,dialog{display:none!important}
+ header,main,footer,#print-chooser,dialog{display:none!important}
  #print-area{display:block;color:#000}
  #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .p-head{font-size:12.5pt;font-weight:800;margin:0 0 2mm;line-height:1.25}

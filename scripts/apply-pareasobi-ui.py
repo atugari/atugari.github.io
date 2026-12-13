@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 import sys
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 
@@ -54,7 +54,7 @@ ADSENSE_ARTICLES = {
 # Reuse the approved responsive guide display unit. Never apply this to all games.
 GAME_GUIDES = {
     "tile-atelier/guide/index.html": ("atelier-guide", "</main>"),
-    "index.html": ("home", "</main>"),
+    "first-move/index.html": ("first-move", "</main>"),
     "puzzle-books/index.html": ("books", "<footer"),
     "kuuki/index.html": ("casual", "<footer"),
     "game-quiz/library.html": ("quiz", "</main>"),
@@ -94,6 +94,7 @@ class PageMarkup(HTMLParser):
         self.noindex = False
         self.page_title = self.heading = self.description = self.language = False
         self.privacy_link = False
+        self.links = set()
         self.publishers = []
         self.canonicals = []
         self.redirect = False
@@ -120,8 +121,11 @@ class PageMarkup(HTMLParser):
             self.page_title = True
         elif tag == "h1":
             self.heading = True
-        elif tag == "a" and "privacy" in (attrs.get("href") or ""):
-            self.privacy_link = True
+        elif tag == "a" and self.body_start is not None and attrs.get("href"):
+            href = attrs["href"].strip()
+            self.links.add(href)
+            if "privacy" in href:
+                self.privacy_link = True
         if tag == "body" and self.body_start is None:
             self.body_start = offset
         if tag == "footer" and self.footer_start is None:
@@ -285,12 +289,22 @@ def update_page(html, path, slot=None):
 
     for start, end, replacement in sorted(edits, reverse=True):
         html = html[:start] + replacement + html[end:]
+    # Preserve the notebook's own policy and add the site-wide advertising notice
+    # to its editorial footers after the versioned release has passed integrity checks.
+    if (path.parts[0] == "nanpure" and path.as_posix() in GAME_GUIDES
+            and "/privacy.html#advertising" not in markup.links):
+        html = re.sub(r'(<a href="/nanpure/(?:[?]view=privacy|privacy/)">[^<]*</a>)',
+                      r'\1　<a href="/privacy.html#advertising">広告とCookie</a>', html, count=1)
     return html, len(markup.ads)
 
 
 def game_guide_banner(html, path, slot):
     if path not in GAME_GUIDES or not slot:
         return html
+    page = PageMarkup(html)
+    if (page.redirect or page.noindex or page.body_start is None
+            or (page.publishers and page.publishers != [ADS_CLIENT])):
+        raise ValueError(f"Invalid guide structure or publisher for AdSense: {path}")
     kind, end = GAME_GUIDES[path]
     marker = {'casual': 'id="noHit"'}.get(kind, '<main')
     if marker not in html or end not in html[html.index(marker):]:
@@ -303,7 +317,7 @@ def game_guide_banner(html, path, slot):
     html = html[:offset] + markup + html[offset:]
     resources = (f'<link rel="stylesheet" href="{ADS_CSS}">'
                  f'<script defer src="{ADS_JS}"></script>')
-    if 'name="google-adsense-account"' not in html:
+    if not page.publishers:
         resources += f'<meta name="google-adsense-account" content="{ADS_CLIENT}">'
     if "</head>" not in html:
         return html.replace("<body", resources + "<body", 1)
@@ -338,6 +352,7 @@ def check_crawl_files(root):
         xml = re.sub(pattern + r"</loc>[^\n]*</url>[ \t]*\r?\n", "", xml, flags=re.M)
     site = ET.fromstring(xml)
     checked = set()
+    navigation = {}
     for entry in site.findall(f"{{{SITEMAP_NS}}}url"):
         loc = entry.findtext(f"{{{SITEMAP_NS}}}loc")
         if not loc or loc in checked:
@@ -363,11 +378,30 @@ def check_crawl_files(root):
                 raise ValueError(f"No privacy link: {loc}")
             if page.canonicals != [loc]:
                 raise ValueError(f"Missing or conflicting canonical URL: {loc}")
+            navigation[loc] = set()
+            for href in page.links:
+                linked = urlsplit(urljoin(loc, href))
+                if linked.hostname == "pareasobi.com" and linked.scheme == "https" and not linked.query:
+                    navigation[loc].add("https://pareasobi.com" + linked.path.removesuffix("index.html"))
         checked.add(loc)
+    # Follow ordinary links from the home page. Alternate-language metadata
+    # on its own does not make a game reachable through the user interface.
+    reached = set()
+    pending = {"https://pareasobi.com/"}
+    while pending:
+        url = pending.pop()
+        reached.add(url)
+        pending.update(navigation.get(url, set()) - reached)
+    unreachable = set(navigation) - reached
+    if unreachable:
+        raise ValueError(f"Sitemap pages unreachable from home: {sorted(unreachable)[:8]}")
     for path in (*ADSENSE_ARTICLES, *GAME_GUIDES):
         loc = "https://pareasobi.com/" + path.removesuffix("index.html")
         if loc not in checked:
             raise ValueError(f"Ad placement missing from the sitemap: {loc}")
+        if not navigation[loc].intersection({"https://pareasobi.com/privacy.html",
+                                             "https://pareasobi.com/game-quiz/ads-policy.html"}):
+            raise ValueError(f"Missing advertising policy link: {loc}")
     sitemap.write_text(xml, encoding="utf-8")
     print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")
 

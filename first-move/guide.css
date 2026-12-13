@@ -1,0 +1,45 @@
+* { box-sizing: border-box }
+body { margin:0; background:#fff8e7; color:#293834; font:16px/1.8 system-ui,"Noto Sans JP",sans-serif }
+header, main, footer { width:min(840px,92%); margin:auto }
+header, nav, footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+header { justify-content:space-between; margin-block:10px }
+a,summary { color:#145c4d; font-weight:700; text-underline-offset:4px }
+a:focus-visible,summary:focus-visible { outline:3px solid #bb5d15; outline-offset:4px }
+header a,footer a,nav a,article a { padding-block:8px; display:inline-block }
+.cover { background:#dff3e9; border-radius:24px; padding:clamp(18px,4vw,36px); display:flex; gap:20px; align-items:center }
+.cover-art { width:22%; flex:none }
+h1,h2,p,figure { margin:0 }
+h1 { font-size:clamp(21px,4.9vw,36px); letter-spacing:.02em; line-height:1.5; margin:5px 0 10px }
+.edition,figcaption { font-size:14px; color:#3d635c }
+.edition { font-weight:700; letter-spacing:.08em }
+nav { margin-block:18px; justify-content:center }
+nav a { background:#fff; border:1px solid #c2cfbe; padding-inline:12px; border-radius:16px; font-size:15px; flex:auto; text-align:center; text-decoration:none }
+article { display:grid; grid-template-columns:28% 1fr; gap:clamp(20px,4vw,40px); padding:clamp(18px,4vw,32px); background:white; border:1px solid #e3dcc8; border-radius:20px; margin-block:16px; scroll-margin:12px; box-shadow:0 3px 0 #5649220a; align-items:start }
+article:target { border-color:#619784 }
+figure { text-align:center; padding-top:12px }
+figure svg { width:100%; max-height:154px; display:block; margin:auto; color:#263f4a; fill:currentColor; font:700 22px system-ui,sans-serif; text-anchor:middle }
+.lines { stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+h2 { font-size:21px; margin-bottom:6px }
+h2 small { font:700 15px system-ui; letter-spacing:.06em; border-right:2px solid #eea760; padding-right:10px; margin-right:10px; color:#87502a }
+details { background:#f0f7f2; border-radius:12px; margin:14px 0 4px; padding-inline:14px }
+summary { cursor:pointer; padding-block:10px }
+details p { padding:0 0 14px }
+strong { color:#8a3a1f; background:#ffedb5; padding:0 3px }
+.next { padding:12px 6px 24px }
+footer { border-top:1px solid #d5cfbd; padding:16px 0 32px; gap:0 20px; font-size:14px }
+@media(max-width:560px) {
+  .cover { display:block; position:relative }
+  .cover-art { position:absolute; width:58px; top:6px; right:12px }
+  .edition { font-size:12px; margin:2px 0 16px }
+  .cover p:not(.edition) { font-size:15px }
+  article { display:block }
+  figure { padding:0; margin-bottom:12px }
+  figure svg { height:128px }
+  nav a { flex-basis:27% }
+}
+@media print {
+  body { background:white; font-size:11pt }
+  header,nav,footer,article a { display:none }
+  article { break-inside:avoid }
+  details::details-content { content-visibility:visible }
+}

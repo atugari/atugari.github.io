@@ -1,5 +1,8 @@
 """Protect the production boundary between editorial ads and playable pages."""
 from pathlib import Path
+from html import unescape
+import json
+import re
 import runpy
 import unittest
 
@@ -84,7 +87,7 @@ class AdsPlacementTest(unittest.TestCase):
             disabled = update_page(enabled, Path(name))[0]
             self.assertNotIn("data-guide-banner=", disabled)
             self.assertNotIn("/assets/pare-advertising.js", disabled)
-        for name in ("tile-atelier/index.html", "paledrop/index.html", "paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
+        for name in ("index.html", "tile-atelier/index.html", "paledrop/index.html", "paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
             self.assertEqual(banner(DOC, name, SLOT), DOC)
 
     def test_legacy_loader_is_removed_from_public_html(self):
@@ -135,6 +138,22 @@ class AdsPlacementTest(unittest.TestCase):
                      '<meta http-equiv="refresh" content="0;url=/">'):
             with self.assertRaises(ValueError):
                 update_page(DOC.replace("</head>", meta + "</head>"), Path("faq.html"), SLOT)
+
+            with self.assertRaises(ValueError):
+                site["game_guide_banner"](DOC.replace("</head>", meta + "</head>"),
+                                          "first-move/index.html", SLOT)
+
+    def test_puzzle_catalog_matches_print_and_play_controls(self):
+        html = (Path(__file__).resolve().parents[1] / "puzzle-books/index.html").read_text(encoding="utf-8")
+        data = json.loads(re.search(r"var DATA=(.+);", html)[1])
+        shelves = re.findall(r'<section id="[^"]+">(.+?)</section>', html, re.S)
+        self.assertEqual(len(shelves), len(data))
+        for section, group in zip(shelves, data):
+            links = re.findall(r'<a class="work-name" href="([^"]+)">([^<]+)</a>', section)
+            self.assertEqual([(href, unescape(name)) for href, name in links],
+                             [(work.get("link") or work["slug"] + "/", work["name"])
+                              for work in group["works"]])
+            self.assertIn(group["name"], section)
 
     def test_ready_flag_and_slot_validation(self):
         self.assertEqual(configured_slots({"PARE_ADSENSE_GUIDE_SLOT": SLOT}), {})

@@ -9,7 +9,6 @@
   <meta name="keywords" content="ゲーム,ブラウザゲーム,無料ゲーム,ミニゲーム,パズル,ナンプレ帳,シルプレ,和同開珎問題,クロスワード,オセロ,ナイン・メンズ・モリス,麻雀,五目オセ碁,リィフラーゲ">
   <meta name="robots" content="index, follow">
   <meta name="google-adsense-account" content="ca-pub-5560584474086870">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5560584474086870" crossorigin="anonymous"></script>
   <link rel="canonical" href="https://pareasobi.com/">
   <link rel="alternate" hreflang="ja" href="https://pareasobi.com/">
   <link rel="alternate" hreflang="af" href="https://pareasobi.com/af/">
@@ -144,13 +143,23 @@
       "mainEntity": {
         "@type": "ItemList",
         "itemListElement": [
-          {"@type": "ListItem", "position": 1, "name": "ナンプレ帳｜無料ナンプレ・数独", "url": "https://pareasobi.com/nanpure/"},
+          {"@type": "ListItem", "position": 1, "name": "ナンプレ帳", "url": "https://pareasobi.com/nanpure/"},
           {"@type": "ListItem", "position": 2, "name": "パズル帳", "url": "https://pareasobi.com/puzzle-books/"},
-          {"@type": "ListItem", "position": 3, "name": "オセロ", "url": "https://osero.puzzle-hub-4826.workers.dev"},
-          {"@type": "ListItem", "position": 4, "name": "ナイン・メンズ・モリス", "url": "https://pareasobi.com/morris/"},
-          {"@type": "ListItem", "position": 5, "name": "麻雀", "url": "https://pareasobi.com/mahjong/"},
-          {"@type": "ListItem", "position": 6, "name": "五目オセ碁", "url": "https://pareasobi.com/gomoku-osego/"},
-          {"@type": "ListItem", "position": 7, "name": "スリザーリンク", "url": "https://pareasobi.com/slitherlink/"}
+          {"@type": "ListItem", "position": 3, "name": "スリザーリンク", "url": "https://pareasobi.com/slitherlink/"},
+          {"@type": "ListItem", "position": 4, "name": "迷路帳 今日の34万問", "url": "https://pareasobi.com/maze-books/"},
+          {"@type": "ListItem", "position": 5, "name": "シルプレ", "url": "https://pareasobi.com/puzzles/shirupure/"},
+          {"@type": "ListItem", "position": 6, "name": "和同開珎", "url": "https://pareasobi.com/puzzles/wado/"},
+          {"@type": "ListItem", "position": 7, "name": "クロスワード", "url": "https://pareasobi.com/puzzles/crossword/"},
+          {"@type": "ListItem", "position": 8, "name": "リィフラーゲ", "url": "https://pareasobi.com/puzzles/lee-frage/"},
+          {"@type": "ListItem", "position": 9, "name": "タイルアトリエ", "url": "https://pareasobi.com/tile-atelier/"},
+          {"@type": "ListItem", "position": 10, "name": "パズル製作ルーム", "url": "https://studio.pareasobi.com/"},
+          {"@type": "ListItem", "position": 11, "name": "オセロ", "url": "https://pareasobi.com/reversi/"},
+          {"@type": "ListItem", "position": 12, "name": "ナイン・メンズ・モリス", "url": "https://pareasobi.com/morris/"},
+          {"@type": "ListItem", "position": 13, "name": "麻雀", "url": "https://pareasobi.com/mahjong/"},
+          {"@type": "ListItem", "position": 14, "name": "五目オセ碁", "url": "https://pareasobi.com/gomoku-osego/"},
+          {"@type": "ListItem", "position": 15, "name": "ゲームクイズ", "url": "https://pareasobi.com/game-quiz/"},
+          {"@type": "ListItem", "position": 16, "name": "空気ゲーム集", "url": "https://pareasobi.com/kuuki/"},
+          {"@type": "ListItem", "position": 17, "name": "パレドロップ", "url": "https://pareasobi.com/paledrop/"}
         ]
       }
     }
@@ -1058,14 +1067,35 @@
     .game-card { padding-top: 0px; }
 </style>
 <meta property="og:site_name" content="パレあそび">
-<script defer src="/nanpure/assets/guide-banner.js"></script><style>
+<style>
 .game-card.atelier{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:#fffdf4;border:2px solid #23634e;color:#174736}
 .atelier .land{display:flex;flex:1;align-items:center;min-height:130px;padding:14px;background:linear-gradient(90deg,#123e30 0%,#123e30dd 24%,transparent 72%),url(/tile-atelier/village.png) right center/cover;image-rendering:pixelated}
 .atelier strong{font-size:clamp(20px,3vw,28px);line-height:1.4;color:white;text-shadow:0 2px 4px #152e26}
 .atelier small{display:block;width:fit-content;padding:3px 8px;background:#ffcf83;border-radius:6px;font-size:12px;color:#432611;text-shadow:none}
 .atelier .copy{padding:12px 18px;font:600 14px/1.7 system-ui;text-align:left}
 @media(max-width:680px){.atelier .land{min-height:100px}.atelier .copy{padding:10px 40px 10px 12px}}
-</style></head>
+</style>  <style>
+    .jump-links { display:flex; gap:7px; margin:12px auto 16px; flex-wrap:wrap; align-items:center; justify-content:center }
+    .jump-links a { display:grid; place-items:center; min-height:44px; color:#493831; background:#fffefa; border:1px solid #e7d5bf; border-radius:14px; font:700 14px/1.5 system-ui,sans-serif; text-decoration:none; padding:6px 16px; box-shadow:0 2px #eddabe }
+    .jump-links a:last-child { background:#e1f5e8; border-color:#abd6bf; color:#1c5744; box-shadow:0 2px #bddfcf }
+    .jump-links a:hover { border-color:currentColor }
+    .jump-links a:focus-visible,.about a:focus-visible,.footer a:focus-visible { outline:3px solid #256948; outline-offset:3px }
+    #games,.group-label { scroll-margin-top:12px }
+    .about .about-body a,.footer a { color:#9d3653; text-underline-offset:3px }
+    #languages { scroll-margin-top:12px }
+    #languages nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr)); gap:6px; margin-top:12px }
+    #languages a { display:grid; align-items:center; padding:5px; min-height:44px; color:#794034; background:#fff8ef; border:1px solid #f0deca; border-radius:10px; text-decoration:none; text-align:center; overflow-wrap:anywhere }
+    #languages a:hover,#languages a[aria-current] { background:#fae9eb; text-decoration:underline }
+    .about-chip { background:#a73554 }
+    .footer a { display:inline-block; padding:5px 0 }
+    .about-body p { margin-block:8px }
+    @media(max-width:520px){
+      .jump-links { display:grid; grid-template-columns:repeat(2,1fr); margin-block:10px 14px }
+      .jump-links a { padding:5px; font-size:14px }
+    }
+  </style>
+  <noscript><style>.daily-sec{display:none}</style></noscript>
+</head>
 <body data-game="pareasobi">
 
 <div class="app">
@@ -1075,11 +1105,18 @@
   </header>
 
   <section class="hero" aria-label="パレあそびへようこそ">
-    <p class="hero-title"><span class="hero-phrase">全てのパズルや対戦ゲームは</span><span class="hero-phrase">完全無料＆登録不要で遊べます。</span></p>
+    <p class="hero-title"><span class="hero-phrase">ブラウザゲームとパズルを</span><span class="hero-phrase">無料・登録不要で遊べます。</span></p>
     <span class="hero-deco deco-2" aria-hidden="true"></span>
     <span class="hero-deco deco-3" aria-hidden="true"></span>
   </section>
 
+  <nav class="jump-links" aria-label="遊びたいものを選ぶ">
+    <a href="#games">パズル</a>
+    <a href="#board-games">対戦・ボード</a>
+    <a href="#action-games">アクション</a>
+    <a href="/first-move/">図解で一手</a>
+  </nav>
+  <noscript><p class="about">今日の問題を遊ぶにはJavaScriptを有効にしてください。<a href="/first-move/">図解の例題</a>はこのまま解けます。</p></noscript>
   <section class="daily-sec" aria-label="今日の問題">
     <div class="daily-head">
       <span class="daily-diff" id="daily-diff"></span>
@@ -1173,11 +1210,11 @@
     <a class="game-card nanpure-bg card-blue" href="https://studio.pareasobi.com/" id="card-98" data-published="2026-12-14" data-title="パズル製作ルーム">
       <div class="card-body">
         <div class="card-head"><div class="card-title">パズル製作ルーム</div></div>
-        <div class="card-desc">110種類のパズルを作り、答えが一つに決まるか確かめられます。作品の保存や公開にはログインが必要です。</div>
+        <div class="card-desc">110種類のパズルを作り、答えが一つに決まるか確かめられます。作品の保存・公開にはGoogleログインが必要です。</div>
       </div>
     </a>
 
-    <div class="section-label group-label board"><span class="group-name framed">対戦・ボードゲーム</span></div>
+    <div class="section-label group-label board" id="board-games"><span class="group-name framed">対戦・ボードゲーム</span></div>
 
     <a class="game-card reversi-bg card-pink" href="/reversi/" id="card-23" data-published="2026-11-16" data-title="オセロ">
       <div class="card-body">
@@ -1215,7 +1252,7 @@
       </div>
     </a>
 
-    <div class="section-label group-label"><span class="group-name framed">アクション・定番ゲーム</span></div>
+    <div class="section-label group-label" id="action-games"><span class="group-name framed">アクション・定番ゲーム</span></div>
 
     <a class="game-card card-blue" href="/kuuki/" id="card-93" data-published="2026-12-10" data-title="空気ゲーム集">
       <div class="card-body">
@@ -1232,36 +1269,132 @@
 
   
   <details class="about about-fold">
-    <summary class="about-summary"><h2>パレあそびの楽しみ方</h2><span class="about-chip" aria-hidden="true"></span></summary>
+    <summary class="about-summary"><h2>今日の問題の楽しみ方</h2><span class="about-chip" aria-hidden="true"></span></summary>
     <div class="about-body">
-    <p>パレあそびでは、日替わりの問題も用意しています。このページの「今日の問題」は9×9のナンプレで、毎日1問ずつ新しい問題になります。<a href="/four/">今日の4問</a>のページでは、Xで出題した4問をその場で解けます。出題の組み合わせはセットによって変わります。<a href="/puzzle-books/">パズル帳</a>の問題がある回は、その場で盤面を操作できます。</p>
-    <p><a href="/paledrop/">パレドロップ</a>で短い一局を楽しむなら、「ひとり用」の横4マスがおすすめです。棒を寝かせるだけで一段消せます。積んだ形を覚えて遊ぶインビシブルのコツは、<a href="/paledrop/guide/#special">特別ルールの遊び方</a>で紹介しています。</p>
-    <p>初めてのゲームでも遊び方が分かるようにしています。ナンプレ帳には遊び方ガイドと解き方を学ぶページがあり、モリスにはルール説明のページ、オセロにはアプリ内の「ルールと遊び方」があります。各パズルのページにも、遊び方やコツ、よくある質問を載せています。</p>
-    <p>対戦ゲームは、CPUとの対戦で練習してからオンライン対戦に挑戦できます。オセロとモリスにはレート（実力を表す数値）やランキング、称号の仕組みがあり、麻雀もオンラインで遠くの人と対戦できます。</p>
+      <p>このページの「今日の問題」は、毎日替わる9×9のナンプレです。空欄が一つの列を探し、1から9のうち足りない数字を入れてみましょう。候補が二つ残ったら、交差する行や3×3の枠で片方が使われていないかを確かめます。</p>
+      <p>違う種類にも挑戦したい日は<a href="/four/">今日の4問</a>へ。紙に書き込んでじっくり考えたいときは、<a href="/nanpure/print/">用紙と解答の印刷ガイド</a>が役立ちます。</p>
     </div>
   </details>
-
   <details class="about about-fold">
-    <summary class="about-summary"><h2>作る楽しみと、続ける楽しみ</h2><span class="about-chip" aria-hidden="true"></span></summary>
+    <summary class="about-summary"><h2>次に遊ぶものを選ぶ</h2><span class="about-chip" aria-hidden="true"></span></summary>
     <div class="about-body">
-    <p>パズルは解くだけでなく、自分で作ることもできます。ナンプレ帳では、盤面を重ねて作る「自作マルチナンプレ」や、模様を描いて作る「模様ナンプレ」があり、盤面の大きさや重ねる数、難しさを選んで自分だけの問題を作れます。作った問題で遊ぶと、解くときとは違う面白さがあります。</p>
-    <p>毎日続ける楽しみもあります。ナンプレ帳の「日替わり問題帳」では、その日の問題への挑戦が記録に残り、カレンダーで過去の記録を振り返ることができます。遊んだ記録や途中の状態はブラウザの中に保存されるので、登録しなくても、次に開いたときに続きから遊べます。オセロとモリスでは対戦の結果がランキングになり、今週・月間・全体の順位を他のプレイヤーと競えます。</p>
-    <p>言葉や環境の違う人とも遊べます。パレあそびの案内ページは約100の言語に翻訳されていて、オセロとモリスはゲームの中も100言語に対応しています。オンライン対戦では言葉の違う相手とも組み合わさりますが、挨拶は決まった言葉から選ぶ形なので、言葉が分からなくても対戦できます。どのゲームも、スマホでもパソコンでも同じアドレスで開けます。</p>
-    <p>パレあそびのゲームは、どれも無料で遊べます。課金の仕組みはなく、会員登録も要りません。ナンプレ帳には、運営を応援したい人向けの任意の支援（OFUSE）の仕組みもありますが、支援するかどうかで遊べる内容は変わりません。運営については<a href="/about.html">パレあそびについて</a>のページにまとめていて、お問い合わせの窓口もあります。</p>
-    <p>問題の数も用意しています。ナンプレ帳の問題は、種類・大きさ・難しさの組み合わせごとに新しいものが作られていて、解き方を学ぶための問題も500問あります。和同開珎問題は6,210問の在庫があり、解いた問題を避けて出題する仕組みにしています。シルプレは660問、リィフラーゲは300問、クロスワードも難しさを選んで何度でも挑戦できます。</p>
+      <p>足し算が好きなら<a href="/first-move/#kakuro">カックロ</a>、形を考えたいなら<a href="/first-move/#area">四角に切れ</a>の例題から。<a href="/puzzle-books/">パズル帳の85作品</a>は、作品名やルールの言葉でも探せます。</p>
+      <p>手を動かして遊ぶなら、<a href="/paledrop/">パレドロップ</a>の「ひとり用」で横4マスを試してみましょう。棒を寝かせるだけで一段消せます。積んだ形を覚えて遊ぶインビシブルのコツは<a href="/paledrop/guide/#special">特別ルールの遊び方</a>で紹介しています。</p>
+      <p>自分で作るなら、<a href="/tile-atelier/guide/">鍵と扉を使った宝探し</a>から始められます。<a href="https://studio.pareasobi.com/">パズル製作ルーム</a>では、問題を試作して、ヒントを一つ減らすと答えがどう変わるかを確かめられます。保存と公開にはGoogleログインが必要です。</p>
     </div>
   </details>
-
   <details class="about about-fold">
-    <summary class="about-summary"><h2>パレあそびについて</h2><span class="about-chip" aria-hidden="true"></span></summary>
+    <summary class="about-summary"><h2>遊んだ記録はどこに残る？</h2><span class="about-chip" aria-hidden="true"></span></summary>
     <div class="about-body">
-    <p>パレあそびは、ブラウザーで無料で遊べるゲームとパズルの広場です。登録やアプリのインストールは不要で、スマホでもパソコンでもそのまま遊べます。</p>
-    <p>ナンプレ帳（数独）、シルプレ、和同開珎問題、クロスワード、リィフラーゲのほか、∀人∃HEYAやスターバトルなどを収録した<a href="/puzzle-books/">パズル帳の85作品</a>があります。対戦・ボードゲームでは、オセロ、ナイン・メンズ・モリス、麻雀、五目オセ碁で遊べます。オセロとモリスはオンラインで世界中の人と対戦でき、CPUとの対戦や2人プレイもできます。麻雀は4人打ちと3人打ちに対応し、CPUやオンラインで対戦できます。</p>
-    <p>遊び方は<a href="/guide.html">使い方ガイド</a>、よくある質問は<a href="/faq.html">よくある質問</a>をご覧ください。サイトについては<a href="/about.html">パレあそびについて</a>もご覧ください。</p>
-    <p class="about-guideline"><a href="/guide.html">遊び方ガイドはこちら</a></p>
+      <p>ナンプレ帳の途中の記録やタイルアトリエの作品は、お使いのブラウザーに保存されます。端末やブラウザーを替えると、同じアドレスを開いても記録を引き継げません。タイルアトリエでは、先に<a href="/tile-atelier/guide/">編集用ファイルを保存</a>しておきましょう。</p>
+      <p>オンライン対戦の記録やランキングで表示される情報はゲームによって異なります。<a href="/privacy.html#records">ゲームごとの記録と公開範囲</a>で確認できます。</p>
     </div>
   </details>
-
+  <details id="languages" class="about about-fold">
+    <summary class="about-summary"><h2>言語を選ぶ <span lang="en">Languages</span></h2><span class="about-chip" aria-hidden="true"></span></summary>
+    <nav aria-label="言語別のトップページ">
+      <a href="/" hreflang="ja" lang="ja" dir="auto" aria-current="page">日本語</a>
+      <a href="/af/" hreflang="af" lang="af" dir="auto">Afrikaans</a>
+      <a href="/am/" hreflang="am" lang="am" dir="auto">አማርኛ</a>
+      <a href="/ar/" hreflang="ar" lang="ar" dir="auto">العربية</a>
+      <a href="/az/" hreflang="az" lang="az" dir="auto">azərbaycan</a>
+      <a href="/be/" hreflang="be" lang="be" dir="auto">беларуская</a>
+      <a href="/bg/" hreflang="bg" lang="bg" dir="auto">български</a>
+      <a href="/bn/" hreflang="bn" lang="bn" dir="auto">বাংলা</a>
+      <a href="/bs/" hreflang="bs" lang="bs" dir="auto">bosanski</a>
+      <a href="/ca/" hreflang="ca" lang="ca" dir="auto">català</a>
+      <a href="/ceb/" hreflang="ceb" lang="ceb" dir="auto">Sinugbuanong Binisaya</a>
+      <a href="/cs/" hreflang="cs" lang="cs" dir="auto">čeština</a>
+      <a href="/cy/" hreflang="cy" lang="cy" dir="auto">Cymraeg</a>
+      <a href="/da/" hreflang="da" lang="da" dir="auto">dansk</a>
+      <a href="/de/" hreflang="de" lang="de" dir="auto">Deutsch</a>
+      <a href="/el/" hreflang="el" lang="el" dir="auto">Ελληνικά</a>
+      <a href="/en/" hreflang="en" lang="en" dir="auto">English</a>
+      <a href="/eo/" hreflang="eo" lang="eo" dir="auto">Esperanto</a>
+      <a href="/es/" hreflang="es" lang="es" dir="auto">español</a>
+      <a href="/et/" hreflang="et" lang="et" dir="auto">eesti</a>
+      <a href="/eu/" hreflang="eu" lang="eu" dir="auto">euskara</a>
+      <a href="/fa/" hreflang="fa" lang="fa" dir="auto">فارسی</a>
+      <a href="/fi/" hreflang="fi" lang="fi" dir="auto">suomi</a>
+      <a href="/fil/" hreflang="fil" lang="fil" dir="auto">Filipino</a>
+      <a href="/fr/" hreflang="fr" lang="fr" dir="auto">français</a>
+      <a href="/ga/" hreflang="ga" lang="ga" dir="auto">Gaeilge</a>
+      <a href="/gl/" hreflang="gl" lang="gl" dir="auto">galego</a>
+      <a href="/gu/" hreflang="gu" lang="gu" dir="auto">ગુજરાતી</a>
+      <a href="/ha/" hreflang="ha" lang="ha" dir="auto">Hausa</a>
+      <a href="/haw/" hreflang="haw" lang="haw" dir="auto">ʻŌlelo Hawaiʻi</a>
+      <a href="/he/" hreflang="he" lang="he" dir="auto">עברית</a>
+      <a href="/hi/" hreflang="hi" lang="hi" dir="auto">हिन्दी</a>
+      <a href="/hr/" hreflang="hr" lang="hr" dir="auto">hrvatski</a>
+      <a href="/ht/" hreflang="ht" lang="ht" dir="auto">Kreyòl ayisyen</a>
+      <a href="/hu/" hreflang="hu" lang="hu" dir="auto">magyar</a>
+      <a href="/hy/" hreflang="hy" lang="hy" dir="auto">հայերեն</a>
+      <a href="/id/" hreflang="id" lang="id" dir="auto">Bahasa Indonesia</a>
+      <a href="/ig/" hreflang="ig" lang="ig" dir="auto">Igbo</a>
+      <a href="/is/" hreflang="is" lang="is" dir="auto">íslenska</a>
+      <a href="/it/" hreflang="it" lang="it" dir="auto">italiano</a>
+      <a href="/jv/" hreflang="jv" lang="jv" dir="auto">Jawa</a>
+      <a href="/ka/" hreflang="ka" lang="ka" dir="auto">ქართული</a>
+      <a href="/kk/" hreflang="kk" lang="kk" dir="auto">қазақ тілі</a>
+      <a href="/km/" hreflang="km" lang="km" dir="auto">ខ្មែរ</a>
+      <a href="/kn/" hreflang="kn" lang="kn" dir="auto">ಕನ್ನಡ</a>
+      <a href="/ko/" hreflang="ko" lang="ko" dir="auto">한국어</a>
+      <a href="/ku/" hreflang="ku" lang="ku" dir="auto">kurdî (kurmancî)</a>
+      <a href="/ky/" hreflang="ky" lang="ky" dir="auto">кыргызча</a>
+      <a href="/lb/" hreflang="lb" lang="lb" dir="auto">Lëtzebuergesch</a>
+      <a href="/lo/" hreflang="lo" lang="lo" dir="auto">ລາວ</a>
+      <a href="/lt/" hreflang="lt" lang="lt" dir="auto">lietuvių</a>
+      <a href="/lv/" hreflang="lv" lang="lv" dir="auto">latviešu</a>
+      <a href="/mg/" hreflang="mg" lang="mg" dir="auto">Malagasy</a>
+      <a href="/mi/" hreflang="mi" lang="mi" dir="auto">Māori</a>
+      <a href="/mk/" hreflang="mk" lang="mk" dir="auto">македонски</a>
+      <a href="/ml/" hreflang="ml" lang="ml" dir="auto">മലയാളം</a>
+      <a href="/mn/" hreflang="mn" lang="mn" dir="auto">монгол</a>
+      <a href="/mr/" hreflang="mr" lang="mr" dir="auto">मराठी</a>
+      <a href="/ms/" hreflang="ms" lang="ms" dir="auto">Bahasa Melayu</a>
+      <a href="/mt/" hreflang="mt" lang="mt" dir="auto">Malti</a>
+      <a href="/my/" hreflang="my" lang="my" dir="auto">မြန်မာ</a>
+      <a href="/ne/" hreflang="ne" lang="ne" dir="auto">नेपाली</a>
+      <a href="/nl/" hreflang="nl" lang="nl" dir="auto">Nederlands</a>
+      <a href="/no/" hreflang="no" lang="no" dir="auto">norsk</a>
+      <a href="/ny/" hreflang="ny" lang="ny" dir="auto">Chichewa</a>
+      <a href="/pa/" hreflang="pa" lang="pa" dir="auto">ਪੰਜਾਬੀ</a>
+      <a href="/pl/" hreflang="pl" lang="pl" dir="auto">polski</a>
+      <a href="/ps/" hreflang="ps" lang="ps" dir="auto">پښتو</a>
+      <a href="/pt/" hreflang="pt" lang="pt" dir="auto">português</a>
+      <a href="/qu/" hreflang="qu" lang="qu" dir="auto">Runasimi</a>
+      <a href="/ro/" hreflang="ro" lang="ro" dir="auto">română</a>
+      <a href="/ru/" hreflang="ru" lang="ru" dir="auto">русский</a>
+      <a href="/rw/" hreflang="rw" lang="rw" dir="auto">Ikinyarwanda</a>
+      <a href="/si/" hreflang="si" lang="si" dir="auto">සිංහල</a>
+      <a href="/sk/" hreflang="sk" lang="sk" dir="auto">slovenčina</a>
+      <a href="/sl/" hreflang="sl" lang="sl" dir="auto">slovenščina</a>
+      <a href="/sn/" hreflang="sn" lang="sn" dir="auto">chiShona</a>
+      <a href="/so/" hreflang="so" lang="so" dir="auto">Soomaali</a>
+      <a href="/sq/" hreflang="sq" lang="sq" dir="auto">shqip</a>
+      <a href="/sr/" hreflang="sr" lang="sr" dir="auto">српски</a>
+      <a href="/st/" hreflang="st" lang="st" dir="auto">Sesotho</a>
+      <a href="/su/" hreflang="su" lang="su" dir="auto">Basa Sunda</a>
+      <a href="/sv/" hreflang="sv" lang="sv" dir="auto">svenska</a>
+      <a href="/sw/" hreflang="sw" lang="sw" dir="auto">Kiswahili</a>
+      <a href="/ta/" hreflang="ta" lang="ta" dir="auto">தமிழ்</a>
+      <a href="/te/" hreflang="te" lang="te" dir="auto">తెలుగు</a>
+      <a href="/tg/" hreflang="tg" lang="tg" dir="auto">тоҷикӣ</a>
+      <a href="/th/" hreflang="th" lang="th" dir="auto">ไทย</a>
+      <a href="/tk/" hreflang="tk" lang="tk" dir="auto">türkmen dili</a>
+      <a href="/tr/" hreflang="tr" lang="tr" dir="auto">Türkçe</a>
+      <a href="/uk/" hreflang="uk" lang="uk" dir="auto">українська</a>
+      <a href="/ur/" hreflang="ur" lang="ur" dir="auto">اردو</a>
+      <a href="/uz/" hreflang="uz" lang="uz" dir="auto">o‘zbek</a>
+      <a href="/vi/" hreflang="vi" lang="vi" dir="auto">Tiếng Việt</a>
+      <a href="/xh/" hreflang="xh" lang="xh" dir="auto">IsiXhosa</a>
+      <a href="/yi/" hreflang="yi" lang="yi" dir="auto">ייִדיש</a>
+      <a href="/yo/" hreflang="yo" lang="yo" dir="auto">Èdè Yorùbá</a>
+      <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans" dir="auto">简体中文</a>
+      <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant" dir="auto">繁體中文</a>
+      <a href="/zu/" hreflang="zu" lang="zu" dir="auto">isiZulu</a>
+    </nav>
+  </details>
   </main>
 
   <footer class="footer">
@@ -1277,6 +1410,12 @@
 </div>
 
 <script>
+  function showLanguages() {
+    if (location.hash === '#languages') document.getElementById('languages').open = true;
+  }
+  showLanguages();
+  window.addEventListener('hashchange', showLanguages);
+
   // ===== 新作の自動管理：公開から1ヶ月で「新作」から外す =====
   (function(){
     const newLabel = document.querySelector('.section-label.pop');

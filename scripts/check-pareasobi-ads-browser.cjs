@@ -24,7 +24,7 @@ print(json.dumps(fixtures, ensure_ascii=False))
 
 async function render(browser, routePath, width, scenario = 'standard') {
   const page = await browser.newPage({viewport:{width,height:760},serviceWorkers:'block'});
-  page.setDefaultTimeout(3500);
+  page.setDefaultTimeout(8000);
   const requests = [];
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -41,7 +41,10 @@ async function render(browser, routePath, width, scenario = 'standard') {
     }
     if (url.origin !== origin) return route.abort();
     if (route.request().resourceType() === 'document' && fixtures[url.pathname]) {
-      return route.fulfill({contentType:'text/html;charset=utf-8',body:fixtures[url.pathname]});
+      let body = fixtures[url.pathname];
+      if (scenario === 'noindex') body = body.replace('</head>', '<meta name="googlebot" content="none"></head>');
+      if (scenario === 'canonical') body = body.replace('href="'+origin+url.pathname+'"','href="'+origin+'/other/"');
+      return route.fulfill({contentType:'text/html;charset=utf-8',body});
     }
     const file = path.join(root, url.pathname);
     if (!file.startsWith(root + path.sep) || !fs.statSync(file,{throwIfNoEntry:false})?.isFile()) return route.abort();
@@ -49,6 +52,7 @@ async function render(browser, routePath, width, scenario = 'standard') {
   });
   try {
     if (scenario === 'gpc') await page.addInitScript(() => Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
+    if (scenario === 'dnt') await page.addInitScript(() => Object.defineProperty(navigator,'doNotTrack',{value:'1'}));
     if (scenario === 'print') await page.emulateMedia({media:'print'});
     await page.goto(origin + routePath, {waitUntil:'load'});
     const ad = page.locator('aside.pare-advertising');
@@ -56,6 +60,7 @@ async function render(browser, routePath, width, scenario = 'standard') {
     assert.equal(await page.locator('ins.adsbygoogle').getAttribute('data-ad-slot'),'0000000001');
     await page.addScriptTag({url:origin+'/assets/pare-advertising.js'});
     if (scenario === 'search') await page.fill('#searchBox','no results here');
+    if (scenario === 'sizes') await page.locator('#shelves button.openbtn').first().click();
     if (scenario === 'overlay') await page.locator('#pbOverlay').evaluate(el => el.hidden=false);
     await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
     if (scenario !== 'standard') {
@@ -72,6 +77,14 @@ async function render(browser, routePath, width, scenario = 'standard') {
     assert.ok(rect && rect.width >= 200 && rect.x >= -1 && rect.x + rect.width <= width+1,JSON.stringify(rect));
     await page.locator('#pare-ad-privacy').click();
     assert.equal(await page.evaluate(() => window.revoked),true);
+    if (await page.locator('#searchBox').count()) {
+      await page.fill('#searchBox','no results here');
+      assert.equal(await ad.isVisible(),false);
+      assert.equal(await page.locator('#pare-ad-privacy').isVisible(),false);
+      await page.fill('#searchBox','');
+      assert.equal(await ad.isVisible(),true);
+      assert.equal(requests.length,1);
+    }
     await ad.locator('ins').evaluate(el => el.dataset.adStatus='unfilled');
     assert.equal(await ad.isVisible(),false);
     await ad.locator('ins').evaluate(el => el.dataset.adStatus='filled');
@@ -87,7 +100,9 @@ async function render(browser, routePath, width, scenario = 'standard') {
   try {
     const tests = Object.keys(fixtures).flatMap(name => [360,1280].map(width=>[name,width]));
     tests.push(['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
-      ['/about.html',390,'print'],['/kuuki/',390,'search'],['/puzzle-books/',390,'overlay']);
+      ['/about.html',390,'print'],['/faq.html',390,'dnt'],['/first-move/',390,'noindex'],
+      ['/first-move/',390,'canonical'],['/puzzle-books/',390,'search'],['/puzzle-books/',390,'sizes'],
+      ['/kuuki/',390,'search'],['/puzzle-books/',390,'overlay']);
     const results=await Promise.allSettled(Array.from({length:3},async()=>{
       while(tests.length) await render(browser,...tests.shift());
     }));

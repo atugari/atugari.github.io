@@ -2,16 +2,17 @@
   "use strict";
 
   const liveHosts = ["pareasobi.com", "www.pareasobi.com"];
-  if (
-    location.protocol !== "https:" ||
-    !liveHosts.includes(location.hostname) ||
-    window.top !== window ||
-    location.search ||
-    navigator.globalPrivacyControl === true ||
-    navigator.doNotTrack === "1" || window.doNotTrack === "1" ||
-    document.querySelector('meta[name="robots" i][content*="noindex" i]')
-  )
-    return;
+  function eligible() {
+    return location.protocol === "https:" &&
+      liveHosts.includes(location.hostname) && window.top === window &&
+      !location.search && document.documentElement.lang.split("-")[0] === "ja" &&
+      navigator.globalPrivacyControl !== true &&
+      navigator.doNotTrack !== "1" && window.doNotTrack !== "1" &&
+      !document.querySelector('meta[http-equiv="refresh" i]') &&
+      !Array.from(document.querySelectorAll('meta[name="robots" i],meta[name="googlebot" i]'))
+        .some(meta => /(?:^|[\s,])(noindex|none)(?:$|[\s,])/i.test(meta.content));
+  }
+  if (!eligible()) return;
 
   const block = document.querySelector(".pare-advertising");
   const unit = block?.querySelector("ins.adsbygoogle");
@@ -25,6 +26,7 @@
     'meta[name="google-adsense-account"]',
   )?.content;
   if (
+    document.querySelectorAll('meta[name="google-adsense-account"]').length !== 1 ||
     publisher !== unit.dataset.adClient ||
     !/^ca-pub-[0-9]{16}$/.test(publisher) ||
     !/^[0-9]{10}$/.test(unit.dataset.adSlot)
@@ -36,7 +38,7 @@
   if (kind) {
     const allowed = {
       "atelier-guide": "/tile-atelier/guide/",
-      "home": "/",
+      "first-move": "/first-move/",
       "books": "/puzzle-books/",
       "casual": "/kuuki/",
       "quiz": "/game-quiz/library.html",
@@ -55,6 +57,7 @@
     if (location.pathname.replace(/index\.html$/, "") !== allowed[kind]) return;
   }
   const canonical = document.querySelector('link[rel="canonical"]')?.href;
+  if (document.querySelectorAll('link[rel="canonical"]').length !== 1) return;
   if (canonical !== "https://pareasobi.com" + location.pathname.replace(/index\.html$/, "")) return;
   if (!window.IntersectionObserver) return;
   block.dataset.observing = "true";
@@ -107,8 +110,10 @@
   let near = false;
   function maybeRequest() {
     if (!near || document.hidden || print.matches || !anchor.isConnected || !block.isConnected) return;
-    if (location.search || document.querySelector('script[src*="/pagead/js/adsbygoogle.js"]')) return;
-    if (kind === "casual" && document.querySelector("#searchBox")?.value.trim()) return;
+    if (!eligible() || document.querySelector('script[src*="/pagead/js/adsbygoogle.js"]')) return;
+    if (canonical !== "https://pareasobi.com" + location.pathname.replace(/index\.html$/, "")) return;
+    if (document.querySelector("#searchBox")?.value) return;
+    if (document.querySelector('#shelves .openbtn[aria-expanded="true"]')) return;
     if (document.querySelector("dialog[open]")) return;
     if (document.querySelector("#pbOverlay:not([hidden])")) return;
     if (kind === "books" && !document.querySelector("#shelves > *")) return;
@@ -128,12 +133,12 @@
   }, {rootMargin: "0px 0px 180px"});
   // Re-evaluate when a dialog closes or a dynamic catalogue finishes loading.
   const stateObserver = new MutationObserver(maybeRequest);
-  stateObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:["open","hidden"]});
+  stateObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:["open","hidden","aria-expanded"]});
   const sizeObserver = window.ResizeObserver ? new ResizeObserver(maybeRequest) : null;
   sizeObserver?.observe(anchor);
   print.addEventListener?.("change", maybeRequest);
   const shelves = document.querySelector("#shelves");
-  if (shelves) stateObserver.observe(shelves, {childList:true});
+  if (shelves) stateObserver.observe(shelves, {childList:true,subtree:true,attributes:true,attributeFilter:["aria-expanded"]});
   document.addEventListener("input", maybeRequest);
   observer.observe(anchor);
   document.addEventListener("visibilitychange", maybeRequest);

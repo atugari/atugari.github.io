@@ -36,6 +36,14 @@ h2.genre{font-size:19px;margin:26px 0 10px;color:#0b6fa4;scroll-margin-top:170px
 #noHit{display:none;font-size:15px;color:#45626f;text-align:center;padding:26px 0;line-height:1.8}
 footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-height:2}
 .backBtn{display:inline-block;background:#0d5a80;color:#fff;font-weight:bold;font-size:15px;padding:11px 26px;border-radius:999px;text-decoration:none;margin-bottom:10px}
+.starter{background:#f8fdff;border:1px solid #9fd2eb;border-radius:14px;margin-top:18px;line-height:1.75}
+.starter summary{color:#0d5a80;cursor:pointer;padding:12px 16px;font-size:15px;font-weight:bold}
+.starter div{padding:0 16px 12px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.starter p{font-size:15px;margin:0}.starter a{font-weight:bold;color:#0d5a80}
+.card .go,.rankBanner .cap,.rankBanner .ttl{color:#994d00}
+#searchBox{min-width:0}
+h2.genre{scroll-margin-top:220px}
+@media(max-width:550px),(max-height:600px){.topbar{position:static}h2.genre{scroll-margin-top:12px}}
 </style>
 <script defer src="/assets/pare-analytics.js"></script>
 </head>
@@ -53,13 +61,21 @@ footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-heigh
     </nav>
   </div>
 </div>
-<div class="wrap">
+<main class="wrap">
   <a class="rankBanner" href="/kuuki/ranking/">
     <div class="cap">みんなの記録</div>
     <div class="ttl">総合ランキング</div>
     <div class="sub">全部のゲームの記録を集めたランキングと、ゲームごとのランキングが見られます。</div>
   </a>
 
+  <details class="starter">
+    <summary>迷ったときの3本と遊ぶコツ</summary>
+    <div>
+      <p><a href="/snake/">スネーク</a>　曲がるたびに先の道を見ます。餌を取ると体が伸びるので、頭が通れても後で出られない狭い道には気をつけましょう。</p>
+      <p><a href="/2048/">2048</a>　「2・2・4・4」を左へ寄せると「4・8」になります。新しい4は同じ一手の中では合体しません。次の一手で同じ数字を隣に置けるか考えてみましょう。</p>
+      <p><a href="/memory/">神経衰弱</a>　1枚目はまだ見ていないカードを開きます。ペアの場所を覚えていたら、2枚目で取りにいけます。</p>
+    </div>
+  </details>
   <h2 class="genre" id="genre-action">アクション</h2>
   <div class="grid">
     <a class="card" href="/snake/" data-search="スネーク すねーく ヘビ へび スコア 難易度"><div class="name">スネーク</div><div class="desc">餌を食べると伸びていくヘビを操作する古典ゲーム。壁や自分の体をよけながらスコアを伸ばします。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
@@ -94,10 +110,10 @@ footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-heigh
 
   <footer>
     <a class="backBtn" href="/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a><br>
-    <a href="/contact.html" target="_blank" rel="noopener">お問い合わせ</a>　<a href="/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>　<a href="/terms.html" target="_blank" rel="noopener">利用規約</a><br>
+    <a href="/contact.html" target="_blank" rel="noopener">お問い合わせ</a>　<a href="/privacy.html#advertising" target="_blank" rel="noopener">広告とプライバシー</a>　<a href="/terms.html" target="_blank" rel="noopener">利用規約</a><br>
     空気ゲーム集 ― パレあそび
   </footer>
-</div>
+</main>
 <script>
 (function(){
   var box=document.getElementById('searchBox');
@@ -126,6 +142,7 @@ footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-heigh
       h.style.display=visible?'':'none';
       grid.style.display=visible?'':'none';
     });
+    document.querySelector('.starter').hidden=!!q;
     noHit.style.display=anyVisible?'none':'block';
   });
 })();
