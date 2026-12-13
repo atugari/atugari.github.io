@@ -1,13 +1,11 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 const read = name => readFileSync(new URL(name,import.meta.url),'utf8');
 export const html = read('confirm.html');
-const inline = html.match(/<script>(.*?)<\/script>/)[1];
-export const entry = read('entry.mjs').replace('BACK_HASH','sha256-'+createHash('sha256').update(inline).digest('base64'));
+export const entry = read('entry.mjs');
 assert.match(html,/<button type="submit" name="continue" value="google">Google で続ける/);
 assert.match(html,/<a id="cancel" href="\/">/);
-assert(!/adsbygoogle|<script src|http-equiv|https:\/\/accounts.google.com/.test(html));
+assert(!/adsbygoogle|<script|http-equiv|https:\/\/accounts.google.com/.test(html));
 const build = entry.slice(entry.indexOf('export default')).replace('export default','return');
 const requests=[];
 const handler = Function('studio','confirmation',build)({fetch(req){requests.push(req);return new Response('OK')}},html);

@@ -35,11 +35,10 @@ footer{text-align:center;margin-top:20px;font-size:13px}footer a{display:inline-
     <p class="note">「Google で続ける」を選ぶと Google の認証画面に移動します。問題を作って試すだけなら、ログインせずに利用できます。</p>
     <form action="/api/login" method="get">
       <button type="submit" name="continue" value="google">Google で続ける</button>
-      <a id="cancel" href="/">キャンセルして戻る</a>
+      <a id="cancel" href="/">キャンセルして製作ルームへ戻る</a>
     </form>
   </section>
   <footer><a href="https://pareasobi.com/privacy.html#studio">プライバシーポリシー</a><a href="https://pareasobi.com/contact.html?game=パズル製作ルーム">お問い合わせ</a></footer>
 </main>
-<script>if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){document.getElementById('cancel').onclick=function(e){e.preventDefault();history.back()}}</script>
 </body>
 </html>

@@ -5,7 +5,7 @@ import {entry,html} from './test.mjs';
 
 const base = 'https://api.cloudflare.com/client/v4/accounts/3fb1db1d33caddf96fec77fac7d571e6/workers/scripts/puzzle-studio-api/';
 const site = 'https://studio.pareasobi.com';
-const from = '39a40cf9-e2de-4b0e-9499-b2c841c49b8a';
+const from = '7d4b33f7-45a5-4b2b-a9f5-325fb084859e';
 async function send(path,body) {
   const headers = {Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN};
   if(body && !(body instanceof FormData)) {
@@ -38,16 +38,16 @@ async function setVersion(expected,version_id,message) {
   await send('deployments',{strategy:'percentage',versions:[{version_id,percentage:100}],annotations:{'workers/message':message}});
 }
 assert.equal(await current(),from);
-assert(oauth(await status('/api/login')));
+assert(oauth(await status('/api/login?continue=google')));
 const {resources}=await send('versions/'+from);
 assert(resources.bindings.some(b=>b.type==='plain_text' && b.text?.includes('studio.pareasobi.com')));
 assert(resources.bindings.every(b=>['plain_text','secret_text','d1'].includes(b.type)));
 const source = await send('content/v2');
-assert.equal(source.headers.get('cf-entrypoint'),'index.js');
+assert.equal(source.headers.get('cf-entrypoint'),'entry.mjs');
 const form=await source.formData();
 const original=await form.get('index.js').text();
 assert(['/api/login','/api/callback','/api/me','/api/save'].every(route=>original.includes(route)));
-assert(!form.has('entry.mjs') && !form.has('confirm.html'));
+assert(form.has('entry.mjs') && form.has('confirm.html'));
 const {compatibility_date,compatibility_flags}=resources.script_runtime;
 assert(compatibility_date);
 form.set('entry.mjs',new Blob([entry],{type:'application/javascript+module'}),'entry.mjs');
@@ -69,7 +69,7 @@ try {
     try {
       const r=await status('/api/login');
       console.log('Checking login page HTTP',r.status);
-      if(r.status!==200||!(await r.text()).includes('id="login-title"'))continue;
+      if(r.status!==200||!(await r.text()).includes('キャンセルして製作ルームへ戻る'))continue;
       assert(oauth(await status('/api/login?continue=google')));
       const check=await status('/api/me');
       assert(check.ok && (await check.json()).loggedIn===false);

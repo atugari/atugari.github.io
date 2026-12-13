@@ -15,7 +15,7 @@ for(const width of [320,390,1280]) {
   if(url.pathname==='/api/login' && url.search==='')return route.fulfill({contentType:'text/html;charset=utf-8',body:html});
   logins.push(url.href);return route.fulfill({contentType:'text/html',body:'OK'});
  });
- await page.goto(origin+'/');
+ await page.goto(origin+'/#mine');
  await page.click('a');
  assert.equal(await page.locator('h1').innerText(),'ログインしますか？');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
