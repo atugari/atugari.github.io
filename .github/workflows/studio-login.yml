@@ -1,4 +1,4 @@
-name: Check studio login deployment
+name: Confirm studio login before Google
 on:
   push:
     branches: [codex/studio-login-confirmation]
@@ -23,7 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Verify the studio custom domain and current build
-        run: node .github/studio-login/check.mjs
+      - name: Test login and cancellation before publication
+        run: |
+          node .github/studio-login/test.mjs
+          npm install --prefix "$RUNNER_TEMP/check" --no-audit --no-fund playwright@1.62.1
+          CHROME_BIN="$(command -v google-chrome)" NODE_PATH="$RUNNER_TEMP/check/node_modules" node .github/studio-login/browser.cjs
+      - name: Publish the verified login confirmation
+        run: node .github/studio-login/deploy.mjs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
