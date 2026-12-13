@@ -233,3 +233,16 @@ body #app:has(#multi-sizes-form){padding-top:0!important}
 .multi-level-fold[open]>summary{position:sticky;top:0;background:var(--paper,#fff);z-index:5}
 .multi-help-fold>summary::after{content:"›";margin-left:auto;font-size:24px;color:#95a092;transition:transform .15s ease}
 .multi-help-fold[open]>summary::after{transform:rotate(90deg)}
+
+/* Short embedded boards: wrapped controls must not shrink the keypad to zero.
+   Let the panel scroll as a whole when there is too little room for one key. */
+@media screen and (max-height: 600px) {
+  .np-workspace-screen > .np-number-panel {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .np-workspace-screen > .np-number-panel > #number-controls {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+}
