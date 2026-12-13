@@ -35,3 +35,19 @@ for (const [name, part] of modules) {
 
   console.log('JS module',name,part.size,'login controls',text.includes('auth-link'),'HTML',text.includes('パズル製作ルーム'),'static assets',text.includes('ASSETS.fetch'));
 }
+console.log('Studio hostname in app config',version.resources.bindings.some(b=>b.type==='plain_text' && b.text?.includes(hostname)));
+for(const [name,part] of modules){
+  if (part.type?.includes('javascript')){
+    const js=await part.text();
+    console.log('Static strategy', ['text/html','DecompressionStream','index.html','fetch(','Content-Security-Policy','/api/callback','/api/me','/api/logout','pages.dev','pathname','/api/mine','loggedIn','/credits.txt'].filter(key=>js.includes(key)).join(','));
+    console.log('Own route names', [...new Set(js.match(/\/api\/[a-z_-]+/g))].filter(x=>['/api/login','/api/logout','/api/callback','/api/me','/api/save','/api/mine'].includes(x)));
+  }
+}
+const pages=await api('../pages/projects?per_page=100').catch(e=>{console.log(e.message);return []});
+console.log('Studio Pages',pages.filter(p=>p.domains?.includes(hostname)||/puzzle|studio/.test(p.name)).map(p=>p.name));
+const zones=await api('../../zones?name=pareasobi.com').catch(e=>{console.log(e.message);return []});
+console.log('Studio zones',zones.length);
+for (const zone of zones.filter(z=>z.name==='pareasobi.com')) {
+  const routes=await api('../../zones/'+zone.id+'/workers/routes').catch(e=>{console.log('Routes unavailable');return []});
+  console.log('Studio routes',routes.filter(r=>r.pattern.includes(hostname)||r.script===service).map(r=>r.pattern+' -> '+r.script));
+}
