@@ -5,13 +5,19 @@
   if (
     location.protocol !== "https:" ||
     !liveHosts.includes(location.hostname) ||
-    window.top !== window
+    window.top !== window ||
+    location.search ||
+    navigator.globalPrivacyControl === true ||
+    navigator.doNotTrack === "1" || window.doNotTrack === "1" ||
+    document.querySelector('meta[name="robots" i][content*="noindex" i]')
   )
     return;
 
   const block = document.querySelector(".pare-advertising");
   const unit = block?.querySelector("ins.adsbygoogle");
-  if (!unit || document.querySelectorAll(".pare-advertising").length !== 1) return;
+  if (!unit || block.dataset.observing ||
+      document.querySelectorAll(".pare-advertising").length !== 1 ||
+      document.querySelectorAll("ins.adsbygoogle").length !== 1) return;
   // Do not start a second loader if an extension or legacy page already supplied one.
   if (document.querySelector('script[src*="/pagead/js/adsbygoogle.js"]')) return;
 
@@ -46,9 +52,12 @@
       guide: "/paledrop/guide/",
       slither: "/slitherlink/guide.html",
     };
-    if (kind.startsWith("sudoku-") && location.search) return;
     if (location.pathname.replace(/index\.html$/, "") !== allowed[kind]) return;
   }
+  const canonical = document.querySelector('link[rel="canonical"]')?.href;
+  if (canonical !== "https://pareasobi.com" + location.pathname.replace(/index\.html$/, "")) return;
+  if (!window.IntersectionObserver) return;
+  block.dataset.observing = "true";
   const choices = document.querySelector("#pare-ad-privacy");
   window.googlefc = window.googlefc || {};
   window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
@@ -81,25 +90,31 @@
     block.hidden = false;
     document.head.append(loader);
 
-    window.adsbygoogle = window.adsbygoogle || [];
-    window.adsbygoogle.push({});
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      block.hidden = true;
+    }
   }
 
   // Keep editorial pages free of third-party requests until the unit is near the viewport.
   // Observe the end of the content even for long, filtered or dynamic lists.
-  if (!window.IntersectionObserver) return;
+  const print = window.matchMedia("print");
   const anchor = document.createElement("div");
   anchor.setAttribute("aria-hidden", "true");
   anchor.style.cssText = "height:1px;width:100%;pointer-events:none;grid-column:1/-1";
   block.before(anchor);
   let near = false;
   function maybeRequest() {
-    if (!near || document.hidden || !anchor.isConnected || !block.isConnected) return;
+    if (!near || document.hidden || print.matches || !anchor.isConnected || !block.isConnected) return;
+    if (location.search || document.querySelector('script[src*="/pagead/js/adsbygoogle.js"]')) return;
     if (kind === "casual" && document.querySelector("#searchBox")?.value.trim()) return;
     if (document.querySelector("dialog[open]")) return;
     if (document.querySelector("#pbOverlay:not([hidden])")) return;
     if (kind === "books" && !document.querySelector("#shelves > *")) return;
-    if (block.parentElement.getBoundingClientRect().width < 200) return;
+    if (anchor.getBoundingClientRect().width < 200) return;
+    sizeObserver?.disconnect();
+    print.removeEventListener?.("change", maybeRequest);
     observer.disconnect();
     stateObserver.disconnect();
     document.removeEventListener("input", maybeRequest);
@@ -114,6 +129,9 @@
   // Re-evaluate when a dialog closes or a dynamic catalogue finishes loading.
   const stateObserver = new MutationObserver(maybeRequest);
   stateObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:["open","hidden"]});
+  const sizeObserver = window.ResizeObserver ? new ResizeObserver(maybeRequest) : null;
+  sizeObserver?.observe(anchor);
+  print.addEventListener?.("change", maybeRequest);
   const shelves = document.querySelector("#shelves");
   if (shelves) stateObserver.observe(shelves, {childList:true});
   document.addEventListener("input", maybeRequest);

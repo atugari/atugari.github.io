@@ -398,11 +398,11 @@ a.pale-drop-entry b:last-child {
 <details><summary>ひとり用の種目と40ライン検定の段位</summary>
 <p>時間を気にせず遊ぶなら「スコアアタック」。新しいピースが出せなくなるまで、何点取れるかに挑みます。ほかの種目はタイトルの「ひとり用」から選べます。</p>
 <dl><dt>40ライン検定</dt><dd>40ラインを消すまでのタイムを計測</dd><dt>60秒チャレンジ</dt><dd>1分以内に10ラインを消せば成功</dd><dt>2分アタック</dt><dd>制限時間内の得点を競う短期戦</dd><dt>CPU対戦</dt><dd>初級・中級・上級の相手と練習。おじゃまラインを送り合います。</dd><dt>オンライン対戦</dt><dd>全国のプレイヤーと対戦。勝敗でレートが動き、ランキングに載ります。</dd></dl>
-<h3>特別ルール</h3>
+<h3 id="special">特別ルール</h3>
 <p>時間制限なしでスコアを競います。自己ベストは種目ごとにこのブラウザに保存され、ランキングには送信されません。</p>
 <dl><dt>横4マス</dt><dd>横4マス、縦20マス。平らなところに棒を横向きで置くと、1ライン消せます。</dd>
 <dt>横3マス</dt><dd>横3マス、縦20マス。棒は縦向きで出てきます。左右に動かして、縦のすき間を埋めましょう。</dd>
-<dt>インビシブル</dt><dd>通常の横10マスで、ピースは固定した瞬間に見えなくなります。着地点の輪郭も出ません。見えないブロックの上にも積めて、横一列が埋まると消えます。</dd></dl>
+<dt>インビシブル</dt><dd>通常の横10マスで、ピースは固定した瞬間に見えなくなります。着地点の輪郭も出ません。見えないブロックの上にも積めて、横一列が埋まると消えます。最初は左右に分けて積み、最後に置いた列と高さを覚えてみましょう。</dd></dl>
 <h3>40ライン検定の段位</h3>
 <p>検定は完走で初段以上。タイムが55％、複数ラインで消した割合が25％、4ライン消しの回数が20％を占めます。例えば、1分で完走してもすべて1ラインずつなら五段です。次は2段ずつまとめることを意識してみましょう。</p></details>
 <details id="points"><summary>得点の早見表とCPU対戦の攻撃量</summary>
@@ -432,7 +432,8 @@ a.pale-drop-entry b:last-child {
   <script>
   function openSection(){
     const target = document.getElementById(location.hash.slice(1))
-    if (target instanceof HTMLDetailsElement) { target.open = true; target.scrollIntoView() }
+    const section = target?.closest("details")
+    if (section) { section.open = true; target.scrollIntoView() }
   }
   addEventListener('hashchange',openSection)
   openSection()

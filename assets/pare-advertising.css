@@ -1,11 +1,17 @@
 .pare-advertising {
-  margin-block: 3rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 728px;
+  margin: 64px auto;
+  text-align: center;
+  clear: both;
   padding-block: 1rem;
   border-block: 1px solid var(--border2, #d2d8d1);
 }
 
 .pare-ad-label {
   margin: 0 0 0.5rem;
+  pointer-events: none;
   color: var(--text2, #41545c);
   font-size: 0.875rem;
 }
@@ -86,4 +92,12 @@ body:has(#pbOverlay:not([hidden])) [data-guide-banner="books"] + #pare-ad-privac
 
 /* Search results and dialogs keep the controls clear of any loaded unit. */
 body:has(#searchBox:not(:placeholder-shown)) [data-guide-banner="casual"],
-body:has(dialog[open]) .pare-advertising { display:none }
+body:has(dialog[open]) .pare-advertising,
+body:has(dialog[open]) #pare-ad-privacy,
+body:has(#searchBox:not(:placeholder-shown)) [data-guide-banner="casual"] + #pare-ad-privacy { display:none }
+
+/* Reserve space before the deferred display unit is sized. */
+.pare-advertising > ins.adsbygoogle { min-height: 90px }
+@media (max-width: 480px) {
+  .pare-advertising > ins.adsbygoogle { min-height: 100px }
+}

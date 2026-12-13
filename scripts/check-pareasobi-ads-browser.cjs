@@ -1,0 +1,97 @@
+// Test the assembled template offline. Only synthetic units are used, all requests are intercepted.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {execFileSync} = require('node:child_process');
+const root = path.resolve(process.argv[2] || '_site');
+const origin = 'https://pareasobi.com';
+const fixtures = JSON.parse(execFileSync('python3', ['-c', `
+import runpy,sys,json
+from pathlib import Path
+module = runpy.run_path(sys.argv[1])
+fixtures = {}
+for name in (*module['ADSENSE_ARTICLES'], *module['GAME_GUIDES']):
+    page = Path(sys.argv[2])/name
+    text = module['update_page'](page.read_text(), Path(name))[0]
+    if name in module['ADSENSE_ARTICLES']:
+        text = module['update_page'](text, Path(name), '0000000001')[0]
+    else:
+        text = module['game_guide_banner'](text, name, '0000000001')
+    fixtures['/'+name.removesuffix('index.html')] = text
+print(json.dumps(fixtures, ensure_ascii=False))
+`, path.join(__dirname, 'apply-pareasobi-ui.py'), root], {maxBuffer:16*1024*1024}));
+
+async function render(browser, routePath, width, scenario = 'standard') {
+  const page = await browser.newPage({viewport:{width,height:760},serviceWorkers:'block'});
+  page.setDefaultTimeout(3500);
+  const requests = [];
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === 'pagead2.googlesyndication.com') {
+      requests.push(url.href);
+      if (scenario === 'blocked') return route.abort();
+      return route.fulfill({contentType:'application/javascript',body:`
+        googlefc.showRevocationMessage = () => window.revoked = true;
+        googlefc.callbackQueue.forEach(item => item.CONSENT_API_READY?.());
+        document.querySelector('ins.adsbygoogle').style.height='90px';
+      `});
+    }
+    if (url.origin !== origin) return route.abort();
+    if (route.request().resourceType() === 'document' && fixtures[url.pathname]) {
+      return route.fulfill({contentType:'text/html;charset=utf-8',body:fixtures[url.pathname]});
+    }
+    const file = path.join(root, url.pathname);
+    if (!file.startsWith(root + path.sep) || !fs.statSync(file,{throwIfNoEntry:false})?.isFile()) return route.abort();
+    return route.fulfill({path:file});
+  });
+  try {
+    if (scenario === 'gpc') await page.addInitScript(() => Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
+    if (scenario === 'print') await page.emulateMedia({media:'print'});
+    await page.goto(origin + routePath, {waitUntil:'load'});
+    const ad = page.locator('aside.pare-advertising');
+    assert.equal(await ad.count(),1);
+    assert.equal(await page.locator('ins.adsbygoogle').getAttribute('data-ad-slot'),'0000000001');
+    await page.addScriptTag({url:origin+'/assets/pare-advertising.js'});
+    if (scenario === 'search') await page.fill('#searchBox','no results here');
+    if (scenario === 'overlay') await page.locator('#pbOverlay').evaluate(el => el.hidden=false);
+    await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
+    if (scenario !== 'standard') {
+      await page.waitForTimeout(300);
+      assert.equal(await ad.isVisible(),false);
+      assert.equal(requests.length,scenario === 'blocked' ? 1 : 0);
+      return;
+    }
+    await page.waitForFunction(() => typeof window.googlefc?.showRevocationMessage === 'function');
+    assert.equal(requests.length,1);
+    assert.equal(await page.evaluate(() => window.adsbygoogle.length),1);
+    assert.equal(await ad.locator('.pare-ad-label').innerText(),'広告');
+    const rect = await ad.boundingBox();
+    assert.ok(rect && rect.width >= 200 && rect.x >= -1 && rect.x + rect.width <= width+1,JSON.stringify(rect));
+    await page.locator('#pare-ad-privacy').click();
+    assert.equal(await page.evaluate(() => window.revoked),true);
+    await ad.locator('ins').evaluate(el => el.dataset.adStatus='unfilled');
+    assert.equal(await ad.isVisible(),false);
+    await ad.locator('ins').evaluate(el => el.dataset.adStatus='filled');
+    await page.emulateMedia({media:'print'});
+    assert.equal(await ad.isVisible(),false);
+    assert.deepEqual(errors,[]);
+  } catch (error) {
+    throw Error(routePath+' '+scenario+' '+width+'px: '+error.message);
+  } finally { await page.close(); }
+}
+(async()=>{
+  const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
+  try {
+    const tests = Object.keys(fixtures).flatMap(name => [360,1280].map(width=>[name,width]));
+    tests.push(['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
+      ['/about.html',390,'print'],['/kuuki/',390,'search'],['/puzzle-books/',390,'overlay']);
+    const results=await Promise.allSettled(Array.from({length:3},async()=>{
+      while(tests.length) await render(browser,...tests.shift());
+    }));
+    for (const result of results) if(result.status==='rejected') throw result.reason;
+    console.log('Checked '+Object.keys(fixtures).length+' manual banner placements on mobile and desktop, plus exclusion cases.');
+  } finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1});

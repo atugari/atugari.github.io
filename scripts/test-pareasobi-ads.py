@@ -106,6 +106,36 @@ class AdsPlacementTest(unittest.TestCase):
             self.assertEqual(banner(sample, name, None), sample)
             self.assertEqual(banner(sample, name, SLOT).count('data-guide-banner='), 1)
 
+    def test_all_banner_locations_with_actual_pages(self):
+        root = Path(__file__).resolve().parents[1]
+        paths = set(site["ADSENSE_ARTICLES"]) | set(site["GAME_GUIDES"])
+        for path in paths:
+            with self.subTest(path=path):
+                raw = (root / path).read_text(encoding="utf-8")
+                clean = update_page(raw, Path(path))[0]
+                def render(text):
+                    slot = SLOT if path in site["ADSENSE_ARTICLES"] else None
+                    return site["game_guide_banner"](update_page(text, Path(path), slot)[0], path, SLOT)
+                for page in (render(clean), render(render(clean))):
+                    parsed = site["PageMarkup"](page)
+                    self.assertEqual(parsed.publishers, [PUBLISHER])
+                    self.assertEqual(page.count('class="adsbygoogle"'), 1)
+                    self.assertEqual(page.count('data-ad-format="horizontal"'), 1)
+                    self.assertEqual(page.count('id="pare-ad-privacy"'), 1)
+                    self.assertEqual(page.count(site["ADS_JS"]), 1)
+                    self.assertEqual(page.count(site["ADS_CSS"]), 1)
+                    self.assertNotIn("adsbygoogle.js", page)
+                    disabled = update_page(page, Path(path))[0]
+                    self.assertNotIn("adsbygoogle", disabled)
+                    self.assertNotIn(site["ADS_JS"], disabled)
+
+    def test_noindex_and_redirect_cannot_carry_ads(self):
+        for meta in ('<meta name="robots" content="follow, NOINDEX">',
+                     '<meta name="googlebot" content="none">',
+                     '<meta http-equiv="refresh" content="0;url=/">'):
+            with self.assertRaises(ValueError):
+                update_page(DOC.replace("</head>", meta + "</head>"), Path("faq.html"), SLOT)
+
     def test_ready_flag_and_slot_validation(self):
         self.assertEqual(configured_slots({"PARE_ADSENSE_GUIDE_SLOT": SLOT}), {})
         self.assertEqual(configured_slots({

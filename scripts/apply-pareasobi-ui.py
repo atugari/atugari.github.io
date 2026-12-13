@@ -91,6 +91,10 @@ class PageMarkup(HTMLParser):
         self.ad_button = None
         self.ad_button_end = None
         self.publisher = None
+        self.noindex = False
+        self.page_title = self.heading = self.description = self.language = False
+        self.privacy_link = False
+        self.publishers = []
         self.canonicals = []
         self.redirect = False
         self.styles = set()
@@ -110,6 +114,14 @@ class PageMarkup(HTMLParser):
     def handle_starttag(self, tag, pairs):
         attrs = dict(pairs)
         offset = self.position()
+        if tag == "html":
+            self.language = bool(attrs.get("lang"))
+        elif tag == "title":
+            self.page_title = True
+        elif tag == "h1":
+            self.heading = True
+        elif tag == "a" and "privacy" in (attrs.get("href") or ""):
+            self.privacy_link = True
         if tag == "body" and self.body_start is None:
             self.body_start = offset
         if tag == "footer" and self.footer_start is None:
@@ -139,8 +151,15 @@ class PageMarkup(HTMLParser):
 
     def read_meta(self, attrs, offset):
         header = (attrs.get("http-equiv") or "").lower()
-        if attrs.get("name") == "google-adsense-account":
+        name = (attrs.get("name") or "").lower()
+        if name == "google-adsense-account":
             self.publisher = attrs.get("content")
+            self.publishers.append(self.publisher)
+        if name in ("robots", "googlebot"):
+            tokens = re.split(r"[,\s]+", (attrs.get("content") or "").lower())
+            self.noindex |= "noindex" in tokens or "none" in tokens
+        if name == "description":
+            self.description = bool((attrs.get("content") or "").strip())
         if header == "refresh":
             self.redirect = True
         if header != "content-security-policy":
@@ -205,7 +224,7 @@ def ad_markup(slot):
         '<aside class="pare-advertising" aria-label="広告" hidden>'
         '<p class="pare-ad-label">広告</p>'
         f'<ins class="adsbygoogle" style="display:block" data-ad-client="{ADS_CLIENT}" '
-        f'data-ad-slot="{slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>'
+        f'data-ad-slot="{slot}" data-ad-format="horizontal" data-full-width-responsive="false"></ins>'
         '</aside>'
     )
 
@@ -215,7 +234,7 @@ def update_page(html, path, slot=None):
     edits = list(markup.ads)
     keep_quiz_style = path.parts[0] == "game-quiz"
     eligible = markup.body_start is not None and not markup.redirect
-    if slot and (path.as_posix() not in ADSENSE_ARTICLES or not eligible
+    if slot and (markup.noindex or path.as_posix() not in ADSENSE_ARTICLES or not eligible
                  or markup.footer_start is None or markup.publisher != ADS_CLIENT):
         raise ValueError(f"Invalid article structure or publisher for AdSense: {path}")
     if slot:
@@ -278,8 +297,7 @@ def game_guide_banner(html, path, slot):
         return html
     start = html.index(marker)
     offset = html.index(end, start)
-    markup = ad_markup(slot).replace('data-ad-format="auto"', 'data-ad-format="horizontal"')
-    markup = markup.replace('data-full-width-responsive="true"', 'data-full-width-responsive="false"')
+    markup = ad_markup(slot)
     markup = markup.replace('<aside ', f'<aside data-guide-banner="{kind}" ')
     markup += '<button type="button" id="pare-ad-privacy" hidden>広告のプライバシー設定</button>'
     html = html[:offset] + markup + html[offset:]
@@ -336,9 +354,20 @@ def check_crawl_files(root):
             raise ValueError(f"Blocked sitemap page: {loc}")
         if target.suffix == ".html":
             content = target.read_text(encoding="utf-8")
-            if PageMarkup(content).canonicals != [loc]:
+            page = PageMarkup(content)
+            if page.redirect or page.noindex:
+                raise ValueError(f"Non-indexable sitemap target: {loc}")
+            if not (page.page_title and page.heading and page.description and page.language):
+                raise ValueError(f"Missing title, heading, description or language: {loc}")
+            if not page.privacy_link:
+                raise ValueError(f"No privacy link: {loc}")
+            if page.canonicals != [loc]:
                 raise ValueError(f"Missing or conflicting canonical URL: {loc}")
         checked.add(loc)
+    for path in (*ADSENSE_ARTICLES, *GAME_GUIDES):
+        loc = "https://pareasobi.com/" + path.removesuffix("index.html")
+        if loc not in checked:
+            raise ValueError(f"Ad placement missing from the sitemap: {loc}")
     sitemap.write_text(xml, encoding="utf-8")
     print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")
 
@@ -356,7 +385,7 @@ def main(root):
     # Keep attribution available even when a versioned notebook release is retired.
     shutil.copyfile(Path(__file__).parent / "client-overrides/public/notebook/wado-licenses.txt",
                     root / "puzzles/wado/wado-licenses.txt")
-    changed = ads = 0
+    changed = ads = enabled = 0
     for page in sorted(root.rglob("*.html")):
         relative = page.relative_to(root)
         if relative.parts[0] in NON_SITE_DIRS:
@@ -370,7 +399,13 @@ def main(root):
         if re.search(r"pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js|adsbygoogle\s*\)?\s*\.push\s*\(", updated, re.I):
             raise ValueError(f"Direct AdSense request outside the shared loader: {relative}")
         if expected or ADS_JS in updated or 'class="adsbygoogle"' in updated:
-            if (not expected or updated.count(ADS_JS) != 1
+            page_markup = PageMarkup(updated)
+            enabled += 1
+            if (not expected or page_markup.publishers != [ADS_CLIENT]
+                    or page_markup.redirect or page_markup.noindex
+                    or updated.count(ADS_CSS) != 1 or updated.count(ADS_JS) != 1
+                    or updated.count('id="pare-ad-privacy"') != 1
+                    or updated.count('class="pare-advertising"') != 1
                     or updated.count('class="adsbygoogle"') != 1
                     or updated.count(f'data-ad-slot="{expected}"') != 1):
                 raise ValueError(f"Unexpected advertising resources: {relative}")
@@ -380,7 +415,7 @@ def main(root):
             ads += removed
     check_crawl_files(root)
     print(f"PareAsobi updated {changed} HTML files, replaced {ads} legacy loaders, "
-          f"and enabled {len(slots)} article ad units.")
+          f"and enabled {enabled} manual banners.")
 
 
 if __name__ == "__main__":
