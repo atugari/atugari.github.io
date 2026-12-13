@@ -2,3 +2,45 @@
 
 html,body{height:auto;overflow:visible;overscroll-behavior:auto}
 #back,#sky,#app{position:absolute;inset:0}
+
+/* Keep cells square while the side panels follow the board edges. */
+.narrow .hud { grid-template-columns: 4.15em auto 4.15em }
+.narrow .board { width: var(--board-width) }
+.narrow .fly { font-size: min(.55em, calc(var(--board-width) / 7)) }
+@media (max-width:760px), (pointer:coarse) {
+  .narrow .hud { grid-template-columns: 3em auto 3em }
+}
+@media (orientation:portrait) and (max-width:760px) {
+  .arena.narrow {
+    font-size: min(calc((100dvh - 250px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 20), 8vw);
+  }
+}
+.special-runs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.runs .special-runs .runmode { margin: 0; padding: 8px; gap: 8px }
+.special-runs .runmode:last-child { grid-column: 1 / -1 }
+.runs .special-runs img { width: 38px }
+.special-runs .runmode:last-child img { opacity: .5 }
+.special-runs small { font-size: 11px }
+@media (max-width:520px) {
+  .runs .special-runs .runmode { gap: 4px; padding: 7px }
+  .special-runs .runmode:not(:last-child) img { display: none }
+  .special-runs .arrow { font-size: 10px }
+}
+@media (max-height:920px) {
+  .runs .runmode { line-height: 1.3 }
+  .runs > .runmode { margin: 6px 0; padding-block: 6px }
+  .runs > .runmode img { width: 44px }
+  .runs .training { margin: 9px 0 6px; padding-top: 6px }
+  .runs .saved { margin-top: 6px }
+}
+
+@media (max-height:720px) {
+  .runs .runmode em { margin-top: 2px }
+  .runs .runmode small { margin-top: 1px }
+  .runs > .runmode, .runs .special-runs .runmode { padding-block: 4px }
+  .runs .training { margin: 6px 0; padding-top: 4px }
+}
