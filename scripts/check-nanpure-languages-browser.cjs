@@ -20,6 +20,10 @@ async function openNotebook(page,n=9){
  await page.locator('.main-choice').click();await page.waitForFunction(()=>{const f=document.querySelector('iframe.notebook');return f&&getComputedStyle(f).visibility==='visible';});
  const frame=await(await page.locator('iframe.notebook').elementHandle()).contentFrame();await frame.waitForFunction(()=>!!window.NPKeyBindings&&!!window.NanpureAppTest);
  await frame.evaluate(async p=>{NanpureAppTest.validate(p);const lib=NanpureAppTest.getLibrary();lib.splice(0,lib.length,p);await NPStorage.save(lib,p);},classic(n));
+ // Free play now opens the multi-board editor before the rule chooser.
+ await frame.locator('#multi-sizes-form').waitFor();
+ await frame.evaluate(()=>NPWebsiteHome());
+ await page.locator('.choose-rules').click();
  for(const selector of ['[data-action="open-notebook"]','[data-action="start"][data-flow="play"]','[data-action="pick-play"][data-id="ci-keys-'+n+'"]','[data-action="begin-play"][data-id="ci-keys-'+n+'"]'])await frame.locator(selector).click();
  await frame.locator('#np-play-settings-button').click();await frame.locator('[aria-controls="np-settings-page-input"]').click();await frame.locator('#play-input-mode').selectOption('cell');await frame.locator('#play-input-mode:not([disabled])').waitFor();await frame.locator('#np-play-settings').evaluate(d=>d.close());await tick(page);return frame;
 }
@@ -52,6 +56,7 @@ async function journey(browser,locale,expected){
  const f=await setup(browser,{locale,viewport:{width:375,height:812},daily:true}),{page}=f;
  assert.equal((await page.locator('.main-choice strong').textContent()).trim(),expected,locale+' home label');
  assert.equal(await page.locator('.language-picker option').count(),20);
+ assert.equal(await page.locator('.nanpure-booth-promo:visible').count(),0,locale+' home has no Japanese-only sales notice');
  assert.deepEqual(f.packs,[locale],locale+' cold start loads one dictionary');await audit(page,'#root',locale+' home');
  await page.locator('.home-resume').click();await page.locator('.variable-board [data-cell="0"]').waitFor();
  const nativeNodes=await page.locator('.variable-board').evaluateHandle(board=>[...board.querySelectorAll('.cell')]);
