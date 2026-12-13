@@ -1,0 +1,29 @@
+name: Check studio login deployment
+on:
+  push:
+    branches: [codex/studio-login-confirmation]
+    paths:
+      - '.github/studio-login/**'
+      - '.github/workflows/studio-login.yml'
+permissions:
+  contents: read
+concurrency:
+  group: studio-login
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'atugari/atugari.github.io' && github.ref == 'refs/heads/codex/studio-login-confirmation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/studio-login
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the studio custom domain and current build
+        run: node .github/studio-login/check.mjs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
