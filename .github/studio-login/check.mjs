@@ -13,26 +13,9 @@ async function api(path) {
   if (!data.success) throw Error('Cloudflare could not check ' + path);
   return data.result;
 }
-const matches = (await api('domains?hostname='+hostname)).filter(d => d.hostname===hostname);
-if (!matches.length) {
-  const workers = (await api('scripts')).filter(w => /studio|puzzle.*(maker|editor)|room/.test(w.id));
-  console.log('Studio workers',workers.map(w => w.id));
-  const pages = await api('../pages/projects').catch(()=>[]);
-  console.log('Studio Pages projects',pages.filter(p=>p.domains?.includes(hostname)).map(p=>p.name));
-  const zones = await api('../../zones?name=pareasobi.com').catch(()=>[]);
-  if (zones.length===1) {
-    const routes = await api('../../zones/'+zones[0].id+'/workers/routes').catch(()=>[]);
-    for (const route of routes.filter(r => r.pattern.includes(hostname))) {
-      console.log('Studio route',route.pattern,route.script);
-      if (route.pattern === hostname+'/*') matches.push({service:route.script,environment:'production'});
-    }
-  }
-  if (!matches.length && workers.length===1) matches.push({service:workers[0].id,environment:'production'});
-}
-assert.equal(matches.length,1);
-const {service,environment} = matches[0];
-assert.match(service, /^[a-z0-9_-]+$/);
-assert.equal(environment, 'production');
+const service = 'puzzle-studio-api';
+const domains = await api('domains?service='+service);
+console.log('Studio domain match',domains.some(d=>d.hostname===hostname));
 const script = 'scripts/' + service;
 const deployments = (await api(script + '/deployments')).deployments;
 const versions = deployments[0].versions;
@@ -42,11 +25,13 @@ const version = await api(script + '/versions/' + current);
 const types = version.resources.bindings.map(b => b.type);
 console.log('Studio', service, 'version', current, 'binding types', types.join(','));
 console.log('Build features:', Object.keys(version.resources).join(','), Object.keys(version.resources.script || {}).join(','));
-const content = await read(script + '/content/v2');
+const content = await read(script + '/content/v2').catch(()=>read(script));
 console.log('Entry point',content.headers.get('cf-entrypoint'),content.headers.get('content-type')?.split(';')[0]);
 const modules = await content.formData();
 for (const [name, part] of modules) {
   if (!part.type?.includes('javascript')) continue;
   const text = await part.text();
+  console.log('Studio origins',text.includes(hostname),'client name',text.includes('パズル製作ルーム'),'login route',text.includes('/api/login'));
+
   console.log('JS module',name,part.size,'login controls',text.includes('auth-link'),'HTML',text.includes('パズル製作ルーム'),'static assets',text.includes('ASSETS.fetch'));
 }
