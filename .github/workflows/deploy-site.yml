@@ -125,6 +125,7 @@ jobs:
         run: |
           node --test scripts/test-maze-book-daily.cjs
           python3 scripts/test-pareasobi-ads.py
+          node scripts/refresh-puzzle-book-counts.cjs _site
           python3 scripts/apply-pareasobi-ui.py _site
 
       - name: Test article placements and exclusions with offline ad fixtures

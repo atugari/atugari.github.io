@@ -289,6 +289,12 @@ def update_page(html, path, slot=None):
 
     for start, end, replacement in sorted(edits, reverse=True):
         html = html[:start] + replacement + html[end:]
+    # The versioned legacy shortcut still names the former GitHub Pages host.
+    if path.as_posix() == "nanpure.html" and markup.redirect:
+        html = html.replace('href="https://atugari.github.io/nanpure/"',
+                            'href="https://pareasobi.com/nanpure/"')
+        if not markup.noindex:
+            html = html.replace("</head>", '<meta name="robots" content="noindex, follow"></head>', 1)
     # Preserve the notebook's own policy and add the site-wide advertising notice
     # to its editorial footers after the versioned release has passed integrity checks.
     if (path.parts[0] == "nanpure" and path.as_posix() in GAME_GUIDES

@@ -143,6 +143,16 @@ class AdsPlacementTest(unittest.TestCase):
                 site["game_guide_banner"](DOC.replace("</head>", meta + "</head>"),
                                           "first-move/index.html", SLOT)
 
+    def test_notebook_shortcut_preserves_navigation(self):
+        path = Path("nanpure.html")
+        raw = (Path(__file__).resolve().parents[1] / path).read_text(encoding="utf-8")
+        result = update_page(raw, path)[0]
+        markup = site["PageMarkup"](result)
+        self.assertTrue(markup.noindex and markup.redirect)
+        self.assertEqual(markup.canonicals, ["https://pareasobi.com/nanpure/"])
+        self.assertIn("location.search+location.hash", result)
+        self.assertEqual(update_page(result, path)[0], result)
+
     def test_puzzle_catalog_matches_print_and_play_controls(self):
         html = (Path(__file__).resolve().parents[1] / "puzzle-books/index.html").read_text(encoding="utf-8")
         data = json.loads(re.search(r"var DATA=(.+);", html)[1])
