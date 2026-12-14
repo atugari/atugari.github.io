@@ -170,7 +170,9 @@ let mode='cpu',me=1,opening=0,first=1,state=Rules.start(),past=[],busy=false,ses
 let botTimer,toastTimer,ctx,modalKind='',pendingEnd=false;
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const duration=ms=>reduced.matches?Math.min(ms,45):ms;
+const onTitle=()=>document.body.classList.contains('at-title');
+const lessMotion=()=>reduced.matches||document.body.classList.contains('still');
+const duration=ms=>lessMotion()?Math.min(ms,45):ms;
 function felt(){
  let bits='';
  // Threadlike contours meander around the corners of the game cloth.
@@ -217,7 +219,7 @@ function makePositions(){
   wells.append(el);
  }
 }
-function ready(){return !state.win&&!busy&&(mode==='local'||state.side===me)&&(mode!=='net'||network.active())}
+function ready(){return !onTitle()&&!state.win&&!busy&&(mode==='local'||state.side===me)&&(mode!=='net'||network.active())}
 function canAct(){return ready()&&!modal.open}
 function players(){
  return mode==='cpu'?['','あなた','CPU']:mode==='local'?['','赤','青']:me===1?['','あなた','相手']:['','相手','あなた'];
@@ -350,7 +352,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
         return res;
       }
       const text=async path=>(await get(path)).text();
-      const [html,css,js,license]=await Promise.all(['./','./weko.css','./game.js','./assets/OFL.txt'].map(text));
+      const [html,css,js,license]=await Promise.all(['./','./weko.css?v=title1','./game.js?v=title1','./assets/OFL.txt'].map(text));
       const doc=new DOMParser().parseFromString(html,'text/html');
       doc.querySelectorAll('script,link[rel="stylesheet"],.directory').forEach(n=>n.remove());
       doc.body.removeAttribute('data-game');
@@ -399,7 +401,7 @@ document.addEventListener('keydown',e=>{unlock();if(e.key==='Escape'&&!modal.ope
 $('#audioBtn').onclick=()=>{sound=!sound;unlock();audioState();prefs.put('sound',sound?1:0);clink(1.25)};
 audioState();
 async function tween(el,frames,ms,curve='linear',delay=0){
- if(!el||!el.animate||reduced.matches||document.hidden)return;
+ if(!el||!el.animate||lessMotion()||document.hidden)return;
  const a=el.animate(frames,{duration:ms,easing:curve,delay,fill:'backwards'});
  await a.finished.catch(()=>{});
 }
@@ -480,9 +482,16 @@ function scheduleBot(){
  },610+Math.random()*300);
 }
 function startGame(nextMode=mode,id=0,begin=1,player=1){
+ const fromTitle=onTitle();
+ if(fromTitle)document.body.classList.remove('at-title');
  session++;clearTimeout(botTimer);guideReset();
  mode=nextMode;me=player;first=begin;opening=id;busy=false;pendingEnd=false;
  armed=advised=hover=-1;past=[];state=Rules.start(opening,first);paint();scheduleBot();
+ if(fromTitle){
+   window.scrollTo(0,0);
+   $('.status').focus({preventScroll:true});
+   if(!lessMotion())$('.game').animate?.([{opacity:.45,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:265,easing:'ease-out'});
+ }
 }
 function differentBoard(){return (opening+1+Math.floor(Math.random()*(Rules.openings.length-1)))%Rules.openings.length}
 $('#hint').onclick=()=>{
@@ -533,7 +542,7 @@ function help(){
  '<h3>ひとり9手まで</h3>'+
  '<p>どちらかが4組取るか、全18手が終わったら、組数の多い方が勝ち。同数なら引き分けです。</p>'+
  '<div class="controlsNote">'+(matchMedia('(hover:none)').matches?'1回タップで動きと得点を確認し、同じ場所をもう一度タップして確定します。':'カーソルを合わせて動きと得点を確認し、クリックで確定。方向キーとEnterキーでも遊べます。')+'</div></div>'+
- '<button class="primary wide" id="understood">盤に戻る</button>');
+ '<button class="primary wide" id="understood">'+(onTitle()?'タイトルに戻る':'盤に戻る')+'</button>');
  $('#understood').onclick=()=>closeDialog();
 }
 $('#how').onclick=help;
@@ -567,7 +576,8 @@ function showResult(){
  openDialog('result','<i class="piece coin resultMark"></i><h2 id="title">'+winner()+'</h2>'+
  '<div class="summaryScore"><span><i class="piece red"></i><strong>'+state.s[1]+'</strong> 組</span> 対 <span><i class="piece blue"></i><strong>'+state.s[2]+'</strong> 組</span></div>'+
  '<p class="muted">'+state.ply+'手で決着'+(state.win===3?'　同数のため引き分け':'')+'</p>'+
- '<div class="group"><button id="review" class="secondary">盤を見る</button><button id="again" class="primary">'+(net?'再戦する':'もう一局')+'</button></div><p id="rematch" class="notice" hidden></p>');
+ '<div class="group"><button id="review" class="secondary">盤を見る</button><button id="again" class="primary">'+(net?'再戦する':'もう一局')+'</button></div><p id="rematch" class="notice" hidden></p><button id="resultHome" class="linkBtn">タイトルに戻る</button>');
+ $('#resultHome').onclick=()=>{closeDialog(false);toTitle()};
  $('#review').onclick=()=>closeDialog();
  $('#again').onclick=()=>{
   if(net){network.rematch();return}
@@ -588,7 +598,7 @@ paint();
 // Durable Objects + WebSocket）を使う。部屋・順番・合法手・再戦は
 // サーバーが管理し、名前とランキングはない。
 const network=(()=>{
- let room=null,queue=null,ticker,lastMenu='net',cachedClientId='';
+ let room=null,queue=null,ticker,lastMenu='net',cachedClientId='',joining=null;
  const heading='<h2 class="netTitle" id="title">'+icon('globe')+'オンライン対戦</h2>';
  const localHeading='<h2 class="netTitle" id="title">'+icon('people')+'ローカル対戦</h2>';
  const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')
@@ -645,29 +655,33 @@ const network=(()=>{
    cancel();lastMenu=origin;
    const secure=!!window.WebSocket&&!!window.fetch&&!!globalThis.crypto?.getRandomValues;
    const local=origin==='local';
-   let html=local?localHeading:heading;
-   if(local)html+='<button class="wide primary" id="sameDevice">'+icon('people')+'同じ端末で遊ぶ</button><p class="notice subtext">通信なしで、交互に遊べます。</p>';
-   else if(secure)html+='<button id="random" class="wide primary">'+icon('match')+'ランダム対戦</button><p class="notice subtext">待機中のプレイヤーと対戦します。</p>';
-   if(secure)html+='<h3 class="split">合言葉で友だちと対戦</h3>'+
+   const direct=onTitle();
+   let html=direct&&local?'<h2 class="netTitle" id="title">'+icon('key')+'合言葉対戦</h2>':local?localHeading:heading;
+   if(!direct&&local)html+='<button class="wide primary" id="sameDevice">'+icon('people')+'同じ端末で遊ぶ</button><p class="notice subtext">通信なしで、交互に遊べます。</p>';
+   else if(!local&&secure)html+='<button id="random" class="wide primary">'+icon('match')+'ランダム対戦</button><p class="notice subtext">待機中のプレイヤーと対戦します。</p>';
+   if(secure&&(!direct||local))html+=(direct?'':'<h3 class="split">合言葉で友だちと対戦</h3>')+
       '<p class="muted">ふたりで同じ合言葉を入力し、片方が部屋を作って、もう片方が参加します。</p>'+
       '<form id="joinBox"><input type="text" id="roomInput" maxlength="64" placeholder="例　もちもちプリン大好き" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉">'+
       '<p class="muted small">ひらがな・カタカナ・英数字など、8〜32文字。空欄なら自動で決まります。推測されにくい合言葉にしてください。</p>'+
       '<div class="group"><button id="createRoom" type="button" class="secondary">部屋を作る</button><button id="joinRoom" class="primary" type="submit">参加する</button></div></form>'+
       '<p role="alert" id="netWarning" class="warn" hidden></p>'+
       '<p class="notice">別端末との対戦にはインターネットが必要です。パレあそびの対戦サーバーで部屋と手番を管理します。名前入力やランキングはありません。'+(state.ply&&!state.win?'接続後、今の対局は終了します。':'')+'</p>';
-   else html+='<p class="warn">このブラウザではオンライン対戦が使えません。最新版のChrome、Edge、Safariなどで開いてください。</p>';
+   else if(secure){
+     html+='<p class="notice">合言葉や名前の入力は不要です。相手が見つかると、自動で対局が始まります。</p><p id="netWarning" class="warn" role="alert" hidden></p>';
+   }else html+='<p class="warn">このブラウザではオンライン対戦が使えません。最新版のChrome、Edge、Safariなどで開いてください。</p>';
    openDialog('lobby',html);
-   if(local)$('#sameDevice').onclick=()=>{
+   if(!direct&&local)$('#sameDevice').onclick=()=>{
      closeDialog(false);
      if(mode==='local'){scheduleBot();return}
      if(state.ply&&!state.win)ask('対戦を切り替えますか？','今の対局を終了して、新しく始めます。','切り替える',()=>startGame('local'));
      else startGame('local');
    };
    if(!secure)return;
-   const input=$('#roomInput');input.value=oldPhrase;
+   const input=$('#roomInput');if(input)input.value=oldPhrase;
    const warn=s=>{$('#netWarning').textContent=s;$('#netWarning').hidden=false};
    if(failure)warn(failure);
    if(!local)$('#random').onclick=()=>search();
+   if(!input)return;
    async function enter(host){
      const typed=input.value.trim();
      if(!typed&&!host){warn('相手の部屋の合言葉を入力してください。');input.focus();return}
@@ -676,20 +690,21 @@ const network=(()=>{
        warn('合言葉は8〜32文字で、推測されにくいものにしてください。');return;
      }
      openDialog('lobby',heading+'<p class="netIntro">'+(host?'部屋を作っています…':'対戦相手を探しています…')+'</p><div class="group"><button id="cancelRoom" class="secondary">キャンセル</button></div>');
-     let cancelled=false;
-     $('#cancelRoom').onclick=()=>{cancelled=true;menu('',lastMenu,phrase)};
+     const request=joining={};
+     $('#cancelRoom').onclick=()=>menu('',lastMenu,phrase);
      try{
        const credentials=await post(host?'/api/rooms':'/api/rooms/join',{
          phrase,clientId:clientId(),
        });
-       if(cancelled){
-         // 取り消したあとに部屋ができていたら、すぐ退出して消す。
-         const temp={...credentials,phrase,random:false,origin:lastMenu,phase:'joining',round:0,log:[],want:false,other:false,ready:false,closed:false,started:false,peerOnline:false,ws:null};
-         room=temp;leave();return;
+       if(joining!==request){
+         // The menu was already closed. Release this slot without disturbing newer games.
+         const abandoned=new WebSocket(WS_API+'/api/rooms/'+credentials.roomKey+'/socket',['weko','auth.'+credentials.token]);
+         abandoned.onopen=()=>{abandoned.send(JSON.stringify({type:'leave'}));abandoned.close()};
+         return;
        }
        begin(credentials,phrase,false);
      }catch(e){
-       if(!cancelled)menu(errorMessage(e.message),lastMenu,phrase);
+       if(joining===request)menu(errorMessage(e.message),lastMenu,phrase);
      }
    }
    $('#createRoom').onclick=()=>enter(true);
@@ -702,7 +717,7 @@ const network=(()=>{
       '<h3 id="searchState" aria-live="polite">接続しています…</h3><p class="muted" id="timeWait">待ち時間　0 秒</p>'+
       '<p class="notice">ウェコでランダム対戦を選んだ人同士が、合言葉なしで対戦できます。相手が見つかると自動で対局が始まります。</p>'+
       '<div class="group"><button id="cancelSearch" class="secondary">探すのをやめる</button></div>');
-   $('#cancelSearch').onclick=()=>menu();
+   $('#cancelSearch').onclick=()=>onTitle()?closeDialog():menu();
    ticker=setInterval(()=>{
      if($('#timeWait'))$('#timeWait').textContent='待ち時間　'+Math.floor((Date.now()-epoch)/1000)+' 秒';
    },1000);
@@ -802,7 +817,7 @@ const network=(()=>{
    try{r.ws?.close()}catch{}
  }
  function cancel(){
-   clearInterval(ticker);
+   joining=null;clearInterval(ticker);
    if(queue){queue.closed=true;try{queue.ws?.close()}catch{}queue=null}
    if(room&&room.phase==='joining'){stop(room,true);room=null}
  }
@@ -942,3 +957,84 @@ const network=(()=>{
  });
  return {menu,active,origin:()=>room?.origin||'net',move,after,info,cancel,leave,endLabel,rematch};
 })();
+
+// The title uses the same hex grid and pieces as the playable board.
+function dressTable(){
+ for(const [side,color] of [['.port',1],['.starboard',2]]){
+  const wing=$(side);
+  const seats=[1,3,4,6,10,13,14,15,18,21,23,26,29,30,32,33,35];
+  for(const pos of seats){
+   const i=color===1?pos:36-pos;
+   const el=marble(color,'token');
+   place(el,i);wing.append(el);
+  }
+ }
+ const strands=[];
+ for(let j=0;j<2;j++){
+  const transform=j?'translate(1600 0) scale(-1 1)':'';
+  strands.push('<g fill="none" transform="'+transform+'">');
+  for(let i=0;i<15;i++){
+   const x=13*i;
+   strands.push('<path d="M-55 '+(852+x)+' Q'+(280+x)+' '+(912+x*1.4)+' '+(358+x)+' '+(645+.68*x)+' C'+(433+x)+' '+(395+.34*x)+' '+(204+x*.6)+' '+(359-x*.25)+' '+(262+x*.3)+' '+(176-x*.34)+' Q'+(295+x*.44)+' '+(79-x*.44)+' '+(508+x*.5)+' -60" stroke="#fbdf9d" stroke-width="'+(i===2||i===12?1.6:1)+'" opacity="'+(i===2||i===12?.47:.21)+'"/>');
+  }
+  strands.push('</g>');
+ }
+ $('.tide').innerHTML='<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" width="100%" height="100%">'+strands.join('')+'</svg>';
+}
+dressTable();
+function goHome(){
+ network.cancel();network.leave();
+ clearTimeout(botTimer);clearTimeout(toastTimer);
+ $('#toast').classList.remove('show');
+ session++;mode='cpu';me=first=1;opening=0;past=[];state=Rules.start();
+ busy=pendingEnd=false;armed=hover=advised=-1;
+ document.body.classList.add('at-title');guideReset();paint();
+ window.scrollTo(0,0);
+ $(lastStart).focus({preventScroll:true});
+}
+function toTitle(){
+ if(busy){toast('玉が止まるまでお待ちください');return}
+ if(mode==='net'){
+  ask('タイトルに戻りますか？','対戦ルームから退出します。','退出する',goHome);
+ }else if(state.ply&&!state.win){
+  ask('タイトルに戻りますか？','今の対局は終了します。','戻る',goHome);
+ }else goHome();
+}
+$('#toTitle').onclick=toTitle;
+let lastStart='#playOnline';
+function setupMatch(cpu){
+ let choice=level;
+ const levelsUI='<h3 class="chooseTitle">CPUの強さ</h3><div class="choose" role="group" aria-label="CPUの強さ">'+levels.map((t,i)=>'<button data-lvl="'+i+'" aria-pressed="'+(choice===i)+'">'+t+'</button>').join('')+'</div>';
+ openDialog('prepare','<h2 class="netTitle" id="title">'+icon(cpu?'cpu':'people')+(cpu?'CPU対戦':'ふたり対戦')+'</h2>'+
+    '<div class="sides"><span><i class="piece red"></i>'+(cpu?'あなた':'赤')+'（先手）</span><span><i class="piece blue"></i>'+(cpu?'CPU':'青')+'（後手）</span></div>'+
+    (cpu?levelsUI:'<p class="muted">1台の端末で、交互におもりを動かします。</p>')+
+    '<button class="wide primary" id="beginGame">対局を始める</button>');
+ const options=$$('.choose button');
+ options.forEach((button,i)=>button.onclick=()=>{
+  choice=i;options.forEach((el,j)=>el.setAttribute('aria-pressed',i===j));clickSound();
+ });
+ $('#beginGame').onclick=()=>{
+   if(cpu){level=choice;prefs.put('level',level)}
+   closeDialog(false);startGame(cpu?'cpu':'local');clink(1);
+ };
+}
+for(const [id,action] of Object.entries({
+ playOnline:()=>network.menu('','net'),
+ playCode:()=>network.menu('','local'),
+ playCPU:()=>setupMatch(true),
+ playTwo:()=>setupMatch(false)
+})){
+ $('#'+id).onclick=()=>{lastStart='#'+id;clickSound();action()};
+}
+$('#settings').onclick=()=>{
+ const toggle=(id,name,value)=>'<button class="option" id="'+id+'" role="switch" aria-checked="'+value+'">'+name+'<span></span></button>';
+ openDialog('settings','<h2 id="title">設定</h2>'+toggle('audioSwitch','効果音',sound)+toggle('motionSwitch','動きを減らす',lessMotion())+
+  (reduced.matches?'<p class="muted">端末の設定に合わせて動きを減らしています。</p>':'')+
+  '<button class="wide primary" id="settingsDone">閉じる</button>');
+ $('#audioSwitch').onclick=e=>{$('#audioBtn').click();e.currentTarget.setAttribute('aria-checked',sound)};
+ $('#motionSwitch').disabled=reduced.matches;
+ $('#motionSwitch').onclick=e=>{
+  document.body.classList.toggle('still');e.currentTarget.setAttribute('aria-checked',lessMotion());
+ };
+ $('#settingsDone').onclick=()=>closeDialog();
+};

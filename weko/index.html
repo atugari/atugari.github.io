@@ -19,9 +19,9 @@
 <meta property="og:image:alt" content="ウェコの木の盤と金のおもり、赤と青の玉">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%23114338'/%3E%3Ccircle cx='40' cy='23' r='14' fill='%23ff6143'/%3E%3Cpath d='M12 35Q40 65 68 35M17 54Q40 75 63 54' stroke='%23fff1c9' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./weko.css">
+<link rel="stylesheet" href="./weko.css?v=title1">
 </head>
-<body data-game="weko">
+<body data-game="weko" class="at-title">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
  <defs>
  <symbol id="i-mark" viewBox="0 0 58 58"><circle cx="29" cy="15.2" r="12.3" fill="#ff674a" stroke="none"/><path d="M4 25Q29 49.5 54 25M9 41Q29 58.5 49 41" stroke-width="6.8"/></symbol>
@@ -47,6 +47,8 @@
  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 13 5 5 11-12"/></symbol>
  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.3"/><path d="M15 4.7V4A1.7 1.7 0 0 0 13.3 2.3H4A1.7 1.7 0 0 0 2.3 4v9.3A1.7 1.7 0 0 0 4 15h1"/></symbol>
  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M12 3H4v18h8M17 7l5 5-5 5M9 12h12"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><path d="M14 15a6.4 6.4 0 1 0-5-5L2 17v5h5v-3h3v-3h3z"/><circle cx="16.8" cy="7.1" r="1.2"/></symbol>
+ <symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
  </defs>
 </svg>
 <div class="surface" aria-hidden="true">
@@ -54,7 +56,7 @@
 </div>
 <main>
  <header>
-  <div class="brand" role="img" aria-label="ウェコ"><svg class="mark"><use href="#i-mark"/></svg><svg class="logo"><use href="#i-logo"/></svg></div>
+  <button class="brand" id="toTitle" title="タイトルに戻る" aria-label="タイトルに戻る"><svg class="chevron" aria-hidden="true"><use href="#i-down"/></svg><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg></button>
   <nav aria-label="対戦モード">
    <button data-mode="cpu" aria-pressed="true"><svg><use href="#i-cpu"/></svg>CPU対戦</button>
    <button data-mode="local" aria-pressed="false"><svg><use href="#i-people"/></svg>ローカル</button>
@@ -63,11 +65,60 @@
   <div class="tools">
    <button id="save" title="ゲーム本体を保存" aria-label="ゲーム本体を保存" hidden><svg><use href="#i-save"/></svg><span>保存</span></button>
    <button id="audioBtn" class="roundBtn" title="効果音を消す" aria-label="効果音を消す" aria-pressed="true"><svg><use href="#i-on"/></svg></button>
-   <button id="how"><svg><use href="#i-book"/></svg>遊び方</button>
+   <button id="how" aria-label="遊び方"><svg><use href="#i-book"/></svg>遊び方</button>
+   <button id="settings" class="roundBtn" title="設定" aria-label="設定" aria-haspopup="dialog"><svg><use href="#i-controls"/></svg></button>
   </div>
  </header>
+ <section id="splash" aria-labelledby="wekoName">
+  <div class="scenery" aria-hidden="true">
+   <div class="tide"></div>
+   <div class="wing port"></div>
+   <div class="wing starboard"></div>
+  </div>
+  <div class="startPanel">
+   <div class="crest" aria-hidden="true">
+    <svg class="waves" viewBox="0 0 400 140">
+     <defs>
+      <linearGradient id="filament">
+       <stop stop-color="#fbd47b" stop-opacity="0"/>
+       <stop offset=".26" stop-color="#f8d58f"/>
+       <stop offset=".5" stop-color="#fff2bb"/>
+       <stop offset=".74" stop-color="#f8d58f"/>
+       <stop offset="1" stop-color="#fbd47b" stop-opacity="0"/>
+      </linearGradient>
+     </defs>
+     <g fill="none" stroke="url(#filament)">
+      <ellipse cx="200" cy="68" rx="168" ry="36" opacity=".55"/>
+      <ellipse cx="200" cy="68" rx="182" ry="48" opacity=".52"/>
+      <ellipse cx="200" cy="68" rx="196" ry="60" opacity=".35"/>
+     </g>
+    </svg>
+    <i class="piece red"></i><i class="piece coin"></i><i class="piece blue"></i>
+   </div>
+   <h1 id="wekoName"><span class="visually-hidden">ウェコ</span>
+    <svg class="wordmark" viewBox="-6 -3 168 60" aria-hidden="true">
+     <defs>
+      <linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1">
+       <stop stop-color="#fffef0"/><stop offset=".77" stop-color="#ffefc8"/><stop offset="1" stop-color="#ffdf96"/>
+      </linearGradient>
+     </defs>
+     <use href="#i-logo" width="156" height="49" y="3" stroke="#573414"/>
+     <use href="#i-logo" width="156" height="49" y="2" stroke="#c28440"/>
+     <use href="#i-logo" width="156" height="49" y="1" stroke="#e6b268"/>
+     <use href="#i-logo" width="156" height="49" stroke="url(#enamel)"/>
+    </svg>
+    <span class="genre">重力ボードゲーム</span>
+   </h1>
+   <div class="modes" role="group" aria-label="対戦方法を選ぶ">
+    <button id="playOnline" class="long maple" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-globe"/></svg>オンライン対戦</button>
+    <button id="playCode" class="long milk" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-key"/></svg>合言葉対戦</button>
+    <button id="playCPU" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-cpu"/></svg>CPU対戦</button>
+    <button id="playTwo" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-people"/></svg>ふたり対戦</button>
+   </div>
+  </div>
+ </section>
  <div class="game">
-  <div class="status" aria-live="polite" aria-atomic="true">
+  <div class="status" tabindex="-1" aria-live="polite" aria-atomic="true">
     <h1><span class="visually-hidden">ウェコ　</span><span id="headline">あなたの番です</span></h1>
     <p id="tip">空いた穴におもりを置こう</p>
   </div>
@@ -111,7 +162,7 @@
 </div></dialog>
 <div id="toast" role="status"></div>
 <noscript>ブラウザでJavaScriptを有効にしてください。</noscript>
-<script src="./game.js"></script>
+<script src="./game.js?v=title1"></script>
 <script defer src="/assets/pare-analytics.js?v=1"></script>
 </body>
 </html>
