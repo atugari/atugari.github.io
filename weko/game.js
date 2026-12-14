@@ -584,199 +584,78 @@ function finishControls(){
 }
 paint();
 
-// Minimal MQTT 3.1.1 over TLS. Clean session, ephemeral QoS 0 messages only.
-// Nothing leaves this file until a player explicitly creates or joins a room.
-const RoomWire=(()=>{
- const text=new TextEncoder(),decoder=new TextDecoder();
- const bytes=(...chunks)=>{
-   const arr=new Uint8Array(chunks.reduce((sum,c)=>sum+c.length,0));
-   let n=0;for(const c of chunks){arr.set(c,n);n+=c.length}return arr;
- };
- const field=s=>{const b=text.encode(s);return bytes([b.length>>8,b.length&255],b)};
- const frame=(type,...parts)=>{
-   const data=bytes(...parts),size=[];let left=data.length;
-   do{let d=left%128;left=Math.floor(left/128);size.push(left?d|128:d)}while(left);
-   return bytes([type,...size],data);
- };
- const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
- const random=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(i=>chars[i%32]).join('');
- const endpoints=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
- function connect(code,onOpen,onMessage,onClose){
-   let channel,secret,online=false,finished=false,ws,buf=new Uint8Array(),ping,inbox=Promise.resolve();
-   const hash=s=>crypto.subtle.digest('SHA-256',text.encode(s));
-   const die=()=>{
-     if(finished)return;
-     finished=true;online=false;clearTimeout(timeout);clearInterval(ping);
-     try{if(ws?.readyState===1)ws.send(frame(224));ws?.close()}catch{}
-   };
-   function fail(){if(!finished){die();onClose()}}
-   const timeout=setTimeout(fail,10500);
-   const send=async obj=>{
-     if(!online)return;
-     const iv=crypto.getRandomValues(new Uint8Array(12));
-     try{
-       const box=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,text.encode(JSON.stringify(obj)));
-       if(online&&ws.readyState===1)ws.send(frame(48,field(channel),iv,new Uint8Array(box)));
-     }catch{fail()}
-   };
-   async function receive(payload){
-     if(!online||payload.length<31||payload.length>1152)return;
-     let msg;
-     try{
-       const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},secret,payload.slice(12));
-       msg=JSON.parse(decoder.decode(plain));
-     }catch{return}
-     if(online&&msg&&typeof msg==='object')onMessage(msg);
-   }
-   function process(type,b){
-     if(type===32){
-       if(b.length!==2||b[1]!==0){fail();return}
-       ws.send(frame(130,[0,1],field(channel),[0]));
-     }else if(type===144){
-       if(b.length!==3||b[2]!==0){fail();return}
-       clearTimeout(timeout);online=true;
-       ping=setInterval(()=>{if(ws?.readyState===1)ws.send(frame(192))},22000);
-       onOpen();
-     }else if(type===48){
-       const last=2+256*b[0]+b[1];
-       if(decoder.decode(b.subarray(2,last))!==channel)return;
-       inbox=inbox.then(()=>receive(b.subarray(last))).catch(()=>{});
-     }
-   }
-   async function open(){
-     const key=await hash('weko/v1/key/'+code);
-     secret=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt','decrypt']);
-     const digest=new Uint8Array(await hash('weko/v1/room/'+code));
-     channel='weko1/'+Array.from(digest.slice(0,20),x=>x.toString(16).padStart(2,'0')).join('');
-     if(finished)return;
-     ws=new WebSocket(endpoints[code[0]==='H'?1:0],'mqtt');ws.binaryType='arraybuffer';
-     ws.onopen=()=>{if(!finished)ws.send(frame(16,field('MQTT'),[4,2,0,75],field('kb'+random(19))))};
-     ws.onclose=ws.onerror=fail;
-     ws.onmessage=({data})=>{
-       if(finished)return;
-       buf=bytes(buf,new Uint8Array(data));
-       if(buf.length>65536){fail();return}
-       while(buf.length>=2){
-         let n=0,shift=0,k=1,b;
-         do{
-           if(k>=buf.length)return;
-           if(k>4){fail();return}
-           b=buf[k++];n+=(b&127)*2**shift;shift+=7;
-         }while(b&128);
-         if(k+n>buf.length)return;
-         process(buf[0],buf.slice(k,k+n));buf=buf.slice(k+n);
-       }
-     };
-   }
-   open().catch(fail);
-   return {send,close:die,connected:()=>online};
- }
- return {connect,random,chars};
-})();
-
-// Public matching exchanges only ephemeral keys and random IDs. Nobody posts a name or play log there.
-// The smaller of two randomly chosen IDs offers a game, the other accepts. A fresh shared secret
-// from ECDH is used only by that pair. There is no bot in the queue.
-const Match=(()=>{
- const scope='weko/open/v1/people';
- const curve={name:'ECDH',namedCurve:'P-256'};
- const encode=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
- const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
- function find(broker,onStatus,paired,error){
-   const id=RoomWire.random(18);
-   let socket,timer,ended=false,privateKey,pub='',peer=null,phase='find',since=0;
-   const ignored=new Map();
-   function send(op,to=peer?.id||''){
-     return socket?.send({op,id,pub,to});
-   }
-   function close(notify=true){
-     if(ended)return;
-     ended=true;clearInterval(timer);
-     if(notify&&peer&&socket?.connected())send('release').finally(()=>socket.close());
-     else socket?.close();
-   }
-   function failed(){if(ended)return;close(false);error()}
-   function release(){
-     if(ended)return;
-     if(peer)ignored.set(peer.id,Date.now()+5000);
-     peer=null;phase='find';onStatus('waiting');send('find');
-   }
-   function beat(){
-     if(ended||phase==='join')return;
-     if(peer&&Date.now()-since>6800){send('release');release();return}
-     if(ignored.size>128)ignored.clear();
-     send(phase);
-   }
-   async function join(host){
-     phase='join';clearInterval(timer);onStatus('joining');
-     try{
-       const key=await crypto.subtle.importKey('raw',decode(peer.pub),curve,false,[]);
-       const secret=await crypto.subtle.deriveBits({name:'ECDH',public:key},privateKey,256);
-       if(ended)return;
-       if(host){
-         await send('ready');await wait(180);if(ended)return;
-         await send('ready');
-       }
-       if(!ended){
-         const room=broker+'|pair|'+encode(secret);
-         close(false);paired(host,room);
-       }
-     }catch{failed()}
-   }
-   function incoming(m){
-     if(ended||phase==='join'||m.id===id||m.to&&m.to!==id)return;
-     if(typeof m.id!=='string'||!/^[A-Z2-9]{18}$/.test(m.id)||typeof m.pub!=='string'||m.pub.length!==88)return;
-     if(m.op==='find'&&!m.to&&phase==='find'&&id<m.id&&!(ignored.get(m.id)>Date.now())){
-       peer=m;phase='offer';since=Date.now();send(phase);return;
-     }
-     if(m.to!==id)return;
-     if(m.op==='offer'&&m.id<id){
-       if(phase==='find'){
-         peer=m;phase='accept';since=Date.now();send(phase);
-       }else if(peer.id===m.id&&phase==='accept')send('accept');
-       else send('release',m.id);
-       return;
-     }
-     if(!peer||peer.id!==m.id||peer.pub!==m.pub)return;
-     if(m.op==='release'){release();return}
-     if(m.op==='accept'&&phase==='offer')join(true);
-     else if(m.op==='ready'&&phase==='accept')join(false);
-   }
-   (async()=>{
-     const keys=await crypto.subtle.generateKey(curve,false,['deriveBits']);
-     privateKey=keys.privateKey;pub=encode(await crypto.subtle.exportKey('raw',keys.publicKey));
-     if(ended)return;
-     socket=RoomWire.connect(broker+'|'+scope,()=>{
-       if(ended)return;
-       onStatus('waiting');beat();timer=setInterval(beat,1850+Math.random()*650);
-     },incoming,failed);
-   })().catch(failed);
-   return {close};
- }
- return {find};
-})();
-
+// オンライン対戦はパレあそびの対戦サーバー（Cloudflare Workers +
+// Durable Objects + WebSocket）を使う。部屋・順番・合法手・再戦は
+// サーバーが管理し、名前とランキングはない。
 const network=(()=>{
- let room=null,queue=null,ticker,lastMenu='net';
+ let room=null,queue=null,ticker,lastMenu='net',cachedClientId='';
  const heading='<h2 class="netTitle" id="title">'+icon('globe')+'オンライン対戦</h2>';
  const localHeading='<h2 class="netTitle" id="title">'+icon('people')+'ローカル対戦</h2>';
+ const API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')
+   ?'http://127.0.0.1:8787'
+   :'https://pare-weko-online.puzzle-hub-4826.workers.dev';
+ const WS_API=API.replace(/^http/,'ws');
  const norm=code=>code.normalize('NFKC').trim().replace(/[\s\-‐‑–—−]/g,'').replace(/[a-z]/g,c=>c.toUpperCase());
- const name=code=>code[0]==='E'?'EMQX':'HiveMQ';
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ const randomText=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(i=>chars[i%32]).join('');
+ function clientId(){
+   if(cachedClientId)return cachedClientId;
+   try{
+     let id=localStorage.getItem('weko-client');
+     if(!/^[a-f0-9]{32}$/.test(id||'')){
+       id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+       localStorage.setItem('weko-client',id);
+     }
+     cachedClientId=id;
+   }catch{
+     cachedClientId=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+   }
+   return cachedClientId;
+ }
+ function validPhrase(phrase){
+   const normalized=norm(phrase),list=[...normalized];
+   if(list.length<8||list.length>32||/[\p{C}]/u.test(normalized))return false;
+   if(new Set(list).size<3)return false;
+   return !['12345678','PASSWORD','WEKO1234','PAREASOBI','もちもちプリン','あいうえおかきく','アイウエオカキク'].includes(normalized);
+ }
+ function errorMessage(code){
+   return {
+     BAD_PHRASE:'合言葉は8〜32文字で、推測されにくいものにしてください。',
+     PHRASE_TAKEN:'この合言葉は使われています。別の合言葉をお試しください。',
+     ROOM_NOT_FOUND:'部屋が見つかりません。合言葉と、相手が待機中かを確認してください。',
+     ROOM_FULL:'この部屋ではすでにふたりが対戦中です。',
+     OWN_ROOM:'同じ端末では、自分の部屋に参加できません。',
+     RATE_LIMITED:'少し待ってから、もう一度お試しください。',
+     DAILY_ROOM_LIMIT:'今日作れるオンライン対戦の部屋が上限に達しました。明日またお試しください。',
+     QUEUE_FULL:'対戦相手を探している人が多いため、少し待ってからお試しください。',
+     QUEUE_TIMEOUT:'対戦相手が見つかりませんでした。もう一度お試しください。',
+   }[code]||'通信が切れました。回線を確認して、もう一度お試しください。';
+ }
+ async function post(path,body){
+   const res=await fetch(API+path,{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify(body),
+   });
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(data.error||'UNAVAILABLE');
+   return data;
+ }
  function menu(failure='',origin=lastMenu,oldPhrase=''){
    cancel();lastMenu=origin;
-   const secure=!!globalThis.crypto?.subtle&&!!window.WebSocket;
+   const secure=!!window.WebSocket&&!!window.fetch&&!!globalThis.crypto?.getRandomValues;
    const local=origin==='local';
    let html=local?localHeading:heading;
    if(local)html+='<button class="wide primary" id="sameDevice">'+icon('people')+'同じ端末で遊ぶ</button><p class="notice subtext">通信なしで、交互に遊べます。</p>';
    else if(secure)html+='<button id="random" class="wide primary">'+icon('match')+'ランダム対戦</button><p class="notice subtext">待機中のプレイヤーと対戦します。</p>';
    if(secure)html+='<h3 class="split">合言葉で友だちと対戦</h3>'+
       '<p class="muted">ふたりで同じ合言葉を入力し、片方が部屋を作って、もう片方が参加します。</p>'+
-      '<form id="joinBox"><input type="text" id="roomInput" maxlength="64" placeholder="例　もちもちプリン" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉">'+
-      '<p class="muted small">ひらがな・カタカナ・英数字など、32文字まで。空欄なら自動で決まります。</p>'+
+      '<form id="joinBox"><input type="text" id="roomInput" maxlength="64" placeholder="例　もちもちプリン大好き" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="合言葉">'+
+      '<p class="muted small">ひらがな・カタカナ・英数字など、8〜32文字。空欄なら自動で決まります。推測されにくい合言葉にしてください。</p>'+
       '<div class="group"><button id="createRoom" type="button" class="secondary">部屋を作る</button><button id="joinRoom" class="primary" type="submit">参加する</button></div></form>'+
       '<p role="alert" id="netWarning" class="warn" hidden></p>'+
-      '<p class="notice">別端末との対戦にはインターネットが必要です。暗号化した対局データを EMQX または HiveMQ で中継します。'+(state.ply&&!state.win?'接続後、今の対局は終了します。':'')+'</p>';
-   else html+='<p class="warn">このブラウザでは暗号化通信が使えません。保存したHTMLを最新版のChrome、Edge、Safariなどで開いてください。</p>';
+      '<p class="notice">別端末との対戦にはインターネットが必要です。パレあそびの対戦サーバーで部屋と手番を管理します。名前入力やランキングはありません。'+(state.ply&&!state.win?'接続後、今の対局は終了します。':'')+'</p>';
+   else html+='<p class="warn">このブラウザではオンライン対戦が使えません。最新版のChrome、Edge、Safariなどで開いてください。</p>';
    openDialog('lobby',html);
    if(local)$('#sameDevice').onclick=()=>{
      closeDialog(false);
@@ -789,19 +668,34 @@ const network=(()=>{
    const warn=s=>{$('#netWarning').textContent=s;$('#netWarning').hidden=false};
    if(failure)warn(failure);
    if(!local)$('#random').onclick=()=>search();
-   function enter(host){
+   async function enter(host){
      const typed=input.value.trim();
      if(!typed&&!host){warn('相手の部屋の合言葉を入力してください。');input.focus();return}
-     const phrase=typed||RoomWire.random(16).match(/.{1,4}/g).join('-');
-     if(!norm(phrase)||[...phrase].length>32||/[\p{C}]/u.test(phrase)){
-       warn('合言葉は、ひらがな・カタカナ・英数字などの1〜32文字で入力してください。');return;
+     const phrase=typed||randomText(16).match(/.{1,4}/g).join('-');
+     if(!validPhrase(phrase)){
+       warn('合言葉は8〜32文字で、推測されにくいものにしてください。');return;
      }
-     begin(host,'E|friends|'+norm(phrase),phrase,false);
+     openDialog('lobby',heading+'<p class="netIntro">'+(host?'部屋を作っています…':'対戦相手を探しています…')+'</p><div class="group"><button id="cancelRoom" class="secondary">キャンセル</button></div>');
+     let cancelled=false;
+     $('#cancelRoom').onclick=()=>{cancelled=true;menu('',lastMenu,phrase)};
+     try{
+       const credentials=await post(host?'/api/rooms':'/api/rooms/join',{
+         phrase,clientId:clientId(),
+       });
+       if(cancelled){
+         // 取り消したあとに部屋ができていたら、すぐ退出して消す。
+         const temp={...credentials,phrase,random:false,origin:lastMenu,phase:'joining',round:0,log:[],want:false,other:false,ready:false,closed:false,started:false,peerOnline:false,ws:null};
+         room=temp;leave();return;
+       }
+       begin(credentials,phrase,false);
+     }catch(e){
+       if(!cancelled)menu(errorMessage(e.message),lastMenu,phrase);
+     }
    }
    $('#createRoom').onclick=()=>enter(true);
    $('#joinBox').onsubmit=e=>{e.preventDefault();enter(false)};
  }
- function search(broker='E'){
+ function search(){
    cancel();
    const epoch=Date.now();
    openDialog('lobby','<h2 id="title">ランダム対戦</h2><div class="searchAnim" aria-hidden="true"><i class="piece red"></i><i class="piece coin"></i><i class="piece blue"></i></div>'+
@@ -812,185 +706,239 @@ const network=(()=>{
    ticker=setInterval(()=>{
      if($('#timeWait'))$('#timeWait').textContent='待ち時間　'+Math.floor((Date.now()-epoch)/1000)+' 秒';
    },1000);
-   queue=Match.find(broker,phase=>{
-     const line=$('#searchState');if(line)line.textContent=phase==='joining'?'相手が見つかりました':'対戦相手を探しています…';
-   },(host,code)=>begin(host,code,'',true),()=>{
-     if(broker==='E')search('H');
-     else menu('通信が切れました。回線を確認して、もう一度お試しください。');
-   });
+   const q=queue={ws:null,closed:false};
+   const ws=new WebSocket(WS_API+'/api/queue/socket?clientId='+clientId(),['weko']);
+   q.ws=ws;
+   ws.onmessage=e=>{
+     if(queue!==q||q.closed)return;
+     let m;try{m=JSON.parse(e.data)}catch{return}
+     if(m.type==='waiting'){
+       const line=$('#searchState');if(line)line.textContent='対戦相手を探しています…';
+     }else if(m.type==='matched'){
+       queue=null;clearInterval(ticker);
+       begin(m,'',true);
+     }else if(m.type==='error'){
+       queue=null;clearInterval(ticker);
+       menu(errorMessage(m.error));
+     }
+   };
+   ws.onclose=()=>{
+     if(queue!==q||q.closed)return;
+     queue=null;clearInterval(ticker);
+     menu(errorMessage('UNAVAILABLE'));
+   };
+   ws.onerror=()=>{try{ws.close()}catch{}};
  }
- function begin(host,code,phrase,random){
-    cancel();
-    const r=room={host,code,phrase,random,origin:lastMenu,id:RoomWire.random(18),peer:'',phase:'joining',round:0,log:[],want:false,other:false,seen:Date.now(),ready:false,queued:null};
-    openDialog('lobby',heading+'<p class="netIntro">'+(random?'対戦相手が見つかりました！':host?'部屋を作っています…':'対戦相手を探しています…')+'</p><p class="muted">'+name(code)+' に接続中</p><div class="group"><button id="cancelRoom" class="secondary">キャンセル</button></div>');
-    $('#cancelRoom').onclick=()=>menu('',lastMenu,phrase);
-    dial(r);
+ function begin(credentials,phrase,random){
+   cancel();
+   const r=room={
+     ...credentials,phrase,random,origin:lastMenu,phase:'joining',round:0,log:[],
+     want:false,other:false,ready:false,closed:false,started:false,peerOnline:false,
+     ws:null,reconnectTimer:null,pingTimer:null,attempt:0,queuedState:null,displayed:false,leaving:false,
+   };
+   openDialog('lobby',heading+'<p class="netIntro">'+(random?'対戦相手が見つかりました！':credentials.host?'部屋を作っています…':'対戦相手を探しています…')+'</p><p class="muted">対戦サーバーに接続中</p><div class="group"><button id="cancelRoom" class="secondary">キャンセル</button></div>');
+   $('#cancelRoom').onclick=()=>menu('',lastMenu,phrase);
+   connect(r);
  }
  function showRoom(r){
-    openDialog('lobby','<h2 id="title">相手を待っています</h2><p>相手にこの合言葉を教えてください。</p><div class="roomCode" id="roomCode"></div>'+
-     '<button class="primary wide" id="copyCode">'+icon('copy')+'合言葉をコピー</button>'+
-     '<p class="notice">相手が合言葉を入力して「参加する」を押すと対局が始まります。あなたは赤で先手です。</p>'+
-     '<p class="notice small">通信中継　'+name(r.code)+'</p><button class="linkBtn" id="cancelRoom">部屋を閉じる</button>');
-    $('#roomCode').textContent=r.phrase;
-    $('#cancelRoom').onclick=()=>menu('',lastMenu,r.phrase);
-    $('#copyCode').onclick=async()=>{
-      const copy=$('#copyCode');
-      try{
-        await navigator.clipboard.writeText(r.phrase);copy.innerHTML=icon('tick')+'コピーしました';
-      }catch{
-        const field=$('#roomCode');if(!field)return;
-        const range=document.createRange();range.selectNodeContents(field);getSelection().removeAllRanges();getSelection().addRange(range);
-        if(document.execCommand('copy'))copy.innerHTML=icon('tick')+'コピーしました';
-        else copy.textContent='選択した文字をコピーしてください';
-      }
-    };
+   r.displayed=true;
+   openDialog('lobby','<h2 id="title">相手を待っています</h2><p>相手にこの合言葉を教えてください。</p><div class="roomCode" id="roomCode"></div>'+
+    '<button class="primary wide" id="copyCode">'+icon('copy')+'合言葉をコピー</button>'+
+    '<p class="notice">相手が合言葉を入力して「参加する」を押すと対局が始まります。あなたは赤で先手です。</p>'+
+    '<button class="linkBtn" id="cancelRoom">部屋を閉じる</button>');
+   $('#roomCode').textContent=r.phrase;
+   $('#cancelRoom').onclick=()=>menu('',lastMenu,r.phrase);
+   $('#copyCode').onclick=async()=>{
+     const copy=$('#copyCode');
+     try{
+       await navigator.clipboard.writeText(r.phrase);copy.innerHTML=icon('tick')+'コピーしました';
+     }catch{
+       const field=$('#roomCode');if(!field)return;
+       const range=document.createRange();range.selectNodeContents(field);getSelection().removeAllRanges();getSelection().addRange(range);
+       if(document.execCommand('copy'))copy.innerHTML=icon('tick')+'コピーしました';
+       else copy.textContent='選択した文字をコピーしてください';
+     }
+   };
  }
- function send(r,type,params={},to=r.peer){
-   return r.wire?.send({v:1,by:r.id,to,type,...params});
+ function connect(r){
+   if(room!==r||r.closed||r.leaving)return;
+   clearTimeout(r.reconnectTimer);clearInterval(r.pingTimer);
+   const ws=new WebSocket(WS_API+'/api/rooms/'+r.roomKey+'/socket',['weko','auth.'+r.token]);
+   r.ws=ws;
+   ws.onopen=()=>{
+     if(room!==r||r.ws!==ws)return;
+     r.attempt=0;
+     r.pingTimer=setInterval(()=>{
+       if(ws.readyState===1)ws.send(JSON.stringify({type:'ping'}));
+     },25000);
+   };
+   ws.onmessage=e=>{
+     if(room!==r||r.ws!==ws)return;
+     let m;try{m=JSON.parse(e.data)}catch{return}
+     if(m.type==='state')receiveState(r,m);
+     else if(m.type==='error'&&m.error!=='ILLEGAL_MOVE')toast(errorMessage(m.error));
+   };
+   ws.onclose=()=>{
+     if(room!==r||r.ws!==ws||r.closed||r.leaving)return;
+     clearInterval(r.pingTimer);
+     r.ready=false;r.attempt++;
+     if(!r.started&&r.attempt>=5){
+       const phrase=r.phrase,origin=r.origin;
+       leave();menu(errorMessage('UNAVAILABLE'),origin,phrase);return;
+     }
+     netStatus(r);
+     r.reconnectTimer=setTimeout(()=>connect(r),Math.min(10000,1000*2**(r.attempt-1)));
+   };
+   ws.onerror=()=>{try{ws.close()}catch{}};
  }
- function sync(r){
-   if(!r||!r.wire?.connected())return;
-   if(r.phase==='joining'){
-     if(r.host){if(r.peer)send(r,'invite')}
-     else send(r,r.peer?'accept':'hello');
-   }else if(r.phase==='game')send(r,'play',{round:r.round,log:r.log,again:r.want});
+ function send(r,value){
+   if(!r.ws||r.ws.readyState!==1)return false;
+   try{r.ws.send(JSON.stringify(value));return true}catch{return false}
  }
  function stop(r,notify){
-    r.closed=true;
-    clearInterval(r.pulse);clearTimeout(r.retry);clearTimeout(r.joinLimit);
-    if(notify&&r.wire?.connected()&&r.peer)send(r,'bye').finally(()=>r.wire.close());
-    else r.wire?.close();
+   r.leaving=true;
+   clearTimeout(r.reconnectTimer);clearInterval(r.pingTimer);
+   if(notify)send(r,{type:'leave'});
+   try{r.ws?.close()}catch{}
  }
  function cancel(){
-   clearInterval(ticker);if(queue){queue.close();queue=null}
+   clearInterval(ticker);
+   if(queue){queue.closed=true;try{queue.ws?.close()}catch{}queue=null}
    if(room&&room.phase==='joining'){stop(room,true);room=null}
  }
  function leave(){
    if(room&&!room.closed)stop(room,true);
    room=null;
  }
- function fail(r){
-   if(room!==r||r.closed)return;
-   if(r.phase==='joining'){
-     if(!r.random&&!r.displayed&&r.code[0]==='E'){begin(r.host,'H'+r.code.slice(1),r.phrase,false);return}
-     menu('通信が切れました。回線を確認して、もう一度お試しください。');return;
-   }
-   r.ready=false;netStatus(r);
-   r.retry=setTimeout(()=>dial(r),2000);
+ function active(){
+   return !!(room&&room.phase==='game'&&room.ready&&room.peerOnline
+     &&room.ws?.readyState===1&&!room.closed);
  }
- function dial(r){
-   if(room!==r||r.closed)return;
-   r.wire=RoomWire.connect(r.code,()=>{
-     if(room!==r||r.closed)return;
-     if(r.phase==='joining'){
-       if(r.random)r.joinLimit=setTimeout(()=>{if(room===r&&r.phase==='joining')search(r.code[0])},17000);
-       else if(r.host){send(r,'probe');showRoom(r);r.displayed=true}
-       else r.joinLimit=setTimeout(()=>{if(room===r&&r.phase==='joining')menu('部屋が見つかりません。合言葉と、相手が待機中かを確認してください。',lastMenu,r.phrase)},18000);
-     }
-     sync(r);clearInterval(r.pulse);
-     r.pulse=setInterval(()=>{
-       if(r.closed||room!==r)return;
-       const elapsed=Date.now()-r.seen;
-       if(r.phase==='joining'&&r.host&&r.peer&&elapsed>16000)r.peer='';
-       if(r.phase==='game'&&elapsed>26000&&r.ready){
-         r.ready=false;netStatus(r);
-       }
-       sync(r);
-     },r.phase==='joining'?2400:5600);
-   },m=>receive(r,m),()=>fail(r));
- }
- function active(){return !!(room?.phase==='game'&&room?.ready&&room.wire?.connected()&&!room.closed)}
  function netStatus(r){
    if(mode!=='net'||busy||state.win||room!==r)return;
    if(!active()){
      clearGuide(true);
      if(r.closed)message('対局を終了しました','相手が退出しました');
-     else message('再接続中です','相手の通信が戻るまでお待ちください');
+     else if(r.ws?.readyState!==1)message('再接続中です','対戦サーバーへの接続が戻るまでお待ちください');
+     else message('相手の再接続を待っています','相手の通信が戻るまでお待ちください');
    }else status();
    updateControls();
  }
- function startRound(r,no){
-   r.phase='game';r.round=no;r.log=[];r.want=r.other=false;r.queued=null;r.ready=true;r.seen=Date.now();
-   clearTimeout(r.joinLimit);
+ function rebuild(r,s){
+   r.phase='game';r.round=s.round;r.log=s.log.slice();r.started=true;
+   r.want=!!s.want[r.player-1];r.other=!!s.want[2-r.player];
    if(modal.open)closeDialog(false);
-   startGame('net',no*3%Rules.openings.length,no%2+1,r.host?1:2);
-   toast(no?'先手を交代しました':r.host?'対局開始　あなたは赤です':'対局開始　あなたは青です');
-   clink(r.host?1:1.2);
+   startGame('net',s.opening,s.first,r.player);
+   for(const move of s.log){
+     past.push(state);
+     state=play(state,move);
+   }
+   paint();
+   if(state.win){
+     pendingEnd=true;
+     if(!modal.open)showResult();
+     endLabel();
+   }else{
+     toast(s.round?'先手を交代しました':r.player===1?'対局開始　あなたは赤です':'対局開始　あなたは青です');
+     clink(r.player===1?1:1.2);
+   }
  }
- function endByPeer(r){
-   stop(r,false);r.ready=false;r.phase='ended';
-   netStatus(r);
-   const finalLabel=state.win?winner()+'　'+state.s[1]+'組 対 '+state.s[2]+'組':'対戦相手との接続が終了しました。';
+ function endByPeer(r,s){
+   r.closed=true;r.ready=false;r.phase='ended';
+   const finalLabel=state.win?winner()+'　'+state.s[1]+'組 対 '+state.s[2]+'組'
+     :s?.endedReason==='disconnect'?'相手との接続が戻りませんでした'
+     :s?.endedReason==='timeout'?'対局の時間が終わりました'
+     :'対戦相手との接続が終了しました。';
    pendingEnd=false;
-   openDialog('away','<h2 id="title">相手が退出しました</h2><p>'+finalLabel+'</p><div class="group"><button id="keep" class="secondary">盤を見る</button><button class="primary" id="leaveNow">CPU戦に戻る</button></div>');
-   $('#leaveNow').onclick=()=>{closeDialog(false);leave();startGame('cpu')};$('#keep').onclick=()=>closeDialog(false);
+   if(mode==='net')openDialog('away','<h2 id="title">相手が退出しました</h2><p>'+finalLabel+'</p><div class="group"><button id="keep" class="secondary">盤を見る</button><button class="primary" id="leaveNow">CPU戦に戻る</button></div>');
+   const keep=$('#keep'),leaveNow=$('#leaveNow');
+   if(keep)keep.onclick=()=>closeDialog(false);
+   if(leaveNow)leaveNow.onclick=()=>{closeDialog(false);leave();startGame('cpu')};
+   updateControls();
  }
- function receive(r,m){
-   if(room!==r||r.closed||m.v!==1||typeof m.by!=='string'||m.by===r.id||m.by.length!==18||m.to&&m.to!==r.id)return;
-   if(m.type==='probe'&&r.host){send(r,'taken',{},m.by);return}
-   if(m.type==='taken'&&r.host&&r.phase==='joining'){menu('この合言葉は使われています。別の合言葉をお試しください。',lastMenu,r.phrase);return}
-   if(m.type==='hello'&&r.host){
-     if(r.peer&&m.by!==r.peer){send(r,'full',{},m.by);return}
-     r.peer=m.by;r.seen=Date.now();sync(r);return;
+ function receiveState(r,s){
+   if(room!==r||r.closed)return;
+   r.peerOnline=!!s.online[2-r.player];
+   r.want=!!s.want[r.player-1];
+   r.other=!!s.want[2-r.player];
+   if(busy){r.queuedState=s;return}
+   if(s.status==='waiting'){
+     r.phase='joining';r.ready=false;
+     if(r.host&&!r.displayed)showRoom(r);
+     return;
    }
-   if(m.to!==r.id)return;
-   if(r.phase==='joining'){
-     if(!r.host&&m.type==='full'){menu('この部屋ではすでにふたりが対戦中です。');return}
-     if(!r.host&&m.type==='invite'){r.peer=m.by;sync(r);return}
-     if(!r.peer||m.by!==r.peer)return;
-     if(m.type==='bye'){if(r.host)r.peer='';else menu('部屋が閉じられました。');return}
-     if(r.host&&m.type==='accept'){startRound(r,0);sync(r);return}
-     if(!r.host&&m.type==='play'&&m.round===0&&Array.isArray(m.log)&&m.log.length<=1){startRound(r,0);sync(r)}
+   if(s.status==='closed'){
+     if(r.started||mode==='net')endByPeer(r,s);
+     else menu('部屋が閉じられました。',r.origin,r.phrase);
+     return;
    }
-   if(m.by!==r.peer||r.phase!=='game')return;
-   if(m.type==='bye'){endByPeer(r);return}
-   if(m.type==='accept'&&r.host){sync(r);return}
-   if(m.type!=='play'||!Array.isArray(m.log)||m.log.length>Rules.limit||!Number.isInteger(m.round))return;
-   r.seen=Date.now();
-   if(!r.ready){r.ready=true;netStatus(r);sync(r)}
-   if(m.round===r.round+1&&!r.host&&r.want&&state.win){startRound(r,m.round);sync(r)}
-   if(m.round!==r.round)return;
-   if(m.log.length<r.log.length)return;
-   if(!r.log.every((i,j)=>m.log[j]===i))return;
-   if(m.log.length===r.log.length+1&&state.side!==me&&legal(state,m.log.at(-1))){
-     if(busy){r.queued=m;return}
-     const i=m.log.at(-1);r.log.push(i);doMove(i,'other');sync(r);
+   const prefix=s.log.length>=r.log.length&&r.log.every((move,i)=>s.log[i]===move);
+   if(!r.started||s.round!==r.round||!prefix||s.log.length>r.log.length+1){
+     rebuild(r,s);
+   }else if(s.log.length===r.log.length+1){
+     const move=s.log.at(-1);
+     r.log.push(move);
+     r.phase='game';
+     doMove(move,'other');
+   }else{
+     r.phase='game';
+     if(state.win&&modalKind==='result')endLabel();
    }
-   if(m.again===true&&state.win&&!r.other&&m.log.length===r.log.length){
-     r.other=true;endLabel();if(!modal.open)toast('相手が再戦を希望しています');maybeNext(r);
+   r.ready=s.status==='playing'&&!!s.online[0]&&!!s.online[1];
+   if(s.status==='ended'&&s.endedReason!=='win'&&!state.win){
+     endByPeer(r,s);return;
    }
+   if(mode==='net'&&!busy&&!modal.open)netStatus(r);
+   else updateControls();
  }
  function move(i,ply){
    const r=room;
-   if(!active()||r.log.length!==ply||me!==state.side||!legal(state,i)){toast('接続を確認しています');return false}
-   r.log.push(i);sync(r);return true;
+   if(!active()||r.log.length!==ply||me!==state.side||!legal(state,i)){
+     toast('接続を確認しています');return false;
+   }
+   r.log.push(i);
+   if(!send(r,{type:'move',at:i,ply})){
+     r.log.pop();toast('接続を確認しています');return false;
+   }
+   return true;
  }
  function after(){
    const r=room;
-   if(r?.queued){const m=r.queued;r.queued=null;receive(r,m)}
-   if(r&&!active())netStatus(r);
- }
- function maybeNext(r){
-   if(r.want&&r.other&&r.host&&state.win&&!r.closed){startRound(r,r.round+1);sync(r)}
+   if(r?.queuedState){
+     const s=r.queuedState;r.queuedState=null;receiveState(r,s);
+   }else if(r&&!active())netStatus(r);
  }
  function rematch(){
-   if(!room||room.closed||!state.win){return}
-   room.want=true;sync(room);endLabel();maybeNext(room);
+   if(!room||room.closed||!state.win)return;
+   room.want=true;
+   if(!send(room,{type:'rematch'}))room.want=false;
+   endLabel();
  }
  function endLabel(){
    if(modalKind!=='result')return;
    const msg=$('#rematch'),btn=$('#again');
-   if(room?.closed||!room){btn.disabled=true;msg.hidden=false;msg.textContent='相手はすでに退出しました。';return}
-   btn.disabled=room.want;msg.hidden=false;
-   msg.textContent=room.want?'相手の返事を待っています…':room.other?'相手が再戦を希望しています。':'ふたりが再戦を選ぶと先手を交代します。';
+   if(!room||room.closed){
+     btn.disabled=true;msg.hidden=false;msg.textContent='相手はすでに退出しました。';return;
+   }
+   btn.disabled=room.want||!room.peerOnline;
+   msg.hidden=false;
+   msg.textContent=!room.peerOnline?'相手の再接続を待っています…'
+     :room.want?'相手の返事を待っています…'
+     :room.other?'相手が再戦を希望しています。'
+     :'ふたりが再戦を選ぶと先手を交代します。';
  }
  function info(){
    const r=room;if(!r)return;
-   openDialog('info',heading+'<p>'+(!r.closed?'あなたは'+colorNames[me]+'です。':'この対局は終了しました。')+'</p><p class="notice">通信中継　'+name(r.code)+'　'+(r.closed?'切断':active()?'接続中':'再接続中')+'</p><div class="group"><button class="secondary" id="backToGame">盤に戻る</button><button class="secondary danger" id="goOff">退出する</button></div>');
-   $('#backToGame').onclick=()=>closeDialog();$('#goOff').onclick=()=>{closeDialog(false);$('#reset').click()};
+   openDialog('info',heading+'<p>'+(!r.closed?'あなたは'+colorNames[me]+'です。':'この対局は終了しました。')+'</p><p class="notice">対戦サーバー　'+(r.closed?'切断':active()?'接続中':r.ws?.readyState!==1?'再接続中':'相手の再接続待ち')+'</p><div class="group"><button class="secondary" id="backToGame">盤に戻る</button><button class="secondary danger" id="goOff">退出する</button></div>');
+   $('#backToGame').onclick=()=>closeDialog();
+   $('#goOff').onclick=()=>{closeDialog(false);$('#reset').click()};
  }
  window.addEventListener('pagehide',e=>{if(!e.persisted){cancel();leave()}});
- window.addEventListener('online',()=>{if(room&&!room.closed)sync(room)});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&room&&!room.closed)sync(room)});
+ window.addEventListener('online',()=>{
+   if(room&&!room.closed&&room.ws?.readyState!==1)connect(room);
+ });
+ document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&room&&!room.closed&&room.ws?.readyState!==1)connect(room);
+ });
  return {menu,active,origin:()=>room?.origin||'net',move,after,info,cancel,leave,endLabel,rematch};
 })();
