@@ -159,8 +159,9 @@
           {"@type": "ListItem", "position": 14, "name": "五目オセ碁", "url": "https://pareasobi.com/gomoku-osego/"},
           {"@type": "ListItem", "position": 15, "name": "ゲームクイズ", "url": "https://pareasobi.com/game-quiz/"},
           {"@type": "ListItem", "position": 16, "name": "ウェコ", "url": "https://pareasobi.com/weko/"},
-          {"@type": "ListItem", "position": 17, "name": "空気ゲーム集", "url": "https://pareasobi.com/kuuki/"},
-          {"@type": "ListItem", "position": 18, "name": "パレドロップ", "url": "https://pareasobi.com/paledrop/"}
+          {"@type": "ListItem", "position": 17, "name": "PSI CLOCK（サイ・クロック）", "url": "https://pareasobi.com/psi-clock/"},
+          {"@type": "ListItem", "position": 18, "name": "空気ゲーム集", "url": "https://pareasobi.com/kuuki/"},
+          {"@type": "ListItem", "position": 19, "name": "パレドロップ", "url": "https://pareasobi.com/paledrop/"}
         ]
       }
     }
@@ -1066,6 +1067,20 @@
 
     /* タイトル上の隙間を下の隙間（2px）にそろえる（2026-11-26） */
     .game-card { padding-top: 0px; }
+/* PSI CLOCK */
+.game-card.psi-clock{display:grid;grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;padding:0;overflow:hidden;isolation:isolate;border:2px solid #59478a;color:#f6f4ff;background:linear-gradient(112deg,#131936 50%,#241949);box-shadow:0 6px 14px #42297920}
+.psi-clock .psi-art{position:relative;display:grid;place-items:center;isolation:isolate;min-height:155px;overflow:hidden;background:#0b1034}
+.psi-clock .psi-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;z-index:-1}
+.psi-clock .psi-logo{display:grid;justify-items:center;width:50%;margin-top:5%;gap:7px;color:white;font-size:clamp(11px,1.3vw,14px);font-weight:700;letter-spacing:.23em;text-shadow:0 2px 7px #000}
+.psi-clock .psi-logo svg{width:100%;display:block;filter:drop-shadow(0 2px 8px #9584fa85)}
+.psi-clock .psi-copy{display:flex;flex-flow:column;justify-content:center;align-items:flex-start;padding:14px clamp(16px,2vw,26px);text-align:left;font:500 15px/1.65 'Noto Sans JP',system-ui,sans-serif;color:#f2f2ff;text-wrap:pretty}
+.psi-clock .psi-copy strong{font:800 21px/1.45 'M PLUS Rounded 1c',system-ui,sans-serif;color:#8df4ff;margin-bottom:5px}
+.psi-clock .psi-modes{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;color:#dacfff;font-size:13px;font-weight:700}
+.psi-clock .psi-modes span{white-space:nowrap}
+.game-card.psi-clock:hover{border-color:#8066da;background:linear-gradient(112deg,#1c234b 50%,#3a256a)}
+.game-card.psi-clock:focus-visible{outline:3px solid #6046b7;outline-offset:3px}
+@media(min-width:720px) and (max-width:900px){.psi-clock .psi-copy{font-size:14px;padding:10px 14px}.psi-clock .psi-copy strong{font-size:18px}.psi-clock .psi-modes{font-size:12px;gap:4px 7px}}
+@media(max-width:719px){.game-card.psi-clock{grid-template-columns:1fr}.psi-clock .psi-art{aspect-ratio:2.55;min-height:0}.psi-clock .psi-copy{padding:12px 15px 14px;font-size:14px}.psi-clock .psi-copy strong{font-size:18px}.psi-clock .psi-modes{font-size:12px;gap:3px 9px}.psi-clock .psi-logo{font-size:clamp(10px,2.8vw,15px)}}
 </style>
 <meta property="og:site_name" content="パレあそび">
 <style>
@@ -1265,6 +1280,25 @@
     <a class="game-card weko" href="/weko/" id="card-99" data-published="2026-12-14" data-title="ウェコ">
       <img src="/weko/card.webp" alt="ウェコ　重力ボードゲーム。CPU対戦、ふたり対戦、オンライン対戦" width="1200" height="400" loading="lazy" decoding="async">
       <span class="weko-copy"><strong>動かすのは、おもりだけ。</strong>金のおもりを置くと、6方向から玉が転がります。同じ色でおもりをはさめば1組。相手の色なら相手の得点！ 先に4組で勝ち。</span>
+    </a>
+
+    <a class="game-card psi-clock" href="/psi-clock/" id="card-100" data-published="2026-12-14" data-title="PSI CLOCK（サイ・クロック）">
+      <span class="psi-art">
+        <img src="/psi-clock/card.webp" width="1672" height="941" loading="lazy" decoding="async" alt="PSI CLOCK">
+        <span class="psi-logo">
+          <svg viewBox="58 8 214 41" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="psi-card-color" x1="0" y1="0" x2="1" y2=".65"><stop stop-color="#61faff"/><stop offset=".5" stop-color="#aaaeff"/><stop offset="1" stop-color="#e9a0ff"/></linearGradient></defs>
+            <g fill="none" stroke-linejoin="bevel">
+              <path transform="translate(72 14) skewX(-10)" stroke="url(#psi-card-color)" stroke-width="5" d="M0 29V3H20V16H1M49 3H29V14H49V26H29M59 0V29"/>
+              <path transform="translate(150 14) skewX(-10)" stroke="#fff" stroke-width="4" d="M17 3H0V26H17M24 1V26H41M48 3H65V26H48ZM89 3H72V26H89M96 1V28M114 1L97 15L114 28"/>
+            </g>
+          </svg>
+          サイ・クロック
+        </span>
+      </span>
+      <span class="psi-copy"><strong>時を飛ばすか、盤を回すか。</strong>金の針が指す列では、駒1つにつき持ち主に1点。相手の駒にも点が入る！ 時間・空間・破壊・創造の4枚を使い分けて、全16手で勝負しよう。
+        <span class="psi-modes"><span>CPU対戦</span><span>ふたり対戦</span><span>合言葉対戦</span><span>オンライン対戦</span></span>
+      </span>
     </a>
 
     <div class="section-label group-label" id="action-games"><span class="group-name framed">アクション・定番ゲーム</span></div>
