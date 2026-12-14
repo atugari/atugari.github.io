@@ -158,8 +158,9 @@
           {"@type": "ListItem", "position": 13, "name": "麻雀", "url": "https://pareasobi.com/mahjong/"},
           {"@type": "ListItem", "position": 14, "name": "五目オセ碁", "url": "https://pareasobi.com/gomoku-osego/"},
           {"@type": "ListItem", "position": 15, "name": "ゲームクイズ", "url": "https://pareasobi.com/game-quiz/"},
-          {"@type": "ListItem", "position": 16, "name": "空気ゲーム集", "url": "https://pareasobi.com/kuuki/"},
-          {"@type": "ListItem", "position": 17, "name": "パレドロップ", "url": "https://pareasobi.com/paledrop/"}
+          {"@type": "ListItem", "position": 16, "name": "ウェコ", "url": "https://pareasobi.com/weko/"},
+          {"@type": "ListItem", "position": 17, "name": "空気ゲーム集", "url": "https://pareasobi.com/kuuki/"},
+          {"@type": "ListItem", "position": 18, "name": "パレドロップ", "url": "https://pareasobi.com/paledrop/"}
         ]
       }
     }
@@ -1068,6 +1069,15 @@
 </style>
 <meta property="og:site_name" content="パレあそび">
 <style>
+.game-card.weko{display:grid;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:0;padding:0;align-items:stretch;background:#fffdf4;color:#193f35;border:2px solid #1c5c48}
+.weko img{display:block;width:100%;height:auto;align-self:center;background:#164d3e}
+.weko-copy{text-wrap:pretty;display:flex;flex-direction:column;justify-content:center;padding:12px clamp(16px,2vw,26px);font:600 15px/1.72 'Noto Sans JP',system-ui,sans-serif}
+.weko-copy strong{font:800 21px/1.5 'M PLUS Rounded 1c',system-ui,sans-serif;margin-bottom:5px;color:#125540}
+.game-card.weko:hover{border-color:#0e4432;background:#fff8e4}
+.game-card.weko:focus-visible{outline:3px solid #a44e11;outline-offset:3px}
+@media(min-width:720px){.game-card.weko{background:linear-gradient(90deg,#154839 50%,#fffdf4 50%)}.game-card.weko:hover{background:linear-gradient(90deg,#154839 50%,#fff8e4 50%)}}
+@media(max-width:900px){.weko-copy{font-size:14px;line-height:1.65;padding:10px 14px}.weko-copy strong{font-size:18px;margin-bottom:2px}}
+@media(max-width:719px){.game-card.weko{grid-template-columns:1fr}.weko-copy{padding:12px 15px 15px}}
 .game-card.atelier{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:#fffdf4;border:2px solid #23634e;color:#174736}
 .atelier .land{display:flex;flex:1;align-items:center;min-height:130px;padding:14px;background:linear-gradient(90deg,#123e30 0%,#123e30dd 24%,transparent 72%),url(/tile-atelier/village.png) right center/cover;image-rendering:pixelated}
 .atelier strong{font-size:clamp(20px,3vw,28px);line-height:1.4;color:white;text-shadow:0 2px 4px #152e26}
@@ -1250,6 +1260,11 @@
         <div class="card-head"><div class="card-title">ゲームクイズ</div></div>
         <div class="card-desc">テレビゲーム・携帯ゲーム機・スマホゲームから全1,000問。1問10秒の四択クイズを一人で10問ずつ遊べます。</div>
       </div>
+    </a>
+
+    <a class="game-card weko" href="/weko/" id="card-99" data-published="2026-12-14" data-title="ウェコ">
+      <img src="/weko/card.webp" alt="ウェコ　重力ボードゲーム。CPU対戦、ふたり対戦、オンライン対戦" width="1200" height="400" loading="lazy" decoding="async">
+      <span class="weko-copy"><strong>動かすのは、おもりだけ。</strong>金のおもりを置くと、6方向から玉が転がります。同じ色でおもりをはさめば1組。相手の色なら相手の得点！ 先に4組で勝ち。</span>
     </a>
 
     <div class="section-label group-label" id="action-games"><span class="group-name framed">アクション・定番ゲーム</span></div>

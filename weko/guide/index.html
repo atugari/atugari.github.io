@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#144b3b">
+  <title>ウェコの遊び方｜初手の違いを図で比べよう｜パレあそび</title>
+  <meta name="description" content="ウェコで最初の1組を取るには？ 赤が先手の盤で、おもりを右下と左上に置いたときの違いを見比べられます。勝ち方、友だちとの合言葉対戦、ランダム対戦の手順も紹介します。">
+  <link rel="canonical" href="https://pareasobi.com/weko/guide/">
+  <meta property="og:image" content="https://pareasobi.com/weko/share.jpg">
+  <link rel="icon" href="../assets/coin.webp">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff9ea;color:#153f34;font:500 16px/1.85 system-ui,'Hiragino Kaku Gothic ProN',sans-serif}
+    a{color:#155842;text-underline-offset:.25em}
+    .wide{max-width:960px;margin:auto;padding-inline:clamp(16px,4vw,38px)}
+    .dark{background:#154839;color:#fff6db}
+    .dark a{color:inherit}
+    header,footer{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+    .brand{font-size:1.1rem;font-weight:800;letter-spacing:.05em;text-decoration:none;display:flex;align-items:center;gap:.43em;min-height:62px}
+    header a:last-child{font-size:.94rem}footer{font-size:.9rem;padding-block:22px}
+    .hero{display:grid;grid-template-columns:1fr 1.02fr;gap:4%;align-items:center;padding-top:24px;padding-bottom:40px}
+    h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,3.5vw,2.26rem);line-height:1.45;letter-spacing:.02em}
+    .hero p{margin-top:16px}.hero b{color:#ffda95}.hero .play,.play{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#fbd487;color:#14382e;border-radius:32px;padding:10px 26px;font-weight:800;margin-top:24px;box-shadow:0 3px #956333}
+    fieldset{margin:0;border:0;min-width:0;padding:0;text-align:center}
+    legend{font-size:.95rem;font-weight:700;margin:auto;color:#ffdf9c;padding:0 0 10px}
+    input{position:absolute;clip-path:inset(50%)}
+    label{position:relative;display:inline-block;cursor:pointer;padding:6px 16px;border-radius:30px;line-height:30px;border:1px solid #fff5d57d;font-weight:700;margin:0 3px}
+    input:focus-visible+label,a:focus-visible{outline:3px solid #e19432;outline-offset:3px}
+    input:checked+label{background:#fff3d0;color:#133d31}
+    .demo{position:relative;aspect-ratio:8/7;width:100%;max-width:422px;margin:14px auto;isolation:isolate}
+    .demo:before{content:"";position:absolute;inset:0;background:url(../assets/board.webp) 50%/contain no-repeat;filter:drop-shadow(2px 7px 5px #09241d83)}
+    .demo i{display:block;position:absolute;width:9.88%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:1px 2px 2px #4b1b008c,2px 4px 6px #5c27007d;background-size:contain}
+    .demo .red{background-image:url(../assets/red.webp)}.demo .blue{background-image:url(../assets/blue.webp)}
+    .demo .coin{width:11.75%;background-image:url(../assets/coin.webp);box-shadow:none;filter:drop-shadow(1px 3px 2px #58290698)}
+    .demo:after{content:"";position:absolute;top:48.89%;left:50%;width:8.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #fff1bd}
+    #se:checked~.demo .take1,#nw:checked~.demo .take2{outline:3px solid #fff8ca;outline-offset:2px}
+    .example{display:none;line-height:1.65}.example strong{color:#ffda95}
+    #se:checked~.right,#nw:checked~.left{display:block}
+    article{max-width:755px;margin:auto;padding:10px 21px 42px}
+    h2{margin:1.3em 0 .45em;font-size:1.42rem;line-height:1.5}
+    h3{font-size:1.04rem;margin:.9em 0 .2em}
+    ol{padding-left:1.5em;margin-top:8px}li+li{margin-top:8px}
+    li::marker{font-weight:bold;color:#a94125}
+    .note{border-left:4px solid #b88137;background:#f9eecf;padding:10px 16px;margin-top:17px;border-radius:0 9px 9px 0}
+    .last{text-align:center}
+    @media(max-width:780px){.hero{display:block;max-width:590px;padding-top:12px}.hero p{margin-top:8px}.hero .play{display:none}fieldset{margin-top:20px}h1{font-size:1.6rem}.demo{max-width:350px}.hero{padding-bottom:26px}}
+    @media(max-width:380px){label{font-size:.91rem;padding:4px 11px}.hero p,.example{font-size:.94rem}}
+  
+    #se:checked~.demo .shift{left:var(--se-x);top:var(--se-y)}
+    #nw:checked~.demo .shift{left:var(--nw-x);top:var(--nw-y)}
+    @media(prefers-reduced-motion:no-preference){.demo .shift{transition:left .34s,top .34s}}
+  </style>
+</head>
+<body>
+  <div class="dark"><header class="wide">
+    <a class="brand" href="/weko/"><img src="../assets/coin.webp" width="34" height="34" alt="">ウェコで遊ぶ</a>
+    <a href="/#board-games">パレあそび</a>
+  </header></div>
+  <main>
+    <div class="dark">
+      <section class="hero wide">
+        <div>
+          <h1>ウェコの遊び方</h1>
+          <p>あなたは赤の先手です。動かせるのは中央の金のおもり。最初に<b>すぐ右下の穴</b>と<b>すぐ左上の穴</b>のどちらを選びますか？</p>
+          <p>同じ色の玉がおもりをはさんで向かい合うと、<b>その色の人が1組</b>もらえます。自分の番に青をそろえると相手の得点です。</p>
+          <a class="play" href="/weko/">ウェコで試す</a>
+        </div>
+        <fieldset>
+          <legend>おもりを置く場所を比べよう</legend>
+          <input id="se" type="radio" name="choice" checked><label for="se">右下に置く</label>
+          <input id="nw" type="radio" name="choice"><label for="nw">左上に置く</label>
+          <div class="demo" aria-hidden="true"><i class="red" style="left:31.2500%;top:11.7703%;"></i>
+<i class="blue" style="left:68.7500%;top:11.7703%;"></i>
+<i class="blue shift" style="--se-x:50%;--se-y:48.8857%;--nw-x:37.5%;--nw-y:24.1421%;"></i>
+<i class="red" style="left:62.5000%;top:24.1421%;"></i>
+<i class="blue take2 shift" style="--se-x:18.75%;--se-y:36.5139%;--nw-x:31.25%;--nw-y:36.5139%;"></i>
+<i class="blue take2" style="left:56.2500%;top:36.5139%;"></i>
+<i class="red" style="left:81.2500%;top:36.5139%;"></i>
+<i class="red" style="left:25.0000%;top:48.8857%;"></i>
+<i class="blue" style="left:37.5000%;top:48.8857%;"></i>
+<i class="red" style="left:62.5000%;top:48.8857%;"></i>
+<i class="blue" style="left:75.0000%;top:48.8857%;"></i>
+<i class="blue" style="left:18.7500%;top:61.2575%;"></i>
+<i class="red take1" style="left:43.7500%;top:61.2575%;"></i>
+<i class="red take1 shift" style="--se-x:68.75%;--se-y:61.2575%;--nw-x:81.25%;--nw-y:61.2575%;"></i>
+<i class="blue" style="left:37.5000%;top:73.6293%;"></i>
+<i class="red shift" style="--se-x:62.5%;--se-y:73.6293%;--nw-x:50%;--nw-y:48.8857%;"></i>
+<i class="red" style="left:31.2500%;top:86.0011%;"></i>
+<i class="blue" style="left:68.7500%;top:86.0011%;"></i>
+<i class="coin shift" style="--se-x:56.25%;--se-y:61.2575%;--nw-x:43.75%;--nw-y:36.5139%;"></i></div>
+          <div class="example right"><strong>赤に1組。</strong>上から5段目、左から4番目におもりを置くと、右端の赤が左に転がってそろいます。</div>
+          <div class="example left"><strong>青に1組。</strong>上から3段目、左から3番目に置くと、左端の青が右に転がってそろいます。</div>
+        </fieldset>
+      </section>
+    </div>
+    <article>
+      <h2>1手で何が起きる？</h2>
+      <ol>
+        <li>交互に空いている穴を選び、金のおもりを動かします。スマホでは1回タップして動きを確認し、同じ穴をもう一度タップして確定します。パソコンではカーソルを合わせて確認し、クリックで確定します。</li>
+        <li>おもりを中心に、横と斜めの溝に沿って6方向から、一番近い玉が1個ずつ隣まで転がります。手前の玉が動いても、その後ろの玉は動きません。</li>
+        <li>おもりの両側にそろった同色の玉を、2個ずつその色の器に移します。一度に複数の組ができたり、赤と青の両方に点が入ったりすることもあります。</li>
+      </ol>
+      <p class="note"><b>ひとり9手まで。</b>どちらかが4組取るか、合計18手を打ったら終了です。組数の多い方が勝ち、同数なら引き分けです。</p>
+      <h2>今の1組と、次の1組</h2>
+      <p>図の右下の手で赤を取ると、左上にいた青い玉が元のおもりの位置まで転がります。次の手を選ぶ前に、位置が変わった玉から溝をたどってみましょう。離れた玉でも、間にほかの玉がなければ1手で組になります。</p>
+      <h2 id="friends">ひとりで、ふたりで、遠くの相手と</h2>
+      <h3>CPUと練習する</h3>
+      <p>「CPU対戦」で、強さを「やさしい」「ふつう」「つよい」から選べます。「ヒント」でおすすめの場所を確認したり、「一手戻す」で直前の手を試し直したりできます。</p>
+      <h3>1台の端末を使う</h3>
+      <p>「ローカル」で「同じ端末で遊ぶ」を選び、赤と青が交互に操作します。</p>
+      <h3>友だちと別々の端末で遊ぶ</h3>
+      <p>それぞれの端末で「ローカル」か「オンライン」を開きます。一人が合言葉を決めて「部屋を作る」を押し、もう一人が同じ合言葉を入力して「参加する」を押します。部屋を作った人が赤の先手です。</p>
+      <p class="note">合言葉は「もちもちプリン」のように、ひらがなとカタカナを混ぜて使えます。空欄で部屋を作ると自動で決まります。個人情報や、ほかのサービスで使っているパスワードは入力しないでください。</p>
+      <h3>待機中の人と遊ぶ</h3>
+      <p>「オンライン」の「ランダム対戦」を選ぶと、ほかのプレイヤーが見つかり次第、対局が始まります。対戦相手がいないときは「探すのをやめる」で戻れます。</p>
+      <p>別の端末との対戦には通信が必要です。対局中はページを開いたままにしてください。<a href="/privacy.html#weko">通信と設定の取り扱い</a></p>
+      <div class="last"><a class="play" href="/weko/">ウェコで遊ぶ</a></div>
+    </article>
+  </main>
+  <div class="dark"><footer class="wide"><a href="/#board-games">パレあそび</a><a href="/privacy.html#advertising">広告・プライバシー</a><a href="/contact.html">お問い合わせ</a></footer></div>
+</body>
+</html>
