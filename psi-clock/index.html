@@ -150,7 +150,7 @@ dialog p{font-size:16px}
 <span class="kana">サイ・クロック</span></div>
 <div class="navlinks">
 <a class="btn plain" href="/#card-100" style="text-decoration:none"><span>パレあそび</span></a>
-<button class="btn plain" id="audio" title="効果音" aria-label="効果音"></button>
+<button class="btn plain" id="audio" title="音声" aria-label="音声"></button>
 <button class="btn plain" id="help" data-icon="book" title="遊び方" aria-label="遊び方"><span>遊び方</span></button>
 <button class="btn plain" id="save" data-icon="save" title="ゲームと印刷版を保存" aria-label="ゲームと印刷版を保存"><span>保存</span></button>
 <button class="btn plain" id="settings" data-icon="tune" title="演出設定" aria-label="演出設定"></button>
@@ -195,6 +195,7 @@ dialog p{font-size:16px}
 <p><a href="/privacy.html#psi-clock">対局データの取り扱い</a></p>
 </article>
 <dialog aria-labelledby="dlgTitle"><div class="between"><h2 id="dlgTitle"></h2><button data-icon="x" class="square close" aria-label="閉じる"></button></div><div id="dialogbody"></div></dialog>
+<script src="../assets/pare-sound.js"></script>
 <script>
 "use strict";
 const HOURS=[12,1,2,3,4,5,6,7,8,9,10,11];
@@ -384,10 +385,13 @@ function coins(b,faded=[]){
 }
 function badge(p){return '<svg class="badge" aria-hidden="true" viewBox="-35 -35 70 70">'+use('g'+(p+1))+'</svg>'}
 
+const scoreAudio=pareSound('psi-clock-music',['create','orbit','shatter','chrono']);
 let ac;
+document.addEventListener('pointerdown',audioContext);
+document.addEventListener('keydown',audioContext);
 function audioContext(){
  if(!sound)return;
- try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch{}
+ try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();scoreAudio.start(ac);if(ac.state==='suspended')ac.resume();return ac}catch{}
 }
 function blip(f,d=.22,delay=0,to=f,shape='sine',vol=.064){
  const a=audioContext();if(!a)return;
@@ -406,6 +410,7 @@ function whoosh(d,f,to,vol){
  n.connect(l);l.connect(g);g.connect(a.destination);n.start();
 }
 function castSound(k){
+ if(sound&&scoreAudio.play(['create','orbit','shatter','chrono'][k],[.48,.25,.38,.53][k]*(fast?.6:1)))return;
  if(fast){blip([740,300,140,940][k],.22);return}
  switch(k){
  case 0:[392,523,659,784,1047,1318,1568].forEach((f,i)=>blip(f,.68,i*.074,f*1.008,'sine',.06));whoosh(.88,1300,7200,.11);break;
@@ -659,6 +664,7 @@ function prepareHome(){
 }
 function settingsPanel(){
  reveal('settings','演出設定','<p>カードを発動したときの光や動きの強さを選べます。</p><h3>発動演出</h3><div class="row"><button id="fullfx" class="btn" aria-pressed="'+!fast+'">派手</button><button id="lowfx" class="btn" aria-pressed="'+fast+'">ひかえめ</button></div><button class="btn primary" id="done">決定</button>');
+ scoreAudio.slider($('#done'));
  const pick=v=>{fast=v;storePrefs();$('#lowfx').setAttribute('aria-pressed',fast);$('#fullfx').setAttribute('aria-pressed',!fast)};
  $('#fullfx').onclick=()=>pick(false);$('#lowfx').onclick=()=>pick(true);$('#done').onclick=()=>dlg.close()
 }
@@ -878,9 +884,10 @@ function persist(){
  try{localStorage.setItem('psi-clock-1',JSON.stringify({cpu,level,sound,fast,list:historyList.map(r=>r.m)}));return true}catch{return false}
 }
 function showSound(){
+ scoreAudio.mute(!sound);
  const btn=$('#audio');
  btn.innerHTML=icon(sound?'audio':'mute');
- btn.setAttribute('aria-pressed',sound);btn.title=sound?'効果音をオフ':'効果音をオン';btn.setAttribute('aria-label',btn.title)
+ btn.setAttribute('aria-pressed',sound);btn.title=sound?'音をオフ':'音をオン';btn.setAttribute('aria-label',btn.title)
 }
 function setk(i){
  k=i;selected=null;warn=false;note='';

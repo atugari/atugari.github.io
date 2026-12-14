@@ -352,7 +352,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
         return res;
       }
       const text=async path=>(await get(path)).text();
-      const [html,css,js,license]=await Promise.all(['./','./weko.css?v=title1','./game.js?v=title1','./assets/OFL.txt'].map(text));
+      const [html,css,js,license]=await Promise.all(['./','./weko.css?v=title1','./game.js?v=music1','./assets/OFL.txt'].map(text));
       const doc=new DOMParser().parseFromString(html,'text/html');
       doc.querySelectorAll('script,link[rel="stylesheet"],.directory').forEach(n=>n.remove());
       doc.body.removeAttribute('data-game');
@@ -365,7 +365,13 @@ if(location.protocol==='https:'||location.protocol==='http:'){
       style.textContent=css.replace(/url\((\.\/assets\/[\w.-]+)\)/g,(_,path)=>'url('+data[urls.indexOf(path)]+')');
       doc.head.append(style);
       doc.body.append(doc.createComment(license.replaceAll('--','__')));
-      const code=doc.createElement('script');code.textContent=js;doc.body.append(code);
+      const offline={};
+      for(const name of scoreAudio.files){
+        const blob=await (await get('./audio/'+name)).blob();
+        offline[name]=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(blob)});
+      }
+      const code=doc.createElement('script');
+      code.textContent='window.pareOfflineAudio='+JSON.stringify(offline)+';\n'+await text('../assets/pare-sound.js')+'\n'+js;doc.body.append(code);
       const file=new Blob(['<!doctype html>\n',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'});
       const link=document.createElement('a');
       link.href=URL.createObjectURL(file);link.download='ウェコ.html';
@@ -375,13 +381,15 @@ if(location.protocol==='https:'||location.protocol==='http:'){
     finally{save.disabled=false}
   };
 }
+const scoreAudio=pareSound('weko-music',['walnut','roll','glass']);
 function audioState(){
+ scoreAudio.mute(!sound);
  const el=$('#audioBtn');el.innerHTML=icon(sound?'on':'off');
- el.title=sound?'効果音を消す':'効果音を鳴らす';el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed',sound);
+ el.title=sound?'音を消す':'音を鳴らす';el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed',sound);
 }
 function unlock(){
  if(!sound)return;
- try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch{}
+ try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();scoreAudio.start(ctx);if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch{}
 }
 function note(f,v=.042,len=.24,lag=0,drop=1){
  if(!sound||!ctx||document.hidden)return;
@@ -391,8 +399,8 @@ function note(f,v=.042,len=.24,lag=0,drop=1){
  g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);
  g.gain.exponentialRampToValueAtTime(.00001,t+len);osc.connect(g).connect(ctx.destination);osc.start(t);osc.stop(t+len+.01);
 }
-function clickSound(k=1){note(850*k,.041,.085,0,.8);note(353*k,.06,.09,0,.69)}
-function clink(k){note(662*k,.057,.43);note(1377*k,.021,.23);note(2266*k,.009,.1)}
+function clickSound(k=1){if(sound&&scoreAudio.play("walnut",.33,k))return;note(850*k,.041,.085,0,.8);note(353*k,.06,.09,0,.69)}
+function clink(k){if(sound&&scoreAudio.play("glass",.28,k))return;note(662*k,.057,.43);note(1377*k,.021,.23);note(2266*k,.009,.1)}
 document.addEventListener('pointerdown',e=>{
  unlock();
  if(!arena.contains(e.target)&&!modal.open&&ready()&&(armed>=0||advised>=0)&&!$('#hint').contains(e.target))clearGuide(true);
@@ -433,7 +441,7 @@ async function animate(old,v){
  place(mass,i);clickSound(.84);
  const x=(positions[i].x+positions[from].x)/2*12.5,y=(positions[i].y+positions[from].y)/14*100;
  await tween(mass,[{...xy(from),transform:offset},{left:x+'%',top:(y-5.3)+'%',transform:offset+' scale(1.17) rotate(-12deg)',offset:.49},{...xy(i),transform:offset}],310,'cubic-bezier(.37,0,.76,.75)');
- paths.replaceChildren();pulse(i);note(174,.14,.2,0,.46);note(370,.08,.12,0,.52);note(1180,.036,.1);
+ paths.replaceChildren();pulse(i);if(sound)scoreAudio.play("roll",.45);note(174,.14,.2,0,.46);note(370,.08,.12,0,.52);note(1180,.036,.1);
  const motions=[];
  for(const m of v.motion){
    m.el=$('[data-pos="'+m.from+'"]');
@@ -1028,9 +1036,10 @@ for(const [id,action] of Object.entries({
 }
 $('#settings').onclick=()=>{
  const toggle=(id,name,value)=>'<button class="option" id="'+id+'" role="switch" aria-checked="'+value+'">'+name+'<span></span></button>';
- openDialog('settings','<h2 id="title">設定</h2>'+toggle('audioSwitch','効果音',sound)+toggle('motionSwitch','動きを減らす',lessMotion())+
+ openDialog('settings','<h2 id="title">設定</h2>'+toggle('audioSwitch','すべての音',sound)+toggle('motionSwitch','動きを減らす',lessMotion())+
   (reduced.matches?'<p class="muted">端末の設定に合わせて動きを減らしています。</p>':'')+
   '<button class="wide primary" id="settingsDone">閉じる</button>');
+ scoreAudio.slider($('#motionSwitch'));
  $('#audioSwitch').onclick=e=>{$('#audioBtn').click();e.currentTarget.setAttribute('aria-checked',sound)};
  $('#motionSwitch').disabled=reduced.matches;
  $('#motionSwitch').onclick=e=>{
