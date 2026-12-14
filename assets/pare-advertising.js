@@ -107,6 +107,7 @@
   anchor.setAttribute("aria-hidden", "true");
   anchor.style.cssText = "height:1px;width:100%;pointer-events:none;grid-column:1/-1";
   block.before(anchor);
+  const preloadDistance = 180;
   let near = false;
   function maybeRequest() {
     if (!near || document.hidden || print.matches || !anchor.isConnected || !block.isConnected) return;
@@ -117,7 +118,10 @@
     if (document.querySelector("dialog[open]")) return;
     if (document.querySelector("#pbOverlay:not([hidden])")) return;
     if (kind === "books" && !document.querySelector("#shelves > *")) return;
-    if (anchor.getBoundingClientRect().width < 200) return;
+    // Clearing a filter can move the anchor before IntersectionObserver updates.
+    const rect = anchor.getBoundingClientRect();
+    if (rect.width < 200 || rect.bottom < 0 ||
+        rect.top > document.documentElement.clientHeight + preloadDistance) return;
     sizeObserver?.disconnect();
     print.removeEventListener?.("change", maybeRequest);
     observer.disconnect();
@@ -130,7 +134,7 @@
   const observer = new IntersectionObserver((entries) => {
     near = entries[entries.length - 1].isIntersecting;
     maybeRequest();
-  }, {rootMargin: "0px 0px 180px"});
+  }, {rootMargin: `0px 0px ${preloadDistance}px`});
   // Re-evaluate when a dialog closes or a dynamic catalogue finishes loading.
   const stateObserver = new MutationObserver(maybeRequest);
   stateObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:["open","hidden","aria-expanded"]});

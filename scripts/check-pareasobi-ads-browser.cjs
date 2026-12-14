@@ -59,10 +59,22 @@ async function render(browser, routePath, width, scenario = 'standard') {
     assert.equal(await ad.count(),1);
     assert.equal(await page.locator('ins.adsbygoogle').getAttribute('data-ad-slot'),'0000000001');
     await page.addScriptTag({url:origin+'/assets/pare-advertising.js'});
-    if (scenario === 'search') await page.fill('#searchBox','no results here');
+    if (scenario === 'search' || scenario === 'reset') await page.fill('#searchBox','no results here');
     if (scenario === 'sizes') await page.locator('#shelves button.openbtn').first().click();
     if (scenario === 'overlay') await page.locator('#pbOverlay').evaluate(el => el.hidden=false);
     await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
+    if (scenario === 'reset') {
+      // Let the observer see the end of the empty list, then restore all items.
+      await page.waitForTimeout(300);
+      assert.equal(requests.length,0);
+      await page.fill('#searchBox','');
+      await page.waitForTimeout(300);
+      assert.equal(requests.length,0,'restoring a long list must not fetch a distant ad');
+      await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
+      await page.waitForFunction(() => typeof window.googlefc?.showRevocationMessage === "function");
+      assert.equal(requests.length,1);
+      return;
+    }
     if (scenario !== 'standard') {
       await page.waitForTimeout(300);
       assert.equal(await ad.isVisible(),false);
@@ -102,7 +114,7 @@ async function render(browser, routePath, width, scenario = 'standard') {
     tests.push(['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
       ['/about.html',390,'print'],['/faq.html',390,'dnt'],['/first-move/',390,'noindex'],
       ['/first-move/',390,'canonical'],['/puzzle-books/',390,'search'],['/puzzle-books/',390,'sizes'],
-      ['/kuuki/',390,'search'],['/puzzle-books/',390,'overlay']);
+      ['/kuuki/',390,'search'],['/kuuki/',390,'reset'],['/puzzle-books/',390,'reset'],['/puzzle-books/',390,'overlay']);
     const results=await Promise.allSettled(Array.from({length:3},async()=>{
       while(tests.length) await render(browser,...tests.shift());
     }));
