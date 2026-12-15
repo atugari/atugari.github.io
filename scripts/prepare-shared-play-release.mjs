@@ -1,3 +1,4 @@
+process.on('uncaughtException',e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));process.exit(1)});
 // Prepare the release that lets a share link or the daily-four page hand its
 // puzzle to the notebook: the share model accepts one-board layouts,
 // shared-puzzle.js grows a "この問題で遊ぶ" button, and the notebook gains the
