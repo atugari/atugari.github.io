@@ -116,8 +116,14 @@
     if (style.position !== "static" || !(parseFloat(style.marginTop) >= 150)) return false;
     if (!document.querySelector('a[href*="privacy.html"], a[href*="ads-policy.html"]')) return false;
     const main = document.querySelector("main");
-    return main && main.getClientRects().length && main.querySelector("h2, p, article, details") && main.innerText.trim() &&
-      block.querySelector(".pare-ad-label")?.textContent.trim() === "広告";
+    if (!main || block.querySelector(".pare-ad-label")?.textContent.trim() !== "広告") return false;
+    // The ad label is itself a paragraph. Footer links are not article content.
+    for (const node of main.querySelectorAll("p, summary, article, li, .card")) {
+      if (node.closest("aside, footer, nav, header, [hidden]")) continue;
+      if (node.getClientRects().length && getComputedStyle(node).visibility === "visible" &&
+          node.innerText.trim()) return true;
+    }
+    return false;
   }
   function maybeRequest() {
     if (!near || document.hidden || print.matches || !anchor.isConnected || !block.isConnected) return;
