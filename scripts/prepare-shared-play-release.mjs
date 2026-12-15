@@ -863,9 +863,9 @@ const compiledRp = `/* ranking-source:${rankingSourceSha256} */\n` + transformSy
 const textSwaps = new Map([
   ['別の難易度で遊ぶ', '日替わり問題帳に戻る'],
   ['まず、画面に並んだ難易度から、好きなものを選んでください。難易度ごとに、問題の種類と盤面の大きさが表示されています。問題が開いたら、空いているマスを選んで数字を入れていき、盤面を完成させればクリアです。途中でやめても、同じ問題をもう一度開けば続きから遊べます。',
-   'その日の問題は簡単・普通・難問の3問です。問題の種類と盤面の大きさは日替わりで替わります。問題が開いたら、空いているマスを選んで数字を入れていき、盤面を完成させればクリアです。途中でやめても、同じ問題をもう一度開けば続きから遊べます。'],
+   'その日の問題は1問だけです。いちばん難しい難易度の問題が出て、問題の種類は日替わりで替わります。大きさは9×9だけです。問題が開いたら、空いているマスを選んで数字を入れていき、盤面を完成させればクリアです。途中でやめても、同じ問題をもう一度開けば続きから遊べます。'],
   ['初めての方は、まず一番やさしい難易度から始めるのがおすすめです。慣れてきたら、上の難易度や速さに挑戦してみてください。家族や友だちとその日の順位を競い合ったり、毎日1問ずつ解く習慣にしたりと、遊び方は自由です。新しい問題は毎日0時に届くので、ぜひ日々の楽しみにしてください。',
-   '簡単・普通・難問の3問が出ます。家族や友だちとその日の順位を競い合ったり、毎日3問ずつ解く習慣にしたりと、遊び方は自由です。新しい問題は毎日0時に届くので、ぜひ日々の楽しみにしてください。'],
+   '出るのは、その日いちばん難しい問題です。家族や友だちとその日の順位を競い合ったり、毎日1問ずつ解く習慣にしたりと、遊び方は自由です。新しい問題は毎日0時に届くので、ぜひ日々の楽しみにしてください。'],
 ]);
 const ast = parse(shell, { ecmaVersion: 'latest', sourceType: 'module' });
 const edits = [];
@@ -898,7 +898,7 @@ visit(ast);
 for (const key of ['NPGroupedHome', 'rp', ...textSwaps.keys()]) if (!seen.has(key)) throw Error(`Shell patch target not found: ${key.slice(0, 40)}`);
 for (const edit of edits.sort((a, b) => b.start - a.start)) shell = shell.slice(0, edit.start) + edit.text + shell.slice(edit.end);
 parse(shell, { ecmaVersion: 'latest', sourceType: 'module' });
-for (const expected of ['日替わり問題帳に挑戦!!', '日替わり問題帳に戻る', 'その日の問題は簡単・普通・難問の3問です']) if (!shell.includes(expected)) throw Error(`Patched shell is missing: ${expected}`);
+for (const expected of ['今日の難問ナンプレに挑戦!!', '日替わり問題帳に戻る', 'その日の問題は1問だけです']) if (!shell.includes(expected)) throw Error(`Patched shell is missing: ${expected}`);
 // The old card name may still appear inside the new release note itself,
 // which explains the change to users; it must be gone from the UI strings.
 if (shell.includes('別の難易度で遊ぶ')) throw Error('Patched shell still contains the retired difficulty button');
@@ -912,7 +912,7 @@ fs.writeFileSync(shellFile, shell);
 const homeFile = path.join(root, 'nanpure/index.html');
 let home = fs.readFileSync(homeFile, 'utf8');
 const ssrSwaps = [
-  ['<strong>ランキング問題に挑戦！</strong>', '<strong>日替わり問題帳に挑戦!!</strong><small>毎日、簡単・普通・難問の3問に挑戦できます。ルールと大きさは日替わりで替わります。クリアすると、かかった時間がランキングに記録されます。</small>'],
+  ['<strong>ランキング問題に挑戦！</strong>', '<strong>今日の難問ナンプレに挑戦!!</strong><small>毎日1問、その日いちばん難しい問題に挑戦できます。ルールは日替わりで替わり、大きさは9×9だけです。クリアすると、かかった時間がランキングに記録されます。</small>'],
   ['<strong>今日の4問</strong>', '<strong>今日の4問</strong><small>毎日替わる4問の問題に挑戦できます。ナンプレの他に、シルプレや和同開珎、クロスワード、パズル帳の問題も出ます。</small>'],
   ['<strong>模様を描いて作る</strong>', '<strong>模様を描いて作る</strong><small>数字を置く場所の模様を自分で描いて、その模様のナンプレを作れます。難易度も選べます。</small>'],
   ['<strong>ナンプレを学ぶ</strong>', '<strong>ナンプレを学ぶ</strong><small>ナンプレの解き方を学べます。候補を一つに絞る考え方など、次の数字の見つけ方を順番に読めます。</small>'],
