@@ -1,3 +1,4 @@
+process.on('uncaughtException',e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));process.exit(1)});
 // Prepare the release that lets a share link or the daily-four page hand its
 // puzzle to the notebook: the share model accepts one-board layouts,
 // shared-puzzle.js grows a "この問題で遊ぶ" button, and the notebook gains the
@@ -898,7 +899,11 @@ visit(ast);
 for (const key of ['NPGroupedHome', 'rp', ...textSwaps.keys()]) if (!seen.has(key)) throw Error(`Shell patch target not found: ${key.slice(0, 40)}`);
 for (const edit of edits.sort((a, b) => b.start - a.start)) shell = shell.slice(0, edit.start) + edit.text + shell.slice(edit.end);
 parse(shell, { ecmaVersion: 'latest', sourceType: 'module' });
-for (const expected of ['\u65E5\u66FF\u308F\u308A\u554F\u984C\u5E33\u306B\u6311\u6226!!', '日替わり問題帳に戻る', 'その日の問題は簡単・普通・難問の3問です']) if (!shell.includes(expected)) throw Error(`Patched shell is missing: ${expected}`);
+for (const expected of ['日替わり問題帳に戻る', 'その日の問題は簡単・普通・難問の3問です']) if (!shell.includes(expected)) throw Error(`Patched shell is missing: ${expected}`);
+{ const esc=s=>[...s].map(c=>c.charCodeAt(0)>127?'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'):c).join('');
+  const heading='日替わり問題帳に挑戦!!';
+  if (!shell.includes(heading) && !shell.includes(esc(heading)) && !shell.includes(esc(heading).toUpperCase().replace(/\\U/g,'\\u')))
+    throw Error('Patched shell is missing heading; daily-choice at '+shell.indexOf('daily-choice')+' snippet: '+shell.slice(Math.max(0,shell.indexOf('daily-choice')-50),shell.indexOf('daily-choice')+300)); }
 // The old card name may still appear inside the new release note itself,
 // which explains the change to users; it must be gone from the UI strings.
 if (shell.includes('別の難易度で遊ぶ')) throw Error('Patched shell still contains the retired difficulty button');
