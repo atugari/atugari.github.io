@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ランキング｜空気ゲーム集</title>
 <meta name="description" content="空気ゲーム集の各ゲームの記録と総合ランキングを見られます。スコア、クリア時間、コンボなど、ゲームごとの記録を掲載しています。">
+<meta name="robots" content="noindex, follow">
 <style>
 body{margin:0;background:linear-gradient(180deg,#a5ddff 0,#dff4ff 220px,#f2faff 100%);background-color:#dff4ff;color:#17384a;font-family:sans-serif;text-align:center;-webkit-user-select:none;user-select:none;min-height:100vh}
 h1{font-size:24px;margin:14px 0 4px;color:#0d5a80}
@@ -104,7 +105,7 @@ function loadAll(){
   rankGet("/api/boards",function(def){
     if(!def||!def.ok){document.getElementById("heroName").textContent="読み込めませんでした";document.getElementById("overallList").textContent="読み込めませんでした";return}
     var jobs=[];
-    for(var g in def.games){var gd=def.games[g];for(var i=0;i<gd.boards.length;i++){jobs.push({game:g,gameLabel:gd.label,board:gd.boards[i].key,boardLabel:gd.boards[i].label,kind:gd.boards[i].kind})}}
+    for(var g in def.games){if(g==="snake-dx"||g==="ochimono-dx")continue;var gd=def.games[g];for(var i=0;i<gd.boards.length;i++){jobs.push({game:g,gameLabel:gd.label,board:gd.boards[i].key,boardLabel:gd.boards[i].label,kind:gd.boards[i].kind})}}
     var data=new Array(jobs.length),done=0;
     for(var j=0;j<jobs.length;j++){(function(idx,job){
       rankGet("/api/ranking?game="+job.game+"&board="+job.board,function(d){
