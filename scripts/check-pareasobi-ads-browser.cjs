@@ -40,8 +40,12 @@ async function render(browser, routePath, width, scenario = 'standard') {
       `});
     }
     if (url.origin !== origin) return route.abort();
+    if (scenario === 'missingCSS' && url.pathname === '/assets/pare-advertising.css') return route.abort();
     if (route.request().resourceType() === 'document' && fixtures[url.pathname]) {
       let body = fixtures[url.pathname];
+      if (scenario === "empty") body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, "$1");
+      if (scenario === 'noPolicy') body = body.replaceAll('privacy.html', 'unrelated.html');
+      if (scenario === 'noLabel') body = body.replace('>広告</p>', '></p>');
       if (scenario === 'noindex') body = body.replace('</head>', '<meta name="googlebot" content="none"></head>');
       if (scenario === 'canonical') body = body.replace('href="'+origin+url.pathname+'"','href="'+origin+'/other/"');
       return route.fulfill({contentType:'text/html;charset=utf-8',body});
@@ -111,7 +115,7 @@ async function render(browser, routePath, width, scenario = 'standard') {
   const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
   try {
     const tests = Object.keys(fixtures).flatMap(name => [360,1280].map(width=>[name,width]));
-    tests.push(['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
+    tests.push(['/guide.html',360,'empty'],['/guide.html',360,'missingCSS'],['/guide.html',360,'noPolicy'],['/guide.html',360,'noLabel'],['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
       ['/about.html',390,'print'],['/faq.html',390,'dnt'],['/first-move/',390,'noindex'],
       ['/first-move/',390,'canonical'],['/puzzle-books/',390,'search'],['/puzzle-books/',390,'sizes'],
       ['/kuuki/',390,'search'],['/kuuki/',390,'reset'],['/puzzle-books/',390,'reset'],['/puzzle-books/',390,'overlay']);

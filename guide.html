@@ -38,6 +38,12 @@
     .section-label{font-size:11px;color:var(--text3);letter-spacing:0.06em;margin:20px 0 8px 2px;}
     footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border2);text-align:center;font-size:11px;color:var(--text3);line-height:2.2;}
     footer a{color:var(--text3);text-decoration:underline;}
+    #practice + .examples summary {cursor:pointer; padding:10px 0; color:var(--blue); font-weight:700; min-height:44px}
+    .examples figure {margin:12px auto;text-align:center}
+    .examples svg {display:block;max-width:100%;width:224px;margin:auto}
+    .examples figcaption {font-size:14px;margin-top:6px}
+    .examples h3 {font-size:17px;line-height:1.6;margin-bottom:8px}
+    .examples details p {border-left:3px solid var(--green);padding-left:12px}
   </style>
   <link rel="stylesheet" href="/assets/pare-info.css">
 </head>
@@ -48,7 +54,7 @@
     <h1 class="page-title">使い方ガイド</h1>
   </div>
 
-  <nav class="contents-nav" aria-label="このページの目次"><a href="#first">最初の一手</a><a href="#games">作品別の遊び方</a><a href="#psi-clock">時計盤の例題</a><a href="#online">対戦</a><a href="#choose">選び方</a><a href="#print">印刷</a></nav>
+  <nav class="contents-nav" aria-label="このページの目次"><a href="#first">最初の一手</a><a href="#games">作品別の遊び方</a><a href="#psi-clock">時計盤の例題</a><a href="#practice">一手クイズ</a><a href="#online">対戦</a><a href="#choose">選び方</a><a href="#print">印刷</a></nav>
 
   <div class="info-card">
     <div class="info-desc">
@@ -227,6 +233,57 @@
         <p>次の手まで比べてみましょう。「空間」の後は針が1時に進み、シアンの駒が残っています。「時間」の後は針が2時に進みます。今度はどの輪にシアンの駒が残っているでしょう。</p>
       </details>
     </div>
+  </div>
+  <h2 class="section-label" id="practice">一手クイズ｜次の手を読む</h2>
+  <div class="examples">
+    <article class="info-card">
+      <h3>オセロ｜黒が置くと何枚返る？</h3>
+      <div class="info-desc">
+        <p>盤面の左上です。黒の番で、左上の角に黒石を置きます。右、下、右下のうち、白石を挟める方向を探してください。</p>
+        <figure>
+          <svg viewBox="0 0 224 152" text-anchor="middle" font-size="22" role="img" aria-label="左上から各行は、空・白・黒、白・白・空、黒・空・白。">
+            <rect x="40" y="4" width="144" height="144" rx="4" fill="#227455"/>
+<path d="M88 4v144m48 0V4M40 52h144m0 48H40" stroke="#143c33"/>
+<g fill="#fff"><circle cx="112" cy="28" r="18"/><circle cx="64" cy="76" r="18"/><circle cx="112" cy="76" r="18"/><circle cx="160" cy="124" r="18"/><text x="64" y="36">?</text></g>
+<g fill="#151923"><circle cx="160" cy="28" r="18"/><circle cx="64" cy="124" r="18"/></g>
+          </svg>
+          <figcaption>角から右下には白石が続き、その次は空いています。</figcaption>
+        </figure>
+        <details><summary>答えと理由を見る</summary><p>返るのは右と下の白石、合わせて2枚です。斜めには白石が2枚並んでいますが、その先に黒石がないので返りません。盤の端に沿った石と、斜めの石を分けて数えてみましょう。</p></details>
+        <a href="/reversi/">オセロで遊ぶ</a>
+      </div>
+    </article>
+    <article class="info-card">
+      <h3>ナイン・メンズ・モリス｜一手で二つの狙い</h3>
+      <div class="info-desc">
+        <p>交互に駒を置いている途中です。自分の黒い駒が外枠の上辺と左辺の中央にあります。AとBのどちらに置くと、次に三つ並べられる場所が二つできますか。</p>
+        <figure>
+          <svg viewBox="0 0 224 152" text-anchor="middle" font-size="22" role="img" aria-label="外枠の左上がA、右上がB、左下がC。上辺と左辺の中央に黒駒。">
+            <path d="M48 12h128v128H48z" fill="#fbecd1" stroke="#745431" stroke-width="3"/>
+<g fill="#151923"><circle cx="112" cy="12" r="11"/><circle cx="48" cy="76" r="11"/><circle cx="176" cy="76" r="4"/><circle cx="112" cy="140" r="4"/><circle cx="176" cy="140" r="4"/></g>
+<g fill="#fff" stroke="#745431"><circle cx="48" cy="12" r="11"/><circle cx="176" cy="12" r="11"/><circle cx="48" cy="140" r="11"/></g><g font-size="16" fill="#382918"><text x="48" y="18">A</text><text x="176" y="18">B</text><text x="48" y="146">C</text></g>
+          </svg>
+          <figcaption>外枠だけの図。相手の駒は内側にあります。</figcaption>
+        </figure>
+        <details><summary>答えと理由を見る</summary><p>Aです。上辺はBで、左辺はCで三つ並びます。相手がBをふさいでもCが残ります。ただし、相手が次に三つ並べてこちらの駒を取れるなら、先にその列を確認しましょう。</p></details>
+        <a href="/morris/">ナイン・メンズ・モリスで遊ぶ</a>
+      </div>
+    </article>
+    <article class="info-card">
+      <h3>倉庫番｜押す前に、最後の一歩を考える</h3>
+      <div class="info-desc">
+        <p>黄色い箱を右上の丸まで運びます。箱の左にいる青い人が、すぐ右へ押しても大丈夫でしょうか。</p>
+        <figure>
+          <svg viewBox="0 0 224 152" text-anchor="middle" font-size="22" role="img" aria-label="壁に囲まれた横3マス、縦2マスの部屋。上段右端が目標。下段の左から人、箱、空き。">
+            <rect x="24" y="14" width="176" height="124" rx="6" fill="#40596a"/><rect x="34" y="24" width="156" height="104" fill="#fff5de"/><path d="M86 24v104m52 0V24M34 76h156" stroke="#76654b"/>
+<circle cx="164" cy="50" r="15" stroke="#286852" stroke-width="4" fill="none"/><circle cx="60" cy="102" r="15" fill="#235cbb"/><rect x="92" y="82" width="40" height="40" rx="4" fill="#ffcd52" stroke="#755314" stroke-width="2"/><path d="M93 83l38 38m0-38-38 38" stroke="#755314"/>
+          </svg>
+          <figcaption>下段のさらに下は壁です。</figcaption>
+        </figure>
+        <details><summary>答えと理由を見る</summary><p>この配置はすでに行き詰まっています。箱を上へ押すには人が箱の下に立つ必要があります。下段のどこに移しても、その位置は壁です。目標のない壁際へ押す前に、最後に押す方向から逆にたどってみましょう。</p></details>
+        <a href="/sokoban/">倉庫番で遊ぶ</a>
+      </div>
+    </article>
   </div>
   <h2 class="section-label" id="online">オンライン対戦について</h2>
 

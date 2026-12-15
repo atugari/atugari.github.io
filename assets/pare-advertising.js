@@ -109,6 +109,16 @@
   block.before(anchor);
   const preloadDistance = 180;
   let near = false;
+  function placementReady() {
+    // Fail closed if a stylesheet is missing, content is hidden, or the
+    // build has left an empty shell or lost the policy link.
+    const style = getComputedStyle(block);
+    if (style.position !== "static" || !(parseFloat(style.marginTop) >= 150)) return false;
+    if (!document.querySelector('a[href*="privacy.html"], a[href*="ads-policy.html"]')) return false;
+    const main = document.querySelector("main");
+    return main && main.getClientRects().length && main.querySelector("h2, p, article, details") && main.innerText.trim() &&
+      block.querySelector(".pare-ad-label")?.textContent.trim() === "広告";
+  }
   function maybeRequest() {
     if (!near || document.hidden || print.matches || !anchor.isConnected || !block.isConnected) return;
     if (!eligible() || document.querySelector('script[src*="/pagead/js/adsbygoogle.js"]')) return;
@@ -122,6 +132,7 @@
     const rect = anchor.getBoundingClientRect();
     if (rect.width < 200 || rect.bottom < 0 ||
         rect.top > document.documentElement.clientHeight + preloadDistance) return;
+    if (!placementReady()) return;
     sizeObserver?.disconnect();
     print.removeEventListener?.("change", maybeRequest);
     observer.disconnect();
