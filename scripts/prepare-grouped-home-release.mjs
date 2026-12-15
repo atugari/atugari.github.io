@@ -1,4 +1,3 @@
-process.on('uncaughtException',e=>{console.log('::error::'+String(e&&e.stack||e).replace(/\n/g,' | ').slice(0,900));process.exit(1)});
 import {appendNotebookSharedStyles} from './notebook-shared-styles.mjs';
 // Reuse the published game engine; compile only the real home navigation view.
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import{fileURLToPath}from'node:url';import{createRequire}from'node:module';
