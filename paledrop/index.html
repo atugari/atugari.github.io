@@ -10,7 +10,7 @@
     <title>パレドロップ｜落ちものパズル</title>
     <meta
       name="description"
-      content="ピースを回して積み、横一列をそろえて消す落ちものパズルです。スコアアタック、40ライン検定、60秒チャレンジ、2分アタック、横4マス、横3マス、インビシブル、CPU対戦、オンライン対戦を、登録なしでスマホとPCで遊べます。"
+      content="ピースを回して積み、横一列をそろえて消す落ちものパズルです。スコアアタック、40ライン検定、60秒チャレンジ、2分アタック、横4マス、横3マス、インビシブル、CPU対戦、オンライン対戦、みんなでモードを登録なしでスマホとPCで遊べます。"
     />
     <link rel="canonical" href="https://pareasobi.com/paledrop/" />
     <meta property="og:type" content="website" />
@@ -19,7 +19,7 @@
     <meta property="og:site_name" content="パレあそび" />
     <meta
       property="og:description"
-      content="ピースを回して積み、横一列をそろえて消す落ちものパズルです。40ライン検定で自己ベストを目指したり、CPU対戦やオンライン対戦を楽しめます。"
+      content="ピースを回して積み、横一列をそろえて消す落ちものパズルです。40ライン検定で自己ベストを目指したり、最大30人で対戦したり、2人まで観戦したりできます。"
     />
     <meta property="og:url" content="https://pareasobi.com/paledrop/" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -175,8 +175,12 @@
         }
       }
     </style>
-    <script type="module" src="assets/game.js"></script>
+    <script defer src="assets/invite.js"></script>
+    <script defer src="assets/party.js"></script>
+    <script defer src="assets/controller.js"></script>
+    <script defer src="assets/game.js"></script>
     <link rel="stylesheet" href="assets/game.css" />
+    <link rel="stylesheet" href="assets/party.css" />
   </head>
   <body data-game="paledrop">
     <div id="stage" tabindex="-1">
@@ -185,7 +189,7 @@
       <main id="app">
         <h1>パレドロップ</h1>
         <p>
-          ピースを回して横一列をそろえる落ちものパズル。ひとり用とCPU対戦、オンライン対戦を遊べます。
+          ピースを回して横一列をそろえる落ちものパズル。ひとり用、CPU対戦、1対1のオンライン対戦、みんなでモードを遊べます。
         </p>
         <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript
         ><a href="guide/">プレイガイド</a>　<a href="privacy/"
@@ -198,8 +202,17 @@
       <div class="inner">
         <h2 id="about-title">パレドロップの遊び方</h2>
         <p>
-          ピースを回して積み、横一列をそろえて消す落ちものパズルです。スマホでもPCでも、登録なしでひとり用7種目とCPU対戦、オンライン対戦を遊べます。
+          ピースを回して積み、横一列をそろえて消す落ちものパズルです。スマホでもPCでも、登録なしでひとり用7種目、CPU対戦、1対1のオンライン対戦、みんなでモードを遊べます。
         </p>
+        <details id="party-guide">
+          <summary>みんなでモードで対戦・観戦するには？</summary>
+          <p>部屋を作り、QRコードか招待リンク、6桁の部屋番号を仲間に知らせます。対戦は2〜30人、観戦は2人まで。観戦用のスマホをテレビに映すと全員の盤面を見渡せます。盤面をタップして1人を拡大したり、2人を比べたりできます。</p>
+          <p>3分間の勝ち残り戦です。2・3・4列を同時に消すと、1・2・4段のおじゃまを相殺し、残りをほかの対戦者に順番に送ります。最後の1人が勝ち。時間切れなら残った人の消去列数、得点、入室順で決まります。1対1のレートは変わりません。</p>
+          <p><a href="guide/#party">テレビで観戦する手順</a>　<a href="privacy/#room-data">部屋で共有する情報</a></p>
+        </details>
+        <details><summary>コントローラーの操作とボタン変更</summary>
+          <p>端末に接続し、ボタンを一度押すと認識します。十字キー上でハードドロップ、下でソフトドロップ、左右で移動します。設定から変えたい操作を選び、ボタンを押すと保存されます。Start は一時停止・戻る用です。</p>
+        </details>
         <details>
           <summary>最初の1ラインを消すには？</summary>
           <p>
@@ -222,7 +235,7 @@
           </p>
           <p>
             <b>40ライン検定</b
-            >では完走タイムと消し方で段位が決まります。<b>CPU対戦</b>は初級・中級・上級の3段階で、<b>オンライン対戦</b>では全国のプレイヤーと対戦できます。ピースの順番は2人とも同じで、勝敗でレートが動きます。通常の4種目の記録と対戦レートはランキングに載り、通算と週間を切り替えられます。
+            >では完走タイムと消し方で段位が決まります。<b>CPU対戦</b>は初級・中級・上級の3段階で、<b>オンライン対戦</b>では全国のプレイヤーと対戦できます。1対1ではピースの順番は2人とも同じで、勝敗でレートが動きます。通常の4種目の記録と対戦レートはランキングに載り、通算と週間を切り替えられます。
           </p>
         </details>
         <details>
@@ -258,6 +271,11 @@
       </div>
     </section>
     <script>
+      function openPartyGuide() {
+        if (location.hash === "#party-guide") document.getElementById("party-guide").open = true;
+      }
+      openPartyGuide();
+      window.addEventListener("hashchange",openPartyGuide);
       document.getElementById("about").addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") event.stopPropagation();
       });
