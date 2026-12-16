@@ -2,7 +2,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 728px;
-  margin: 64px auto;
+  margin: 160px auto 80px;
   text-align: center;
   clear: both;
   padding-block: 1rem;
@@ -45,7 +45,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 740px;
-  margin: 64px auto 48px;
+  margin: 160px auto 80px;
   text-align: center;
 }
 .pare-advertising:is([data-guide-banner="guide"]) {

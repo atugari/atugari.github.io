@@ -44,6 +44,7 @@ footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-heigh
 #searchBox{min-width:0}
 h2.genre{scroll-margin-top:220px}
 @media(max-width:550px),(max-height:600px){.topbar{position:static}h2.genre{scroll-margin-top:12px}}
+.practice-link a{display:inline-block;padding:14px 0;color:#0d5a80;font-weight:bold;text-underline-offset:.2em}
 </style>
 <script defer src="/assets/pare-analytics.js"></script>
 </head>
@@ -108,6 +109,7 @@ h2.genre{scroll-margin-top:220px}
 
   <div id="noHit" role="status">該当するゲームがありません。<br><button type="button" id="resetSearch" class="chip">全18本を表示</button></div>
 
+  <p class="practice-link"><a href="/guide.html#practice">倉庫番の一手クイズ｜この箱、押しても大丈夫？</a></p>
   <footer>
     <a class="backBtn" href="/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a><br>
     <a href="/contact.html" target="_blank" rel="noopener">お問い合わせ</a>　<a href="/privacy.html#advertising" target="_blank" rel="noopener">広告とプライバシー</a>　<a href="/terms.html" target="_blank" rel="noopener">利用規約</a><br>
@@ -143,6 +145,7 @@ h2.genre{scroll-margin-top:220px}
       grid.style.display=visible?'':'none';
     });
     document.querySelector('.starter').hidden=!!q;
+    document.querySelector('.practice-link').hidden=!!q;
     noHit.style.display=anyVisible?'none':'block';
   });
 })();
