@@ -1,4 +1,8 @@
 // Match the daily set limits in each book. Only refresh the catalogue, never the puzzles.
+// その日の分だけを出す形（2026-12-16〜）: 在庫にはその日の分と作り尽くした
+// 組み合わせの全部しか入らない。今日0問の組み合わせもあり得るため、
+// 一覧の組み合わせが在庫に無くても止めず、0問として表示する。
+// 組み合わせの中身は全部遊べるため、set は10問で止めず在庫数そのものにする。
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -28,11 +32,10 @@ for (const book of categories.flatMap(category => category.works)) {
   for (const size of book.sizes) {
     for (const tile of size.tiles) {
       const key = [size.dims, tile.level, tile.fmt].join('|');
-      const count = counts.get(key);
-      if (!count) throw new Error('Missing or duplicate puzzle group: ' + book.slug + ' ' + key);
+      const count = counts.get(key) || 0;
       counts.delete(key);
       tile.count = count;
-      tile.set = Math.min(10, count);
+      tile.set = count;
       questions += tile.set;
       combinations++;
     }
