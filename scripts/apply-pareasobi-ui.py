@@ -437,6 +437,7 @@ def check_crawl_files(root):
     site = ET.fromstring(xml)
     checked = set()
     navigation = {}
+    internal_targets = {}
     for entry in site.findall(f"{{{SITEMAP_NS}}}url"):
         loc = entry.findtext(f"{{{SITEMAP_NS}}}loc")
         if not loc or loc in checked:
@@ -465,6 +466,9 @@ def check_crawl_files(root):
             navigation[loc] = set()
             for href in page.links:
                 linked = urlsplit(urljoin(loc, href))
+                if linked.hostname == "pareasobi.com" and linked.scheme in ("http", "https"):
+                    # Ignore queries and fragments for file lookup and never log invitation parameters.
+                    internal_targets.setdefault(linked.path, loc)
                 if linked.hostname == "pareasobi.com" and linked.scheme == "https" and not linked.query:
                     navigation[loc].add("https://pareasobi.com" + linked.path.removesuffix("index.html"))
         checked.add(loc)
@@ -486,6 +490,19 @@ def check_crawl_files(root):
         if not navigation[loc].intersection({"https://pareasobi.com/privacy.html",
                                              "https://pareasobi.com/game-quiz/ads-policy.html"}):
             raise ValueError(f"Missing advertising policy link: {loc}")
+    missing = []
+    for path, source in sorted(internal_targets.items()):
+        relative = Path(unquote(path).lstrip("/"))
+        if ".." in relative.parts:
+            continue
+        destination = root / relative
+        if destination.is_dir():
+            destination /= "index.html"
+        if not destination.is_file() and not (root / (str(relative) + ".html")).is_file():
+            missing.append((source, path))
+    print(f"Audited {len(internal_targets)} distinct internal paths, {len(missing)} missing static targets.")
+    for source, path in missing[:30]:
+        print(f"Review internal link from {source} to {path!r}")
     search_metadata(root, navigation)
     sitemap.write_text(xml, encoding="utf-8")
     print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")
