@@ -1,5 +1,7 @@
 """Apply display and ad placement changes to the assembled GitHub Pages tree."""
+from html import unescape
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import os
 import re
@@ -330,6 +332,82 @@ def game_guide_banner(html, path, slot):
     return html.replace("</head>", resources + "</head>", 1)
 
 
+# Only supplement short game names. Preserve individually edited titles.
+MINI_GAMES = {
+    "snake": ("スネーク", "スネーク", "エサを食べて伸びるヘビゲーム"),
+    "breakout": ("ブロック崩し — PRISM BREAK", "ブロック崩し PRISM BREAK", "アイテムを使って全8ステージに挑戦"),
+    "pong": ("ポン — RALLY 7", "ポン RALLY 7", "CPUと7点先取のラリー対戦"),
+    "mole": ("ぽこぽこ！もぐらたたき", "ぽこぽこ！もぐらたたき", "金色のもぐらを狙う反射神経ゲーム"),
+    "dodge": ("そよかぜラン｜タップで避けるゲーム", "そよかぜラン", "タップで2段ジャンプするランゲーム"),
+    "ochimono": ("おちもの", "おちもの", "横一列にブロックをそろえる落ち物パズル"),
+    "2048": ("2048 — ひとつ先へ", "2048", "同じ数字を重ねるスライドパズル"),
+    "merge-catch": ("マージキャッチ｜3つそろえて消す", "マージキャッチ", "落ちる図形を3つそろえて消すパズル"),
+    "tube-sort": ("試験管ソート | いろを、ひとつに。", "試験管ソート", "色水を分ける並べ替えパズル"),
+    "minesweeper": ("マインスイーパー｜FIELD NOTES", "マインスイーパー FIELD NOTES", "初級から上級まで遊べる地雷探し"),
+    "15puzzle": ("15パズル — すっと、そろえる。", "15パズル", "3×3・4×4の数字スライドパズル"),
+    "sokoban": ("こもれび倉庫｜倉庫番", "倉庫番 こもれび倉庫", "荷物を押して運ぶ全10面のパズル"),
+    "samegame": ("さめがめ｜かたちをつなぐ", "さめがめ", "つながった図形をまとめて消すパズル"),
+    "lightsout": ("ライツアウト｜灯りを、ひとつずつ。", "ライツアウト", "すべての灯りを消す反転パズル"),
+    "memory": ("いろかたち｜神経衰弱", "神経衰弱 いろかたち", "色と形のペアを探すカードゲーム"),
+    "simon": ("サイモン｜ひかりの記憶", "サイモン", "光る順番を覚える記憶ゲーム"),
+    "mahjong-solitaire": ("牌の庭 — 麻雀ソリティア", "麻雀ソリティア 牌の庭", "牌をペアで取る一人用パズル"),
+    "solitaire": ("ソリティア", "ソリティア", "1枚めくり・3枚めくりのトランプゲーム"),
+}
+
+
+def search_metadata(root, navigation):
+    """Describe actual Japanese navigation paths, without touching game UI."""
+    base = "https://pareasobi.com/"
+    parents = {"puzzle-books/": "パズル帳", "maze-books/": "迷路帳",
+               "kuuki/": "空気ゲーム集", "paledrop/": "パレドロップ",
+               "game-quiz/": "ゲームクイズ", "tile-atelier/": "タイルアトリエ",
+               "slitherlink/": "スリザーリンク"}
+    changed = 0
+    for loc in navigation:
+        path = loc.removeprefix(base)
+        if not path or (loc not in navigation[base] and not any(
+                loc in navigation.get(base + group, ()) for group in parents)):
+            continue
+        file = root / (path + "index.html" if path.endswith("/") else path)
+        html = file.read_text(encoding="utf-8")
+        if not re.search(r'<html\b[^>]*\slang=["\x27]ja(?:-JP)?["\x27]', html, re.I):
+            continue
+        title = re.search(r"<title>([^<]+)</title>", html, re.I)
+        if not title:
+            continue
+        old = html
+        name = unescape(title[1]).strip()
+        game = MINI_GAMES.get(path.rstrip("/"))
+        if game and name == game[0]:
+            name = game[1]
+            full = f"{name}｜{game[2]}｜パレあそび"
+            html = html[:title.start(1)] + full + html[title.end(1):]
+        elif path == "kuuki/" and name == "空気ゲーム集｜パレあそび":
+            html = html.replace(title[0], "<title>空気ゲーム集｜無料ミニゲーム18本・2048や倉庫番で遊ぶ｜パレあそび</title>", 1)
+        if "BreadcrumbList" not in html:
+            trail = [("パレあそび", base)]
+            for group, label in parents.items():
+                parent = base + group
+                if (parent in navigation[base] and parent != loc and
+                        loc in navigation.get(parent, ()) and
+                        (path.startswith(group) or (group == "kuuki/" and game)
+                         or (group == "puzzle-books/" and path.startswith("puzzles/")))):
+                    trail.append((label, parent))
+                    break
+            trail.append((name.split("｜")[0].split(" | ")[0].strip(), loc))
+            data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+                    "itemListElement": [{"@type": "ListItem", "position": i,
+                                         "name": label, "item": url}
+                                        for i, (label, url) in enumerate(trail, 1)]}
+            payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+            tag = f'<script type="application/ld+json">{payload}</script>'
+            html = html[:title.start()] + tag + html[title.start():]
+        if old != html:
+            file.write_text(html, encoding="utf-8")
+            changed += 1
+    print(f"Updated search metadata on {changed} linked Japanese pages.")
+
+
 def check_crawl_files(root):
     ads = (root / "ads.txt").read_text(encoding="utf-8")
     seller = ADS_CLIENT.removeprefix("ca-")
@@ -408,6 +486,7 @@ def check_crawl_files(root):
         if not navigation[loc].intersection({"https://pareasobi.com/privacy.html",
                                              "https://pareasobi.com/game-quiz/ads-policy.html"}):
             raise ValueError(f"Missing advertising policy link: {loc}")
+    search_metadata(root, navigation)
     sitemap.write_text(xml, encoding="utf-8")
     print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")
 
