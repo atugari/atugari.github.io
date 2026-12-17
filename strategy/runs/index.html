@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お絵かきロジック｜「3・2」の間に白が入る場所｜パレあそび</title>
+<meta name="description" content="黒のまとまりが二つある列で、必ず塗れるマスと白を探します。横7マス、ヒントは左から「3・2」。3マスの黒と2マスの黒の間には、必ず白が1マス以上必要です。使う長さは最低でも3＋1＋2＝6。余りは1マスです。">
+<link rel="canonical" href="https://pareasobi.com/strategy/runs/">
+<meta property="og:title" content="お絵かきロジック｜「3・2」の間に白が入る場所｜パレあそび">
+<meta property="og:description" content="黒のまとまりが二つある列で、必ず塗れるマスと白を探します。横7マス、ヒントは左から「3・2」。3マスの黒と2マスの黒の間には、必ず白が1マス以上必要です。使う長さは最低でも3＋1＋2＝6。余りは1マスです。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pareasobi.com/strategy/runs/">
+<link rel="stylesheet" href="/strategy/style.css">
+</head><body id="top"><header><nav class="wrap"><a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5645d9"/><path d="M6 10Q13 8 17 13V28Q13 24 6 25ZM30 10Q23 8 19 13V28Q23 24 30 25Z" fill="#fff"/><path d="M11 14v6m-3-3h6" stroke="#5645d9" stroke-width="2"/><circle cx="25" cy="16" r="2" fill="#5645d9"/></svg>パレあそび</a><a href="/strategy/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>攻略・解説一覧</a></nav></header><main class="wrap read lesson"><b>お絵かきロジック　／　実践解説</b><h1>「3・2」の間に白が入る場所</h1><article><p>横7マス、ヒントは左から「3・2」。3マスの黒と2マスの黒の間には、必ず白が1マス以上必要です。使う長さは最低でも3＋1＋2＝6。余りは1マスです。</p>
+<h2>余りをどこに置くか</h2>
+<figure class="diagram runs"><div class="cells" style="--n:7"><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span><span class="cross">×</span><span class="solid">■</span><span class="solid">■</span><span class="cross">×</span><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span><span class="cross">×</span><span class="cross">×</span><span class="solid">■</span><span class="solid">■</span><span class="cross">×</span><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span><span class="cross">×</span><span class="solid">■</span><span class="solid">■</span></div><figcaption>■は黒、×は白。余りを右、中央、左に置いた3通りです。</figcaption></figure>
+<details><summary>3通りすべてで黒い場所は？</summary>
+<p>左から2、3、6番目です。最初の黒3マスの開始は1か2。どちらでも2と3は塗られます。次の黒2マスの開始は5か6なので、6は必ず黒です。4は中央の白に見えますが、最後の行では黒です。</p>
+</details>
+<h2>縦のヒントから黒が一つ増えた</h2>
+<figure class="diagram runs"><div class="cells" style="--n:7"><span class="free">·</span><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span><span class="free">·</span><span class="solid">■</span><span class="free">·</span></div><figcaption>縦を調べて、左から4番目も黒と判明。·は未確定です。</figcaption></figure>
+<details><summary>白が二つ決まるのはなぜ？</summary>
+<p>2〜4が連続したので、これが長さ3のかたまりです。両隣の1と5は白。残りの2マスは6と7にしか入りません。これで先ほどの3通りのうち最後の行に決まります。</p>
+</details>
+<p>端だけを比べるときは、同じグループ同士を重ねてください。例えば5マスの「1・1」では「■×■××」と「××■×■」の中央はどちらも黒ですが、別々の組です。「×■×■×」も可能なので中央は確定しません。</p>
+<a class="play" href="/puzzle-books/nonogram/">お絵かきロジックで遊ぶ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></article><aside><b>あわせて読む</b><a href="/strategy/binary/">二値パズル　空きが2マス。決め手は別の行 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></aside><div class="jump"><a href="/strategy/#runs">攻略・解説の一覧に戻る</a></div></main><footer class="wrap"><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11L12 4 19 11"/></svg>ページ上部へ</a><a href="/guide.html">使い方</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシーポリシー</a></footer></body></html>

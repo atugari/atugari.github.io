@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>制作ノート｜迷路の壁を一つ消すと、なぜ解けない？｜パレあそび</title>
+<meta name="description" content="練習盤の設計を、壁のある図と外した図で検証します。「同じ地図で4つの迷路」の氷の問題を、作り手の目で見てみましょう。始点と終点は同じ行で、差は2マス。普通の迷路なら右へ2歩です。">
+<link rel="canonical" href="https://pareasobi.com/strategy/maze-design/">
+<meta property="og:title" content="制作ノート｜迷路の壁を一つ消すと、なぜ解けない？｜パレあそび">
+<meta property="og:description" content="練習盤の設計を、壁のある図と外した図で検証します。「同じ地図で4つの迷路」の氷の問題を、作り手の目で見てみましょう。始点と終点は同じ行で、差は2マス。普通の迷路なら右へ2歩です。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pareasobi.com/strategy/maze-design/">
+<link rel="stylesheet" href="/strategy/style.css">
+</head><body id="top"><header><nav class="wrap"><a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5645d9"/><path d="M6 10Q13 8 17 13V28Q13 24 6 25ZM30 10Q23 8 19 13V28Q23 24 30 25Z" fill="#fff"/><path d="M11 14v6m-3-3h6" stroke="#5645d9" stroke-width="2"/><circle cx="25" cy="16" r="2" fill="#5645d9"/></svg>パレあそび</a><a href="/strategy/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>攻略・解説一覧</a></nav></header><main class="wrap read lesson"><b>制作ノート　／　制作記録</b><h1>迷路の壁を一つ消すと、なぜ解けない？</h1><article><p>「同じ地図で4つの迷路」の氷の問題を、作り手の目で見てみましょう。始点と終点は同じ行で、差は2マス。普通の迷路なら右へ2歩です。氷では壁か外枠まで止まれず、終点を通るだけではクリアできません。</p>
+<h2>壁がストッパーになる場所</h2>
+<figure class="diagram maze-design"><div class="cells" style="--n:5"><span class="blue">始</span><span class="free">·</span><span class="gold">終</span><span class="free">·</span><span class="free">·</span><span class="free">·</span><span class="solid">■</span><span class="free">·</span><span class="solid">■</span><span class="free">·</span><span class="free">·</span><span class="gold">◆</span><span class="free">·</span><span class="free">·</span><span class="free">·</span><span class="free">·</span><span class="free">·</span><span class="free">·</span><span class="solid">■</span><span class="solid">■</span><span class="free">·</span><span class="free">·</span><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span></div><figcaption>■と◆は壁です。3行2列の◆だけを取り除く実験をします。</figcaption></figure>
+<p>まず右・下・左・上と滑ります。右上から下へ滑って3行5列。そこから左へ進むと、◆の手前の3行3列に止まり、上に折れて終点へ着きます。</p>
+<details><summary>◆を取り除いたら、何手で着く？</summary>
+<p>実は何手かけても止まれません。最初の右と下は同じですが、次に左へ滑ると、3列目を通り越して一番左まで行きます。別の道から入れないか、止まれるマスを全部調べてみます。</p>
+<figure class="diagram maze-design"><div class="cells" style="--n:5"><span class="blue">始</span><span class="free">·</span><span class="gold">終</span><span class="free">·</span><span class="disc">○</span><span class="free">·</span><span class="solid">■</span><span class="free">·</span><span class="solid">■</span><span class="free">·</span><span class="disc">○</span><span class="disc">○</span><span class="free">·</span><span class="free">·</span><span class="disc">○</span><span class="free">·</span><span class="free">·</span><span class="free">·</span><span class="solid">■</span><span class="solid">■</span><span class="disc">○</span><span class="disc">○</span><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span></div><figcaption>◆を消した盤面。始と○の7マスだけに止まれます。</figcaption></figure>
+</details>
+<h2>別の解き方を見落とさない検査</h2>
+<p>始点から四方向へそれぞれ滑り、停止位置だけを記録します。新しい停止位置からも同じことを繰り返し、すでに記録したマスからはやり直しません。○からどの向きに滑っても、到着先は始か別の○です。</p>
+<p>普通の迷路なら壁を一つ減らしても、以前通れた道は残ります。氷では止まる場所が変わるため、同じ操作をしても途中で曲がれません。練習盤に戻ったら、今度は右端の4行5列の壁がどんな働きをしているか見てみてください。</p>
+<a class="play" href="/maze-lab/">練習盤で試す <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></article><aside><b>あわせて読む</b><a href="/strategy/runs/">お絵かきロジック　「3・2」の間に白が入る場所 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></aside><div class="jump"><a href="/strategy/#maze-design">攻略・解説の一覧に戻る</a></div></main><footer class="wrap"><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11L12 4 19 11"/></svg>ページ上部へ</a><a href="/guide.html">使い方</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシーポリシー</a></footer></body></html>
