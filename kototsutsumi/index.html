@@ -1,0 +1,248 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>ことづつみ｜暗号化してリンクや画像で渡す</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ee;color:#193e37;font:15px/1.7 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:24px 15px}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:800;font-size:19px}small,footer{font-size:12px;color:#536d65;font-weight:500}h1{font-size:clamp(21px,5vw,30px);margin:32px 0 18px}article{background:white;padding:clamp(15px,4vw,28px);border-radius:24px;border:1px solid #dce3d9;box-shadow:0 8px 28px #244d3910}button,select,textarea{font:inherit;color:inherit;border:none;border-radius:12px;padding:12px;cursor:pointer}button{font-weight:700;background:#edf2ec;flex:1}nav{background:#edf2ec;border-radius:15px;padding:4px;margin-bottom:20px}nav button{padding:10px 2px}button.active,.primary{background:#086653;color:white}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled){filter:brightness(.94)}select{padding:8px;font-size:14px;background:#f2f3ee}#drop{display:block;width:100%;margin:16px 0;background:#f1f9f3;border:1.5px dashed #81b29c;padding:20px 8px;overflow-wrap:anywhere}svg{display:block;margin:auto auto 10px}textarea{display:block;width:100%;cursor:text;border:1px solid #cedbd3;background:#fafbf9;resize:vertical;font:15px/1.5 monospace;margin:10px 0;min-height:110px}progress{width:100%;accent-color:#087a61;height:10px}p{overflow-wrap:anywhere;font-size:14px}aside{margin:18px 2px;font-size:13px}summary{cursor:pointer;font-weight:bold}footer{margin-top:18px}a{color:inherit}#msg{color:#a13719}label{font-weight:bold}[hidden]{display:none!important}
+</style>
+<style>input,select{width:100%;padding:12px;border:1px solid #ccdcd3;border-radius:10px;background:#f7faf8;font-size:16px;margin:6px 0 14px}button{margin:4px 0}canvas{display:block;width:min(100%,120px);margin:12px auto}fieldset{border:none;padding:0;margin:16px 0;min-width:0}fieldset button{width:100%}.private{background:#fff2d8;padding:14px;border-radius:14px;color:#753e13}textarea{min-height:80px}h1{margin:18px 0}p{margin:8px 0}#msg:empty{display:none}input[type=checkbox]{width:auto}#msg{position:sticky;bottom:8px;background:#fff4da;padding:10px;border-radius:10px}</style>
+<main><header><span>✳　ことづつみ</span><small>β版　端末内で暗号化</small></header>
+<h1>鍵を持つ人に、ファイルを渡す。</h1>
+<article><nav><button id="send" class="active">包む</button><button id="receive">開く</button></nav>
+<div id="from"><label for="mode">渡し方</label><select id="mode"><option value="A" selected>自動 ・ リンク優先</option><option value="I">画像＋文字（最大4 MiB）</option><option value="S">誤り訂正あり ・ 最大1 MiB</option><option value="D">大容量 ・ 最大4 MiB</option><option value="T">文字のみ</option></select>
+<label for="limit">ポストの目安</label><select id="limit"><option value="280">通常 · 280文字</option><option value="25000">長文 · 25,000文字</option></select>
+<label for="file">ファイルを選択</label><input type="file" id="file">
+<p>小さなファイルはリンクと鍵だけで開けます。圧縮後に約1 KBを超える場合は画像も必要です。画像は最大4枚、合計約4 MiBまで。設定変更で鍵が変わります。</p><div id="ready" hidden><p id="info"></p>
+<fieldset class="private"><b>① 秘密鍵を別の経路で渡す</b><p>鍵は投稿禁止。相手を確認し、対面や暗号化された個別チャットで渡してください。鍵を失うと復元できません。</p>
+<input id="secret" readonly type="password" autocomplete="off" aria-label="発行した秘密鍵"><section><button id="peek">表示</button><button id="keycopy">鍵をコピー</button></section></fieldset>
+<label><input type="checkbox" id="confirmKey"> 鍵を別の場所に控えました</label>
+<fieldset id="publish" disabled><b>② 公開用のデータを渡す</b><button class="primary" id="share">まとめて共有</button><small>対応端末で共有先を選べます。画像方式ではコードと画像がすべて付いたか投稿前に確認してください。</small>
+<div id="picture"><div id="tiles" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><p>保存した画像すべてと下のコードを一緒に投稿します。2048×2048のまま保存してください。縮小や加工で読めない場合に備え、元のPNGも保管してください。</p></div>
+<textarea id="out" aria-label="公開コード" readonly></textarea><small id="count"></small><button class="primary" id="copy">公開コードをコピー</button></fieldset></div></div>
+<div id="to" hidden><label for="input">リンクまたは公開コード</label><textarea id="input" maxlength="60000" spellcheck="false" autocapitalize="off" placeholder="リンクまたはKT6・KT4のコード、またはKT5のテストコード"></textarea>
+<div id="imagepick"><label for="image">画像をまとめて選択（順不同・KT5は1枚）</label><input type="file" multiple id="image" accept="image/png,image/jpeg,image/webp"></div>
+<label for="key">別に受け取った秘密鍵</label><input id="key" type="password" autocomplete="off" maxlength="160" placeholder="52文字の鍵（KT5のみ64桁）">
+<section><button id="check" class="primary">復元して確認</button></section><p id="result"></p><button id="save" hidden>ファイルを保存</button></div>
+<p id="msg" role="status"></p><section><button id="wipe">入力・鍵・結果を消去</button></section></article>
+<aside>リンク自体に暗号文が含まれ、有効期限はありません。10分間操作がないと画面をリセットします。コピー履歴や保存ファイルは残ります。鍵をコピーした後は公開コードで上書きし、履歴にもご注意ください。</aside>
+<details><summary>安全に使うために</summary><p>毎回新しい256ビットのランダム鍵を発行し、名前と内容をAES-GCMで暗号化します。暗号文を文字と画像に分けます。公開コードは半角英数字です。空白、改行、全角英数字、小文字は自動補正します。大容量モードは画像の縮小や再圧縮に弱いため、受け取りを確認するまで元データを保管してください。文字方式では容量からおおよそのサイズが分かります。</p><p>鍵を持つ人は複製や再配布ができます。送信者の本人確認やウイルス検査はできません。信頼できる相手から受け取り、出所不明のファイルは開かないでください。保存名の一部は安全のため変更されます。</p><p>共有権限のあるデータだけを扱い、内容を説明して手動で投稿してください。大量投稿や禁止物の共有を避け、<a href="https://help.x.com/ja/rules-and-policies/authenticity" target="_blank" rel="noreferrer">Xのルール</a>を守ってください。KT5実験画像は1枚ずつ、検証用の鍵とコードで復元します。旧KT1〜KT3コードには旧版を使います。</p></details></main>
+<script>
+const $=id=>document.getElementById(id),MAX=8388608
+async function transform(a,stream){
+let parts=[],n=0
+for await(let b of new Blob([a]).stream().pipeThrough(stream)){if((n+=b.length)>MAX+1024)throw Error();parts.push(b)}
+return new Uint8Array(await new Blob(parts).arrayBuffer())}
+const rand=n=>crypto.getRandomValues(new Uint8Array(n)), enc=s=>new TextEncoder().encode(s)
+
+const alphabet='0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+function base32(bytes){
+let x=0,n=0,out=''
+for(let b of bytes){x=x<<8|b;n+=8;while(n>=5){n-=5;out+=alphabet[x>>>n&31]}}
+return n?out+alphabet[x<<(5-n)&31]:out}
+function clean(s){return s.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[\s\u200b\u2060]/g,'').replace(/[a-z]/g,c=>c.toUpperCase())}
+function un(s){let x=0,n=0,out=[]
+for(let c of s){let b=alphabet.indexOf(c);if(b<0)throw Error();x=x<<5|b;n+=5;if(n>=8){n-=8;out.push(x>>>n&255)}}
+if(base32(out)!==s)throw Error();return new Uint8Array(out)}
+const join=(...xs)=>{let a=new Uint8Array(xs.reduce((n,x)=>n+x.length,0)),i=0;for(let x of xs){a.set(x,i);i+=x.length}return a}
+const alg=(iv,m,prefix="KT4")=>({name:'AES-GCM',iv,additionalData:enc(prefix+m),tagLength:128})
+const importK=k=>crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt'])
+
+const SIZE=262144,UNIT=SIZE-8,table=new Uint8Array(16),lookup=new Int8Array(256).fill(-1)
+for(let i=0;i<16;i++){
+let a=i&1,b=i>>1&1,c=i>>2&1,d=i>>3
+let h=i|((a^b^d)<<4)|((a^c^d)<<5)|((b^c^d)<<6)|((a^b^c)<<7)
+table[i]=h;lookup[h]=i
+for(let j=0;j<8;j++)lookup[h^(1<<j)]=i}
+function frame(bytes,index,count,iv){
+let data=join(Uint8Array.of(75,52,index,count),iv.slice(0,4),bytes)
+let img=new Uint8ClampedArray(2048*2048*4)
+for(let i=0;i<SIZE*2;i++){
+let h=table[(data[i>>1]>>(4*(i&1)))&15]
+for(let bit=0;bit<8;bit++){
+let j=(i+bit*524288)*4
+img[j]=img[j+1]=img[j+2]=(h>>bit&1)*255;img[j+3]=255}}
+return img}
+function parse(img){
+let data=new Uint8Array(SIZE),fixed=0
+for(let i=0;i<SIZE*2;i++){
+let h=0
+for(let bit=0;bit<8;bit++)if(img[(i+bit*524288)*4]>=128)h|=1<<bit
+let v=lookup[h];if(v<0)throw Error()
+if(table[v]!=h)fixed++
+data[i>>1]|=v<<(4*(i&1))}
+return {data,fixed}}
+let corrections=0
+function be(n){return Uint8Array.of(n>>>24,n>>>16,n>>>8,n)}
+const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n})
+function chunk(name,data=new Uint8Array()){
+let block=join(enc(name),data),crc=-1
+for(let b of block)crc=crcTable[(crc^b)&255]^(crc>>>8)
+return join(be(data.length),block,be(~crc))}
+const BIG=1048576-8
+async function png(part,i,count,iv,dense){
+let packed,depth=dense?2:1
+if(dense){
+ packed=join(Uint8Array.of(75,54,i,count),iv.slice(0,4),part)
+ for(let j=0;j<packed.length;j++)packed[j]^=(packed[j]>>>1)&85
+}else{
+ let rgba=frame(part,i,count,iv)
+ packed=new Uint8Array(524288)
+ for(let j=0;j<4194304;j++)packed[j>>3]|=(rgba[4*j]&1)<<(7-(j&7))
+}
+let stride=256*depth,rows=new Uint8Array(2048*(stride+1))
+for(let y=0;y<2048;y++)rows.set(packed.subarray(y*stride,(y+1)*stride),1+y*(stride+1))
+let z=await transform(rows,new CompressionStream('deflate'))
+let bytes=join(Uint8Array.of(137,80,78,71,13,10,26,10),chunk('IHDR',join(be(2048),be(2048),Uint8Array.of(depth,dense?3:0,0,0,0))),dense?chunk('PLTE',Uint8Array.of(0,0,0,85,85,85,170,170,170,255,255,255)):new Uint8Array(),chunk('IDAT',z),chunk('IEND'))
+return new Blob([bytes],{type:'image/png'})}
+function unpack(img,d){
+let arr=new Uint8Array(524288*d),step=255/((1<<d)-1)
+for(let j=0;j<4194304;j++){
+let v=Math.round(img[j*4]/step)
+for(let k=1;k<d;k*=2)v^=v>>k
+arr[(j*d)>>3]|=v<<(8-d-((j*d)&7))}
+return arr}
+async function pixels(file){
+if(file.size>12000000)throw Error()
+let im=await createImageBitmap(file)
+try{if(im.width!=2048||im.height!=2048)throw Error('size')
+let c=document.createElement('canvas');c.width=c.height=2048
+let ctx=c.getContext('2d');ctx.drawImage(im,0,0)
+let img=ctx.getImageData(0,0,2048,2048).data;c.width=1;return img
+}finally{im.close()}}
+async function draw(bytes,iv,dense,id){
+let unit=dense?BIG:UNIT,count=bytes.length/unit
+for(let i=0;i<count;i++){
+let part=bytes.subarray(i*unit,(i+1)*unit)
+let blob=await png(part,i,count,iv,dense)
+if(id!==gen)return
+sharedFiles.push(new File([blob],(dense?'KT6':'KT4')+'-'+base32(iv.slice(0,4))+'-'+(i+1)+'.png',{type:'image/png'}))
+let btn=document.createElement('button'),label=(i+1)+' / '+count
+btn.textContent=label+'　PNG保存'
+btn.onclick=()=>{save(blob,(dense?'KT6':'KT4')+'-'+base32(iv.slice(0,4))+'-'+(i+1)+'.png');btn.textContent=label+'　再保存'}
+$('tiles').append(btn)}}
+async function legacy5(s,id){
+let file=$('image').files[0],key=clean($('key').value)
+if(!file||$('image').files.length!==1||!/^[A-F0-9]{64}$/.test(key))return msg('KT5のテスト画像を1枚選び、検証用の64桁の鍵を入力してください。')
+let block=new Uint8Array(80),v=0,n=0,j=0
+for(let ch of s.slice(3)){v=v<<5|'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(ch);n+=5;if(n>=8){n-=8;block[j++]=v>>>n}}
+let img=await pixels(file),k=await importK(Uint8Array.from(key.match(/../g),h=>parseInt(h,16)))
+for(let i=0;i<4;i++){
+let d=1<<i,off=12+i*17
+try{
+let data=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:join(block.slice(0,11),Uint8Array.of(i)),additionalData:join(enc('KT5'),Uint8Array.of(d),block.slice(0,12))},k,join(block.slice(off,off+1),unpack(img,d).slice(1),block.slice(off+1,off+17))))
+if(id!==rev)return
+r={name:'KT5-'+(i+1)+'.bin',data};$('key').value='';$('result').textContent=r.name+' ・ '+data.length+' B　認証成功';$('save').hidden=false;return
+}catch{}}
+throw Error()}
+async function read(files,iv,dense){
+if(files.length<1||files.length>4)throw Error()
+let parts=[],fixed=0
+for(let f of files){
+let img=await pixels(f)
+let x=dense?{data:unpack(img,2),fixed:0}:parse(img),a=x.data
+fixed+=x.fixed
+if(a[3]!=files.length && a[3]>0 && a[3]<=4)throw Error('count'+a[3]);if(a[0]!=75||a[1]!=(dense?54:52)||a[2]>=files.length||a[3]!=files.length||parts[a[2]]||a.slice(4,8).some((v,i)=>v!=iv[i]))throw Error()
+parts[a[2]]=a.slice(8)}
+corrections=fixed;return join(...parts)}
+function padding(n){let a=new Uint8Array(n);for(let i=0;i<n;i+=65536)crypto.getRandomValues(a.subarray(i,i+65536));return a}
+let gen=0,rev=0,r,timer
+const msg=s=>$('msg').textContent=s
+function clearResult(){rev++;r=null;$('save').hidden=true;$('result').textContent='';msg('')}
+function forget(){$('share').textContent='まとめて共有';$('copy').textContent='公開コードをコピー';sharedFiles=[];gen++;$('ready').hidden=true;$('secret').value=$('out').value=$('info').textContent='';$('secret').type='password';$('peek').textContent='表示';$('confirmKey').checked=false;$('publish').disabled=true;$('tiles').replaceChildren();msg('')}
+function wipe(){forget();clearResult();for(let id of ['file','input','key','image'])$(id).value='';$('imagepick').hidden=false}
+function arm(){clearTimeout(timer);timer=setTimeout(()=>{wipe();msg('10分経過したため消去しました。')},600000)}
+for(let e of ['pointerdown','keydown','input'])addEventListener(e,arm)
+addEventListener('pagehide',wipe);$('wipe').onclick=wipe
+for(let t of ['send','receive'])$(t).onclick=()=>{let b=t=='receive';$('from').hidden=b;$('to').hidden=!b;$('send').classList.toggle('active',!b);$('receive').classList.toggle('active',b);msg('')}
+async function make(){
+forget();let id=gen,f=$('file').files[0],m=$('mode').value,max=+$('limit').value
+if(!f)return
+if(!crypto.subtle)return msg('暗号機能が使えません。HTTPSまたは端末のブラウザで開いてください。')
+if(f.size>MAX)return msg('8 MiB以下のファイルを選んでください。')
+msg('暗号化中…')
+try{
+let a=join(enc(f.name+'\0'),new Uint8Array(await f.arrayBuffer())),z
+try{z=await transform(a,new CompressionStream('deflate'))}catch{}
+let compressed=z&&z.length<a.length,b=compressed?z:a
+if(gen!==id)return
+if(m==='A')m=b.length<=1050?'U':'I'
+if(m==='U'){
+ if(b.length>4195500)return msg('圧縮後も4 MiBを超えています。')
+ try{await linkSend(b,compressed,id)}catch(e){if(gen===id)msg(e.message.startsWith('混雑')?e.message:'リンクの作成に失敗しました。ブラウザを更新してください。')}
+ return}
+let n=4+Math.ceil((b.length+32)*8/5),extra=Math.floor((max-4)*5/8)-32
+let dense=m=='D'||(m=='I'&&b.length>4*UNIT+extra),unit=dense?BIG:UNIT,prefix=dense?'KT6':'KT4'
+if(m!='T')m='I'
+let cap=4*unit+extra,total=unit*Math.max(1,Math.ceil((b.length-extra)/unit))
+if(m=='I'&&b.length>cap)return msg('容量を超えています。'+(max==280&&b.length<=4*unit+15590?'長文を選んでください。':!dense?'大容量を選んでください。':'小さいファイルを選んでください。')+'')
+if(m=='T'&&n>max)return msg(n+'文字必要です。'+(b.length<=cap?'画像＋文字をお試しください。':'容量を超えています。'))
+let key=rand(32),iv=rand(12),plain=join(Uint8Array.of(compressed?1:0,b.length>>16,b.length>>8,b.length&255),b)
+if(m=='I'&&plain.length<total)plain=join(plain,padding(total-plain.length))
+let cipher=new Uint8Array(await crypto.subtle.encrypt(alg(iv,m,prefix),await importK(key),plain))
+if(id!==gen)return
+$('picture').hidden=m!='I';if(m=='I')await draw(cipher.slice(-total),iv,dense,id);if(id!==gen)return
+$('secret').value=base32(key);key.fill(0);plain.fill(0)
+$('out').value=prefix+m+base32(join(iv,m=='T'?cipher:cipher.slice(0,-total)))
+$('count').textContent=$('out').value.length+' / '+max+' 文字'
+$('info').textContent=f.name+' ・ '+f.size+' B　'+(m=='I'?total/unit+'枚 ・ '+(dense?'大容量（訂正なし）':'誤り訂正あり')+' ・ ':'')+'新しい鍵を発行しました。'
+$('ready').hidden=false;msg('')
+}catch{if(id===gen)msg('暗号化できませんでした。最新のブラウザでお試しください。')}}
+for(let id of ['file','mode'])$(id).onchange=make;$('limit').onchange=make
+$('confirmKey').onchange=()=>$('publish').disabled=!$('confirmKey').checked
+$('peek').onclick=()=>{let h=$('secret').type=='password';$('secret').type=h?'text':'password';$('peek').textContent=h?'隠す':'表示'}
+for(let [btn,id] of [['copy','out'],['keycopy','secret']])$(btn).onclick=async()=>{try{await navigator.clipboard.writeText($(id).value);msg(id=='secret'?'秘密鍵をコピーしました。投稿しないでください。':'公開コードをコピーしました。')}catch{$(id).type='text';$(id).select();msg('選択部分を手動でコピーしてください。')}}
+function save(b,name){let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+for(let id of ['input','key','image'])$(id).oninput=()=>{clearResult();$('imagepick').hidden=clean($('input').value).startsWith('KT4T')}
+$('check').onclick=async()=>{
+clearResult();let id=rev,s=clean($('input').value),m=s[3]
+if(/^KT5[A-Z2-7]{128}$/.test(s)){try{return await legacy5(s,id)}catch(e){if(id===rev)msg(e.message=='size'?'縮小された画像です。2048 × 2048 px が必要です。':'KT5の認証に失敗しました。');return}}
+let raw=$('input').value.trim(),token=raw.match(/^https?:\/\/[^#]+#open=([A-Za-z0-9_-]+)$/)?.[1]
+if(token&&!/^[A-Za-z0-9_-]{40,1500}$/.test(token))return msg('リンクを確認してください。')
+if((!token&&!/^KT[46][IT][A-Z0-9]{45,}$/.test(s))||s.length>25000)return msg('公開コードを確認してください。')
+if(!token&&m=='I'&&!$('image').files.length)return msg('対応する画像をすべて選択してください。')
+try{let k=un(clean($('key').value));if(k.length!=32)throw Error()
+let a;if(token){a=await linkRead(token,k);k.fill(0)}else{let block=un(s.slice(4)),part=block.slice(12),b=m=='I'?join(part,await read(Array.from($('image').files),block.slice(0,12),s[2]=='6')):part
+let p=new Uint8Array(await crypto.subtle.decrypt(alg(block.slice(0,12),m,s.slice(0,3)),await importK(k),b))
+k.fill(0);a=p.slice(4,4+p[1]*65536+p[2]*256+p[3]);if(p[0])a=await transform(a,new DecompressionStream('deflate'))
+}let i=a.indexOf(0);if(i<1||i>1024||a.length-i-1>MAX)throw Error()
+let name=new TextDecoder('utf-8',{fatal:true}).decode(a.slice(0,i)).replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'_').slice(0,120)
+if(!/\.(txt|json|csv|png|jpg|jpeg|webp|gif|mp3|wav|zip|pdf|bin|sav|dat)$/i.test(name))name+='.bin'
+if(id!=rev)return
+r={name,data:a.slice(i+1)};$('key').value='';$('result').textContent=name+' ・ '+r.data.length+' B　認証成功'+(m=='I'&&s[2]=='4'?' ・ 訂正 '+corrections+' 箇所':'');$('save').hidden=false;msg('')
+}catch(e){if(id!==rev)return;if(e.message=='gone')return msg('リンクが期限切れか、保管データがありません。');if(e.message=='size')return msg('画像サイズが違います。2048 × 2048 px の元画像を使ってください。');if(/^count[1-4]$/.test(e.message))return msg('この画像は合計'+e.message.slice(-1)+'枚のセットです。すべて選択してください。');msg('復元できません。鍵・コード・画像の組み合わせと、画像が縮小されていないか確認してください。')}}
+$('save').onclick=()=>save(new Blob([r.data],{type:'application/octet-stream'}),r.name)
+let sharedFiles=[]
+const home=()=>location.origin+location.pathname
+const linkMode=()=>$('out').value.startsWith(home()+'#open=')
+async function shareNow(){
+ let payload=linkMode()?{url:$('out').value}:{text:$('out').value,...(sharedFiles.length?{files:sharedFiles}:{})}
+ try{
+  if(!navigator.share||navigator.canShare&&!navigator.canShare(payload))throw Error()
+  await navigator.share(payload)
+  msg('共有画面から戻りました。投稿内容と送信先を確認してください。')
+ }catch(e){msg(e.name==='AbortError'?'共有をキャンセルしました。':'この環境では一括共有できません。下のボタンでコピーしてください。')}}
+$('share').onclick=shareNow
+const aad=enc('Kototsutsumi-7')
+async function linkSend(data,compressed,id){
+ let iv=rand(12),key=rand(32)
+ let ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},await importK(key),join(Uint8Array.of(+compressed),data))
+ if(id!==gen)return
+ let token=btoa(String.fromCharCode(...iv,...new Uint8Array(ciphertext))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ $('secret').value=base32(key);key.fill(0)
+ $('out').value=home()+'#open='+token;$('picture').hidden=true
+ $('count').textContent='暗号文入りリンク ・ 期限なし'
+ $('info').textContent='画像は不要です。鍵とリンクは別々に渡してください。'
+ $('share').textContent='リンクを共有';$('copy').textContent='リンクをコピー'
+ $('ready').hidden=false;msg('')}
+async function linkRead(token,key){
+ let b=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
+ let p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:aad},await importK(key),b.slice(12)))
+ return p[0]?transform(p.slice(1),new DecompressionStream('deflate')):p.slice(1)}
+function route(){
+ let match=location.hash.match(/^#open=([A-Za-z0-9_-]{40,1500})$/)
+ if(match){$('receive').click();$('input').value=home()+location.hash;$('input').oninput();$('key').focus();history.replaceState(null,'',location.pathname)}
+}
+$('input').oninput=()=>{clearResult();let s=$('input').value.trim();$('imagepick').hidden=/^KT[46]T/.test(clean(s))||s.includes('#open=')}
+addEventListener('hashchange',route)
+route()
+arm()
+</script></html>
