@@ -1,10 +1,12 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://pareasobi.com/assets/pare-analytics.js https://atugari.github.io/assets/pare-analytics.js https://www.pareasobi.com/assets/pare-analytics.js; connect-src https://puzzle-api.puzzle-hub-4826.workers.dev/api/pare/analytics; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>ことづつみ｜暗号化してリンクや画像で渡す</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6ee;color:#193e37;font:15px/1.7 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:24px 15px}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:800;font-size:19px}small,footer{font-size:12px;color:#536d65;font-weight:500}h1{font-size:clamp(21px,5vw,30px);margin:32px 0 18px}article{background:white;padding:clamp(15px,4vw,28px);border-radius:24px;border:1px solid #dce3d9;box-shadow:0 8px 28px #244d3910}button,select,textarea{font:inherit;color:inherit;border:none;border-radius:12px;padding:12px;cursor:pointer}button{font-weight:700;background:#edf2ec;flex:1}nav{background:#edf2ec;border-radius:15px;padding:4px;margin-bottom:20px}nav button{padding:10px 2px}button.active,.primary{background:#086653;color:white}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled){filter:brightness(.94)}select{padding:8px;font-size:14px;background:#f2f3ee}#drop{display:block;width:100%;margin:16px 0;background:#f1f9f3;border:1.5px dashed #81b29c;padding:20px 8px;overflow-wrap:anywhere}svg{display:block;margin:auto auto 10px}textarea{display:block;width:100%;cursor:text;border:1px solid #cedbd3;background:#fafbf9;resize:vertical;font:15px/1.5 monospace;margin:10px 0;min-height:110px}progress{width:100%;accent-color:#087a61;height:10px}p{overflow-wrap:anywhere;font-size:14px}aside{margin:18px 2px;font-size:13px}summary{cursor:pointer;font-weight:bold}footer{margin-top:18px}a{color:inherit}#msg{color:#a13719}label{font-weight:bold}[hidden]{display:none!important}
 </style>
 <style>input,select{width:100%;padding:12px;border:1px solid #ccdcd3;border-radius:10px;background:#f7faf8;font-size:16px;margin:6px 0 14px}button{margin:4px 0}canvas{display:block;width:min(100%,120px);margin:12px auto}fieldset{border:none;padding:0;margin:16px 0;min-width:0}fieldset button{width:100%}.private{background:#fff2d8;padding:14px;border-radius:14px;color:#753e13}textarea{min-height:80px}h1{margin:18px 0}p{margin:8px 0}#msg:empty{display:none}input[type=checkbox]{width:auto}#msg{position:sticky;bottom:8px;background:#fff4da;padding:10px;border-radius:10px}</style>
+<body data-game="kototsutsumi">
+<script defer src="/assets/pare-analytics.js"></script>
 <main><header><span>✳　ことづつみ</span><small>β版　端末内で暗号化</small></header>
 <h1>鍵を持つ人に、ファイルを渡す。</h1>
 <article><nav><button id="send" class="active">包む</button><button id="receive">開く</button></nav>
@@ -24,7 +26,7 @@
 <section><button id="check" class="primary">復元して確認</button></section><p id="result"></p><button id="save" hidden>ファイルを保存</button></div>
 <p id="msg" role="status"></p><section><button id="wipe">入力・鍵・結果を消去</button></section></article>
 <aside>リンク自体に暗号文が含まれ、有効期限はありません。10分間操作がないと画面をリセットします。コピー履歴や保存ファイルは残ります。鍵をコピーした後は公開コードで上書きし、履歴にもご注意ください。</aside>
-<details><summary>安全に使うために</summary><p>毎回新しい256ビットのランダム鍵を発行し、名前と内容をAES-GCMで暗号化します。暗号文を文字と画像に分けます。公開コードは半角英数字です。空白、改行、全角英数字、小文字は自動補正します。大容量モードは画像の縮小や再圧縮に弱いため、受け取りを確認するまで元データを保管してください。文字方式では容量からおおよそのサイズが分かります。</p><p>鍵を持つ人は複製や再配布ができます。送信者の本人確認やウイルス検査はできません。信頼できる相手から受け取り、出所不明のファイルは開かないでください。保存名の一部は安全のため変更されます。</p><p>共有権限のあるデータだけを扱い、内容を説明して手動で投稿してください。大量投稿や禁止物の共有を避け、<a href="https://help.x.com/ja/rules-and-policies/authenticity" target="_blank" rel="noreferrer">Xのルール</a>を守ってください。KT5実験画像は1枚ずつ、検証用の鍵とコードで復元します。旧KT1〜KT3コードには旧版を使います。</p></details></main>
+<details><summary>安全に使うために</summary><p>毎回新しい256ビットのランダム鍵を発行し、名前と内容をAES-GCMで暗号化します。暗号文を文字と画像に分けます。公開コードは半角英数字です。空白、改行、全角英数字、小文字は自動補正します。大容量モードは画像の縮小や再圧縮に弱いため、受け取りを確認するまで元データを保管してください。文字方式では容量からおおよそのサイズが分かります。</p><p>鍵を持つ人は複製や再配布ができます。送信者の本人確認やウイルス検査はできません。信頼できる相手から受け取り、出所不明のファイルは開かないでください。保存名の一部は安全のため変更されます。</p><p>共有権限のあるデータだけを扱い、内容を説明して手動で投稿してください。大量投稿や禁止物の共有を避け、<a href="https://help.x.com/ja/rules-and-policies/authenticity" target="_blank" rel="noreferrer">Xのルール</a>を守ってください。KT5実験画像は1枚ずつ、検証用の鍵とコードで復元します。旧KT1〜KT3コードには旧版を使います。</p></details><footer>来場者数の集計には日替わりの識別子を使います。ファイル名・内容・秘密鍵・共有リンクは集計に含めません。<br><a href="/privacy.html">プライバシーポリシー</a>　<a href="/">パレあそびに戻る</a></footer></main>
 <script>
 const $=id=>document.getElementById(id),MAX=8388608
 async function transform(a,stream){
@@ -245,4 +247,4 @@ $('input').oninput=()=>{clearResult();let s=$('input').value.trim();$('imagepick
 addEventListener('hashchange',route)
 route()
 arm()
-</script></html>
+</script></body></html>
