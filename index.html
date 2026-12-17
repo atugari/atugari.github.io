@@ -1100,6 +1100,35 @@
 .atelier .copy{padding:12px 18px;font:600 14px/1.7 system-ui;text-align:left}
 @media(max-width:680px){.atelier .land{min-height:100px}.atelier .copy{padding:10px 40px 10px 12px}}
 </style>  <style>
+    .strategy-entry {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      color:white; text-decoration:none; border-radius:20px; padding:18px clamp(16px,4vw,40px);
+      margin:16px 0 22px; overflow:hidden;
+      background:radial-gradient(ellipse at 78% 110%,#5c4ab4,transparent 60%),linear-gradient(110deg,#191c43,#34317b);
+      box-shadow:0 4px 0 #151835,0 8px 14px #191c431a;
+      font-family:system-ui,sans-serif;
+    }
+    .strategy-entry:focus-visible,.strategy-entry.gp-focus {outline:4px solid #8065ef; outline-offset:4px}
+    .strategy-entry:active {transform:translateY(2px);box-shadow:0 2px 0 #151835}
+    .strategy-entry strong {display:block; font-size:clamp(22px,3.6vw,30px); line-height:1.35;letter-spacing:.04em}
+    .strategy-entry small {display:block; margin:5px 0 12px; font-size:clamp(14px,2vw,16px); font-weight:600; line-height:1.5;color:#eeeefe}
+    .strategy-entry b {display:inline-flex;align-items:center;gap:12px;padding:7px 15px;border-radius:24px;background:#93f6d7;color:#15213c;font-size:14px;line-height:1.4}
+    .strategy-entry .covers {flex:none;position:relative;width:clamp(116px,35vw,263px);aspect-ratio:2.6;margin-right:2%}
+    .strategy-entry img {position:absolute;top:0;left:25%;width:50%;height:100%;object-fit:cover;border-radius:13%;border:3px solid white;box-shadow:0 5px 12px #0a0c353b}
+    .strategy-entry img:first-child {left:0;transform:translateY(8%) rotate(-14deg)}
+    .strategy-entry img:nth-child(2) {left:50%;transform:translateY(8%) rotate(14deg)}
+    .strategy-entry img:last-child {transform:translateY(-9%)}
+    @media(max-width:640px){
+      .strategy-entry {gap:6px;padding:16px 14px}
+
+      .strategy-entry small span {display:block}
+      .strategy-entry .covers {aspect-ratio:1.85;width:min(35vw,194px)}
+      .strategy-entry img {border-width:2px}
+    }
+    @media(prefers-reduced-motion:no-preference) and (hover:hover){
+      .strategy-entry img:last-child {transition:transform .2s}
+      .strategy-entry:hover img:last-child {transform:translateY(-17%)}
+    }
     .jump-links { display:flex; gap:7px; margin:12px auto 16px; flex-wrap:wrap; align-items:center; justify-content:center }
     .jump-links a { display:grid; place-items:center; min-height:44px; color:#493831; background:#fffefa; border:1px solid #e7d5bf; border-radius:14px; font:700 14px/1.5 system-ui,sans-serif; text-decoration:none; padding:6px 16px; box-shadow:0 2px #eddabe }
     .jump-links a[href="/strategy/"] { background:#302c68; color:#fff; border-color:#302c68; box-shadow:0 2px #19173d }
@@ -1168,6 +1197,18 @@
   </section>
 
   <main>
+  <a class="strategy-entry" href="/strategy/">
+    <span>
+      <strong>攻略・解説</strong>
+      <small>図解と例題で、<span>次の一手がわかる。</span></small>
+      <b>記事を探す <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12H21M14 5L21 12L14 19"/></svg></b>
+    </span>
+    <span class="covers" aria-hidden="true">
+      <img src="/strategy/weko.svg" width="400" height="192" alt="">
+      <img src="/strategy/drop.svg" width="400" height="192" alt="">
+      <img src="/strategy/mini.svg" width="400" height="192" alt="">
+    </span>
+  </a>
   <div class="games-heading" id="games">
     <h2>ゲーム一覧</h2>
   </div>
@@ -1510,20 +1551,20 @@
   // ===== コントローラー操作 =====
   // Aボタン（buttons[1]）: 決定
   // Bボタン（buttons[0]）: トップページへ
-  let _cur = 0;
+  let _cur = 1; // 最初はゲームを選択し、上で攻略・解説へ。
   let _gpConnected = false;
   let _prev = {};
 
   function _btnOn(b){ return b && (b.value > 0.08 || b.pressed); }
 
   function currentCards(){
-    return Array.from(document.querySelectorAll('.game-card'))
+    return Array.from(document.querySelectorAll('.strategy-entry, .game-card'))
       .filter(el => !el.hidden && el.getAttribute('href'));
   }
 
   function updateCursor(){
     const cards = currentCards();
-    document.querySelectorAll('.game-card').forEach(el => el.classList.remove('gp-focus'));
+    document.querySelectorAll('.strategy-entry, .game-card').forEach(el => el.classList.remove('gp-focus'));
     if(!cards.length) return;
     _cur = Math.max(0, Math.min(_cur, cards.length - 1));
     const el = cards[_cur];
