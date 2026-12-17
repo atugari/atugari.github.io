@@ -64,7 +64,9 @@ def embed(html, path):
                  '<aside class="tile-practice" style="width:min(92%,660px);margin:0 auto 24px">'
                  '<h2>小さな宝探しの例題</h2>' + block + '</aside>')
     if game == 'nanpure/':
-        offset = html.index('<footer class="nanpure-site-footer"')
+        # home-layout.js moves this footer into the scrollable home screen.
+        # A sibling would introduce a second vertical scroll on phones.
+        offset = html.index('>', html.index('<footer class="nanpure-site-footer"')) + 1
         block = ('<style>@media print{.np-practice{display:none}}'
                  'body:has(.site-shell:not(.mode-home)) .np-practice{display:none}</style>'
                  '<aside class="np-practice" style="width:min(92%,660px);margin:18px auto">'
