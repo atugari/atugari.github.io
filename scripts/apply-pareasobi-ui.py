@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 
 
 FIELD_NOTES = runpy.run_path(str(Path(__file__).with_name("field-notes.py")))
+PLAYING_TIPS = runpy.run_path(str(Path(__file__).with_name("playing-tips.py")))
 
 UI_CSS = "/assets/pare-ui.css"
 GAME_CSS = "/assets/pare-game.css"
@@ -327,6 +328,7 @@ def update_page(html, path, slot=None):
     html = reading_link(html, path)
     html = maze_tip(html, path)
     html = FIELD_NOTES["embed"](html, path.as_posix())
+    html = PLAYING_TIPS["edit"](html, path.as_posix(), FIELD_NOTES["games"])
     markup = PageMarkup(html)
     edits = list(markup.ads)
     keep_quiz_style = path.parts[0] == "game-quiz"
