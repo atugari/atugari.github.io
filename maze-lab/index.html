@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同じ地図で4つの迷路｜氷・ワープ・宝集めの解き方｜パレあそび</title>
+<meta name="description" content="ゴールまでたった2マス。でも氷なら通り過ぎる？ 同じ5×5の地図で四角迷路・氷・ワープ・宝集めの最短ルートを試せます。ヒントと手順つき。">
+<link rel="canonical" href="https://pareasobi.com/maze-lab/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5eb;color:#173e37;font:16px/1.75 system-ui,sans-serif}
+main,nav,footer{max-width:740px;margin:auto;padding:0 16px}nav,footer{padding-block:14px;display:flex;gap:16px;flex-wrap:wrap}
+a{color:#075d64;text-underline-offset:4px;font-weight:bold}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(23px,5vw,34px)}h2{font-size:20px}
+section,article{background:#fff;border:1px solid #d3dfd6;border-radius:18px;padding:16px;margin:14px 0}
+#choices:not([hidden]),.actions{display:flex;gap:5px;justify-content:center}
+button{font:inherit;line-height:1.3;font-weight:700;cursor:pointer;color:inherit;background:#eef6ef;border:1px solid #adc8c0;border-radius:12px;min-height:44px;touch-action:manipulation}
+button:active,button[aria-pressed=true]{color:white;background:#116454}
+#choices button{flex:1;padding:4px 0;font-size:15px}
+#board{display:grid;grid-template-columns:repeat(5,1fr);max-width:288px;margin:12px auto;border:4px solid #244a46;border-radius:10px;overflow:hidden;background:#244a46;gap:2px}
+#board span{aspect-ratio:1;display:grid;place-items:center;position:relative;background:#faf8ed;font-size:19px;font-weight:800}
+#board .wall{background:#244a46}#board .trail{background:#c8eae6}#board .goal{background:#ffda80}#board .special{background:#e4ddff;color:#522e88}
+#board .here:after{content:"";position:absolute;inset:5%;border:4px solid #bf3925;border-radius:50%}
+#rule,#status{font-size:15px;line-height:1.5;min-height:3em;margin:9px auto;max-width:26em}
+#status{font-weight:bold}#pad{display:grid;grid-template-columns:repeat(3,1fr);max-width:236px;margin:8px auto;gap:5px}
+#pad button{font-size:23px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+.actions button{padding:6px 12px}summary{cursor:pointer;font-weight:bold;color:#075d64;padding:9px 0}
+details{border-top:1px dashed #bad0c3}article:target{border-color:#087465}
+@media(min-width:630px){.play{display:grid;grid-template-columns:1fr 1fr;align-items:center}#board{width:100%}}
+@media(max-width:380px){section{padding:10px}#board{max-width:230px}}
+</style>
+</head>
+<body>
+<nav><a href="/">‹ パレあそび</a><a href="/maze-books/">迷路帳</a></nav>
+<main>
+<h1>同じ地図で4つの迷路</h1>
+<p>「始」から「終」まで右に2マス。最初の一手はいつも右でいい？ 壁はそのまま、ルールだけを変えて試してみよう。</p>
+<section aria-label="練習盤">
+<div id="choices" hidden><button>四角</button><button>氷</button><button>ワープ</button><button>宝集め</button></div>
+<div class="play">
+<div id="board" role="img" aria-label="5行5列。始は1行1列、終は1行3列。壁は2行の2、4列、3行の2列、4行の4、5列、5行の3〜5列。">
+<span class="here">始</span><span></span><span class="goal">終</span><span></span><span></span>
+<span></span><span class="wall"></span><span></span><span class="wall"></span><span></span>
+<span></span><span class="wall"></span><span></span><span></span><span></span>
+<span></span><span></span><span></span><span class="wall"></span><span class="wall"></span>
+<span></span><span></span><span class="wall"></span><span class="wall"></span><span class="wall"></span>
+</div>
+<div id="controls" hidden>
+<p id="rule"></p>
+<div id="pad"><button aria-label="上">↑</button><button aria-label="左">←</button><button aria-label="下">↓</button><button aria-label="右">→</button></div>
+<p id="status" role="status"></p>
+<div class="actions"><button id="undo">一手戻す</button><button id="reset">最初から</button></div>
+</div></div>
+<noscript>盤面を動かすにはJavaScriptを有効にしてください。下の解説はそのまま読めます。</noscript>
+<p>赤い輪が現在地、濃い緑が壁。上から行、左から列を数えます。<a id="hint" href="#square">ヒントを見る</a></p>
+</section>
+<article id="square"><h2>01　四角迷路 ｜ 距離を数える</h2>
+<p>上下左右へ1マスずつ進みます。右と下のどちらも空いていますが、下に進むと、あとで同じ回数だけ上に戻る必要があります。</p>
+<details><summary>最短の手順を確かめる</summary><p>右 → 右の2手。列の差が2で、一手に動けるのは1列まで。これより短い道はありません。壁にぶつかる大きな迷路でも、まず壁を無視した最短距離を数えると、迂回で何手増えたかが分かります。</p></details>
+<a href="/maze-books/square/">四角迷路で遊ぶ</a></article>
+<article id="ice"><h2>02　氷の迷路 ｜ 終点の先を見る</h2>
+<p>一度動くと壁か外枠まで滑ります。「終」を通り過ぎてもクリアにはなりません。左右どちらから来ても止まれないので、最後は下から上へ滑り込みます。では、3列目で止まれる場所はどこでしょう？</p>
+<details><summary>通り過ぎた先からの4手</summary><p>右・下・左・上。右上まで滑ったら、4行5列の壁を使って3行5列で止まります。左へ滑ると3行2列の壁のおかげで、ちょうど「終」の真下の列に止まれます。</p><p>最初に下へ行くと左下から右に1マスしか滑れず、上へ滑っても4行2列止まりです。壁が多い方が曲がりやすいのが氷の面白いところです。</p></details>
+<a href="/maze-books/ice/">氷の迷路で遊ぶ</a></article>
+<article id="warp"><h2>03　ワープ迷路 ｜ 遠ざかる近道</h2>
+<p>2行1列と1行4列に「A」を置きます。片方に入った瞬間にもう片方へ移り、そこから好きな方向へ出られます。右から始める道と、下から始める道の手数を比べてください。</p>
+<details><summary>同じ手数になる2通りの道</summary><p>右・右でも、下・左でも2手です。下のAに足を踏み入れると「終」の右隣に出るので、残りは左へ一歩。転送先のAで自動的に跳ね返ることはありません。大きな盤面では、出口に近い印から対になる入口を探してみましょう。</p></details>
+<a href="/maze-books/warp/">ワープ迷路で遊ぶ</a></article>
+<article id="treasure"><h2>04　宝集め ｜ 帰り道で差がつく</h2>
+<p>左下の5行1列と右端の3行5列の宝を両方取ってから「終」へ。宝と宝の間の距離はどちらから歩いても同じです。最初の宝までと、最後の宝からの距離だけを比べてみましょう。</p>
+<details><summary>14手と18手の差を確かめる</summary><p>左下を先に取るなら、下に4歩。そこから上・右・右・上・右・右の6歩で右の宝。左・左・上・上の4歩で「終」です。合計は4＋6＋4＝14手。</p><p>逆回りは、右の宝まで6歩、宝の間が6歩、左下から「終」まで6歩で18手。どの区間も縦と横の差を足した歩数で歩けるので、壁を回り込んでもこれ以上は縮まりません。</p></details>
+<a href="/maze-books/treasure/">宝集め迷路で遊ぶ</a></article>
+<p><a href="/maze-books/">15種類の迷路から選ぶ</a>　<a href="/first-move/">パズルの最初の一手</a></p>
+</main>
+<footer><a href="/about.html">パレあそびについて</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシーポリシー</a></footer>
+<script src="practice.js"></script>
+</body></html>
