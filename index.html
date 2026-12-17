@@ -1102,6 +1102,7 @@
 </style>  <style>
     .jump-links { display:flex; gap:7px; margin:12px auto 16px; flex-wrap:wrap; align-items:center; justify-content:center }
     .jump-links a { display:grid; place-items:center; min-height:44px; color:#493831; background:#fffefa; border:1px solid #e7d5bf; border-radius:14px; font:700 14px/1.5 system-ui,sans-serif; text-decoration:none; padding:6px 16px; box-shadow:0 2px #eddabe }
+    .jump-links a[href="/strategy/"] { background:#302c68; color:#fff; border-color:#302c68; box-shadow:0 2px #19173d }
     .jump-links a:last-child { background:#e1f5e8; border-color:#abd6bf; color:#1c5744; box-shadow:0 2px #bddfcf }
     .jump-links a:hover { border-color:currentColor }
     .jump-links a:focus-visible,.about a:focus-visible,.footer a:focus-visible { outline:3px solid #256948; outline-offset:3px }
@@ -1114,6 +1115,11 @@
     .about-chip { background:#a73554 }
     .footer a { display:inline-block; padding:5px 0 }
     .about-body p { margin-block:8px }
+    .jump-links a:last-child span { text-align:center; word-break:keep-all; line-height:1.3 }
+    @media(max-width:880px){
+      .jump-links { display:grid; grid-template-columns:repeat(3,1fr); align-items:stretch }
+      .jump-links a { padding:5px }
+    }
     @media(max-width:520px){
       .jump-links { display:grid; grid-template-columns:repeat(2,1fr); margin-block:10px 14px }
       .jump-links a { padding:5px; font-size:14px }
@@ -1140,8 +1146,8 @@
     <a href="#board-games">対戦・ボード</a>
     <a href="#action-games">アクション</a>
     <a href="/first-move/">図解で一手</a>
-    <a href="/strategy/" style="background:#302c68;color:#fff;border-color:#302c68;box-shadow:0 2px #19173d">攻略・解説</a>
-    <a href="/kototsutsumi/">ことづつみ（ファイル共有）</a>
+    <a href="/strategy/">攻略・解説</a>
+    <a href="/kototsutsumi/"><span>ことづつみ<wbr>（ファイル共有）</span></a>
   </nav>
   <noscript><p class="about">今日の問題を遊ぶにはJavaScriptを有効にしてください。<a href="/first-move/">図解の例題</a>はこのまま解けます。</p></noscript>
   <section class="daily-sec" aria-label="今日の問題">
