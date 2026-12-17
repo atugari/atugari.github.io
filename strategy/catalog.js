@@ -6,8 +6,16 @@
   const key = 'pare:strategy:bookmarks:v1';
   const ids = cards.map(card => card.querySelector('.save').dataset.key);
   const norm = s => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+  const byGame = cards.map(c => {
+    const list = c.querySelector('.by-game');
+    if(!list) return null;
+    const links = [...list.querySelectorAll('a')].map(link => ({
+      link, name: norm(link.textContent).replace(/[・、。？！\s]/g,'')
+    }));
+    return {list, links, last: ''};
+  });
   const terms = cards.map(c => {
-    const content = [c.dataset.tags, c.querySelector('.story').textContent,
+    const content = [c.dataset.tags, c.querySelector('.by-game') ? '遊び方 解き方 攻略' : '', c.querySelector('.story').textContent,
       filters[+c.dataset.cat].textContent, c.querySelector('.actions a:last-child')?.pathname.split('/').filter(Boolean).pop()];
     const normalized = norm(content.join(' '));
     return normalized+' '+normalized.replace(/[・、。？！]/g,'');
@@ -22,11 +30,20 @@
   }
   function render() {
     const words = norm(query.value).trim().split(/\s+/);
+    const gameWords = words.map(w=>w.replace(/[・、。？！]/g,'')).filter(Boolean);
     let count = 0;
     cards.forEach((card,i) => {
       const marked = stars.has(ids[i]);
       card.querySelector('.save').setAttribute('aria-pressed',marked);
       card.hidden = (only && !marked) || (category !== '0' && category !== card.dataset.cat) || !words.every(w=>terms[i].includes(w));
+      const group = byGame[i];
+      if(group && group.last !== query.value) {
+        const hits = group.links.filter(({name})=>gameWords.some(w=>name.includes(w)));
+        group.links.forEach(item=>item.link.hidden = hits.length > 0 && !hits.includes(item));
+        group.list.open = hits.length > 0;
+        group.list.querySelector('summary').textContent = hits.length ? '該当する例題' : 'ゲーム別に選ぶ';
+        group.last = query.value;
+      }
       if(!card.hidden) count++;
     });
     saved.querySelector('span').textContent = stars.size;

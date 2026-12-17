@@ -1,5 +1,123 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFF8E7"><title>遊び方・解き方 | スリザーリンク｜パレあそび</title><meta name="description" content="図で学ぶスリザーリンク。数字と線の関係、0と3の使い方、ひとつの輪をつくる考え方、変形盤のルールと操作を紹介。"><link rel="canonical" href="https://pareasobi.com/slitherlink/guide.html"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head><body data-game="slitherlink"><header class="site-header"><a class="brand" href="https://pareasobi.com/" aria-label="パレあそび トップへ"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 12h8V4m0 8h8m-8 0v8"/></svg><b>パレあそび</b><span>スリザーリンク</span></a><nav aria-label="メイン"><a href="./" >遊ぶ</a><a href="guide.html" aria-current=page>遊び方</a></nav></header><main class="document"><div class="document-heading"><span class="kicker">パレあそび</span><h1>数字の数だけ。ひとつの輪に。</h1><p>点の間を選んで、線をつないでいきます。</p></div><section class="visual-rules"><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="数字3の周りに3本の線"><path d="M24 24L106 24" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><text x="65" y="74" text-anchor="middle" fill="#294c69" font-size="32">3</text><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/></svg><h2>数字＝線の本数</h2><p>「3」なら周りに3本。空欄のマスは本数自由です。</p></article><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="ひとつにつながった輪"><path d="M24 24L106 24" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/></svg><h2>最後はひとつの輪</h2><p>交差・枝分かれ・小さな別の輪はつくれません。</p></article><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="数字0の周りに0本の線"><path d="M24 24L106 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><text x="65" y="74" text-anchor="middle" fill="#294c69" font-size="32">0</text><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/><path d="m58 19 10 10m0-10-10 10m43 30 10 10m0-10-10 10m-53 42 10 10m0-10-10 10m-34-52 10 10m0-10-10 10" stroke="#95a59a" stroke-width="2"/></svg><h2>引かない辺に×</h2><p>×は考えるための目印。すべて埋めなくてもクリアできます。</p></article></section>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFF8E7"><title>スリザーリンクの簡単な解き方｜3×3の練習問題と図解｜パレあそび</title><meta name="description" content="スリザーリンクのルールを3×3の簡単な問題で練習。0と3から線を決める手順を図で解説します。ヒントと答え合わせ付き。"><link rel="canonical" href="https://pareasobi.com/slitherlink/guide.html"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><style>
+.site-header,.site-header nav,.brand,.try-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.site-header{justify-content:space-between;font-size:14px}
+.site-header a{min-height:42px;display:flex;align-items:center}
+.brand{gap:6px;text-decoration:none}
+.brand span{font-size:12px}
+.document-heading{padding:18px 0}
+.kicker,.lesson-tag{color:#216451;font-weight:750;font-size:13px;letter-spacing:.08em}
+.document h1{font-size:clamp(22px,4vw,31px);line-height:1.4}
+.document :is(h2,h3,p){margin:6px 0;line-height:1.7}
+.document h2{font-size:20px}
+.document h3{font-size:17px;margin-top:16px}
+.document>section{margin-bottom:28px}
+.visual-rules,.strategy-grid,.operation-guide,.variant-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.visual-rules{grid-template-columns:repeat(3,1fr)}
+.document article,.operation-guide>div,.document details,#lesson{background:var(--paper);border:1px solid #d1dbce;border-radius:16px;padding:16px}
+.document article,.operation-guide>div,.document details{font-size:15px}
+.document article :is(h2,h3){font-size:17px;margin-top:0}
+.rule-diagram{display:block;width:94px;height:94px;margin:auto}
+.operation-guide b,.variant-list>article>span{display:block;color:#1e6a58;font-weight:bold}
+.document details{margin:8px 0;padding:0 16px}
+.document details p{padding-bottom:10px}
+.document summary{padding:13px 0;cursor:pointer;font-weight:bold}
+#lesson{scroll-margin-top:10px;background:#e5f1e8;padding:clamp(12px,3vw,24px);border-radius:22px}
+#lesson h2{font-size:22px}
+.try-wrap{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:20px}
+#loop-mini{display:grid;grid-template-columns:repeat(3,30px minmax(38px,52px)) 30px;grid-template-rows:repeat(3,30px 44px) 30px;place-items:center;background:#fffef8;border-radius:16px;margin:12px auto;padding:4px;max-width:100%}
+#loop-mini b{font:700 24px system-ui}
+#loop-mini i{width:7px;height:7px;border-radius:50%;background:#20372d;z-index:1;pointer-events:none}
+#loop-mini button{position:relative;background:none;border:none;width:100%;height:100%;padding:0;touch-action:manipulation;cursor:pointer;color:#9a341d;font:bold 22px system-ui}
+#loop-mini button:before{content:'';background:#d5ddd8;position:absolute;inset:calc(50% - 1px) -15px;pointer-events:none}
+#loop-mini button.v:before{inset:-15px calc(50% - 1px)}
+#loop-mini button[data-state="1"]:before{background:#14745a;transform:scaleY(3)}
+#loop-mini button.v[data-state="1"]:before{transform:scaleX(3)}
+#loop-mini button[data-state="2"]:before{display:none}
+.try-actions{gap:6px}
+.try-actions button,.page-cta{background:white;border:1px solid #a2bfb1;border-radius:12px;min-height:44px;padding:8px 13px;color:#255545;font-weight:bold;font-size:14px;cursor:pointer}
+.try-actions button:first-child,.page-cta{color:white;background:#205e4d}
+.page-cta{display:block;text-align:center;font-size:16px;margin:16px auto;text-decoration:none}
+#loop-status{min-height:3.4em;font-size:15px;font-weight:650}
+.document [hidden]{display:none!important}
+@media(max-width:630px){
+ .try-wrap,.visual-rules,.strategy-grid,.operation-guide,.variant-list{grid-template-columns:minmax(0,1fr);gap:8px}
+ .visual-rules article,.strategy-grid article{display:grid;grid-template-columns:84px 1fr;column-gap:10px;padding:12px}
+ .rule-diagram{grid-column:1;grid-row:1/3;width:78px;height:78px}
+ .document article :is(h2,h3,p){margin:0}
+ .site-header{gap:6px}.brand span{display:none}
+}
+@media(max-width:340px){#lesson{padding:8px}.document{padding-inline:8px}}
+@media print{body .document{display:block!important}.try-actions{display:none}}
+</style></head><body data-game="slitherlink"><header class="site-header"><a class="brand" href="https://pareasobi.com/" aria-label="パレあそび トップへ"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 12h8V4m0 8h8m-8 0v8"/></svg><b>パレあそび</b><span>スリザーリンク</span></a><nav aria-label="メイン"><a href="./" >遊ぶ</a><a href="guide.html" aria-current=page>遊び方</a></nav></header><main class="document"><div class="document-heading"><span class="kicker">パレあそび</span><h1>スリザーリンクの遊び方と解き方</h1><p>点と点の間に線を引き、一つの輪を作るパズルです。</p></div><section id="lesson">
+<span class="lesson-tag">3×3 の練習問題</span>
+<h2>0の上下に3。最初に引ける線はどこ？</h2>
+<p>中央のマスが0、その真上と真下が3です。数字はマスの周りに引く線の本数です。点を結んで、枝分かれのない一つの輪を作りましょう。</p>
+<div id="loop-try" class="try-wrap" hidden>
+<div role="group" aria-label="3×3の練習盤。辺を押すたびに線、バツ、空白の順で変わります" id="loop-mini"></div>
+<div><p>点と点の間を押すと、<b>線 → × → 空白</b>の順に変わります。×はメモなので、線だけでも正解です。</p>
+<div class="try-actions"><button type="button" id="loop-check">答え合わせ</button>
+<button type="button" id="loop-hint">ヒント</button>
+<button type="button" id="loop-clear">リセット</button></div>
+<p id="loop-status" role="status">まず、引かない辺に×を付けてみましょう。</p></div></div>
+<details><summary>答えと、線が決まるまでの3手順</summary>
+<svg style="display:block;width:148px;margin:12px auto" viewBox="-8 -8 136 136" role="img" aria-label="答えは十字形の輪。中央の0と上下左右のマスを囲み、四隅は通らない">
+<path d="M40 0H80V40H120V80H80V120H40V80H0V40H40Z" fill="#d4eee1" stroke="#14745a" stroke-width="4" stroke-linejoin="round"/>
+<g text-anchor="middle" fill="#20372d" font-size="20" font-weight="bold"><text x="60" y="27">3</text><text x="60" y="67">0</text><text x="60" y="107">3</text></g>
+</svg>
+<p><b>① 中央の0</b>　周りの4辺すべてが×です。上の3は下辺が、下の3は上辺が使えなくなります。</p>
+<p><b>② 上下の3</b>　どちらも残りの3辺すべてに線が必要です。上に「∩」、下に「∪」の形ができます。</p>
+<p><b>③ 出口をたどる</b>　中央の0の四隅から、左右の外側へ1本ずつ線を伸ばします。盤面の角へ曲がると、すでに2本の線が集まった点にぶつかります。左右の端で上下をつなぐと十字形の輪が完成します。</p></details>
+<a href="./" class="primary page-cta">問題一覧で4×4の「やさしい」を選ぶ →</a>
+</section>
+<script>
+(() => {
+  const board = document.getElementById('loop-mini');
+  const status = document.getElementById('loop-status');
+  const edges = [];
+  function set(edge, state) {
+    edge.state = state;
+    edge.button.dataset.state = state;
+    edge.button.textContent = state===2 ? '×' : '';
+    edge.button.setAttribute('aria-label',edge.name+'、'+['空白','線','バツ'][state]);
+  }
+  for(let y=0;y<=6;y++) for(let x=0;x<=6;x++) {
+    if(x%2===y%2) {
+      const cell = document.createElement(x%2 ? 'b' : 'i');
+      if(x===3) cell.textContent = y===3 ? '0' : '3';
+      board.append(cell);
+      continue;
+    }
+    const v = y%2===1;
+    const button = document.createElement('button');
+    button.type='button';
+    button.className=v?'v':'h';
+    const name=(v?'縦':'横')+'の辺、上から'+(Math.floor(y/2)+1)+'段目、左から'+(Math.floor(x/2)+1)+'番目';
+    const middle = Math.abs(x-3)+Math.abs(y-3)===1;
+    const onLoop = v ? (y===3 ? x===0 || x===6 : x===2 || x===4)
+                     : (x===3 ? y===0 || y===6 : y===2 || y===4);
+    const edge = {button, name, middle, onLoop, besideThree: x===3 || (v && y!==3 && onLoop)};
+    set(edge,0);
+    button.onclick=()=>{set(edge,(edge.state+1)%3); status.textContent='';};
+    edges.push(edge);
+    board.append(button);
+  }
+  function feedback(hint) {
+    const wrong=edges.find(e=>e.state && (e.state===1)!==e.onLoop);
+    if(wrong) return hint ? wrong.name+'を見直してみましょう。' : '線か×に誤りがあります。ヒントで場所を確認できます。';
+    if(edges.every(e=>!e.onLoop || e.state===1)) return '正解！ 上下の3を囲む十字形の輪ができました。';
+    if(!hint) return 'ここまで合っています。残りの線をつなぎましょう。';
+    if(edges.some(e=>e.middle && !e.state) && !edges.some(e=>e.state===1)) return '中央の0の周りには線を引けません。上下左右の4辺が×です。';
+    if(edges.some(e=>e.besideThree && e.onLoop && !e.state)) return '上下の3はそれぞれ0と1辺を共有します。残った3辺に線を引けます。';
+    return '線の端を左右に伸ばします。盤面の角へ進むと、別の線とぶつかりませんか？';
+  }
+  document.getElementById('loop-check').onclick=()=>{status.textContent=feedback(false);};
+  document.getElementById('loop-hint').onclick=()=>{status.textContent=feedback(true);};
+  document.getElementById('loop-clear').onclick=()=>{edges.forEach(e=>set(e,0));status.textContent='最初の状態に戻しました。';};
+  document.getElementById('loop-try').hidden=false;
+})();
+</script>
+<section class="visual-rules"><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="数字3の周りに3本の線"><path d="M24 24L106 24" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><text x="65" y="74" text-anchor="middle" fill="#294c69" font-size="32">3</text><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/></svg><h2>数字＝線の本数</h2><p>「3」なら周りに3本。空欄のマスは本数自由です。</p></article><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="ひとつにつながった輪"><path d="M24 24L106 24" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/></svg><h2>最後はひとつの輪</h2><p>交差・枝分かれ・小さな別の輪はつくれません。</p></article><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="数字0の周りに0本の線"><path d="M24 24L106 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><text x="65" y="74" text-anchor="middle" fill="#294c69" font-size="32">0</text><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/><path d="m58 19 10 10m0-10-10 10m43 30 10 10m0-10-10 10m-53 42 10 10m0-10-10 10m-34-52 10 10m0-10-10 10" stroke="#95a59a" stroke-width="2"/></svg><h2>引かない辺に×</h2><p>×は考えるための目印。すべて埋めなくてもクリアできます。</p></article></section>
 <section><h2>操作</h2><div class="operation-guide"><div><b>╱ 線</b><span>辺をタップして、引く・消す</span></div><div><b>×</b><span>辺をタップして、置く・消す</span></div><div><b>↶ / ↷</b><span>1操作ずつ戻す・進む</span></div><div><b>＋ 新しい問題</b><span>同じ設定で次の問題へ</span></div></div><p>盤面上の設定ボタンからサイズ・難易度を変更できます。虫眼鏡ボタンで1.5倍・2倍に拡大し、拡大中は盤面をスクロールできます。もう一度押すと元のサイズに戻ります。パソコンでは辺にTabで移動し、EnterまたはSpaceで入力。右クリックかShift＋Enterで×を付けられます。</p></section>
 <section><h2>まず見るのは、0と3。</h2><div class="strategy-grid"><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="数字0の周りに0本の線"><path d="M24 24L106 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><text x="65" y="74" text-anchor="middle" fill="#294c69" font-size="32">0</text><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/></svg><h3>0の周りは引かない</h3><p>4辺すべてに×を置けます。隣のマスで線を置ける場所が絞られるので、0の周囲から始めると進めやすくなります。</p></article><article><svg class="rule-diagram" viewBox="0 0 130 130" role="img" aria-label="数字3の周りに3本の線"><path d="M24 24L106 24" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 24L106 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 106L24 106" stroke="#2683c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 106L24 24" stroke="#dae7f1" stroke-width="2" fill="none" stroke-linecap="round"/><text x="65" y="74" text-anchor="middle" fill="#294c69" font-size="32">3</text><circle cx="24" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="24" r="3" fill="#7b96ad"/><circle cx="106" cy="106" r="3" fill="#7b96ad"/><circle cx="24" cy="106" r="3" fill="#7b96ad"/></svg><h3>3の周りは1辺だけ空く</h3><p>周りの1辺に×が確定したら、残りの3辺には線が入ります。隣が0なら、共有する辺に線を引けないことを手掛かりにできます。</p></article></div><h3>点に集まる線は0本か2本</h3><p>線が1本入っている点では、もう1本の出口が必要です。ほかの辺を引けず出口が1つしか残らなければ、その辺が確定します。すでに2本入っている点では、ほかの辺に×を付けられます。</p><h3>輪を閉じる前に、盤面全体を見る</h3><p>数字だけ合っていても、輪が2つあると完成ではありません。一部を早く閉じてしまうと、残りの線とつながらなくなります。「チェック」では数字とひとつの輪の両方を判定します。</p></section>
 <section><h2>アレンジの見方</h2><div class="variant-list"><article><span>△ / ⬡</span><div><h3>三角形・六角形</h3><p>数字の意味は同じです。三角形は3辺、六角形は6辺のうち、指定本数を使います。</p></div></article><article><span>偶 / 奇</span><div><h3>偶奇</h3><p>「偶」は0本を含む偶数本、「奇」は奇数本。数字のマスと組み合わせて考えます。</p></div></article><article><span class="gold">◉</span><div><h3>通過点</h3><p>金色で囲まれた点には、必ず2本の線をつなぎます。</p></div></article><article><span>⌑ / L</span><div><h3>四隅カット・L字</h3><p>欠けた場所にマスや辺はありません。描かれている辺だけを使って輪をつくります。</p></div></article></div></section>

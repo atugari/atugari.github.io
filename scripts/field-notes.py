@@ -88,6 +88,28 @@ def cover(i, symbol):
             f'font-family="sans-serif" font-size="30" font-weight="bold">{symbol}</text></g></svg>')
 
 
+TOPICS = {
+    'read-cross': 'クロスワード・シルプレ・和同開珎',
+    'table-reads': 'ナイン・メンズ・モリスと五目オセ碁',
+    'quick-play': 'ブロック崩しとポンの打ち返し方',
+    'hand-memory': 'ソリティアの遊び方と神経衰弱のコツ',
+    'move-order': '倉庫番と駐車場脱出の動かし方',
+    'play-design': 'タイルアトリエとゲームクイズ',
+    'number-gaps': 'ナンプレ・波及効果・Kropki',
+    'sum-window': 'ジャパニーズサム・数式クロス・カクラス',
+    'near-cells': 'スターバトル・テントと木・バトルシップ',
+    'maze-turns': 'あみだ迷路と氷の迷路',
+    'maze-items': '鍵と扉・ワープ・宝集め迷路',
+    'loop-lines': 'スリザーリンク・ましゅ・ミッドループ',
+    'route-marks': 'ナンバーリンク・アイスバーン・スラローム',
+    'black-count': 'ヤジリン・クリーク・Tapa',
+    'shade-patterns': 'へやわけ・のりのり・ノースリー',
+    'area-shapes': '四角に切れ・フィルオミノ・ダブルチョコ',
+    'pieces-fit': 'LITS・ペントミナス・ヘテロミノ',
+    'corners': 'ごきげんななめ・さしがね・ペンシルズ',
+}
+
+
 def publish(root):
     catalog = root / 'strategy/index.html'
     index = catalog.read_text(encoding='utf-8')
@@ -100,26 +122,31 @@ def publish(root):
         raise ValueError('Strategy catalog end missing')
     cards = []
     for i, (key, (cat, tag, title, lead, symbol, entries)) in enumerate(chapters.items()):
+        if key == 'read-cross':
+            lead = 'クロスワードは縦と横の交点、和同開珎は中央の漢字に注目。シルプレでは印を一つずつ含む部屋を作ります。短い例題で最初の一手を試せます。'
         url = f'/strategy/{key}/'
         canonical = 'https://pareasobi.com' + url
         directory = root / url.strip('/')
         directory.mkdir(exist_ok=True)
         (directory / 'cover.svg').write_text(cover(i, symbol), encoding='utf-8')
         tags = ' '.join(item[1] for item in entries)
-        first = entries[0][2]
+        links = ''.join(f'<a href="{url}#{slug}">{esc(name)}</a>'
+                        for slug, name, _, _ in entries)
         count = len(entries)
         if f'data-key="{key}"' not in index:
             cards.append(f"""<article data-cat="{cat}" data-tags="{esc(tags)} 例題 練習" id="{key}">
 <a class="story" href="{url}"><div class="art"><img src="{url}cover.svg" width="400" height="192" alt="" loading="lazy"></div>
 <div class="copy"><b>{tag}　{count}問</b><h3>{title}</h3><p>{lead}</p></div></a>
 <button hidden type="button" class="save" data-key="{key}" aria-pressed="false" aria-label="しおり　{title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17 6 21Z"/></svg></button>
-<div class="actions"><a href="{url}" tabindex="-1">例題を解く →</a><a href="/{first}">最初の作品へ</a></div></article>""")
+<div class="actions practice-actions"><a href="{url}" tabindex="-1">全{count}問を見る →</a>
+<details class="by-game"><summary>ゲーム別に選ぶ</summary><div>{links}</div></details></div></article>""")
         nav, content = [], []
         for n, (slug, name, path, drill) in enumerate(entries, 1):
             nav.append(f'<a href="#{slug}">{name}</a>')
             content.append(f'<article id="{slug}"><b>{n:02} / {count:02}</b><h2>{name}</h2>{drill}'
                            f'<a class="play" href="/{path}">{name}を開く →</a>　<a href="#menu">目次へ</a></article>')
-        full = f'{title}｜{tag}の例題と攻略｜パレあそび'
+        topic = TOPICS.get(key, title)
+        full = f'{topic}｜{tag}の練習問題｜パレあそび'
         page = f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{full}</title><meta name="description" content="{lead}">
@@ -128,7 +155,7 @@ def publish(root):
 <meta property="og:description" content="{lead}"><link rel="stylesheet" href="/strategy/style.css">
 <style>#menu{{display:flex;flex-wrap:wrap;gap:8px}}#menu a{{background:white;border:1px solid var(--line);border-radius:14px;padding:10px;color:var(--accent);font-size:14px;font-weight:bold}}.read article:target{{border-color:var(--accent)}}.read article>a{{display:inline-flex;align-items:center;min-height:44px}}</style>
 {SCRIPT}{header}<main class="wrap read lesson"><div class="jump"><a href="/strategy/#{key}">← 攻略・解説</a></div>
-<b>{tag}　全{count}問</b><h1>{title}</h1><p>{lead}</p>
+<b>{topic}　全{count}問</b><h1>{title}</h1><p>{lead}</p>
 <div id="menu">{''.join(nav)}</div>{''.join(content)}
 <div class="jump"><a href="/strategy/#{key}">攻略・解説の一覧に戻る</a></div>{footer}"""
         (directory / 'index.html').write_text(page, encoding='utf-8')

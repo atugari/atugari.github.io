@@ -62,7 +62,70 @@ def maze_catalog(html, exercises):
     return re.sub(r'<a class="lv-print" href="([a-z-]+/)">[^<]+</a>', add_link, html)
 
 
+# Titles describe what the player can actually choose on the landing screen.
+LANDINGS = {
+    'puzzles/shirupure/index.html': (
+        'シルプレ｜無料で遊べる部屋分けパズル全660問',
+        '○・△・□を一つずつ入れて、同じ広さの部屋に仕切るオリジナルパズル。3つの練習問題で線の引き方を覚え、全660問に挑戦できます。途中の線やメモはブラウザに保存されます。'),
+    'puzzles/crossword/index.html': (
+        '無料クロスワードパズル｜7×7から11×11まで・印刷対応',
+        '身近な言葉と具体的なヒントで始められる日本語のクロスワード。7×7・9×9・11×11から大きさを選び、スマホやパソコンで解いたり、10問ずつ印刷したりできます。'),
+    'slitherlink/index.html': (
+        'スリザーリンク｜簡単な4×4から遊べる無料パズル',
+        '点をつないで一つの輪を作るスリザーリンク。4×4から12×12まで、やさしい問題から超難問までの4段階。初めてなら、線の引き方を試せる3×3の例題もあります。'),
+    'solitaire/index.html': (
+        'ソリティアの遊び方と無料ゲーム｜1枚めくり・3枚めくり',
+        'トランプのソリティアをブラウザで遊べます。場札に置ける色と数字、空いた列や組札の使い方を例題で解説。初めてなら何度でも山札をめくり直せる「やさしい」から。'),
+}
+
+
+def landing(html, path):
+    if path not in LANDINGS or '<title>' not in html:
+        return html
+    title, desc = LANDINGS[path]
+    title += '｜パレあそび'
+    html = re.sub(r'<title>[^<]*</title>', f'<title>{title}</title>', html, count=1)
+    for key, value in [('name="description"', desc), ('property="og:title"', title),
+                       ('property="og:description"', desc)]:
+        html = re.sub(r'(<meta ' + key + r' content=")[^"]*"', lambda m: m[1] + value + '"', html)
+    if path == 'puzzles/shirupure/index.html':
+        # Keep all three videos accessible without pushing the player below them.
+        if 'id="lesson-videos"' not in html:
+            html = re.sub(r'<div class="explain-video"[^>]*>.*?</div>(?=<details class="shirupure-help")',
+                          lambda m: '<details id="lesson-videos" class="shirupure-help"><summary>動画で見る（ルール・解き方・コツ）</summary>'
+                          + '<div class="shirupure-help-body">' + m[0].replace('preload="metadata"', 'preload="none"')
+                          + '</div></details><script>document.getElementById("lesson-videos").addEventListener("toggle",function(){'
+                          + 'if(!this.open)this.querySelectorAll("video").forEach(v=>v.pause())})</script>', html, count=1, flags=re.S)
+        html = html.replace('遊び方・解き方の実例・サイト情報', '遊び方・図解と練習問題・サイト情報')
+        html = html.replace('盤面にある記号を手がかりに、ルールに沿って部屋を区切るパズルです。まずは用意された問題で遊んでみてください。',
+                            '初めてなら「練習からはじめる」を押します。たとえば○の隣にもう一つ○があれば、その間をタップして線を引きます。同じ部屋に○を二つ入れられないからです。')
+    elif path == 'puzzles/crossword/index.html' and 'id="small-crossword"' not in html:
+        html = re.sub(r'<p class="subtitle">[^<]+</p>', """<p class="subtitle">タテとヨコの言葉が交わるマスには同じ文字が入ります。まずは小さめの7×7で、身近な言葉を具体的なヒントから当ててみましょう。</p>
+<button id="small-crossword" type="button" class="btn btn-main" style="display:flex;margin:12px auto;padding:10px 16px;min-height:46px" disabled>7×7のやさしい問題を解く →</button>""", html, count=1)
+        html = html.replace('await playQuestion(0);\n    setInterval(tick,250);', """await playQuestion(0);
+    const small = by('small-crossword');
+    if (small && stockCount(0,0,0,'all')) {
+      small.disabled=false;
+      small.onclick=()=>{
+        selSize=0; selLevel=0; selClue=0; selGenre='all';
+        refreshPickers();
+        tileBtns[0][0].click();
+      };
+    }
+    setInterval(tick,250);""", 1)
+    elif path == 'slitherlink/index.html' and 'href="guide.html#lesson"' not in html:
+        html = re.sub(r'<p class="intro">[^<]+</p>', """<p class="intro">初めてなら「4×4」を開いて「やさしい」を選びましょう。途中の線はこの端末に残ります。</p>
+<a class="guide-link" href="guide.html#lesson">簡単な3×3の例題で線の引き方を試す →</a>""", html, count=1)
+    elif path == 'solitaire/index.html':
+        if 'たとえば黒の8の上に' not in html:
+            html = html.replace('空の列にはKだけ置けます。', '空の列にはKか、Kから始まる並びを移せます。')
+            html = html.replace('山札を押してカードをめくり、',
+                                'たとえば黒の8の上に赤の7を移せます。7のすぐ下に裏向きの札があれば、移したあとで表になります。山札を押してカードをめくり、', 1)
+    return html
+
+
 def edit(html, path, exercises):
+    html = landing(html, path)
     if path == 'maze-books/index.html':
         return maze_catalog(html, exercises)
     if path in ('puzzles/shirupure/index.html', 'puzzles/crossword/index.html'):

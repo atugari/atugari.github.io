@@ -454,7 +454,7 @@ def search_metadata(root, navigation):
     parents = {"puzzle-books/": "パズル帳", "maze-books/": "迷路帳",
                "kuuki/": "空気ゲーム集", "paledrop/": "パレドロップ",
                "game-quiz/": "ゲームクイズ", "tile-atelier/": "タイルアトリエ",
-               "slitherlink/": "スリザーリンク"}
+               "slitherlink/": "スリザーリンク", "strategy/": "攻略・解説"}
     changed = 0
     for loc in navigation:
         path = loc.removeprefix(base)
@@ -501,6 +501,22 @@ def search_metadata(root, navigation):
     print(f"Updated search metadata on {changed} linked Japanese pages.")
 
 
+def mark_revisions(xml):
+    # Actual publication date of the new tips, drills and beginner lessons.
+    # Do not bump dates on rebuilds or roll a later source revision back.
+    changed = {path.removesuffix("index.html") for path in
+               (*PLAYING_TIPS["NOTES"], *PLAYING_TIPS["LANDINGS"])}
+    changed.update(("maze-books/", "strategy/", "slitherlink/guide.html"))
+    changed.update(f"strategy/{key}/" for key in FIELD_NOTES["chapters"])
+
+    def stamp(match):
+        if match[2] not in changed or (match[3] and match[3] >= "2026-12-18"):
+            return match[0]
+        return match[1] + "<lastmod>2026-12-18</lastmod>"
+
+    return re.sub(r"(<loc>https://pareasobi\.com/([^<]*)</loc>)(?:<lastmod>([^<]*)</lastmod>)?", stamp, xml)
+
+
 def check_crawl_files(root):
     ads = (root / "ads.txt").read_text(encoding="utf-8")
     seller = ADS_CLIENT.removeprefix("ca-")
@@ -527,6 +543,7 @@ def check_crawl_files(root):
     for closed in CLOSED_PAGES:
         pattern = r"^[ \t]*<url><loc>https://pareasobi\.com" + re.escape(closed)
         xml = re.sub(pattern + r"</loc>[^\n]*</url>[ \t]*\r?\n", "", xml, flags=re.M)
+    xml = mark_revisions(xml)
     site = ET.fromstring(xml)
     checked = set()
     navigation = {}
