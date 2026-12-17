@@ -2,15 +2,33 @@
 <html lang="ja"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>パレドロップ｜おじゃま2段を消すなら、3段で足りる？｜パレあそび</title>
-<meta name="description" content="CPU戦で4段を待つ価値を、予告と足場から判断します。CPU戦で赤い予告が2段。棒のピースが手元にあり、右端が開いています。4段まで積むのがいつも得でしょうか。画面下の右側だけを切り出して比べます。">
+<title>パレドロップ攻略｜CPU対戦のおじゃま相殺と攻撃量｜パレあそび</title>
+<meta name="description" content="パレドロップのCPU対戦で、予告の何段を防げる？ 1〜4段の同時消しを比較し、相手に送る段数を計算できます。棒を今使うか、4段まで待つかも盤面図で解説。">
 <link rel="canonical" href="https://pareasobi.com/strategy/paledrop-defense/">
-<meta property="og:title" content="パレドロップ｜おじゃま2段を消すなら、3段で足りる？｜パレあそび">
-<meta property="og:description" content="CPU戦で4段を待つ価値を、予告と足場から判断します。CPU戦で赤い予告が2段。棒のピースが手元にあり、右端が開いています。4段まで積むのがいつも得でしょうか。画面下の右側だけを切り出して比べます。">
+<meta property="og:title" content="パレドロップ攻略｜CPU対戦のおじゃま相殺と攻撃量｜パレあそび">
+<meta property="og:description" content="パレドロップのCPU対戦で、予告の何段を防げる？ 1〜4段の同時消しを比較し、相手に送る段数を計算できます。棒を今使うか、4段まで待つかも盤面図で解説。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://pareasobi.com/strategy/paledrop-defense/">
 <link rel="stylesheet" href="/strategy/style.css">
-</head><body id="top"><header><nav class="wrap"><a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5645d9"/><path d="M6 10Q13 8 17 13V28Q13 24 6 25ZM30 10Q23 8 19 13V28Q23 24 30 25Z" fill="#fff"/><path d="M11 14v6m-3-3h6" stroke="#5645d9" stroke-width="2"/><circle cx="25" cy="16" r="2" fill="#5645d9"/></svg>パレあそび</a><a href="/strategy/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>攻略・解説一覧</a></nav></header><main class="wrap read lesson"><b>パレドロップ　／　実践解説</b><h1>おじゃま2段を消すなら、3段で足りる？</h1><article><p>CPU戦で赤い予告が2段。棒のピースが手元にあり、右端が開いています。4段まで積むのがいつも得でしょうか。画面下の右側だけを切り出して比べます。図より左は、どの段も端まで埋まっているとします。</p>
+
+<style>
+#practice{scroll-margin-top:16px}
+#try-cancel{padding:clamp(12px,3vw,22px);border-radius:18px;background:#f2f2ff;margin:16px 0 24px}
+#try-cancel fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+#try-cancel legend{font-size:15px;font-weight:750;margin-bottom:6px;padding:0}
+#try-cancel .pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#try-cancel label{display:block;width:auto;min-width:0;padding:0;border:none;color:#35345e;position:relative;cursor:pointer;border-radius:10px}
+#try-cancel input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+#try-cancel span{display:grid;place-content:center;min-height:46px;background:#fff;border:1px solid #cccdea;border-radius:10px;font-weight:700}
+#try-cancel :checked+span{color:#fff;background:#5140c0;border-color:#5140c0}
+#try-cancel output{display:block;background:#222241;padding:16px;border-radius:12px;color:white;font-size:14px;line-height:1.7}
+#try-cancel strong{display:block;font-size:20px;color:#a0f6dd;margin-bottom:4px}
+#try-cancel [data-left] strong{color:#ffcb98}
+#try-cancel em{font-style:normal}
+#try-cancel small{display:block;font-size:14px;margin-top:10px}
+@media(forced-colors:active){#try-cancel :checked+span{outline:3px solid Highlight;outline-offset:-5px}}
+</style>
+</head><body id="top"><header><nav class="wrap"><a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5645d9"/><path d="M6 10Q13 8 17 13V28Q13 24 6 25ZM30 10Q23 8 19 13V28Q23 24 30 25Z" fill="#fff"/><path d="M11 14v6m-3-3h6" stroke="#5645d9" stroke-width="2"/><circle cx="25" cy="16" r="2" fill="#5645d9"/></svg>パレあそび</a><a href="/strategy/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>攻略・解説一覧</a></nav></header><main class="wrap read lesson"><b>パレドロップ　／　実践解説</b><h1>CPU戦のおじゃまを相殺するには？</h1><article><p>CPU戦で赤い予告が2段。棒のピースが手元にあり、右端が開いています。4段まで積むのがいつも得でしょうか。画面下の右側だけを切り出して比べます。図より左は、どの段も端まで埋まっているとします。</p>
 <h2>今消せるのは何段？</h2>
 <figure class="diagram paledrop-defense"><div class="cells" style="--n:4"><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span><span class="free">·</span><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span><span class="free">·</span><span class="solid">■</span><span class="solid">■</span><span class="solid">■</span><span class="free">·</span></div><figcaption>右端の「·」が空き。縦の棒を右に落とせます。</figcaption></figure>
 <details><summary>このまま棒を落とす</summary>
@@ -18,11 +36,44 @@
 <figure class="diagram paledrop-defense"><div class="cells" style="--n:4"><span class="free">·</span><span class="free">·</span><span class="free">·</span><span class="solid">■</span></div><figcaption>消した直後の底。次のピースの置き場まで考えます。</figcaption></figure>
 </details>
 <h2>1段増やすと何が変わる？</h2>
-<p>4段同時消しの攻撃量は4。予告が同じ2段なら、2段を防いでさらに2段送れます。ただし、4段目を埋める手と棒を落とす手が両方必要です。ホールドで今の棒を預けても、次のピースを固定するまで再交換できません。</p>
+<p>4段同時消しの攻撃量は4。予告が同じ2段なら、2段を防いでさらに2段送れます。ただし、図の上にもう1段、右端以外の9マスを埋めてから棒を落とす必要があります。ホールドで今の棒を預けても、次のピースを固定するまで再交換できません。</p>
 <figure class="diagram paledrop-defense"><div class="cells" style="--n:4"><span class="number">1</span><span class="number">2</span><span class="number">3</span><span class="number">4</span><span class="number">0</span><span class="number">1</span><span class="number">2</span><span class="number">4</span></div><figcaption>上が同時に消す段数、下が攻撃量。1段ずつ3回消しても攻撃量は0です。</figcaption></figure>
+<h2 id="practice">おじゃまを何段防げる？</h2>
+<p>予告が2段なら、3段同時消しでちょうど相殺できます。4段同時消しに変えると、余った2段を相手に送れます。</p>
+<form id="try-cancel" hidden>
+<fieldset><legend>赤い予告</legend><div class="pick"><label><input type="radio" name="incoming" value="1"><span>1段</span></label><label><input type="radio" name="incoming" value="2" checked><span>2段</span></label><label><input type="radio" name="incoming" value="3"><span>3段</span></label><label><input type="radio" name="incoming" value="4"><span>4段</span></label></div></fieldset>
+<fieldset><legend>一度に消す段数</legend><div class="pick"><label><input type="radio" name="cleared" value="1"><span>1段</span></label><label><input type="radio" name="cleared" value="2"><span>2段</span></label><label><input type="radio" name="cleared" value="3" checked><span>3段</span></label><label><input type="radio" name="cleared" value="4"><span>4段</span></label></div></fieldset>
+<output aria-live="polite" aria-atomic="true"><strong></strong><em></em></output>
+<small>着弾前に1回だけ消し、新しい予告は来ない場合です。</small>
+</form>
+<script>
+(() => {
+  const form = document.getElementById("try-cancel");
+  const result = form.querySelector("output");
+  function update() {
+    const incoming = Number(form.elements.incoming.value);
+    const attack = [0,0,1,2,4][Number(form.elements.cleared.value)];
+    const blocked = Math.min(incoming, attack);
+    const left = incoming - blocked;
+    const sent = attack - blocked;
+    result.toggleAttribute("data-left", left > 0);
+    result.querySelector("strong").textContent = left ? "予告が" + left + "段残る" :
+      sent ? "相手に" + sent + "段送る" : "ぴったり相殺！";
+    result.querySelector("em").textContent = "攻撃量 " + attack + "　相殺 " + blocked + "段　送信 " + sent + "段";
+  }
+  form.addEventListener("change", update);
+  window.addEventListener("pageshow", update);
+  update();
+  form.hidden = false;
+})();
+</script>
+<h2>2段ずつ消すときの落とし穴</h2>
+<p>予告が2段あるとき、いま2段、その後もう2段を消すとします。1回目で防げるのは1段。2回目が間に合えば残りも防げますが、途中で着弾した1段は、あとから相殺できません。次の攻撃量1は、新しい予告がなければ相手に送られます。</p>
+<p>次のピースを置く時間が短いときは、今の一手だけで防げる段数を先に数えてみましょう。</p>
 <h2>予告が1段増えたら</h2>
 <details><summary>3段の予告に2段消しを2回。全部防げる？</summary>
 <p>2段消しは1回につき攻撃量1。両方間に合っても2段しか相殺できず、1段残ります。同じ合計4段でも、一度に消せば1段を相手に送れます。</p>
 </details>
-<p>CPU戦の予告から着弾までは2.4秒。余裕がなければ今の3段で守り、次に右端を低く戻すか、別の列を空けるか決めましょう。練習では、消した直後の一番低い列を声に出すと、次の置き場を探しやすくなります。</p>
-<a class="play" href="/paledrop/">パレドロップで遊ぶ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></article><aside><b>あわせて読む</b><a href="/strategy/slide/">15パズル　3枚を1手で動かす空きマスの使い方 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></aside><div class="jump"><a href="/strategy/#paledrop-defense">攻略・解説の一覧に戻る</a></div></main><footer class="wrap"><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11L12 4 19 11"/></svg>ページ上部へ</a><a href="/guide.html">使い方</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシーポリシー</a></footer></body></html>
+<p>CPU戦の予告から着弾までは2.4秒。余裕がなければ今の3段で守り、次に右端を低く戻すか、別の列を空けるか決めましょう。</p>
+<p>「ひとり用」の下にある「CPU対戦」から初級を選びます。最初の目標は、予告が出た直後に2段消して、赤い表示が1段減るのを確かめること。レートは変わりません。</p>
+<a class="play" href="/paledrop/#cpu-practice">CPU対戦の難易度を選ぶ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></article><aside><b>あわせて読む</b><a href="/paledrop/guide/#points">パレドロップの得点表と攻撃量 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a></aside><div class="jump"><a href="/strategy/#paledrop-defense">攻略・解説の一覧に戻る</a></div></main><footer class="wrap"><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11L12 4 19 11"/></svg>ページ上部へ</a><a href="/guide.html">使い方</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシーポリシー</a></footer></body></html>
