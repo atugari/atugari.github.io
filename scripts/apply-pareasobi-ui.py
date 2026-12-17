@@ -312,6 +312,11 @@ def reading_link(html, path):
     else:
         link = (f'<p data-pare-reading><a href="{url}" style="color:inherit;text-decoration:underline;'
                 f'text-underline-offset:.2em;display:inline-block;padding-block:10px">図解　{title}</a></p>')
+    # Keep the active game open while a reader tries a separate position.
+    if url.startswith("/strategy/") and url not in {"/strategy/", "/strategy/paledrop-defense/"} and path.as_posix() != "weko/index.html":
+        activity = url.split("#")[-1] if "#" in url else url.rstrip("/").split("/")[-1]
+        link += (f'<div data-drill="{activity}" data-inline></div>'
+                 '<script defer src="/strategy/drills.js"></script>')
     return html.replace(anchor, anchor + link, 1)
 
 
