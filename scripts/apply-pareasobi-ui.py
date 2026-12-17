@@ -235,7 +235,43 @@ def ad_markup(slot):
     )
 
 
+# The maze picker already shows the rules. Use the second copy for a worked tip.
+MAZE_TIPS = {
+    "square": "右と下の両方が開いていたら、片方を指で押さえてもう一方を目でたどります。行き止まりなら指の所から再開できます。",
+    "radial": "中心へ入れる最後の切れ目を見つけ、そこから外へ一輪ずつ戻ってみましょう。同じ輪を半周してから内側へ入る道も見つかります。",
+    "hex": "分かれ道では、入ってきた辺から時計回りに残りの5辺を見ます。斜めの道を一つ見落とすだけで、行き止まりに見えることがあります。",
+    "triangle": "次のマスは上向きでしょうか、下向きでしょうか。辺を一つ渡るたびに向きが変わります。同じ向きの三角へ直接進む線を引いたら、角をまたいでいます。",
+    "amidakuji": "下の「当」から逆に上り、横棒に出会うたびに渡ってみましょう。上に出た位置が入口です。下り直して同じ横棒を逆順に通るか確かめます。",
+    "number": "今が7で、隣に8が二つ。どちらにも進めそうなときは、その先に9があるかを見てください。9に届かない方は候補から外せます。",
+    "dots": "近くに次の番号が見えても、まず今いる点から出る線を一本ずつ目で追います。途中で別の線と交差しても、そこで乗り換えないようにしましょう。",
+    "dark": "行き止まりから戻ったら、明るくなった道の両側を見ます。まだ暗い場所に接する分岐が、次に探す候補です。",
+    "key": "扉Aの奥に鍵Bがあるなら、扉Bより先に解くのは扉Aです。鍵を取った帰りにも同じ扉が通れるので、往復する道も候補に残します。",
+    "warp": "出口の隣がAなら、遠くのAまでの歩数を先に数えます。入口に乗った一歩で移動が済むので、転送分をもう一歩と数えないのがコツです。",
+    "arrow": "右向きの矢印の左隣が壁でも、上や下から入れる場合があります。矢印が制限するのは、そのマスを出る向きです。",
+    "break": "ひびの両側を、壁を壊さずに行き来できるか調べましょう。遠回りでも通れるなら、残り1回は別の区画に入るために取っておけます。",
+    "ice": "出口を左右に通り過ぎるときは、上下のどちらからなら止まれるかを見ます。次はその列に滑り込んだときに止めてくれる壁を探します。",
+    "treasure": "一本道の奥に宝があるなら、分岐に戻る分も数えます。ただし、その先に出口もあるなら最後に回すと、戻る道を省けます。",
+    "timed": "動く前に、入口から最初の分かれ道までと、出口に入る直前の道を見ておきます。終盤で見覚えのある曲がり角に出たときに迷いにくくなります。",
+}
+
+
+def maze_tip(html, path):
+    if len(path.parts) != 3 or path.parts[0] != "maze-books" or path.name != "index.html":
+        return html
+    kind = path.parts[1]
+    if kind not in MAZE_TIPS:
+        return html
+    duplicate = re.search(r'<h2>「[^<]+」について</h2><p>([^<]+)</p><p>([^<]+)</p>(?=<h2>遊び方)', html)
+    if not duplicate or not all(t in html[:duplicate.start()] for t in duplicate.groups()):
+        return html
+    example = "<h2>迷ったときの一手</h2><p>" + MAZE_TIPS[kind] + "</p>"
+    if kind in {"square", "ice", "warp", "treasure"}:
+        example += '<p><a href="/maze-lab/">同じ地図で4つの迷路を解き比べる</a></p>'
+    return html[:duplicate.start()] + example + html[duplicate.end():]
+
+
 def update_page(html, path, slot=None):
+    html = maze_tip(html, path)
     markup = PageMarkup(html)
     edits = list(markup.ads)
     keep_quiz_style = path.parts[0] == "game-quiz"
