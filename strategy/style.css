@@ -164,3 +164,13 @@ footer{gap:4px 14px;margin-top:30px}
 .lesson .diagram figcaption{text-align:left}
 .cards article:target{outline:3px solid var(--accent);outline-offset:2px}
 .cards article{scroll-margin-top:20px}
+
+/* Game links remain usable when the search script is unavailable. */
+.cards .practice-actions{display:grid;grid-template-columns:1fr;align-items:start}
+.practice-actions>a,.practice-actions .by-game{grid-area:1/1}
+.cards .practice-actions>a{justify-self:start;z-index:1;color:var(--accent)}
+.by-game summary{cursor:pointer;font-size:14px;font-weight:700;line-height:44px;color:#45416c;width:fit-content;margin-left:auto}
+.by-game div{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0 12px}
+.cards .by-game a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650;background:#f1efff;padding:6px 12px;border-radius:12px;color:#4835b3}
+.cards .by-game a:hover,.cards .by-game a:focus-visible{background:#4938b6;color:white}
+@media(max-width:330px){.practice-actions .by-game{grid-area:2/1}.by-game summary{margin:0}}
