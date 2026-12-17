@@ -56,6 +56,19 @@ def embed(html, path):
     block = (host + ' data-compact></div>'
              f'<a href="{link}" target="_blank" rel="noopener" style="display:inline-block;'
              f'padding:8px 0;color:inherit;text-decoration:underline;font-size:14px">別タブで例題と解説を読む ↗</a>' + SCRIPT)
+    # Both apps rebuild their initial HTML. Keep their examples outside the
+    # managed root, with no extra controls alongside the game/editor canvas.
+    if game == 'tile-atelier/':
+        offset = html.index('</main>') + len('</main>')
+        block = ('<style>main:not(:has(.landing,.help)) ~ .tile-practice{display:none}</style>'
+                 '<aside class="tile-practice" style="width:min(92%,660px);margin:0 auto 24px">'
+                 '<h2>小さな宝探しの例題</h2>' + block + '</aside>')
+    if game == 'nanpure/':
+        offset = html.index('<footer class="nanpure-site-footer"')
+        block = ('<style>@media print{.np-practice{display:none}}'
+                 'body:has(.site-shell:not(.mode-home)) .np-practice{display:none}</style>'
+                 '<aside class="np-practice" style="width:min(92%,660px);margin:18px auto">'
+                 '<h2 style="font-size:18px">ナンプレの最初の一手</h2>' + block + '</aside>')
     return html[:offset] + block + html[offset:]
 
 
