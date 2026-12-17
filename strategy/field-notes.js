@@ -3,10 +3,10 @@
   const css = `
     :host{display:block;min-width:0;max-width:100%;margin:12px auto 18px;isolation:isolate;color-scheme:light}
     *{box-sizing:border-box}
-    section,details{color:#1b2141;background:#f3f3ff;font:500 15px/1.65 system-ui,sans-serif;letter-spacing:normal;
+    section,.compact{color:#1b2141;background:#f3f3ff;font:500 15px/1.65 system-ui,sans-serif;letter-spacing:normal;
       text-align:left;overflow-wrap:anywhere;white-space:normal;border-radius:16px}
-    details{border:1px solid #d2d3f5}
-    summary{cursor:pointer;padding:11px 13px;color:#4839b7;font-weight:750}
+    .compact{border:1px solid #d2d3f5}
+    .toggle{background:transparent;border:0;width:100%;text-align:left;cursor:pointer;padding:11px 13px;color:#4839b7;font-weight:750}
     section{padding:clamp(10px,3vw,18px)}
     p{margin:0 0 12px;font-weight:700}
     button{font:inherit;font-weight:700;border:1px solid #b9bce5;color:#392a96;background:white;min-height:44px;
@@ -26,7 +26,7 @@
     output{display:block;background:white;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
     output.done{color:#125343;background:#daf6e9}
     small{display:block;font-size:13px;color:#565c80}
-    @media(hover:hover){button:hover,summary:hover{box-shadow:inset 0 0 0 2px #7663ec;border-radius:10px}}
+    @media(hover:hover){button:hover{box-shadow:inset 0 0 0 2px #7663ec;border-radius:10px}}
   `;
   function mount(host) {
     if (host.shadowRoot) return;
@@ -44,9 +44,20 @@
     for (const type of ['click','pointerdown','pointerup','touchstart','touchend','keydown','keyup','keypress']) {
       root.addEventListener(type,e=>{ if(e.key!=='Escape') e.stopPropagation(); });
     }
-    const box = host.hasAttribute('data-compact') ? node(root,'details') : root;
-    if (box!==root) node(box,'summary','この場で例題を試す');
+    const box = host.hasAttribute('data-compact') ? node(root,'div','','compact') : root;
+    const toggle = box!==root ? node(box,'button','この場で例題を試す','toggle') : null;
     const area = node(box,'section');
+    if(toggle) {
+      area.id='practice';
+      area.hidden=true;
+      toggle.setAttribute('aria-controls',area.id);
+      toggle.setAttribute('aria-expanded','false');
+      toggle.onclick=()=>{
+        area.hidden=!area.hidden;
+        toggle.setAttribute('aria-expanded',String(!area.hidden));
+        toggle.textContent=area.hidden?'この場で例題を試す':'例題を閉じる';
+      };
+    }
     node(area,'p',prompt);
     const many = answer.length>1;
     const guide = choices.length ? '答えを選ぼう' : '図のマスを押そう';
