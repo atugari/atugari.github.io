@@ -76,7 +76,12 @@ def edit(html, path, exercises):
         return html
     goal, question, answer = NOTES[path]
     family = path.split('/')[0]
-    name = re.split('[｜|]', re.search(r'<title>([^<]+)</title>', html)[1])[0].strip()
+    title = re.search(r'<title>([^<]+)</title>', html)
+    if not title:
+        # Partial HTML may also pass through the ad filter. The full site
+        # validator independently requires a title on every sitemap page.
+        return html
+    name = re.split('[｜|]', title[1])[0].strip()
     html = re.sub(r'<title>[^<]+</title>', f'<title>{name}｜{goal}｜パレあそび</title>', html, count=1)
     level = 'h2' if 'id="about-fold"' in html else 'h3'
     tip = f'<{level} data-playing-tip>{question}</{level}><p>{answer}</p>'
