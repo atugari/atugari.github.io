@@ -2,6 +2,7 @@
 from html import unescape
 from html.parser import HTMLParser
 import json
+import runpy
 from pathlib import Path
 import os
 import re
@@ -11,6 +12,8 @@ from urllib.parse import unquote, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 
+
+FIELD_NOTES = runpy.run_path(str(Path(__file__).with_name("field-notes.py")))
 
 UI_CSS = "/assets/pare-ui.css"
 GAME_CSS = "/assets/pare-game.css"
@@ -323,6 +326,7 @@ def reading_link(html, path):
 def update_page(html, path, slot=None):
     html = reading_link(html, path)
     html = maze_tip(html, path)
+    html = FIELD_NOTES["embed"](html, path.as_posix())
     markup = PageMarkup(html)
     edits = list(markup.ads)
     keep_quiz_style = path.parts[0] == "game-quiz"
@@ -608,6 +612,8 @@ def main(root):
     # Keep attribution available even when a versioned notebook release is retired.
     shutil.copyfile(Path(__file__).parent / "client-overrides/public/notebook/wado-licenses.txt",
                     root / "puzzles/wado/wado-licenses.txt")
+    FIELD_NOTES["publish"](root)
+    pending_practice = {p + "index.html" for p in FIELD_NOTES["games"]} | {"nanpure/play/index.html"}
     changed = ads = enabled = 0
     for page in sorted(root.rglob("*.html")):
         relative = page.relative_to(root)
@@ -617,6 +623,8 @@ def main(root):
         updated, removed = update_page(old, relative, slots.get(relative.as_posix()))
         updated = game_guide_banner(updated, relative.as_posix(), slots.get("guide.html"))
         public_path = relative.as_posix()
+        if "data-field-note=" in updated:
+            pending_practice.discard(public_path)
         expected = slots.get("guide.html") if public_path in GAME_GUIDES else slots.get(public_path)
         # Only the common script may contact AdSense. Also catch obsolete inline embeds.
         if re.search(r"pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js|adsbygoogle\s*\)?\s*\.push\s*\(", updated, re.I):
@@ -636,6 +644,8 @@ def main(root):
             page.write_bytes(updated.encode("utf-8"))
             changed += 1
             ads += removed
+    if pending_practice:
+        raise ValueError(f"Practice missing from game help: {sorted(pending_practice)}")
     check_crawl_files(root)
     print(f"PareAsobi updated {changed} HTML files, replaced {ads} legacy loaders, "
           f"and enabled {enabled} manual banners.")
