@@ -6,7 +6,12 @@
   const key = 'pare:strategy:bookmarks:v1';
   const ids = cards.map(card => card.querySelector('.save').dataset.key);
   const norm = s => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
-  const terms = cards.map(c => norm([c.dataset.tags, c.querySelector('.story').textContent,filters[+c.dataset.cat].textContent].join(' ')));
+  const terms = cards.map(c => {
+    const content = [c.dataset.tags, c.querySelector('.story').textContent,
+      filters[+c.dataset.cat].textContent, c.querySelector('.actions a:last-child')?.pathname.split('/').filter(Boolean).pop()];
+    const normalized = norm(content.join(' '));
+    return normalized+' '+normalized.replace(/[・、。？！]/g,'');
+  });
   const warn = () => $('#notice').textContent = 'このブラウザでは保存できないため、しおりはこのページを開いている間だけ使えます。';
   let stars = new Set(), category = '0', only = false;
   function load() {
@@ -41,6 +46,7 @@
   }
   function reset() {category='0';only=false;query.value='';}
   load();
+  window.addEventListener('pageshow',e=>{ if(e.persisted && !$('#notice').textContent) { load(); render(); } });
   if(history.state && filters.some(b=>b.dataset.filter===history.state.category)){
     category=history.state.category;only=!!history.state.only;query.value=history.state.q||'';
   }

@@ -270,7 +270,53 @@ def maze_tip(html, path):
     return html[:duplicate.start()] + example + html[duplicate.end():]
 
 
+# Keep reading links inside the existing help or after the lesson, outside play controls.
+READING_LINKS = {
+    'weko/guide/index.html': ('<h2>今の1組と、次の1組</h2>', '/strategy/weko-reply/', '同じ1組でも、次の一手は変わる'),
+    'paledrop/index.html': ('<p><a href="guide/#points">得点表とCPU対戦の例を見る</a></p>', '/strategy/paledrop-defense/', 'おじゃま2段を消すなら、3段で足りる？'),
+    'psi-clock/index.html': ('<h3>時計盤を操る4枚のカード</h3>', '/strategy/clock-last/', '最終手で同点から勝ち越せる？'),
+    'maze-lab/index.html': ('<a href="/maze-books/treasure/">宝集め迷路で遊ぶ</a></article>', '/strategy/maze-design/', '迷路の壁を一つ消すと、なぜ解けない？'),
+    'reversi/index.html': ('<h2>勝つためのコツ</h2>', '/strategy/last-two/', '残り2マス。5枚返すと負ける局面'),
+    'tube-sort/index.html': ('<summary>遊び方</summary>', '/strategy/pour/', '空の試験管を使わず、2色を仕分ける'),
+    'samegame/index.html': ('<summary>遊び方</summary>', '/strategy/join/', '2個の組を残すと何点増える？'),
+    '15puzzle/index.html': ('<summary>遊び方</summary>', '/strategy/slide/', '3枚を1手で動かす空きマスの使い方'),
+    'snake/index.html': ('<summary>遊び方</summary>', '/strategy/snake-star/', '星を追う前に、戻る道を読む'),
+    'puzzle-books/skyscrapers/index.html': ('<h3>最初の一手の例</h3>', '/strategy/towers/', '左右のヒントを足すと、4の場所が決まる'),
+    'puzzle-books/kakuro/index.html': ('<h3>最初の一手の例</h3>', '/strategy/pair-sums/', '合計16と合計10、交点の候補は？'),
+    'puzzle-books/nonogram/index.html': ('<h3>最初の一手の例</h3>', '/strategy/runs/', '「3・2」の間に白が入る場所'),
+    'puzzle-books/hashi/index.html': ('<h3>最初の一手の例</h3>', '/strategy/bridges/', '端の3から橋を何本ずつかける？'),
+    'puzzle-books/hitori/index.html': ('<h3>最初の一手の例</h3>', '/strategy/sandwich/', '両側が同じ数なら、真ん中は白'),
+    'puzzle-books/nurikabe/index.html': ('<h3>最初の一手の例</h3>', '/strategy/sea/', '斜めに並ぶ二つの島から、海を決める'),
+    'puzzles/futoshiki/index.html': ('<h2>遊び方</h2>', '/strategy/inequality/', '不等号が3つ続くと、何が残る？'),
+    'puzzles/takuzu/index.html': ('<h2>遊び方</h2>', '/strategy/binary/', '空きが2マス。決め手は別の行'),
+    '2048/index.html': ('<summary>遊び方</summary>', '/strategy/mini/#tiles', '4が3枚並んだらどちらに寄せる？'),
+    'lightsout/index.html': ('<summary>遊び方</summary>', '/strategy/mini/#lights', '灯りが増えても2手で消せる形'),
+    'minesweeper/index.html': ('<summary>遊び方</summary>', '/strategy/mini/#mine', '二つの1から安全な場所を探す'),
+    'morris/index.html': ('<h3>9. 勝つためのコツ</h3>', '/guide.html#practice', '一手で二つの狙いを作る'),
+    'sokoban/index.html': ('<summary>遊び方</summary>', '/guide.html#practice', '箱を押す前に立ち位置を調べる'),
+    'puzzle-books/index.html': ('<p><a href="/first-move/">6つの例題を図で見る</a>と、長さや面積から決める手順も確かめられます。</p>', '/strategy/', 'パズルの攻略記事をゲーム名で探す'),
+    'weko/index.html': ('<a href="/weko/guide/" target="_blank" rel="noopener">初手の図解</a>', '/strategy/weko-reply/', '応手の図解'),
+}
+
+
+def reading_link(html, path):
+    item = READING_LINKS.get(path.as_posix())
+    if item is None:
+        return html
+    anchor, url, title = item
+    if 'data-pare-reading' in html or html.count(anchor) != 1:
+        return html
+    if path.as_posix() == 'weko/index.html':
+        link = f'<a data-pare-reading href="{url}" target="_blank" rel="noopener">応手</a>'
+        return html.replace(anchor, anchor.replace("初手の図解", "初手") + link, 1)
+    else:
+        link = (f'<p data-pare-reading><a href="{url}" style="color:inherit;text-decoration:underline;'
+                f'text-underline-offset:.2em;display:inline-block;padding-block:10px">図解　{title}</a></p>')
+    return html.replace(anchor, anchor + link, 1)
+
+
 def update_page(html, path, slot=None):
+    html = reading_link(html, path)
     html = maze_tip(html, path)
     markup = PageMarkup(html)
     edits = list(markup.ads)
