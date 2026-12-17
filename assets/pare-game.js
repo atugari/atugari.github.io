@@ -100,3 +100,74 @@
     update();
   }
 })();
+
+// Keep the original video elements so each chapter retains its own position.
+(() => {
+  const panel = document.getElementById('pare-lessons');
+  if (!panel) return;
+  const videos = [...panel.querySelectorAll('video')];
+  const headings = [...panel.querySelectorAll('h3')];
+  if (videos.length !== 3 || headings.length !== videos.length) return;
+
+  const controls = document.createElement('div');
+  controls.className = 'lesson-options';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', '見る動画を選ぶ');
+  const foot = document.createElement('div');
+  foot.className = 'lesson-foot';
+  foot.hidden = true;
+  const link = document.createElement('a');
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = '動画を別タブで開く ↗';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '閉じる';
+  foot.append(link, close);
+
+  const buttons = videos.map((video, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    video.id = 'pare-lesson-' + index;
+    const title = headings[index].textContent;
+    video.setAttribute('aria-label', title);
+    button.textContent = ['ルール', '解き方', 'コツ'][index];
+    button.setAttribute('aria-controls', video.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.onclick = () => select(video.hidden ? index : -1);
+    headings[index].hidden = video.hidden = true;
+    controls.append(button);
+    return button;
+  });
+  panel.querySelector('.lesson-head').after(controls);
+  panel.append(foot);
+
+  function select(index) {
+    videos.forEach((video, i) => {
+      if (!video.hidden && index !== i) video.pause();
+      video.hidden = index !== i;
+      buttons[i].setAttribute('aria-expanded', String(i === index));
+    });
+    foot.hidden = index < 0;
+    if (index < 0) return;
+    const video = videos[index];
+    link.href = video.src;
+    close.onclick = () => {
+      select(-1);
+      buttons[index].focus();
+    };
+    // A blocked play request leaves the native controls and file link usable.
+    video.play().catch(() => {});
+    if (video.getBoundingClientRect().bottom > window.innerHeight) {
+      panel.scrollIntoView({block: 'start'});
+    }
+  }
+
+  // Entering a game can hide the title screen without a page navigation.
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      if (!panel.getClientRects().length) select(-1);
+    }).observe(panel);
+  }
+  window.addEventListener('pagehide', () => select(-1));
+})();

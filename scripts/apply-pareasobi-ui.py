@@ -1,5 +1,5 @@
 """Apply display and ad placement changes to the assembled GitHub Pages tree."""
-from html import unescape
+from html import escape, unescape
 from html.parser import HTMLParser
 import json
 import runpy
@@ -324,11 +324,40 @@ def reading_link(html, path):
     return html.replace(anchor, anchor + link, 1)
 
 
+def lesson_shelf(html, path):
+    """Keep video and text guides within reach of the puzzle controls."""
+    if ('data-video-slot="explanation"' not in html or 'id="pare-lessons"' in html
+            or path == 'puzzles/shirupure/index.html'):
+        # Shirupure has a separate collapsible shelf above a full-height iframe.
+        return html
+    game = FIELD_NOTES['games'].get(path.removesuffix('index.html'))
+    article = READING_LINKS.get(path)
+    if game:
+        href = game[2]
+    elif article:
+        href = article[1]
+    else:
+        return html
+    group = re.search(r'<div class="explain-video" data-video-slot="explanation"[^>]*>(.*?)</div>', html, re.S)
+    if not group or group[1].count('<video ') != 3:
+        return html
+    # Retain the original file URLs, headings and native controls without JS.
+    content = group[1].replace('preload="metadata"', 'preload="none"')
+    title_end = content.index('</h2>') + len('</h2>')
+    top = ('<div class="lesson-head">' + content[:title_end]
+           + f'<a href="{escape(href)}" target="_blank" rel="noopener" aria-label="例題を解く（別タブで開きます）">'
+             '例題を解く <span aria-hidden="true">↗</span></a></div>')
+    html = (html[:group.start()] + '<div class="explain-video" data-video-slot="explanation" id="pare-lessons">'
+            + top + content[title_end:] + '</div>' + html[group.end():])
+    return html.replace('<title>', '<link rel="stylesheet" href="/assets/pare-lessons.css"><title>', 1)
+
+
 def update_page(html, path, slot=None):
     html = reading_link(html, path)
     html = maze_tip(html, path)
     html = FIELD_NOTES["embed"](html, path.as_posix())
     html = PLAYING_TIPS["edit"](html, path.as_posix(), FIELD_NOTES["games"])
+    html = lesson_shelf(html, path.as_posix())
     markup = PageMarkup(html)
     edits = list(markup.ads)
     keep_quiz_style = path.parts[0] == "game-quiz"
@@ -506,7 +535,7 @@ def mark_revisions(xml):
     # Do not bump dates on rebuilds or roll a later source revision back.
     changed = {path.removesuffix("index.html") for path in
                (*PLAYING_TIPS["NOTES"], *PLAYING_TIPS["LANDINGS"])}
-    changed.update(("maze-books/", "strategy/", "slitherlink/guide.html"))
+    changed.update(("maze-books/", "strategy/", "slitherlink/guide.html", "puzzles/wado/", "puzzles/lee-frage/"))
     changed.update(f"strategy/{key}/" for key in FIELD_NOTES["chapters"])
 
     def stamp(match):
