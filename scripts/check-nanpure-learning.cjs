@@ -21,6 +21,7 @@ const {runtime,validateData}=require('./import-nanpure-analysis.cjs'),root=path.
   global.fetch=async url=>{const file=path.basename(new URL(url).pathname);downloads++;if(file==='index.json')return new Response(fs.readFileSync(path.join(dir,file)),{status:200});let text=fs.readFileSync(path.join(dir,file),'utf8');if(corrupt){const bytes=Buffer.from(text,'base64');bytes[0]^=1;text=bytes.toString('base64');}return new Response(text,{status:200});};
   const store=new LearningData(new URL('https://unit.example/data/'));await store.load();const first=await store.record(index.records[0].id),before=downloads;assert.equal((await store.record(index.records[1].id)).sourceId,index.records[1].id);assert.equal(downloads,before,'same pack is reused');assert.equal(first.sourceId,index.records[0].id);
   for(const pack of index.packs)await store.record(pack.ids[0]);assert.ok(store.cache.size<=4,'bounded memory cache');
+  await require('./check-nanpure-learning-complete.cjs')(store,model,A);
   const cold=new LearningData(new URL('https://unit.example/data/'));await cold.load();corrupt=true;await assert.rejects(cold.record(index.records[0].id),/照合/);
  }finally{global.fetch=originalFetch;if(originalSelf===undefined)delete global.self;else global.self=originalSelf;}
  const html=fs.readFileSync(path.join(root,'nanpure/learn/index.html'),'utf8');for(const id of ['explain','practice','video','rival'])assert.ok(html.includes('data-panel="'+id+'"'));assert.ok(!html.includes('http://localhost'));assert.ok(!html.includes('workerKey'));

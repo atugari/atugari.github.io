@@ -1,5 +1,5 @@
 export function matching(records,filters={}){
- const query=String(filters.query||'').trim().toUpperCase();
+ const query=String(filters.query||'').normalize('NFKC').trim().toUpperCase().replace(/[ー−‐]/g,'-');
  return records.filter(r=>(!filters.technique||r.used[filters.technique])&&(!filters.level||String(r.level)===String(filters.level))&&(!filters.completion||filters.completion==='all'||(filters.completion==='solved'?r.solved:!r.solved))&&(!query||r.id.includes(query)));
 }
 export function pickRoute(record,type=''){

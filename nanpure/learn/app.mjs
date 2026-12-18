@@ -1,6 +1,6 @@
 import {StepReplay} from './replay.mjs?v=1';
-import {LearningData} from './data.mjs?v=1';
-import {matching,pickRoute,practiceScenes,practiceHint,solvedRoute,routeName,statusName} from './model.mjs?v=1';
+import {LearningData} from './data.mjs?v=20261218';
+import {matching,pickRoute,practiceScenes,practiceHint,solvedRoute,routeName,statusName} from './model.mjs?v=20261218';
 
 const $=id=>document.getElementById(id),A=globalThis.NPLabAnalyzer,R=globalThis.NPLabRender,data=new LearningData();
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
@@ -12,42 +12,143 @@ try{const saved=JSON.parse(localStorage.getItem(statsKey));if(Number.isSafeInteg
 function tell(text){$('notice').hidden=!text;$('notice').textContent=text||'';}
 const filters=()=>({technique:$('technique').value,level:$('level').value,completion:$('completion').value,query:$('search').value});
 const route=()=>record?.routes[routeAt];
-function updateAddress(){const q=new URLSearchParams();if(record){q.set('p',record.sourceId);q.set('mode',mode);}history.replaceState(null,'',location.pathname+(q.size?'?'+q:''));}
-
+const fmt = n => n.toLocaleString('ja-JP');
+const pageSize = 24;
+let types=[], levels=[], rows=[], visibleRows=[], jumpRoute=null;
+function address(id='', view='explain') {
+ const f=filters(), q=new URLSearchParams();
+ if(f.technique)q.set('technique',f.technique);
+ if(f.level)q.set('level',f.level);
+ if(f.completion!=='solved')q.set('completion',f.completion);
+ if(f.query)q.set('q',f.query);
+ if(page)q.set('page',page+1);
+ if(id){q.set('p',id);q.set('mode',view);}
+ return location.pathname+(q.size?'?'+q:'');
+}
+function updateAddress(){
+ history.replaceState(history.state,'',address(record?.sourceId,mode));
+}
+function selectFilters(q) {
+ const type=q.get('technique'), level=q.get('level');
+ $('technique').value=types.includes(type)?type:'';
+ $('level').value=levels.includes(level)?level:'';
+ $('completion').value=['all','partial'].includes(q.get('completion'))?q.get('completion'):'solved';
+ $('search').value=(q.get('q')||'').slice(0,30);
+ page=Math.max(0,(parseInt(q.get('page'),10)||1)-1);
+}
+function facets(f){
+ // Each count includes the other filters, but ignores its own dimension.
+ const scope=matching(rows,{completion:f.completion,query:f.query});
+ const perType=new Map([['',0]]),perLevel=new Map([['',0]]);
+ const add=(map,k)=>map.set(k,(map.get(k)||0)+1);
+ for(const r of scope){
+  if(!f.level||String(r.level)===f.level){
+   add(perType,'');
+   for(const t of Object.keys(r.used))add(perType,t);
+  }
+  if(!f.technique||r.used[f.technique]){
+   add(perLevel,'');add(perLevel,String(r.level));
+  }
+ }
+ function fill(id,items,counts,label,empty){
+  const el=$(id), value=el.value;
+  const opts=items.filter(x=>x===value||!x||counts.get(x)).map(x=>{
+   const n=counts.get(x)||0;
+   return option(x,x?label(x)+'  ('+fmt(n)+'問)':empty);
+  });
+  el.replaceChildren(...opts);el.value=value;
+ }
+ fill('technique',['',...types],perType,t=>A.labels[t],'すべての解法');
+ fill('level',['',...levels],perLevel,l=>'Lv.'+l,'すべての難易度');
+}
 function renderList(){
  if(!index)return;
- const list=matching(index.records,filters()),size=24,total=Math.max(1,Math.ceil(list.length/size));page=Math.max(0,Math.min(page,total-1));
- $('count').textContent=list.length.toLocaleString()+'問が見つかりました。';
- $('cards').replaceChildren(...list.slice(page*size,(page+1)*size).map(row=>{
-  const card=node('button',undefined,'card');card.append(node('span',row.id,'id'),node('strong','元の難度 Lv.'+row.level));
-  const types=Object.keys(row.used).sort((a,b)=>A.weights[b]-A.weights[a]);
-  card.append(node('span',types.length?types.slice(0,3).map(t=>A.labels[t]).join('・')+(types.length>3?' ほか':''):'この版の解法で進められた手順はありません。','tech'));
-  card.append(node('span',row.solved?'最後までの手順あり':'途中までの手順','badge'+(row.solved?'':' partial')),node('span','解き方を見る ›','open'));
-  card.onclick=()=>openRecord(row.id,'explain');return card;
+ const f=filters();
+ facets(f);
+ const list=matching(rows,f),total=Math.max(1,Math.ceil(list.length/pageSize));
+ page=Math.max(0,Math.min(page,total-1));
+ const start=page*pageSize;
+ visibleRows=list.slice(start,start+pageSize);
+ $('count').textContent=fmt(list.length)+'問'+(list.length?'　'+fmt(start+1)+'〜'+fmt(start+visibleRows.length)+'問目':'');
+ $('summary').textContent=f.technique?A.labels[f.technique]+'を使う場面から開きます。':'解法は、2通りの手順のどちらかで使ったものです。';
+ $('cards').replaceChildren(...visibleRows.map(row=>{
+  const card=node('a',undefined,'card');
+  card.href=address(row.id);card.dataset.id=row.id;
+  const meta=node('span',undefined,'card-meta');
+  meta.append(node('strong','Lv.'+row.level),node('span',row.id,'id'));
+  const found=Object.keys(row.used).sort((a,b)=>A.weights[b]-A.weights[a]);
+  const key=f.technique||found[0];
+  const other=found.filter(t=>t!==key);
+  const desc=other.slice(0,2).map(t=>A.labels[t]).join('・')+(other.length>2?' ほか':'');
+  const bottom=node('span',undefined,'card-bottom');
+  bottom.append(node('span',row.solved?(row.steps[0]===row.steps[1]?'全'+row.steps[0]+'手 × 2通り':'全'+row.steps[0]+'手／全'+row.steps[1]+'手'):'途中まで','badge'+(row.solved?'':' partial')),node('span','解説へ ›','open'));
+  card.append(meta,node('span',A.labels[key]||'確認できた手順なし','card-title'),node('span',desc||('空きマス '+(81-row.clues)+'個'),'tech'),bottom);
+  card.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();openRecord(row.id,'explain',true);};
+  return card;
  }));
- if(!list.length)$('cards').append(node('p','この条件に合う問題はありません。条件を変えて探してください。'));
- $('page-number').textContent=(page+1)+' / '+total;$('page-prev').disabled=page===0;$('page-next').disabled=page+1>=total;$('pagination').hidden=list.length<=size;
- $('quick').disabled=!list.some(r=>r.steps.some(n=>n>0));
+ if(!list.length){
+  const empty=node('div',undefined,'empty');
+  const clear=node('button','条件を戻して探す');clear.onclick=reset;
+  empty.append(node('p','条件に合う問題がありません。解法や難易度を変えるか、問題番号を確認してください。'),clear);
+  $('cards').append(empty);
+ }
+ const pager=$('page-number');
+ if(pager.options.length!==total)pager.replaceChildren(...Array.from({length:total},(_,i)=>option(i,(i+1)+' / '+total)));
+ pager.value=String(page);$('page-prev').disabled=page===0;$('page-next').disabled=page+1>=total;$('pagination').hidden=total===1;
+ $('quick').disabled=!visibleRows.some(r=>r.steps.some(n=>n>0));
 }
-$('filters').onsubmit=e=>e.preventDefault();
-for(const id of ['technique','level','completion'])$(id).onchange=()=>{page=0;renderList();};
-$('search').oninput=()=>{page=0;renderList();};
-$('page-prev').onclick=()=>{page--;renderList();};$('page-next').onclick=()=>{page++;renderList();};
-$('quick').onclick=()=>{const row=matching(index.records,filters()).find(r=>r.steps.some(n=>n>0));if(row)openRecord(row.id,'practice');};
+function changeList(next=0){
+ epoch++;tell('');page=next;renderList();updateAddress();
+}
+function movePage(next){
+ changeList(next);$('results').focus({preventScroll:true});$('results').scrollIntoView({block:'start'});
+}
+function reset(){
+ selectFilters(new URLSearchParams());changeList();$('filters').scrollIntoView({block:'nearest'});
+}
+$('reset').onclick=reset;
+$('filters').onsubmit=e=>{e.preventDefault();$('search').blur();movePage(0);};
+for(const id of ['technique','level','completion'])$(id).onchange=()=>changeList();
+$('search').oninput=()=>changeList();
+$('page-prev').onclick=()=>movePage(page-1);$('page-next').onclick=()=>movePage(page+1);
+$('page-number').onchange=e=>movePage(Number(e.target.value));
+$('quick').onclick=()=>{const row=visibleRows.find(r=>r.steps.some(n=>n>0));if(row)openRecord(row.id,'practice',true);};
+function showList(y=0){
+ epoch++;stopRace();clearVideo();record=null;$('lesson').hidden=true;$('library').hidden=false;tell('');
+ renderList();window.scrollTo({top:y,behavior:'instant'});
+}
+async function restore(){
+ const q=new URLSearchParams(location.search),id=q.get('p');
+ selectFilters(q);
+ if(id){
+  if(!q.has('completion')&&index.records.find(r=>r.id===id)?.solved===false)$('completion').value='partial';
+  renderList();await openRecord(id,q.get('mode')||'explain');
+ }else{
+  showList(history.state?.learnY||0);
+  if(['#methods','#filters'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
+ }
+}
 
-async function openRecord(sourceId,desiredMode='explain'){
+async function openRecord(sourceId,desiredMode='explain',push=false){
  const ticket=++epoch;tell('解説の手順を読み込んでいます。');
  try{
   const loaded=await data.record(sourceId);if(ticket!==epoch)return;
+  if(push){
+   history.replaceState({learnY:scrollY},'',address());
+   history.pushState({fromList:true},'',address(sourceId,desiredMode));
+  }
   stopRace();clearVideo();record=loaded;routeAt=pickRoute(record,$('technique').value);stepAt=Math.max(0,route().steps.findIndex(s=>s.type===$('technique').value));
   $('library').hidden=true;$('lesson').hidden=false;tell('');
-  $('problem-number').textContent=record.sourceId;$('problem-title').textContent='普通の9×9 · 元の難度 Lv.'+record.puzzle.level;
+  $('problem-number').textContent=record.sourceId;$('problem-title').textContent='9×9 · 難易度 Lv.'+record.puzzle.level;
   $('problem-info').textContent=(81-record.puzzle.puzzle.filter(Boolean).length)+'マスの空欄 · '+(solvedRoute(record)?'最後までの手順を確認済み':'途中までの手順を確認済み');
   $('modes').querySelectorAll('button').forEach(b=>{const limited=['video','rival'].includes(b.dataset.mode)&&!solvedRoute(record);b.disabled=limited;b.title=limited?'最後まで解けた問題で使えます。':'';});
   $('practice-type').replaceChildren();setMode(['explain','practice','video','rival'].includes(desiredMode)?desiredMode:'explain');window.scrollTo({top:0,behavior:'instant'});
- }catch(error){if(ticket===epoch)tell(error.message);}
+ }catch(error){if(ticket===epoch){tell(error.message);$('notice').scrollIntoView({block:'nearest'});}}
 }
-$('back').onclick=()=>{epoch++;stopRace();clearVideo();record=null;$('lesson').hidden=true;$('library').hidden=false;tell('');updateAddress();renderList();};
+$('back').onclick=()=>{
+ if(history.state?.fromList){history.back();return;}
+ showList();updateAddress();
+};
 function setMode(value){
  if(!record)return;if(['video','rival'].includes(value)&&!solvedRoute(record))value='explain';
  if(mode==='video'&&value!=='video'){stopReplay();$('video-preview').pause();}
@@ -58,10 +159,29 @@ function setMode(value){
 }
 $('modes').onclick=e=>{const button=e.target.closest('button[data-mode]');if(button&&!button.disabled)setMode(button.dataset.mode);};
 
+function showStepPicker(selected){
+ const t=$('technique').value;
+ if(jumpRoute!==selected){
+  jumpRoute=selected;
+  $('step-jump').replaceChildren(...selected.steps.map((s,i)=>option(i,(i+1)+'手目　'+A.labels[s.type])),option(selected.steps.length,selected.status==='solved'?'完成した盤面':'確認できた最後の盤面'));
+ }
+ $('step-jump').value=String(stepAt);
+ $('step-start').disabled=stepAt===0;
+ const btn=$('step-match'),hits=selected.steps.flatMap((s,i)=>t&&s.type===t?[i]:[]);
+ const next=hits.find(i=>i>stepAt)??hits[0];
+ btn.hidden=next===undefined||next===stepAt;
+ if(!btn.hidden){
+  btn.textContent=A.labels[t]+'へ（'+(next+1)+'手目）';
+  btn.onclick=()=>{stepAt=next;renderExplain();};
+ }
+}
+$('step-jump').onchange=e=>{stepAt=Number(e.target.value);renderExplain();};
+$('step-start').onclick=()=>{stepAt=0;renderExplain();};
+
 function renderExplain(){
  const selected=route();if(!selected)return;
  $('routes').replaceChildren(...record.routes.map((r,i)=>{const b=node('button');b.setAttribute('aria-pressed',String(i===routeAt));b.append(node('strong',routeName(r)),node('span',statusName(r.status)+' · '+r.steps.length+'手 · 候補除外 '+r.stats.eliminations+'個'));b.onclick=()=>{routeAt=i;stepAt=Math.max(0,r.steps.findIndex(s=>s.type===$('technique').value));renderExplain();};return b;}));
- stepAt=Math.min(stepAt,selected.steps.length);const state=A.replay(record.puzzle,selected,stepAt),step=selected.steps[stepAt];
+ stepAt=Math.min(stepAt,selected.steps.length);showStepPicker(selected);const state=A.replay(record.puzzle,selected,stepAt),step=selected.steps[stepAt];
  R.board($('board'),state,step,{notes:$('show-notes').checked});$('board').setAttribute('aria-label',record.sourceId+'の解説。'+(step?A.labels[step.type]+'を使う'+(stepAt+1)+'手目':'手順を再生した盤面'));
  $('step-title').textContent=step?A.labels[step.type]:selected.status==='solved'?'最後まで解けました':'確認できた手順は、ここまでです';
  $('step-progress').textContent=step?(stepAt+1)+' / '+selected.steps.length+'手目':selected.steps.length+'手を再生しました。';
@@ -73,7 +193,7 @@ $('step-prev').onclick=()=>{stepAt--;renderExplain();};$('step-next').onclick=()
 
 function buildScenes(){
  const selected=route();if(!selected)return;
- let type=$('practice-type').value||$('technique').value;const types=[...new Set(selected.steps.map(s=>s.type))];
+ let type=$('practice-type').options.length?$('practice-type').value:$('technique').value;const types=[...new Set(selected.steps.map(s=>s.type))];
  $('practice-type').replaceChildren(option('','すべての解法'),...types.map(t=>option(t,A.labels[t])));
  if(types.includes(type))$('practice-type').value=type;else type='';
  scenes=practiceScenes(selected,type);sceneAt=0;renderScene();
@@ -192,8 +312,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopReplay
 window.addEventListener('pagehide',()=>{stopRace();clearVideo();});
 
 try{
- index=await data.load();const c=index.counts;$('summary').textContent=c.records+'問・'+c.routes.toLocaleString()+'通りの手順 / 最後まで '+c.solvedPuzzles+'問・途中まで '+c.partialPuzzles+'問';
- const types=[...new Set(index.records.flatMap(r=>Object.keys(r.used)))].sort((a,b)=>A.weights[a]-A.weights[b]);$('technique').append(...types.map(t=>option(t,A.labels[t])));
- $('level').append(...[...new Set(index.records.map(r=>r.level))].sort((a,b)=>a-b).map(n=>option(String(n),'Lv.'+n)));
- renderList();const q=new URLSearchParams(location.search),id=q.get('p');if(id)await openRecord(id,q.get('mode')||'explain');
+ index=await data.load();
+ rows=index.records.slice().sort((a,b)=>a.level-b.level||a.id.localeCompare(b.id));
+ types=[...new Set(rows.flatMap(r=>Object.keys(r.used)))].sort((a,b)=>A.weights[a]-A.weights[b]);
+ levels=[...new Set(rows.map(r=>String(r.level)))];
+ $('technique').append(...types.map(t=>option(t,A.labels[t])));
+ $('level').append(...levels.map(n=>option(n,'Lv.'+n)));
+ history.scrollRestoration='manual';
+ window.addEventListener('popstate',restore);
+ await restore();
 }catch(error){tell(error.message);$('summary').textContent='問題一覧を読み込めませんでした。ページを読み込み直してください。';}

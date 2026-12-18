@@ -1,7 +1,8 @@
 import {hashBytes,readGzipJSON} from '../collection/pack-reader.mjs?v=20261031-stock1';
+import {extendIndex} from './extension.mjs?v=1';
 export class LearningData{
  constructor(base=new URL('./data/',import.meta.url)){this.base=base;this.cache=new Map();this.pending=new Map();this.index=null;}
- async load(){const r=await fetch(new URL('index.json',this.base),{cache:'no-cache'});if(!r.ok)throw Error('問題一覧を取得できません。通信を確認してください。');const index=await r.json();if(index.format!=='nanpure-learning-index-v1'||!Array.isArray(index.records)||!Array.isArray(index.packs))throw Error('問題一覧の形式を確認できません。');this.index=index;return index;}
+ async load(){const r=await fetch(new URL('index.json',this.base),{cache:'no-cache'});if(!r.ok)throw Error('問題一覧を取得できません。通信を確認してください。');const index=await r.json();if(index.format!=='nanpure-learning-index-v1'||!Array.isArray(index.records)||!Array.isArray(index.packs))throw Error('問題一覧の形式を確認できません。');this.index=await extendIndex(index,this.base);return this.index;}
  async record(sourceId){
   const row=this.index.records.find(r=>r.id===sourceId);if(!row)throw Error('この番号の解説データはありません。');
   const meta=this.index.packs.find(p=>p.file===row.pack);if(!meta||!/^\d{4}-[a-f0-9]{12}\.gz\.b64$/.test(meta.file))throw Error('手順の参照先を確認できません。');
