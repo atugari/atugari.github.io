@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 
 
 FIELD_NOTES = runpy.run_path(str(Path(__file__).with_name("field-notes.py")))
+GUIDE_EXAMPLES = runpy.run_path(str(Path(__file__).with_name("guide-examples.py")))
 PLAYING_TIPS = runpy.run_path(str(Path(__file__).with_name("playing-tips.py")))
 
 UI_CSS = "/assets/pare-ui.css"
@@ -358,6 +359,7 @@ def update_page(html, path, slot=None):
     html = FIELD_NOTES["embed"](html, path.as_posix())
     html = PLAYING_TIPS["edit"](html, path.as_posix(), FIELD_NOTES["games"])
     html = lesson_shelf(html, path.as_posix())
+    html = GUIDE_EXAMPLES["edit"](html, path.as_posix())
     markup = PageMarkup(html)
     edits = list(markup.ads)
     keep_quiz_style = path.parts[0] == "game-quiz"
@@ -536,6 +538,7 @@ def mark_revisions(xml):
     changed = {path.removesuffix("index.html") for path in
                (*PLAYING_TIPS["NOTES"], *PLAYING_TIPS["LANDINGS"])}
     changed.update(("maze-books/", "strategy/", "slitherlink/guide.html", "puzzles/wado/", "puzzles/lee-frage/"))
+    changed.update(p.removesuffix("index.html") for p in GUIDE_EXAMPLES["TARGETS"])
     changed.update(f"strategy/{key}/" for key in FIELD_NOTES["chapters"])
 
     def stamp(match):

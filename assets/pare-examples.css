@@ -1,0 +1,54 @@
+/* Keep each worked example readable independently of the notebook theme. */
+.pare-diagram {
+  --ink:#17363a; --tone:#156856; --tint:#dff2eb; --grid:#a8c2bd;
+  color-scheme:light; background:#f6faf8; color:var(--ink); padding:clamp(12px,3vw,24px);
+  border:1px solid #c9dfda; border-radius:18px; margin:20px 0;
+  text-align:left; font:500 16px/1.75 system-ui,sans-serif;
+}
+.pare-diagram.words {--tone:#5141ac;--tint:#ece9ff;--grid:#bbb8de;background:#f8f8ff;border-color:#dddaf4}
+.pare-diagram .pd-title {font-size:16px;font-weight:750;color:var(--tone)}
+.pare-diagram p,.pare-diagram details p {font:inherit;color:var(--ink);margin:8px 0 0}
+.pare-diagram p strong {font-weight:800;color:var(--tone)}
+.pare-diagram .pd-grid {
+  display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));
+  width:min(100%,calc(var(--size) * 50px));max-width:352px;margin:16px auto;
+  box-sizing:border-box;border:2px solid var(--ink);background:#fff;
+}
+.pd-grid > span {
+  display:grid;place-items:center;aspect-ratio:1;box-sizing:border-box;min-width:0;
+  border:solid var(--grid);border-width:0 1px 1px 0;
+  font:700 clamp(16px,5vw,23px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.pd-grid .wall {background:var(--ink)}
+.pd-grid .clue {background:var(--tint)}
+.pd-grid .ask {background:#ffe19c;color:#653508;box-shadow:inset 0 0 0 2px #ab6d20}
+.pd-grid .ask > span {color:inherit}
+.pd-grid .ask > span + span {display:none}
+.pare-diagram:not(.rooms) .left,.pare-diagram:has(details[open]) .left {border-left:2px solid var(--ink)}
+.pare-diagram:not(.rooms) .top,.pare-diagram:has(details[open]) .top {border-top:2px solid var(--ink)}
+.pare-diagram:has(details[open]) .room {background:var(--tint)}
+.pare-diagram:has(details[open]) .ask {background:var(--tone);color:white;box-shadow:none}
+.pare-diagram:has(details[open]) .ask > span:first-child {display:none}
+.pare-diagram:has(details[open]) .ask > span + span {display:block}
+.pare-diagram details {padding:0;margin:0;border:none;background:none;color:var(--ink)}
+.pare-diagram details > summary {
+  display:list-item;cursor:pointer;list-style:revert;background:var(--tint);color:var(--tone);
+  padding:10px 14px;min-height:44px;box-sizing:border-box;border-radius:10px;
+  text-align:center;font:700 15px/1.7 system-ui,sans-serif;
+}
+.pare-diagram summary:focus-visible {outline:3px solid var(--tone);outline-offset:3px}
+@media print {.pare-diagram .pd-grid {break-inside:avoid;print-color-adjust:exact}}
+.pd-grid .ask:has(> span:first-child:empty) {background:#c2eadf;box-shadow:none}
+.pare-diagram:has(details[open]) .pd-grid .ask {background:var(--tone);color:white}
+.pare-diagram.rooms .pd-grid>span {font-size:25px}
+.pare-diagram.rooms:has(details[open]) .room {background:#b3e6d5}
+.pare-diagram .pd-grid .clue:empty {background:#c2eadf}
+.read article a.pd-route,.guide-main a.pd-route {
+  display:flex; flex-wrap:wrap;justify-content:space-between;gap:4px 12px;
+  background:#165d51;color:#fff; margin:-8px 0 30px; padding:13px 16px;
+  border-radius:12px;font:700 15px/1.65 system-ui,sans-serif;text-decoration:none;
+}
+.read article a.pd-route span,.guide-main a.pd-route span{color:#d4f6eb}
+a.pd-route:focus-visible {outline:3px solid #1871ad;outline-offset:3px}
+a.pd-route:hover {text-decoration:underline}

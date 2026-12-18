@@ -181,6 +181,30 @@ class AdsPlacementTest(unittest.TestCase):
 class AtelierLinksTest(unittest.TestCase):
     """Run on each Pages build, including subsequent releases."""
 
+    def test_worked_examples_and_complete_routes(self):
+        root = Path(__file__).resolve().parents[1]
+        index = json.loads((root / "nanpure/learn/data/index.json").read_text(encoding="utf8"))
+        records = {record["id"]: record for record in index["records"]}
+        examples = site["GUIDE_EXAMPLES"]
+        self.assertTrue((root / "assets/pare-examples.css").is_file())
+        ids = set()
+        for path in sorted(examples["TARGETS"]):
+            with self.subTest(path=path):
+                if path.startswith("strategy/"):
+                    game = "nanpure" if path == examples["NUMBERS"] else "puzzles/crossword"
+                    source = f'<html><head></head><body><a class="play" href="/{game}/">遊ぶ</a></body></html>'
+                else:
+                    source = (root / path).read_text(encoding="utf8")
+                rendered, _ = update_page(source, Path(path))
+                self.assertIn('data-pare-example', rendered)
+                self.assertEqual(rendered, update_page(rendered, Path(path))[0])
+                for problem, count in re.findall(
+                        r'href="/nanpure/learn/\?p=(P-\d+)&amp;mode=explain">[^<]*<span>全(\d+)手', rendered):
+                    ids.add(problem)
+                    self.assertTrue(records[problem]["solved"])
+                    self.assertEqual(records[problem]["steps"][0], int(count))
+        self.assertEqual(len(ids), 4)
+
     def test_public_links_and_files(self):
         from html.parser import HTMLParser
         from urllib.parse import urljoin, urlsplit, unquote
