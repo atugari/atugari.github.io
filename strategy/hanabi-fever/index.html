@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>花火フィーバー攻略｜火薬玉と自動点火の強化を比較｜パレあそび</title>
+<meta name="description" content="星のかけらが50個。火薬玉と自動点火のどちらに使う？ 打ち上げる速さと工房のレベルを変え、次の強化で増える量と元が取れるまでの秒数を比較できます。">
+<link rel="canonical" href="https://pareasobi.com/strategy/hanabi-fever/">
+<meta property="og:title" content="花火フィーバー攻略｜火薬玉と自動点火の強化を比較｜パレあそび">
+<meta property="og:description" content="星のかけらが50個。火薬玉と自動点火のどちらに使う？ 打ち上げる速さと工房のレベルを変え、次の強化で増える量と元が取れるまでの秒数を比較できます。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pareasobi.com/strategy/hanabi-fever/">
+<meta property="og:image" content="https://pareasobi.com/hanabi-fever/card.webp">
+<link rel="icon" href="/pare-icon.svg">
+<link rel="stylesheet" href="/strategy/style.css">
+<style>
+#compare{margin:18px 0 12px;background:#f3f3fd;border:1px solid #e2e3f8;border-radius:18px;padding:clamp(12px,3vw,22px);font-variant-numeric:tabular-nums}
+#compare label{margin:0;display:flex;justify-content:space-between;padding:0;width:100%;border:0;background:none;font-size:16px;font-weight:700;color:var(--ink);min-height:32px}
+#compare label:focus-within{outline:none}
+#compare select{width:100%;margin:6px 0 10px;padding:8px 10px;min-height:46px;font:inherit;background:white;border:1px solid #babddd;border-radius:10px;color:inherit}
+#compare input{display:block;cursor:pointer;accent-color:#5543c4;margin:0 0 4px;height:42px}
+#compare :is(select,input):focus-visible{outline:3px solid #6951e8;outline-offset:2px}
+#compare label span{border-radius:7px;background:white;padding:2px 8px;font-size:14px;color:#5145b7}
+#compare button{padding:6px 14px;background:white;border:1px solid #bebfe3;color:#423291;border-radius:24px}
+#compare .cases{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+#compare table{table-layout:fixed;border-spacing:0;width:100%;background:#1b1c40;color:white;border-radius:14px;text-align:right;font-size:clamp(13px,3.55vw,16px)}
+#compare th,#compare td{padding:10px 6px}
+#compare tr+tr>*{border-top:1px solid #393962}
+#compare th:first-child{text-align:left;padding-left:10px}
+#compare tr>:last-child{padding-right:10px}
+#compare th:nth-child(2),#compare td:nth-child(2){color:#ffdda2}
+#compare th:nth-child(3),#compare td:nth-child(3){color:#90f3e1}
+#compare output{display:block;font-size:16px;font-weight:750;line-height:1.7;margin:12px 0 0;color:#372d84}
+.read .note{font-size:14px;color:#4e526f;line-height:1.8}
+
+.lesson .date{font-size:13px;color:#585d77;margin:0}
+@media(max-width:380px){#compare th,#compare td{padding-inline:3px}#compare button{padding-inline:9px}#compare select{padding-inline:5px}.lesson article{padding-inline:12px}.read .play{padding-inline:12px}}
+</style>
+</head><body id="top"><header><nav class="wrap"><a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5645d9"/><path d="M6 10Q13 8 17 13V28Q13 24 6 25ZM30 10Q23 8 19 13V28Q23 24 30 25Z" fill="#fff"/><path d="M11 14v6m-3-3h6" stroke="#5645d9" stroke-width="2"/><circle cx="25" cy="16" r="2" fill="#5645d9"/></svg>パレあそび</a><a href="/strategy/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12 11 19"/></svg>攻略・解説一覧</a></nav></header><main class="wrap read lesson">
+<b>花火フィーバー　／　序盤の攻略</b>
+<h1>火薬玉と自動点火、<br>どちらを先に強化する？</h1>
+<p class="date"><time datetime="2026-12-19">2026年12月19日</time>　パレあそび</p>
+<article>
+<p>星のかけらが50個貯まりました。「火薬玉」は28個、「自動点火」は50個。両方は買えません。夜空を長押しし続けるなら<strong>火薬玉</strong>を、指を離して花火を眺めるなら<strong>自動点火</strong>を選んでみましょう。</p>
+<p>ところが、同じペースで打ち上げていても、工房のレベルが変わると答えが逆になることがあります。</p>
+<h2 id="practice">次の1レベルを比べよう</h2>
+<p>強化で増えた分だけで、使ったかけらを何秒で取り戻せるでしょうか。「眺める」に切り替えて比べてみましょう。ゲームのセーブには影響しません。</p>
+<div id="compare" hidden>
+<label for="pace">遊び方</label>
+<select id="pace">
+<option value="6">長押し（毎秒6発）</option>
+<option value="3">タップ（毎秒3発）</option>
+<option value="0">眺める（手動なし）</option>
+</select>
+<label for="powder">火薬玉 <span id="powder-level"></span></label>
+<input id="powder" type="range" min="1" max="19" value="1">
+<label for="auto">自動点火 <span id="auto-level"></span></label>
+<input id="auto" type="range" min="1" max="19" value="1">
+<div class="cases">
+<button type="button" id="first">最初の工房</button>
+<button type="button" id="ninth">Lv.9の例</button>
+</div>
+<table aria-label="どちらか一つを強化する場合の比較">
+<thead><tr><th scope="col">強化先</th><th scope="col">火薬玉</th><th scope="col">自動点火</th></tr></thead>
+<tbody>
+<tr><th scope="row">費用</th><td id="p-cost"></td><td id="a-cost"></td></tr>
+<tr><th scope="row">毎秒の差</th><td id="p-gain"></td><td id="a-gain"></td></tr>
+<tr><th scope="row">回収時間</th><td id="p-time"></td><td id="a-time"></td></tr>
+</tbody></table>
+<output id="choice" for="pace powder auto" aria-live="polite" aria-atomic="true"></output>
+</div>
+<noscript><p>比較の操作にはJavaScriptを使います。以下の計算例はそのまま読めます。</p></noscript>
+<p class="note">画面を開いたまま、工房で1レベルだけ買う場合の目安です。手動は30連打以上を保つと仮定し、会心、フィーバー、実績、スキルなどの追加効果は除いています。放置報酬の計算には使えません。</p>
+<h2>50個をどちらに使う？</h2>
+<p>どちらもLv.1のとき、火薬玉の欄には「タップ +0.2」と出ます。30連打で基本の連打ボーナスは2倍。毎秒6発なら、増えるのは<strong>0.2 × 2 × 6 ＝ 毎秒2.4個</strong>です。28個を使っても、約11.7秒で元が取れます。</p>
+<p>手動の打ち上げをやめると、この上乗せはゼロです。自動点火ならLv.1ですでに毎秒1個。Lv.2にすると毎秒2個になり、差の1個ずつで50秒後に費用を取り戻せます。</p>
+<h2>Lv.9で答えが変わる理由</h2>
+<p>火薬玉はLv.1のまま、毎秒3発ずつ打ち上げるとします。自動点火がLv.8なら、次の強化で毎秒8個から9個に増えます。139個を使って元を取るまで約131秒。火薬玉なら約23秒です。</p>
+<p>ところが自動点火がLv.9なら、次は10レベルごとの倍増が重なり、<strong>毎秒9個から20個</strong>へ。差は一気に11個です。161個かかっても約14秒で取り戻せるため、ここでは自動点火が先です。</p>
+<details><summary>161個を11個で割ると約15秒。なぜ少し早い？</summary>
+<p>最初から、毎秒の自動獲得量の1%が手動の1発にも加わります。毎秒11個増えると、1発にも0.11個が乗ります。30連打の2倍で毎秒3発なら、手動でも毎秒0.66個の上乗せです。</p>
+<p>合わせて毎秒11.66個。161 ÷ 11.66 ＝ 約13.8秒です。工房の「自動」の表示だけでは見えない差です。</p></details>
+<h2>工房で確かめるコツ</h2>
+<p>購入数の切り替えが出ていたら「×1」を選び、品物の下の増加量を見てください。Lv.9の手前で「MAX」を押すと、別の品物をLv.10にするためのかけらまで使ってしまうことがあります。</p>
+<p>強化後に「スキルツリー」を開いても、かけらは増え続けます。連打を続けたいときは、「強化」に戻ってから2秒以内に次の一発を打ち上げましょう。</p>
+
+<a class="play" href="/hanabi-fever/game.html">花火フィーバーで試す <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a>
+</article>
+<aside><b>遊び方を確認する</b>
+<a href="/hanabi-fever/#skills">最初のスキルを習得するには <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a>
+<a href="/hanabi-fever/#save">放置報酬とセーブデータの引き継ぎ <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a>
+</aside>
+<div class="jump"><a href="/strategy/#hanabi-fever">攻略・解説の一覧に戻る</a><a href="/#action-games">ゲーム一覧へ</a></div>
+<script>
+(() => {
+  const get = id => document.getElementById(id);
+  const box = get('compare');
+  // Base workshop rules for one purchase, before optional upgrades and events.
+  function compare(powder, auto, rate) {
+    const units = (level, hand) => (hand ? (level + 4) / 5 : level) * 2 ** Math.floor(level / 10);
+    const price = (base, level) => Math.ceil(base * 1.157 ** (level - 1) - 1e-7);
+    const hits = 2 * rate;
+    const p = (units(powder + 1, true) - units(powder, true)) * hits;
+    const a = (units(auto + 1, false) - units(auto, false)) * (1 + 0.01 * hits);
+    return [[price(28, powder), p], [price(50, auto), a]];
+  }
+  function update() {
+    const rate = Number(get('pace').value);
+    const levels = ['powder','auto'].map(id => {
+      const level = Number(get(id).value);
+      get(id + '-level').textContent = 'Lv.' + level + ' → ' + (level + 1);
+      get(id).setAttribute('aria-valuetext', 'レベル' + level);
+      return level;
+    });
+    const result = compare(...levels, rate);
+    const times = result.map(([cost, gain], i) => {
+      const id = i ? 'a-' : 'p-';
+      const seconds = cost / gain;
+      get(id+'cost').textContent = cost + '個';
+      get(id+'gain').textContent = Number(gain.toFixed(2)) + '個';
+      get(id+'time').textContent = gain ? seconds.toFixed(1) + '秒' : '回収不可';
+      return seconds;
+    });
+    const difference = Math.abs(times[0]-times[1]);
+    get('choice').textContent = !rate ? '眺めるなら自動点火。火薬玉の効果は手動で打ち上げるときに出ます。'
+      : difference < .1 ? '回収時間の差は0.1秒未満です。手元に残るかけらの数で選びましょう。'
+      : (times[0] < times[1] ? '火薬玉' : '自動点火') + 'のほうが約' + difference.toFixed(1) + '秒早く元が取れます。';
+  }
+  get('first').onclick = () => {
+    get('powder').value = get('auto').value = '1';
+    get('pace').value = '6';
+    update();
+  };
+  get('ninth').onclick = () => { get('powder').value = '1'; get('auto').value = '9'; get('pace').value = '3'; update(); };
+  box.addEventListener('input', update);
+  box.addEventListener('change', update);
+  update();
+  box.hidden = false;
+})();
+</script>
+</main><footer class="wrap"><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11L12 4 19 11"/></svg>ページ上部へ</a><a href="/guide.html">使い方</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシーポリシー</a></footer></body></html>

@@ -2,32 +2,88 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d25">
-<title>花火フィーバー｜一発の花火から夜空を育てる放置ゲーム</title>
-<meta name="description" content="夜空をタップして花火を打ち上げ、星のかけらで工房を育てる無料の放置ゲーム。中央から6方向に広がるスキルを開き、転生を重ねて夜空を大輪で埋め尽くそう。スマホとPCに対応。">
+<title>花火フィーバー｜無料の放置ゲーム・遊び方とスキルの開き方｜パレあそび</title>
+<meta name="description" content="夜空を長押しして花火を打ち上げる無料の放置ゲーム。最初の工房の強化、60 XPで開くスキルツリー、連打のつなぎ方、放置報酬やセーブの引き継ぎを紹介します。">
+<meta property="og:description" content="夜空を長押しして花火を打ち上げる無料の放置ゲーム。最初の工房の強化、60 XPで開くスキルツリー、連打のつなぎ方、放置報酬やセーブの引き継ぎを紹介します。">
+<meta property="og:type" content="website">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0e24;color:#f3f3ff;font:16px/1.85 'Yu Gothic Medium',Meiryo,sans-serif}header{min-height:480px;isolation:isolate;position:relative;text-align:center;overflow:hidden;background:linear-gradient(#060a25,#253574 66%,#b069a6 83%,#292653 84%,#0a0e24);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:46px 14px 65px}header:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse closest-side,#0b0d2ecf,#0b0d2e50 80%,transparent 120%),linear-gradient(0deg,#0a0e24,transparent 26%)}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}#emblem svg{width:89px;height:89px}header p,h1{margin:0;text-shadow:0 2px 12px #02031b,0 0 15px #07092c}h1{font:bold clamp(34px,6.3vw,85px)/1.35 'Yu Mincho','Noto Serif CJK JP',serif;color:#fff0c8;letter-spacing:.07em}header p{font-size:clamp(14px,1.65vw,21px);font-weight:700;letter-spacing:.05em;margin:10px 0 28px}
 a{display:inline-flex;align-items:center;justify-content:center;gap:25px;padding:10px 44px;min-height:60px;font-size:19px;letter-spacing:.08em;font-weight:bold;text-decoration:none;color:white;background:linear-gradient(#ff9f84,#fc5977,#df345b);border:1px solid #ffe2b0;border-radius:36px;box-shadow:inset 0 0 0 4px #e95d727a,inset 0 0 0 5px #ffe2b080,0 5px #761f49,0 5px 36px #ed497078;text-shadow:0 2px 3px #b4335c}
 a:hover{filter:brightness(1.12)}a:after{content:'›';font:25px Georgia}
 main{max-width:900px;margin:0 auto;padding:16px 24px 48px}section{padding:22px 0 10px;border-bottom:1px solid #333855}section p{color:#cad0e7;margin:8px 0 18px}h2,h3{margin:0;color:#fff0cb;font:700 22px/1.6 'Yu Mincho',serif}h3{font-size:18px}section h2:before{content:'✦';font:20px sans-serif;color:#ff8b97;margin-right:12px}.tips{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:20px 0}strong{color:#ffe3a5}footer{text-align:center;margin:8px auto 0;color:#a6aeca;font-size:13px}
-#sponsor{max-width:820px;margin:0 auto;padding:0 10px 40px;text-align:center;color:#a8b1ce;font-size:12px}
-#demoBanner{max-width:728px;margin:8px auto 0;background:#171c35;border:1px dashed #697190;height:90px;display:grid;place-items:center;letter-spacing:.04em}
 [hidden]{display:none!important}
-@media(max-width:600px){header{min-height:355px;padding:32px 10px 52px}#emblem svg{width:69px;height:69px}main{padding:8px 20px 36px}.tips{display:block;padding-bottom:0}h2{font-size:19px}h3{font-size:17px}a{min-height:53px;font-size:17px}section p{font-size:15px}#demoBanner{height:50px}}
+@media(max-width:600px){header{min-height:355px;padding:32px 10px 52px}#emblem svg{width:69px;height:69px}main{padding:8px 20px 36px}.tips{display:block;padding-bottom:0}h2{font-size:19px}h3{font-size:17px}a{min-height:53px;font-size:17px}section p{font-size:15px}}
 </style>
 <link rel="icon" href="/pare-icon.svg">
 <link rel="canonical" href="https://pareasobi.com/hanabi-fever/">
 <meta property="og:title" content="花火フィーバー｜パレあそび">
 <meta property="og:image" content="https://pareasobi.com/hanabi-fever/card.webp">
 <meta property="og:url" content="https://pareasobi.com/hanabi-fever/">
-<style>footer .links{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:center;margin:14px 0}footer .links a{background:none;box-shadow:none;padding:4px;color:#ffe3b7;min-height:36px;font:inherit;text-decoration:underline;border:0;letter-spacing:0}footer .links a:after{content:none}</style></head>
+<style>
+html{scroll-padding-top:12px}
+header{min-height:clamp(315px,42vh,440px)}
+header>a,footer>a{color:#360e23;text-shadow:none;background:linear-gradient(#ffb799,#ff8f99)}
+footer{padding:0 16px 36px;margin:8px auto 0;max-width:900px}
+footer .links,.shortcuts{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:16px 0}
+.links a,.shortcuts a,.feature{background:none;box-shadow:none;padding:4px;color:#ffe3b7;min-height:44px;font:inherit;text-decoration:underline;text-underline-offset:4px;border:0;letter-spacing:0;text-shadow:none}
+.links a:after,.shortcuts a:after{content:none}
+.links a{font-size:14px}
+.shortcuts{margin:0 0 8px;gap:8px}
+.shortcuts a{background:#171e3d;border:1px solid #3f486e;padding:6px 14px;text-decoration:none;font-size:15px}
+.feature{display:flex;justify-content:space-between;gap:8px;padding:16px 20px;border:1px solid #6b5587;background:linear-gradient(115deg,#22284f,#35254c);font-weight:700;font-size:18px;text-decoration:none;border-radius:16px;margin-bottom:16px}
+.feature small,.feature span span{display:block;font-size:14px;color:#dddaf8;font-weight:400;margin:2px 0}
+.feature small{color:#ffadb5;font-weight:700}
+.feature:after{font-size:30px}
+a:focus-visible,summary:focus-visible{outline:3px solid #ffe3a5;outline-offset:3px}
+.steps{padding-left:24px;color:#cad0e7}
+.steps strong{display:block}
+.steps li{padding-left:4px;margin:12px 0}
+.steps li::marker{color:#ff9aa9;font-weight:bold}
+summary{cursor:pointer;color:#ffe3a5;padding:12px 0;font-weight:700}
+details{border-block:1px solid #333855;margin-bottom:16px}
+@media(max-width:600px){.shortcuts{display:grid;grid-template-columns:1fr 1fr}.shortcuts a{font-size:14px;padding:4px}.steps{font-size:15px}.feature{font-size:16px;padding:12px 15px}header{min-height:298px}}
+</style></head>
 <body><header><canvas aria-hidden="true" id="art"></canvas><div id="emblem"></div><h1>花火フィーバー</h1><p>最初の一発から、空を埋め尽くす大輪へ。</p><a href="game.html">ゲームを始める</a></header>
-<main><section><h2>夜空をタップして打ち上げよう</h2><p>タップした場所に花火が咲くと、星のかけらが手に入ります。長押しやスペースキーで連射もできます。手動で打ち上げた花火には、金色の尾と星形の光がつきます。30連打でボーナスが最大に。その先も連射を続けて、連打花火を集めてみてください。記録した花火はトロフィーの「実績と記録」から全画面で見られます。ゲージが満ちたら、獲得量が跳ね上がるフィーバーの時間です。</p></section>
-<section><h2>工房を育てるふたつの遊び方</h2><div class="tips"><div><h3>自分でどんどん打ち上げる</h3><p>まずは「火薬玉」を強化して一発の威力を上げましょう。あと少しで10の倍数になる品目があれば優先してみてください。10レベルごとに威力が倍になります。</p></div><div><h3>花火を眺めながら増やす</h3><p>「自動点火」や「連発筒」にかけらを使うと、手を離していても収入が増えます。「花火工房」の見出しが「受取」に変わったら、残り時間内にタップしましょう。自動獲得量が大きいほど多くのかけらがもらえます。</p></div></div></section>
-<section><h2>ひとつの花から広がるスキル</h2><p>工房に使うかけらと、花火師としての経験値（XP）は別々に貯まります。60 XPでスキルツリーが開きます。中央の一輪は無料で、180 XPで最初の1 SPを獲得します。花火師レベルが上がると手に入るSPで、周囲のつぼみを育てましょう。複数の線が集まる場所では、手前のスキルをすべて習得し、必要なSPがそろうと名前と効果が見えます。一度わかった内容はSPを使っても確認できます。振り直しは何度でも無料です。「花火にする」を押すと、習得した枝がそのまま夜空で光ります。</p></section>
-<section><h2>夜空に描く星結び</h2><p>花火師がLv.2になると、花火工房から挑戦できます。1番の星に触れたら12秒以内に光る星を順番につなぎましょう。指でなぞっても、一つずつタップしても遊べます。完成した図柄が花火になります。初めて完成させた図柄ごとに獲得量が5%上がります。</p><p>強化まであと少しなら自動獲得40秒分を受け取り、フィーバー直前なら手動の獲得量を25秒間2.5倍に。次の特典を待つ間は、手帖から別の図柄も練習できます。</p></section>
-<section><h2>次の夜に引き継げるもの</h2><p>花火師として経験を積み、今夜の目標を達成すると、転生で次の夜を始められます。転生のたび、育てたスキルの形が夜空に咲きます。工房と手持ちのかけらは初期状態に戻り、獲得する星の数に応じて永久倍率が上がります。花火師レベル、スキル、実績、星結びの記録は残ります。2夜目からは各地の会場で公演に挑戦できます。</p><p>進行はこのブラウザに自動保存されます。端末を替える前に設定からセーブデータを書き出してください。強い光が苦手なときは設定の「光と演出を控えめにする」をオンにできます。</p></section>
-<section><h2>連打をつなぎながらスキルを選ぶには</h2><p>スマホでは画面下の「スキルツリー」を開くと、「強化」に連打数が表示されます。ツリーを見ている間も自動生産が続き、連打数はそのままです。「強化」に戻ってから2秒以内に夜空をタップすれば、続きから打ち上げられます。例えば、29連打でツリーを開いても、戻って次の一発で30連打です。</p><p>音や光の設定を変えるときは、右上の歯車から設定を開いてください。端末を変えるときは、セーブデータを「書き出し」してから新しいブラウザで「読み込み」を選びます。</p></section>
-<footer><a href="game.html">花火を打ち上げる</a><div class="links"><a href="/#action-games">パレあそびに戻る</a><a href="/privacy.html">プライバシーポリシー</a><a href="/contact.html">お問い合わせ</a></div>花火フィーバー　｜　効果音　Gamemaster Audio</footer></main>
+<main>
+<nav class="shortcuts" aria-label="花火フィーバーの遊び方">
+<a href="#workshop">最初の強化</a><a href="#skills">スキルとSP</a><a href="#combo">連打</a><a href="#save">セーブ</a>
+</nav>
+<section id="workshop">
+<h2>最初の50個をどう使う？</h2>
+<p>夜空をタップすると、その場所に花火が咲き、星のかけらが貯まります。長押しやスペースキーで連射できます。自分で打ち上げた花火の目印は、金色の尾と星形の光です。</p>
+<div class="tips">
+<div><h3>長押しで打ち上げるなら</h3><p>かけらが<strong>28個</strong>になったら、花火工房の「火薬玉」の右にある金額を押しましょう。1発あたりの獲得量が増えます。連打を続けるほど、この差も大きくなります。</p></div>
+<div><h3>花火を眺めるなら</h3><p>最初から「自動点火」が毎秒1個ずつ集めてくれます。<strong>50個</strong>貯めてLv.2にすれば、基本の獲得量は毎秒2個に。「花火工房」が「受取」に変わったら、時間内に押すとかけらとXPを受け取れます。</p></div>
+</div>
+<a class="feature" href="/strategy/hanabi-fever/"><span><small>攻略・解説　／　工房で試す前に</small>火薬玉と自動点火、どちらが先？<span>レベルと連射の速さを変えて、元が取れるまでの秒数を比べられます。</span></span></a>
+</section>
+<section id="skills">
+<h2>スキルツリーが金色になったら</h2>
+<p>星のかけらは工房の強化に、花火師の経験値（XP）はレベルアップに使います。工房でかけらを使い切っても、XPやスキルポイント（SP）は減りません。</p>
+<ol class="steps">
+<li><strong>60 XPで、最初の一輪を開く</strong>金色の「スキルツリー」を押すと、初回は操作案内が出ます。中央の一輪を選び「無料で習得する」を押しましょう。SPは0のままで大丈夫です。</li>
+<li><strong>180 XPで、初めての1 SPを使う</strong>金色の星が付いた花を選びます。効果を読むだけならSPは減りません。「習得する」を押すと、その花の力が加わります。</li>
+<li><strong>線が合流したら、手前の花を確認</strong>「？」のつぼみは、つながる手前のスキルをすべて習得し、必要なSPがそろうと名前と効果がわかります。一度見た内容は、別の花にSPを使っても確認できます。</li>
+</ol>
+<p>迷ったら無料で振り直せます。今の枝を眺めておきたいときは「花火にする」を押してみてください。操作案内は歯車の「チュートリアルを見る」から読み返せます。</p>
+</section>
+<section id="combo"><h2>29連打でツリーを開いても大丈夫</h2>
+<p>ツリーを見ている間は、連打数を保ったまま自動でかけらが貯まります。「強化」に戻ってから<strong>2秒以内</strong>に夜空をタップすれば、次の一発で30連打。連打ボーナスが最大になります。</p>
+<p>さらに続けると、節目に特別な連打花火が咲きます。一度咲いたものはトロフィーの「実績と記録」から全画面で見られます。戻るボタンが消えたら、夜空をタップするかマウスを動かしてください。</p>
+</section>
+<section id="stars"><h2>花火師Lv.2からの星結び</h2>
+<p>花火工房で「星結び」を選び、1番の星に触れてから12秒以内に番号順につなぎます。指でなぞっても、一つずつタップしても遊べます。図柄が初めて完成するたびに獲得量が5%ずつ上がります。</p>
+<p>次の強化までもう少しなら「今すぐ獲得」で自動獲得40秒分を。フィーバーのゲージが満ちそうなら「手動 ×2.5」を選び、25秒間の特典をフィーバーに重ねてみましょう。次の特典を待つ間は手帖で練習できます。</p></section>
+<section id="save"><h2>放置報酬とセーブデータ</h2>
+<p>ゲームを閉じてしばらく経つと、最初は通常の自動獲得量の50%で、最大8時間分の放置報酬が入ります。たとえば毎秒10個の状態で1時間離れると、10 × 3,600 × 0.5 で18,000個です。放置中のXPは次のレベルに届くまでです。</p>
+<p>進行は今使っているブラウザに自動保存されます。端末やブラウザを替えるときは、歯車から「書き出し」を選び、保存したファイルを移動先で「読み込み」ます。移動先の記録は上書きされるので、必要なら先に書き出してください。</p>
+<details><summary>次の夜を始めると何が残る？</summary><p>転生すると、工房と手持ちのかけらは初期状態に戻ります。未受取の特典と一時的な効果も消えます。花火師レベル、スキル、実績、星結びの記録は残り、獲得した星に応じて永久倍率が上がります。</p></details>
+<p>光が強く感じられるときは、歯車から「光と演出を控えめにする」をオンにできます。</p>
+</section>
+</main>
+<footer><a href="game.html">花火を打ち上げる</a>
+<nav class="links" aria-label="関連ページ"><a href="/#action-games">ゲーム一覧</a><a href="/strategy/">攻略・解説</a><a href="/faq.html#hanabi-fever">よくある質問</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html#hanabi-fever">セーブデータの扱い</a><a href="/privacy.html">プライバシーポリシー</a></nav>
+花火フィーバー　｜　効果音　Gamemaster Audio</footer>
 <script>
 const each=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 function emblem(rings){return '<svg viewBox="-28 -28 56 56">'+each(rings,j=>each(j>0?20:12,i=>'<g transform="rotate('+(360*i/(j?20:12)+j*9)+')"><path stroke="'+['#ffd687','#ff8494','#ffdf8e','#ff9e80'][j]+'" stroke-width="'+(j?1.8:2.3)+'" stroke-linecap="round" d="M0 -'+(5+6*j)+'v-'+(j===3?2:3.2)+'"/><circle cy="-'+(10+6*j)+'" r="1" fill="#ffe5a8"/></g>').join('')).join('')+'<circle r="2.2" fill="#fff3a1"/></svg>'}

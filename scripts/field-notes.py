@@ -1,6 +1,7 @@
 """Build static practice chapters and mount a matching exercise inside each game's help."""
 from html import escape as esc
 import json
+import re
 from pathlib import Path
 
 SCRIPT = '<script defer src="/strategy/field-notes.js"></script>'
@@ -163,6 +164,6 @@ def publish(root):
             xml = xml.replace('</urlset>', f'<url><loc>{canonical}</loc></url>\n</urlset>')
     if cards:
         index = index.replace(marker, '</article>' + ''.join(cards) + marker[len('</article>'):])
-        index = index.replace('id="total">29件', 'id="total">%d件' % (index.count('data-key="') - 1))
+        index = re.sub(r'id="total">[0-9]+件', 'id="total">%d件' % (index.count('data-key="') - 1), index, count=1)
         catalog.write_text(index, encoding='utf-8')
     sitemap.write_text(xml, encoding='utf-8')

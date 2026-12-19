@@ -90,6 +90,25 @@ class AdsPlacementTest(unittest.TestCase):
         for name in ("index.html", "tile-atelier/index.html", "paledrop/index.html", "paledrop/privacy/index.html", "slitherlink/index.html", "game-quiz/index.html", "kuuki/ranking/index.html", "nanpure/learn/index.html"):
             self.assertEqual(banner(DOC, name, SLOT), DOC)
 
+    def test_hanabi_play_entry_and_interactive_lesson(self):
+        root = Path(__file__).resolve().parents[1]
+        for name in ("hanabi-fever/game.html", "hanabi-fever/index.html",
+                     "strategy/hanabi-fever/index.html"):
+            with self.subTest(page=name):
+                raw = (root / name).read_text(encoding="utf-8")
+                self.assertNotIn(name, site["ADSENSE_ARTICLES"])
+                clean = update_page(raw, Path(name))[0]
+                # A configured guide slot must not appear next to these controls.
+                rendered = site["game_guide_banner"](clean, name, SLOT)
+                self.assertEqual(rendered, clean)
+                self.assertNotIn(site["ADS_JS"], rendered)
+                self.assertNotIn("adsbygoogle", rendered)
+                page = site["PageMarkup"](rendered)
+                if not name.endswith("game.html"):
+                    self.assertTrue(page.privacy_link)
+                    self.assertFalse(page.noindex)
+                    self.assertTrue(any(link.endswith("game.html") for link in page.links))
+
     def test_legacy_loader_is_removed_from_public_html(self):
         legacy = '<script defer src="/nanpure/assets/guide-banner.js"></script>'
         original = DOC.replace("</head>", legacy + "</head>")
