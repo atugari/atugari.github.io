@@ -161,7 +161,8 @@
           {"@type": "ListItem", "position": 16, "name": "ウェコ", "url": "https://pareasobi.com/weko/"},
           {"@type": "ListItem", "position": 17, "name": "PSI CLOCK（サイ・クロック）", "url": "https://pareasobi.com/psi-clock/"},
           {"@type": "ListItem", "position": 18, "name": "空気ゲーム集", "url": "https://pareasobi.com/kuuki/"},
-          {"@type": "ListItem", "position": 19, "name": "パレドロップ", "url": "https://pareasobi.com/paledrop/"}
+          {"@type": "ListItem", "position": 19, "name": "パレドロップ", "url": "https://pareasobi.com/paledrop/"},
+          {"@type": "ListItem", "position": 20, "name": "花火フィーバー", "url": "https://pareasobi.com/hanabi-fever/"}
         ]
       }
     }
@@ -1067,6 +1068,19 @@
 
     /* タイトル上の隙間を下の隙間（2px）にそろえる（2026-11-26） */
     .game-card { padding-top: 0px; }
+
+/* 花火フィーバー */
+.game-card.hanabi-fever{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;align-items:stretch;padding:0;gap:0;overflow:hidden;border:2px solid #533e72;background:linear-gradient(125deg,#101432,#211b40 72%,#422044);color:#fcf2ff}
+.game-card.hanabi-fever::after{content:none}
+.hanabi-fever img{display:block;min-width:0;width:100%;height:100%;object-fit:cover}
+.hanabi-fever .hf-info{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;font:500 15px/1.68 'Noto Sans JP',system-ui,sans-serif;padding:16px clamp(16px,2.3vw,26px);gap:6px}
+.hanabi-fever strong{font:800 25px/1.32 'M PLUS Rounded 1c',system-ui,sans-serif;color:#ffe6ae;letter-spacing:.05em}
+.hanabi-fever .hf-play{margin-top:4px;background:linear-gradient(110deg,#ffaca2,#ff8298);color:#38152d;border:1px solid #ffc1b6;display:inline-flex;gap:9px;align-items:center;border-radius:24px;padding:6px 20px;font-weight:800;font-size:15px;line-height:1.5}
+.hf-play span{font-size:11px}
+.game-card.hanabi-fever:hover{border-color:#c96294}
+.game-card.hanabi-fever:focus-visible{outline:3px solid #7e4082;outline-offset:3px}
+@media(max-width:900px){.hanabi-fever .hf-info{font-size:14px;padding:12px 16px}.hanabi-fever strong{font-size:21px}}
+@media(max-width:719px){.game-card.hanabi-fever{grid-template-columns:1fr}.hanabi-fever img{height:auto;aspect-ratio:1200/540}.hanabi-fever .hf-info{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.hf-info>span:not(.hf-play){grid-row:2;grid-column:1/-1}.hanabi-fever .hf-play{margin:0;padding:5px 14px;font-size:14px}}
 /* PSI CLOCK */
 .game-card.psi-clock{display:grid;grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;padding:0;overflow:hidden;isolation:isolate;border:2px solid #59478a;color:#f6f4ff;background:linear-gradient(112deg,#131936 50%,#241949);box-shadow:0 6px 14px #42297920}
 .psi-clock .psi-art{position:relative;display:grid;place-items:center;isolation:isolate;min-height:155px;overflow:hidden;background:#0b1034}
@@ -1352,6 +1366,16 @@
 
     <div class="section-label group-label" id="action-games"><span class="group-name framed">アクション・定番ゲーム</span></div>
 
+    <a class="game-card hanabi-fever" href="/hanabi-fever/game.html" id="card-102" data-published="2026-12-19" data-title="花火フィーバー">
+      <img src="/hanabi-fever/card.webp" width="1200" height="540" loading="lazy" decoding="async" alt="">
+      <span class="hf-info">
+        <strong>花火フィーバー</strong>
+        <span>長押しで花火を連射！　工房を育て、121個のスキルで夜空を彩る放置ゲーム。</span>
+        <span class="hf-play">遊ぶ <span aria-hidden="true">▶</span></span>
+      </span>
+    </a>
+
+
     <a class="game-card card-blue" href="/kuuki/" id="card-93" data-published="2026-12-10" data-title="空気ゲーム集">
       <div class="card-body">
         <div class="card-head"><div class="card-title">空気ゲーム集</div></div>
@@ -1386,6 +1410,7 @@
     <div class="about-body">
       <p>足し算が好きなら<a href="/first-move/#kakuro">カックロ</a>、形を考えたいなら<a href="/first-move/#area">四角に切れ</a>の例題から。<a href="/puzzle-books/">パズル帳の85作品</a>は、作品名やルールの言葉でも探せます。</p>
       <p>迷路で遊ぶなら、<a href="/maze-lab/">同じ地図で4つの迷路</a>に挑戦。右に2マスで着くゴールに、氷の上ではどうやって止まる？</p>
+      <p>短い時間で少しずつ育てたいなら、<a href="/hanabi-fever/">花火フィーバーの遊び方</a>へ。最初に「自動点火」を強化すると、指を離しても星のかけらが貯まります。</p>
       <p>落ちものパズルが好きなら、<a href="/paledrop/">無料で遊べるパレドロップ</a>の「ひとり用」で横4マスを試してみましょう。棒を寝かせるだけで一段消せます。積んだ形を覚えて遊ぶインビシブルのコツは<a href="/paledrop/guide/#special">特別ルールの遊び方</a>で紹介しています。</p>
       <p>友達と対戦するなら、<a href="/paledrop/guide/#party">パレドロップの部屋の作り方</a>をチェック。スマホで最大30人が対戦でき、観戦用の画面をテレビに映すと、全員の盤面を見渡せます。</p>
       <p>自分で作るなら、<a href="/tile-atelier/guide/">鍵と扉を使った宝探し</a>から始められます。<a href="https://studio.pareasobi.com/">パズル製作ルーム</a>では、問題を試作して、ヒントを一つ減らすと答えがどう変わるかを確かめられます。保存と公開にはGoogleログインが必要です。</p>
