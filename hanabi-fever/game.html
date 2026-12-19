@@ -1424,7 +1424,9 @@ function compositor(host){
   const beat=performance.timeOrigin+t;
   // Wake the game while the dedicated worker is copying the finished image.
   // Completion still requires every tile and all overlays to be presented.
-  if(parts.size<3){
+  // With two renderers, return the clock tick with the finished image.
+  // A separate message costs more than the short copy can hide here.
+  if(count>2&&parts.size<3){
    host.postMessage({beat,generation});
    draw(true)
   }else if(!draw(true,beat))host.postMessage({beat,generation});
@@ -2072,7 +2074,7 @@ function panelEdges(width,total){
 // Each branch reports a conservative bound in the 540-unit scenic plane.
 function clipSky(edge){
  const top=max(0,edge/540-4/max(1,near.height));
- near.style.clipPath=top?'inset('+(100*top)+'% 0 0 0)':''
+ near.style.clipPath=top&&W>=840?'inset('+(100*top)+'% 0 0 0)':''
 }
 function resize(){
 let rect=$('sky').getBoundingClientRect();
