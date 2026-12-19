@@ -512,6 +512,111 @@ nav.keep #returnStreak{flex:0 0 100%;text-align:center}
 @media(max-width:335px),(orientation:landscape) and (max-height:610px){
  #game aside>nav button:nth-child(2):has(#badge:not([hidden])) .ico{display:none}
 }
+
+/* The tab never moves when a skill becomes available. */
+#game aside>nav .skillTab{isolation:isolate}
+.skillTab .tabCopy{display:grid;gap:2px;line-height:1.18;justify-items:center}
+#skillCue{font-size:11px;font-weight:800;line-height:1.15;letter-spacing:.02em}
+#game aside>nav .skillTab.canLearn:not(.on){
+ color:#371a2a;background:linear-gradient(120deg,#ffc168,#fff0b5 49%,#ffc370);
+ border-radius:14px;box-shadow:inset 0 0 0 1px #ffebac,0 0 15px #ffaf5333;gap:3px
+}
+#game aside>nav .skillTab.canLearn:not(.on) .ico{color:#863e32}
+.skillTab.canLearn:not(.on) #skillCue{color:#783325}
+#game aside>nav .skillTab.canLearn:not(.on):before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 15px 3px #ffbe65a6;opacity:0;pointer-events:none}
+@keyframes skillSignal{0%,100%{opacity:0}45%{opacity:.95}}
+@media(prefers-reduced-motion:no-preference){
+ #game aside>nav .skillTab.canLearn.signal:not(.on):before{animation:skillSignal 1.35s ease-out 3}
+}
+#game aside>nav .skillTab.on #skillCue{color:#ffdf9a}
+#game aside>nav .skillTab #badge{background:#383857;color:#e2dcff}
+#game .shop.firstBuy{border-color:#d8a761;background:linear-gradient(110deg,#392943,#201f39)}
+#game .firstBuy .buy{outline:2px solid #ffe593;outline-offset:2px}
+#workHint.readyBuy{color:#ffe3a2}
+#nextChoice{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:39px;padding:5px 12px;
+ border:1px solid #806041;background:linear-gradient(100deg,#382b39,#2c2339);color:#ffe4ab;border-radius:12px;margin:0 0 10px;font-size:13px;font-weight:bold}
+#nextChoice>span{display:flex;align-items:center;gap:5px}
+#nextChoice .ico{width:17px;height:17px}
+#nextChoice .jumpText{color:#ffeccb;font-size:12px}
+#nextChoice .jumpText:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:1.5px 1.5px 0 0}
+#pins .pin.ready:not(.sel) .ball{border:2px solid var(--c)}
+#pins .pin.ready:not(.core) .ball:after{content:"";width:31%;height:31%;min-width:7px;min-height:7px;position:absolute;right:-3%;top:-3%;background:#ffe69c;clip-path:polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%)}
+#legend span:nth-child(2) i{border:0;background:#ffe69c;clip-path:polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%)}
+#dialog:has(.lesson){width:min(406px,94vw);border-color:#60567a;background:linear-gradient(#21264b,#141831)}
+#dialog:has(.lesson) .title{padding:13px 17px;background:#1f2445}
+#dialog:has(.lesson) #dtitle{font-size:18px;letter-spacing:.025em}
+#dialog:has(.lesson) .body{padding:0}
+.lesson{padding:0 21px 20px}
+.lesson .drawing{display:flex;justify-content:center;align-items:center;position:relative;height:116px;margin:0 -21px 15px;
+ background:radial-gradient(ellipse at center,#55376399,transparent 67%),linear-gradient(110deg,#0b1231,#232352 53%,#0c193d);border-bottom:1px solid #55528177}
+.lesson .drawing>svg{width:100%;max-width:350px;height:100%;display:block}
+.lesson .drawing .art{width:72px;height:72px}
+.lesson ol{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:12px}
+.lesson li{display:grid;grid-template-columns:24px 1fr;gap:11px;font-size:14px;color:#d7dcf8;line-height:1.55}
+.lesson li>span{display:grid;place-items:center;color:#ffe5a5;font:700 13px/1 Arial;width:24px;height:24px;border:1px solid #a47b57;border-radius:50%;background:#3a293a}
+.lesson li strong{display:block;color:#fff3d6;font-size:15px;margin:0 0 2px;line-height:1.6}
+.lesson .hintLine{color:#c5c7e4;font-size:12px;line-height:1.55;padding:10px 1px 0;border-top:1px solid #42476a}
+.lesson .main#lessonGo{margin-top:15px;border:0;min-height:46px;border-radius:13px;color:#351623;background:linear-gradient(105deg,#ffc976,#ffe8ad 55%,#ffc97a);font-size:16px}
+#lessonList{display:grid;gap:9px;margin-top:10px}
+#lessonList button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px}
+#lessonList button .ico,#lessons .ico{width:19px;height:19px;color:#ffdb94}
+#lessonList button:after{content:"›";margin-left:auto;color:#fecc8a;font-size:21px}
+#lessons{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffdeaa}
+#dialog .lessonBack{display:block;margin:10px auto 0;width:100%;color:#e0def9}
+@media(max-width:850px) and (orientation:portrait),(max-width:720px) and (min-height:520px),(orientation:landscape) and (max-height:610px){
+ #game aside>nav .skillTab.canLearn:not(.on){border-radius:10px;gap:6px}
+ #game aside>nav .skillTab .tabCopy{gap:1px}
+ #game aside>nav .skillTab.canLearn .ico{width:17px;height:17px}
+ #skillCue{font-size:10.5px;letter-spacing:0}
+ #nextChoice{font-size:12px;min-height:35px;margin-bottom:6px;padding-inline:10px}
+}
+@media(max-width:390px),(max-height:610px){
+ #game aside>nav .skillTab.canLearn .ico{display:none}
+}
+@media(max-width:355px){
+ #skillCue{font-size:10px}
+ #dialog:has(.lesson) #dtitle{font-size:16px}
+ .lesson{padding:0 15px 14px}
+ .lesson .drawing{margin:0 -15px 10px}
+}
+@media(max-height:675px){
+ .lesson .drawing{height:82px;margin-bottom:10px}
+ .lesson ol{gap:8px}
+ .lesson li{font-size:13px}
+ .lesson li strong{font-size:14px}
+ .lesson .main#lessonGo{margin-top:10px}
+ #dialog:has(.lesson) .title{padding:7px 14px}
+ #dialog:has(.lesson){max-height:94dvh}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #dialog:has(.lesson){width:min(590px,96vw)}
+ .lesson{display:grid;grid-template-columns:32% 1fr;gap:7px 16px;padding:10px 15px;align-items:center}
+ .lesson .drawing{grid-column:1;grid-row:1;margin:0;border-radius:12px;height:100%;min-height:72px}
+ .lesson ol{grid-column:2;grid-row:1 / 4;gap:6px;margin:0}
+ .lesson .hintLine{grid-column:1 / 3;grid-row:4;line-height:1.4;padding:6px 0 0}
+ .lesson .main#lessonGo,.lesson .lessonBack{grid-column:1;margin:0;font-size:14px;line-height:1.4;min-height:42px;padding:6px}
+ .lesson .main#lessonGo{grid-row:2}
+ .lesson .lessonBack{grid-row:3}
+ .lesson li{grid-template-columns:21px 1fr;line-height:1.45;gap:7px}
+ .lesson li>span{width:21px;height:21px}
+ .lesson li strong{margin:0;line-height:1.4}
+}
+@media(max-height:350px) and (orientation:landscape){
+ .lesson{padding-block:7px;gap:4px 14px}
+ .lesson li{font-size:12.5px}
+ .lesson ol{gap:4px}
+ #dialog:has(.lesson) .title{padding-block:4px}
+}
+@media(max-height:620px) and (orientation:portrait){
+ .lesson .drawing{height:72px}
+ .lesson ol{gap:6px}
+ .lesson li{gap:8px}
+ .lesson .main#lessonGo{margin-top:8px;min-height:42px}
+ #game.mapping #skills #nextChoice{min-height:32px;padding-block:4px;margin-bottom:4px}
+ #game.mapping #skills #inspect{padding:7px 10px}
+ #game.mapping #skills #skillText{margin:5px 0;font-size:13px}
+}
+
 </style><meta name="robots" content="noindex">
 <meta name="description" content="夜空をタップして花火を打ち上げる無料の放置ゲーム。スマホとPCでそのまま遊べます。">
 <link rel="canonical" href="https://pareasobi.com/hanabi-fever/game.html">
@@ -562,7 +667,7 @@ nav.keep #returnStreak{flex:0 0 100%;text-align:center}
  </footer>
 </section>
 <output id="speedometer" aria-live="off" hidden></output><div id="toast" role="status"></div><button id="back" hidden></button></section>
-<aside><nav aria-label="メニュー"><button class="on" data-i="up" data-p="0">強化<small id="returnStreak" hidden></small></button><button data-i="tree" data-p="1">スキルツリー<span id="badge" hidden></span></button><button data-i="orbit" data-p="2">転生</button></nav>
+<aside><nav aria-label="メニュー"><button class="on" data-i="up" data-p="0">強化<small id="returnStreak" hidden></small></button><button class="skillTab" data-i="tree" data-p="1"><span class="tabCopy">スキルツリー<small id="skillCue" hidden></small></span><span id="badge" hidden></span></button><button data-i="orbit" data-p="2">転生</button></nav>
 <section id="work" class="panel"><div class="title"><div id="workLabel"><h2>花火工房</h2><b id="brief" role="status" hidden></b><button type="button" id="claimBonus" hidden aria-label="工房ボーナスを受け取る" title="工房ボーナスを受け取る">受取<span id="claimTime"></span></button></div><button id="bonus" data-i="gift" hidden><span id="bonusLabel"></span></button><div id="qty"><button class="on">×1</button><button>×10</button><button>MAX</button></div></div>
 <div id="workHint"></div>
 <div id="showCard" hidden>
@@ -576,6 +681,7 @@ nav.keep #returnStreak{flex:0 0 100%;text-align:center}
   <div class="heldSP"><span data-i="spark"></span> <b id="sp"></b> <small id="earnMore"></small></div>
   <div class="options"><button id="sendTree" class="small" hidden aria-label="習得したスキルの形で花火を打ち上げる">花火にする</button><button id="mapInfo" class="small" title="スキルマップの使い方" aria-label="スキルマップの使い方">？</button><button class="small" id="respec">振り直す</button></div>
  </div>
+ <button id="nextChoice" hidden><span><i-placeholder data-i="spark"></i-placeholder><span id="choiceCount"></span></span><span class="jumpText" id="choiceGo"></span></button>
  <div id="inspect">
   <div class="headSkill"><button id="targetNode" aria-label="選択したスキルを画面中央に表示"></button><div class="flex"><small id="skillGroup"></small><h2 id="skillName"></h2></div><b id="skillCost"></b></div>
   <p id="skillText"></p>
@@ -591,7 +697,7 @@ nav.keep #returnStreak{flex:0 0 100%;text-align:center}
 <p>星のかけらと工房の強化はリセットされます。花火師レベル、スキル、実績、星結びの記録と獲得した星は引き継ぎます。星結びの未受取特典と一時効果は終了します。何度でも転生できます。</p></section>
 <div id="horizon" hidden></div><button id="rank" title="スキルツリーを開く" data-i="rank"><div class="flex"><div class="between"><b id="rankLv" role="status"></b><small id="xp"></small></div><div class="track"><div id="xpbar"></div></div></div></button>
 </aside></main>
-<dialog id="dialog"  class="scroll"><div class="title"><h2 id="dtitle"></h2><button class="circle" data-i="x" id="close" aria-label="閉じる"></button></div><div class="body" id="dcontent"></div></dialog><input type="file" id="upload" accept=".json,application/json" hidden>
+<dialog aria-labelledby="dtitle" id="dialog"  class="scroll"><div class="title"><h2 id="dtitle"></h2><button class="circle" data-i="x" id="close" aria-label="閉じる"></button></div><div class="body" id="dcontent"></div></dialog><input type="file" id="upload" accept=".json,application/json" hidden>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),$$=q=>[...document.querySelectorAll(q)],PI=Math.PI,T=PI*2,{sin,cos,pow,sqrt,max,min,floor,ceil,random,abs,round}=Math,rand=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)],clamp=(x,a,b)=>max(a,min(x,b)),each=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -677,7 +783,8 @@ for(let b=0;b<6;b++){
 }
 const order=nodes.map((_,i)=>i).sort((a,b)=>nodes[a].ring-nodes[b].ring||a-b);
 const known=id=>S.tree.includes(id),openNode=id=>needs[id].every(known);
-function available(id){return !known(id)&&openNode(id)&&points()>=flat[id].cost}
+function canLearnAt(id,sp){return !known(id)&&openNode(id)&&sp>=flat[id].cost}
+function available(id){return canLearnAt(id,points())}
 const oldEdges=[[],[0],[0],[1],[1,2],[2],[3,4],[4,5],[6],[7],[8,9],[10],[10],[11],[11,12],[12],[13,14],[14,15],[16,17],[18]];
 function checkTree(o,src){
  const isValidLegacy=ids=>Array.isArray(ids)&&ids.length<=120&&new Set(ids).size===ids.length&&ids.every(id=>Number.isInteger(id)&&id>=0&&id<120&&(!(id%20)||oldEdges[id%20].some(i=>ids.includes(id-id%20+i))));
@@ -888,7 +995,7 @@ function readTour(src){
  return t
 }
 
-const flat=skills.flat().concat(coreSkill),MAX=1e260,initial=()=>({bank:0,total:0,night:0,tour:newTour(),craft:{xp:0,atlas:0,wins:0,cool:0,flair:0,token:0,records:[0,0,0,0,0,0]},stars:0,reb:0,clicks:0,best:0,crits:0,lanterns:0,fevers:0,play:0,lv:workshop.map((_,i)=>+(i<2)),tree:[],treeVersion:2,giftAt:0,legacy:[],medals:[],heat:0,hot:0,stamp:Date.now(),quality:'auto',nums:true,numberMode:'auto',discovered:[],soft:matchMedia('(prefers-reduced-motion: reduce)').matches});
+const flat=skills.flat().concat(coreSkill),MAX=1e260,initial=()=>({bank:0,total:0,night:0,tour:newTour(),craft:{xp:0,atlas:0,wins:0,cool:0,flair:0,token:0,records:[0,0,0,0,0,0]},stars:0,reb:0,clicks:0,best:0,crits:0,lanterns:0,fevers:0,play:0,lv:workshop.map((_,i)=>+(i<2)),tree:[],lessons:[],treeVersion:2,giftAt:0,legacy:[],medals:[],heat:0,hot:0,stamp:Date.now(),quality:'auto',nums:true,numberMode:'auto',discovered:[],soft:matchMedia('(prefers-reduced-motion: reduce)').matches});
 let S=initial(),B={},C={},combo=0,quiet=10,timer=0,revision=0,upgrades=0;
 // Experience belongs to the player. The workshop, collection bonuses and ad gifts
 // pay fragments without buying large batches of skill points.
@@ -3258,7 +3365,7 @@ const close=()=>$('dialog').close();
 $('close').onclick=close;$('dialog').onclick=e=>{if(e.target===$('dialog')&&(e.clientX<e.target.getBoundingClientRect().left||e.clientX>e.target.getBoundingClientRect().right||e.clientY<e.target.getBoundingClientRect().top||e.clientY>e.target.getBoundingClientRect().bottom))close()};
 function confirmDialog(title,body,action,fn){popup(title,'<p>'+body+'</p><div class="between"><button id="cancel">キャンセル</button><button class="main" id="ok">'+action+'</button></div>');$('ok').onclick=()=>{close();fn()};$('cancel').onclick=close}
 const tabBtns=$$('nav button'),panels=[$('work'),$('skills'),$('rebirth')];
-tabBtns.forEach((e,i)=>e.onclick=()=>tab(i));
+tabBtns.forEach((e,i)=>e.onclick=()=>visitPanel(i));
 function tab(i){
  enterSkillMap(i===1);
  const keep=treeOpen&&combo>0;
@@ -3269,7 +3376,7 @@ function tab(i){
 stop();stopDrag();$('game').classList.toggle('mapping',i===1);$('atlas').hidden=i!==1;
 $('sky').setAttribute('aria-label',i===1?'スキルを習得する夜空':'夜空。タップまたは長押しで花火を打ち上げます');
 if(i===1)renderTree();else if(i===2)renderRebirth();else renderShop();refresh()}
-$('rank').onclick=()=>{if(!tabBtns[1].hidden)tab(1)};
+$('rank').onclick=()=>{if(!tabBtns[1].hidden)visitPanel(1)};
 $$('#qty button').forEach((b,i)=>b.onclick=()=>{qty=i;$$('#qty button').forEach((e,j)=>e.classList.toggle('on',j===i));renderShop()});
 let rows=workshop.map(([name],i)=>{
 let box=document.createElement('div');box.className='shop';box.innerHTML=sprite(i)+'<div class="detail"><h3>'+name+'<span class="level"></span></h3><small></small></div><button class="buy">'+gem+'<span></span></button><span class="lockicon">'+ico('lock')+'</span>';
@@ -3474,7 +3581,7 @@ function renderTree(){
   l.setAttribute('class','wire'+(known(p)&&seen.has(id)?' lit':'')+(selected===id||selected===p?' now':''))
  }
  wasOpen=seen;wasLearned=new Set(S.tree);firstMap=false;
- $('respec').disabled=!S.tree.length;
+ $('respec').disabled=!S.tree.length;updateChoices();
  updateView();describe()
 }
 function relationRow(target,items){
@@ -3610,11 +3717,11 @@ function traceMove(p,prev=p){
  }
 }
 $('cancelTrace').onclick=()=>{stopTrace();stop();refresh()};
-$('constButton').onclick=()=>startTrace(S.craft.wins%6);
+$('constButton').onclick=()=>beginTraceLesson(S.craft.wins%6);
 $('album').onclick=()=>{
  let c=S.craft;
  popup('星結びの手帖　'+popcount(c.atlas)+' / 6','<p>1番に触れるとスタート。12秒以内に番号順にタップするか、指でなぞりましょう。パソコンでは数字キーも使えます。</p><div class="album">'+scores.map(([name],i)=>'<button data-score="'+i+'" '+(c.token?'disabled':'')+'>'+plot(i,112,53,0,true)+'<b>'+name+'</b><small>'+((c.atlas>>i)&1?'★ 記録 '+c.records[i].toFixed(2)+'秒':'未完成')+'</small></button>').join('')+'</div><p>初めて完成させた図柄ごとに獲得量が永久に＋5%。今は＋'+popcount(c.atlas)*5+'%です。成功すると基本20 XPと、選べる特典が手に入ります。'+(c.token?'先に工房で特典を選びましょう。':c.cool>0?'待ち時間中は記録更新だけできる練習です。':'好きな図柄を押して挑戦できます。')+'</p>');
- $$('[data-score]').forEach(e=>e.onclick=()=>{close();startTrace(+e.dataset.score)})
+ $$('[data-score]').forEach(e=>e.onclick=()=>{close();beginTraceLesson(+e.dataset.score)})
 };
 function favor(tap){
  let c=S.craft;if(!c.token||page!==0||solo)return;
@@ -3643,7 +3750,7 @@ function tourPanel(){
   $('quitVenue').onclick=()=>confirmDialog('会場を選び直す','今の会場の進み具合だけがリセットされます。','選び直す',()=>{t.active=-1;t.count=0;compile();save();tourPanel()})
  }
 }
-$('tourBtn').onclick=$('tourMain').onclick=tourPanel;
+$('tourBtn').onclick=$('tourMain').onclick=visitTour;
 function displayWhen(id,hide){const el=$(id);if(el.hidden!==!!hide)el.hidden=!!hide}
 
 // Keep next steps in the workshop. Nothing is overlaid on the sky for an unlock.
@@ -3720,6 +3827,178 @@ function playRecord(id){
  queueCombo(thresholds[id]);reprise=true
 }
 
+// The nav hint uses the same eligibility as the actual Learn button.
+// Rebuild candidates only when the tree or the spendable balance changes.
+let choices=[],lastNotice='',firstBuy=false;
+function opportunities(sp){
+ return order.filter(i=>canLearnAt(i,sp))
+}
+function skillNotice(sp,treeVisible){
+ const free=!known(ROOT),ready=treeVisible&&choices.length>0;
+ const key=sp*16+(ready?1:0)+(free?2:0)+(S.soft?4:0)+(page===1?8:0);
+ if(lastNotice===key)return;
+ lastNotice=key;
+ const tab=tabBtns[1],label=free?(sp?'無料・'+sp+' SP 所持':'無料で習得可'):sp+' SP・習得可能';
+ tab.classList.toggle('canLearn',ready);
+ tab.classList.toggle('signal',ready&&!S.soft);
+ displayWhen('skillCue',!ready);put('skillCue',ready?label:'');
+ displayWhen('badge',ready||!sp);put('badge',sp||'');
+ const detail=ready?label:sp?sp+' SP 所持':'';
+ tab.setAttribute('aria-label','スキルツリー'+(detail?'　'+detail:''));
+ tab.title=ready?'習得できるスキルがあります':'スキルツリー';
+}
+function workshopHint(showTree,stars){
+ const first=!S.reb&&upgrades===2&&!showTree&&S.bank>=shopBase(0);
+ if(first!==firstBuy){
+  firstBuy=first;
+  rows[0].box.classList.toggle('firstBuy',first);
+  $('workHint').classList.toggle('readyBuy',first)
+ }
+ if(!stars)put('workHint',showTree?(known(ROOT)?'180 XP で最初の1 SPを獲得':'金色の「スキルツリー」で最初の一輪を開こう'):
+  first?'「火薬玉」の金額をタップして、1発の獲得量を増やそう':
+  upgrades===2?'夜空を長押しして、星のかけらを'+shopBase(0)+'個集めよう':
+  '自動点火を育てると、毎秒の獲得量が増えます')
+}
+function updateChoices(){
+ const count=choices.length;
+ $('nextChoice').hidden=!known(ROOT)||!count;
+ if(!known(ROOT)||!count)return;
+ put('choiceCount','習得可能　'+count+'個');
+ put('choiceGo',!available(selected)?'候補を見る':count>1?'次の候補':'中央に表示')
+}
+function focusChoice(next=false){
+ if(!choices.length||page!==1)return;
+ const index=choices.indexOf(selected);
+ const id=index<0?choices[0]:choices[(index+(next?1:0))%choices.length];
+ choose(id,true);
+ $('skills').scrollTop=0;
+ if(pins[id])pins[id].focus({preventScroll:true});
+ if(!next&&S.tree.length===1&&screenH>=380&&screenW>=310){cam.mode='auto';updateView()}
+}
+function visitPanel(i){
+ tab(i);
+ if(i===1){
+  if(!known(ROOT)){
+   if(!S.lessons.includes('root')||(points()>0&&!S.lessons.includes('sp')))showLesson('root');
+   else if(!available(selected))focusChoice()
+  }else if(choices.length){
+   if(!S.lessons.includes('sp'))showLesson('sp');
+   else if(!available(selected))focusChoice()
+  }
+ }else if(i===2&&!S.reb&&rebVisible()&&!S.lessons.includes('night'))showLesson('night')
+}
+$('nextChoice').onclick=()=>{
+ if(!S.lessons.includes('sp'))showLesson('sp');
+ else focusChoice(true)
+};
+const titlesGuide={
+ workshop:['打ち上げと工房','rocket'], root:['スキルツリーの始め方','tree'],
+ sp:['SPでスキルを習得','spark'],trace:['星結びの遊び方','star'],
+ night:['転生の前に','orbit'],tour:['花火巡業の進め方','rank']
+};
+function lessonList(){
+ const keys=['workshop'];
+ if(revealedTree)keys.push('root');
+ if(level()>0)keys.push('sp','trace');
+ if(rebVisible())keys.push('night');
+ if(tourOpen())keys.push('tour');
+ popup('チュートリアル','<div id="lessonList">'+keys.map(key=>'<button data-lesson="'+key+'">'+ico(titlesGuide[key][1])+titlesGuide[key][0]+'</button>').join('')+'</div><button class="block" id="toPrefs">設定に戻る</button>');
+ for(const b of $$('#lessonList [data-lesson]'))b.onclick=()=>showLesson(b.dataset.lesson,true);
+ $('toPrefs').onclick=()=>$('prefs').click()
+}
+function guideDrawing(key){
+ const sparkle=(x,y,r,c)=>'<path d="M0 -6Q1 -1 5 0Q1 1 0 6Q-1 1 -5 0Q-1 -1 0 -6Z" fill="'+c+'" transform="translate('+x+' '+y+') scale('+r+')"/>';
+ const starfield=each(53,i=>{
+  const x=(i*73+16)%333+3,y=(i*i*17+7*i+5)%100+5;
+  return i%12===0?sparkle(x,y,.9,'#ffd383'):'<circle cx="'+x+'" cy="'+y+'" r="'+(.45+i%4*.22)+'" fill="#c7d2ff" opacity=".62"/>'
+ }).join('');
+ const node=(x,y,r,c,inner,filled=false)=>'<g transform="translate('+x+' '+y+')"><circle r="'+(r+4)+'" fill="#151635" stroke="'+c+'" stroke-opacity=".32"/><circle r="'+r+'" fill="'+(filled?c:'#202045')+'" stroke="'+c+'" stroke-width="1.8"/>'+inner+'</g>';
+ const word=(s,color='#ffedb4',sz=16)=>'<text y="1" fill="'+color+'" dominant-baseline="central" text-anchor="middle" font-size="'+sz+'" font-weight="bold">'+s+'</text>';
+ const mini=(k,c='#ffe2a0')=>'<path d="'+paths[k]+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(-12 -12)"/>';
+ const line=(d,c='#efca8d')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>';
+ const bloom=emblem(4).replace('<svg ','<svg x="-25" y="-25" width="50" height="50" ');
+ let art='';
+ if(key==='root'){
+  art=each(6,i=>{
+   const a=i*PI/3,x=170+99*cos(a),y=56+46*sin(a);
+   return line('M170 56L'+x+' '+y,'#8a88be')+node(x,y,10,'#bab6e4',word('？','#dedafd',12))
+  }).join('')+node(170,56,27,'#ffda84',bloom)
+ }else if(key==='sp'){
+  art=line('M79 26Q139 26 169 56Q139 86 79 86M169 56H245')+
+    node(79,26,16,'#83e5df',word('✓','#14224d',20),true)+node(79,86,16,'#ffabb6',word('✓','#301e42',20),true)
+    +node(169,56,10,'#ffce8b',sparkle(0,0,1.2,'#ffe9aa'))+node(245,56,27,'#ffdb83',mini('spark'))
+    +sparkle(266,35,1.8,'#fff4b2')
+ }else if(key==='trace'){
+  art=line('M58 36L155 87L285 26')+[[58,36],[155,87],[285,26]].map(([x,y],j)=>node(x,y,16,'#ffd87e',word(j+1,j?'#ffe3a6':'#3d2041'),!j)).join('')
+ }else{
+  const icons=key==='workshop'?['rocket','spark','up']:key==='tour'?['rank','rocket','trophy']:['moon','star','moon'];
+  art=line('M74 56H266M111 50L118 56L111 62M214 50L221 56L214 62')+icons.map((icon,j)=>node(74+96*j,56,j===1?26:18,['#b7bcff','#ffd679','#ffaba6'][j],mini(icon,['#c9ceff','#ffe7a5','#ffc8c7'][j]))).join('')
+ }
+ return '<div class="drawing" aria-hidden="true"><svg viewBox="0 0 340 112">'+starfield+art+'</svg></div>'
+}
+function showLesson(key,replay=false,task=null){
+ let steps,go,hint='';
+ switch(key){
+ case 'root':
+  steps=[['最初の一輪は無料','中央の「初花」を選び、「無料で習得する」を押しましょう。'],
+   ['花火師レベルを上げよう','打ち上げてXPを集めましょう。レベルが上がるたびに1 SPもらえます。'],
+   ['次の花を選ぼう','金色の星が付いた花を選び、効果を見て「習得する」を押しましょう。']];
+  hint='コンボはツリーを開いている間も保持。「強化」に戻ったら2秒以内に打ち上げよう。';
+  if(points()>0&&!replay)steps[1]=['手持ちの'+points()+' SPを使おう','「初花」の習得後に、次の花を選べます。花火師レベルが上がるごとに1 SP増えます。'];
+  go='「初花」を見る';break;
+ case 'sp':
+  steps=[['金色の星が目印','星の付いた花を選ぶと、効果と必要なSPを確認できます。'],
+   ['気に入ったら「習得する」','ここで初めてSPを使います。花火師レベルが上がると1 SPもらえます。'],
+   ['線が合流するところでは','手前のスキルをすべて習得し、必要なSPがそろうと「？」の中身が分かります。']];
+  hint='ドラッグで移動、ピンチやホイールで拡大縮小。コンボはツリーを閉じてから2秒以内に再開できます。';
+  go='習得候補を見る';break;
+ case 'trace':
+  steps=[['1番から順につなぐ','金色の星を順にタップするか、指でなぞります。数字キーでも遊べます。'],
+   ['1番に触れてから12秒','最初の星に触れるまで、ゆっくり道順を確認できます。'],
+   ['完成したら特典を選ぶ','挑戦に成功したら、すぐに星のかけらを受け取るか、手動の獲得量を一時的に増やすか選べます。']];
+  hint='練習中は記録だけが残ります。';go='星の並びを見る';break;
+ case 'night':
+  steps=[['星で次の夜を強くする','受け取る星が増えるほど、これからの獲得量が永久に増えます。'],
+   ['引き継ぐもの','花火師レベル、スキル、実績、星結びの記録と星は残ります。'],
+   ['リセットされるもの','星のかけらと工房の強化は初期状態に戻り、未受取の特典と一時効果はなくなります。']];
+  hint='確認画面で決定するまで転生は始まりません。';go='転生後の倍率を見る';break;
+ case 'tour':
+  steps=[['今夜の会場を一つ選ぶ','目標と、挑戦中に使える特典を見比べてみましょう。'],
+   ['達成したら公演印を受け取る','花火巡業をもう一度開きます。印を一つ集めるごとに、獲得量が永久に10％増えます。'],
+   ['次の会場は次の夜に','一夜に成功できる公演は一つです。会場を途中で変えると、その公演の進み具合がリセットされます。']];
+  go='会場を見比べる';break;
+ default:
+  steps=[['夜空をタップ','好きな場所に花火が上がります。夜空や「打ち上げ」を長押しすると連射できます。'],
+   ['星のかけらで工房を強化','品物の右の金額を押しましょう。「火薬玉」で1発の獲得量、「自動点火」で毎秒の獲得量が増えます。'],
+   ['まとめて強化','個数を選べるようになったら「×10」で10個、「MAX」で手持ちのかけらで買えるだけ強化できます。']];
+ }
+ const desc=steps.map(([name,desc],i)=>'<li><span aria-hidden="true">'+(i+1)+'</span><div><strong>'+name+'</strong>'+desc+'</div></li>').join('');
+ popup(titlesGuide[key][0],'<section class="lesson" data-topic="'+key+'">'+guideDrawing(key)+'<ol>'+desc+'</ol>'+(hint?'<div class="hintLine">'+hint+'</div>':'')+
+  '<button class="main" id="lessonGo">'+(replay?'閉じる':go)+'</button>'+(replay?'<button class="lessonBack" id="lessonBack">一覧に戻る</button>':'')+'</section>');
+ if(replay)$('lessonBack').onclick=lessonList;
+ else{
+  if(!S.lessons.includes(key))S.lessons.push(key);
+  if(key==='root'&&points()>0&&!S.lessons.includes('sp'))S.lessons.push('sp');
+  save()
+ }
+ $('lessonGo').onclick=()=>{
+  close();
+  if(replay)return;
+  if(key==='root'||key==='sp')focusChoice();
+  else if(task)task()
+ }
+}
+function beginTraceLesson(i){
+ const go=()=>startTrace(i);
+ if(!S.craft.wins&&!S.lessons.includes('trace'))showLesson('trace',false,go);else go()
+}
+function visitTour(){
+ if(!tourOpen())return;
+ if(!seals()&&S.tour.active<0&&!S.lessons.includes('tour'))showLesson('tour',false,tourPanel);
+ else tourPanel()
+}
+
+
 function panelsForStage(lv){
  const c=S.craft,k=S.tour.active,showTree=c.xp>=60||S.tree.length>0||S.reb>0,showTour=tourOpen();
  const reach=rebVisible(),stars=lv>=1;
@@ -3735,7 +4014,7 @@ function panelsForStage(lv){
  displayWhen('horizon',page!==0||lv<16||reach);
  if(!$('horizon').hidden)put('horizon',lv<firstNight?'今夜の目標　花火師 Lv.24　あと '+(firstNight-lv)+' Lv.':'今夜の目標まで　あと '+fmt(ceil(nightGoal()-S.night))+' かけら');
  displayWhen('workHint',stars);
- if(!stars)put('workHint',upgrades<3&&!showTree?(S.clicks>=10?'星のかけらで工房を強化しよう':'夜空を長押しして、工房で最初の強化をしよう'):showTree?(known(ROOT)?'180 XP で星結びと最初の1 SPを獲得':'スキルツリーで中央の「初花」を習得しよう'):'60 XP でスキルツリーが開きます');
+ workshopHint(showTree,stars);
  displayWhen('showCard',!stars||!!route);
  displayWhen('rewards',!c.token||!!route);displayWhen('scoreBox',!!c.token);
  displayWhen('tourBtn',!showTour);displayWhen('tourMain',!showTour);
@@ -3761,7 +4040,8 @@ let newMedals=checkMedals(),lv=level(),sp=points(),hot=S.hot>0;panelsForStage(lv
 $('sky').classList.toggle('busy',lv>=16||C.kinds>=6||combo>4);$('sky').classList.toggle('soft',S.soft);
 if(lv>seenRank){notice(lv===150?'花火師レベル最大！　全150 SP獲得':'花火師 Lv.'+(lv+1)+'　＋'+(lv-seenRank)+' SP');seenRank=lv}
 if(newMedals.length&&clock>=milestoneTo)notice('実績　'+trophies[newMedals[0]][0]+'　＋'+B.badge+'%');
-if(seenDiscovery!==sp||lastState!==S||lastLearned!==S.tree.length){remember();seenDiscovery=sp;lastState=S;lastLearned=S.tree.length}
+if(seenDiscovery!==sp||lastState!==S||lastLearned!==S.tree.length){remember();choices=opportunities(sp);seenDiscovery=sp;lastState=S;lastLearned=S.tree.length}
+skillNotice(sp,revealedTree);
 if(clock>=toastClock)$('toast').classList.remove('show');
 countUI();put('ps','+'+rate(perSec())+' /秒');put('pt','+'+rate(perTap())+' /タップ');
 let note=clock<milestoneTo&&page===0?milestone:'';
@@ -3772,7 +4052,7 @@ displayWhen('brief',!shortNote);const hd=$('workLabel').querySelector('h2');if(h
 if(shortNote)put('brief',note.startsWith('実績')?'実績達成！':note.startsWith('第')?'転生成功！':'開花！');
 put('rankLv',note||'花火師 Lv.'+(lv+1));put('xp',lv===150?'全150 SP獲得':fmt(S.craft.xp-goals[lv])+' / '+fmt(goals[lv+1]-goals[lv])+' XP');
 $('xpbar').style.width=(lv===150?100:(S.craft.xp-goals[lv])/(goals[lv+1]-goals[lv])*100)+'%';
-displayWhen('badge',!sp&&known(ROOT));put('badge',!known(ROOT)?'！':sp);put('feverTitle',hot?'獲得 ×'+B.boost:'フィーバー');put('pct',hot?ceil(S.hot)+'秒':floor(S.heat)+'%');$('heat').style.width=(hot?S.hot/B.span*100:S.heat)+'%';$('sky').classList.toggle('hot',hot);
+put('feverTitle',hot?'獲得 ×'+B.boost:'フィーバー');put('pct',hot?ceil(S.hot)+'秒':floor(S.heat)+'%');$('heat').style.width=(hot?S.hot/B.span*100:S.heat)+'%';$('sky').classList.toggle('hot',hot);
 $('sky').classList.toggle('encore',!!encoreRun);
 $('sky').classList.toggle('focusedBurst',!!specialRun);
 if(!solo&&page===0)renderShop();if(page===1&&lv<150)put('earnMore','次のSPまで '+fmt(ceil(goals[lv+1]-S.craft.xp))+' XP');if(page===1&&(seenPoints!==sp||seenRev!==revision))renderTree();
@@ -3816,21 +4096,23 @@ if(['auto','low','high'].includes(obj.quality))o.quality=obj.quality;
 o.nums=obj.nums!==false;
 o.numberMode=['auto','all','critical'].includes(obj.numberMode)?obj.numberMode:'auto';
 o.discovered=Array.isArray(obj.discovered)?[...new Set(obj.discovered.filter(i=>Number.isInteger(i)&&i>=0&&i<=ROOT))]:[];
+if(Array.isArray(obj.lessons))o.lessons=['root','sp','trace','night','tour'].filter(k=>obj.lessons.includes(k));
 o.soft=!!obj.soft;return o
 }
 function restore(obj,away=true){S=validated(obj);compile();seenRank=level();let t=max(0,(Date.now()-S.stamp)/1000);if(away){let v=idleIncome(t);if(t>15&&v>1)toast('おかえりなさい　放置報酬 ＋'+fmt(v),5)}}
 try{let local=localStorage.getItem(storeKey)||localStorage.getItem('hanabifever.radial.v2')||localStorage.getItem('hoshihanabi.v1');if(local)restore(JSON.parse(local))}catch{writeOK=false;toast('保存データを読み込めませんでした',5)}
 $('prefs').onclick=()=>{
-save();popup('設定と遊び方','<div id="soundControls"></div><button id="demo" class="main block">終盤の花火を15秒間観てFPSを測る</button><p>鑑賞中もゲームは進みます。終盤の演出はプレビューです。自動強化がオンのときは鑑賞中も作動します。</p>'+
+save();popup('設定と遊び方','<button class="block" id="lessons">'+ico("spark")+' チュートリアルを見る</button><div id="soundControls"></div><button id="demo" class="main block">終盤の花火を15秒間観てFPSを測る</button><p>鑑賞中もゲームは進みます。終盤の演出はプレビューです。自動強化がオンのときは鑑賞中も作動します。</p>'+
 '<label class="between">描画品質<select id="quality"><option value="auto">自動</option><option value="high">高画質</option><option value="low">軽量</option></select></label><label class="between">描画速度を表示する（FPS）<input id="showFPS" type="checkbox"></label><label class="between">光と演出を控えめにする<input type="checkbox" id="soft"></label><label class="between">夜空の獲得数<select id="nums"><option value="auto">自動</option><option value="all">すべて</option><option value="critical">会心のみ</option><option value="off">表示しない</option></select></label>'+
 '<h3 style="margin-top:20px">遊び方</h3><p>夜空か打ち上げボタンをタップして、星のかけらを集めます。長押しやスペースキーで連射。30連打で獲得倍率が最大になります。スキルツリーを開いている間は連打数を保持し、自動生産は続きます。閉じてから2秒以内に打ち上げると連打を続けられます。その先もコンボをつなげると、節目ごとに新しい連打花火が咲きます。金色の尾と星形の光が自分の花火の目印です。出した連打花火はトロフィーの「実績と記録」から何度でも打ち上げられます。全画面で戻るボタンが消えたら、夜空をタップするかマウスを動かしてください。</p><p>獲得数の表示を「自動」にすると、工房の品が7種類そろうか花火師Lv.17になると会心だけを表示します。工房の見出しが「受取」に変わったら、秒数が残っているうちに押すと報酬とXPを獲得できます。</p><p>工房で火薬玉や自動点火を強化しましょう。各品目の威力は10レベルごとに2倍。表示値は倍率をかける前の増加量です。MAXは今買えるだけまとめて強化します。</p><p>ゲージが満ちると '+B.span+' 秒間、獲得量が '+B.boost+' 倍に。画面上の獲得量はボーナス込みです。タップには毎秒の自動獲得量の '+B.link+'% も加算されます。</p><p>花火師の経験値（XP）は毎秒1ずつ増え、打ち上げで毎秒最大2、フィーバー中は毎秒0.35、工房ボーナスの手動回収で8加わります。60 XPでスキルツリーが開き、180 XPで初めての1 SPを獲得します。その後も1レベルごとに1 SP。放置中のXPは次のレベルまで。全121スキル。中央の一輪は無料で、そこから6方向に枝分かれします。手前のスキルをすべて習得し、必要なSPがそろうと「？」の中身がわかります。Lv.151で全スキル分のSPがそろいます。</p><p>花火師Lv.46で一斉開花、Lv.81で湖畔の噴き上げ花火、Lv.121で五連の大輪が加わります。</p><p>花火師 Lv.2 から星結びに挑めます。最初の星に触れてから12秒以内に番号順に結びましょう。図柄を初めて完成させると獲得量が永久に＋5%。通常は成功から90秒で次の特典に挑戦できます。</p>'+(rebVisible()?'<p>花火師 Lv.24 以上で今夜の累計が '+fmt(nightGoal())+' に届くと転生可能です。転生ごとに獲得XPは8%ずつ、最大＋120%まで増えます。転生後は花火巡業の会場を選べます。</p>':'')+'<p>かけらをまとめて受け取ってもXPは変わりません。</p>'+
 '<div class="hf-links"><a href="./">遊び方を詳しく見る</a><a href="/#action-games">パレあそびに戻る</a></div><h3>セーブデータ</h3><p>'+(writeOK?'このブラウザに自動保存しています。':'自動保存が使えません。書き出しで保存してください。')+' 放置報酬は通常の自動獲得量の '+B.offline+'% で、最大 '+B.hours+' 時間分です。</p><div class="between"><button id="export">書き出し</button><button id="import">読み込み</button></div><button class="block" id="reset" style="color:#ff9eac">最初からやり直す</button><p style="font-size:12px;margin:18px 0 0">効果音　Gamemaster Audio<br>Pro Sound Collection v1.3</p>');
+$('lessons').onclick=lessonList;
 festivalSound.initDialog();speedometer.settings();
 $('quality').value=S.quality;$('quality').onchange=e=>{S.quality=e.target.value;dueAt=0;speedometer.reset();resize();save()};
 $('nums').value=S.nums?S.numberMode:'off';
 $('nums').onchange=e=>{let m=e.target.value;S.nums=m!=='off';S.numberMode=S.nums?m:'auto';numbers.length=0;save()};
 for(let k of ['soft']){$(k).checked=S[k];$(k).onchange=e=>{S[k]=e.target.checked;discardRuns();save();resetEffects()}}
-$('export').onclick=()=>{save();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='HanabiFever-v15-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+$('export').onclick=()=>{save();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='HanabiFever-v16-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 $('import').onclick=()=>$('upload').click();$('demo').onclick=()=>{close();view(true)};
 $('reset').onclick=()=>confirmDialog('セーブデータを消去','工房や記録など、すべての進行状況を消去します。元に戻せません。','消去する',()=>loadState(initial()))
 };
