@@ -1440,19 +1440,6 @@ function compositor(host){
   alarm=setTimeout(timeout,85)
  }
  let lastPaint=0;
- // Only the detached bitmap canvas can safely contain an unfinished frame.
- // Fill its first waiting scene as the stripes arrive, outside of the refresh.
- function stage(){
-  if(!bitmap)return;
-  const a=parts.values().next().value;
-  if(!a||a.generation!==generation)return;
-  for(let k=0;k<count;k++){
-   const p=a.panels[k];if(!p||!p.bytes)continue;
-   const frame=new ImageData(new Uint8ClampedArray(p.bytes),p.pitch,h);
-   g.putImageData(frame,p.start,0);
-   ports[k].postMessage(p.bytes,[p.bytes]);p.bytes=null
-  }
- }
  function requestPaint(){
   if(!sync){draw();return}
   activity=performance.now();
@@ -1465,7 +1452,6 @@ function compositor(host){
   const a=parts.get(p.seq);
   if(!a)return;
   a.panels[k]=p;
-  stage();
   if(--a.left===0)requestPaint()
  }
  function draw(synced=false,beat=0){
@@ -1476,7 +1462,6 @@ function compositor(host){
     const recycle=[];
     for(let k=0;k<count;k++){
      const p=a.panels[k];if(p.raw)recycle.push(p.raw);
-     if(!p.bytes)continue;
      const frame=new ImageData(new Uint8ClampedArray(p.bytes),p.pitch,h);
      g.putImageData(frame,p.start,0);
      ports[k].postMessage(p.bytes,[p.bytes]);
@@ -1488,7 +1473,7 @@ function compositor(host){
      host.postMessage({shown:seq,synced,recycle,image,beat,generation},[...recycle,image])
     }else host.postMessage({shown:seq,synced,recycle,beat,generation},recycle)
    }
-   parts.delete(seq);stage();if(synced)return true
+   parts.delete(seq);if(synced)return true
   }
  }
  function ensure(seq){
