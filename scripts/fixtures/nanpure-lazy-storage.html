@@ -48,7 +48,13 @@ async function run(){
   NPRecovery.validate(packed);const backup=await NPRecovery.capture();check(backup.puzzles.length===4000&&backup.puzzles[0].solution,'手動バックアップは従来の完全な問題形式');NPRecovery.validate(backup);
   const elapsed=full.elapsed;NPStorage.close();let iframe=await frame(base),w=iframe.contentWindow;await until(()=>w.document.querySelector('[data-action="start"][data-flow="play"]'));
   check(w.NanpureAppTest.getLibrary().every(p=>p._npSummary),'実際の画面も軽い一覧で起動');
-  click(w,'[data-action="start"][data-flow="play"]');check(w.document.querySelectorAll('[data-action="pick-play"]').length===24,'一覧の表示は1ページ24問');
+  click(w,'[data-action="start"][data-flow="play"]');check(w.document.querySelectorAll('[data-action="pick-play"],[data-action="large-print"]').length===24,'一覧の表示は印刷専用を含めて1ページ24問');
+  check(w.document.querySelectorAll('[data-action="pick-play"]').length===23,'画面で遊べる23問を表示');
+  click(w,'[data-action="large-print"][data-id="lazy-03999"]');
+  await until(()=>w.document.querySelector('[data-action="pick-print-mode"][data-mode="tile"]'));
+  check(w.NanpureAppTest.getRoute().flow==='print'&&!w.document.querySelector('[data-action="begin-play"],#board [data-cell]'),'100×100は印刷設定に直接移動');
+  check(w.NanpureAppTest.getLibrary().filter(p=>!p._npSummary).length===1&&w.NanpureAppTest.getPrintPlan().pages.length>0,'印刷する大型の1問だけを展開');
+  await w.appBack();await w.NPStorage.flush();await until(()=>w.document.querySelector('[data-action="pick-play"]'));
   const uid='lazy-03998';click(w,'[data-action="pick-play"][data-id="'+uid+'"]');await until(()=>w.document.querySelector('[data-action="begin-play"]'));
   check(w.NanpureAppTest.getLibrary().filter(p=>!p._npSummary).length===1,'選んだ1問だけ本体を展開');
   click(w,'[data-action="begin-play"]');await until(()=>w.document.querySelector('#board [data-cell]'));await w.NPStorage.flush();

@@ -78,9 +78,20 @@ async function openNotebook(page,kind){
   }
   if(!NanpureAppTest.validate(p))throw Error('Invalid deterministic fixture');
   const lib=NanpureAppTest.getLibrary();lib.splice(0,lib.length,p);await NPStorage.save(lib,p);return p.uid;
- },{kind,normal:classic(kind===100?100:16)});
+ },{kind,normal:classic(typeof kind==='number'?kind:16)});
  await frame.locator('#multi-sizes-form').waitFor();await frame.evaluate(()=>NPWebsiteHome());await page.locator('.choose-rules').click();await frame.locator('[data-action="open-notebook"]').waitFor();
- for(const selector of ['[data-action="open-notebook"]','[data-action="start"][data-flow="play"]','[data-action="pick-play"][data-id="'+uid+'"]','[data-action="begin-play"][data-id="'+uid+'"]'])await activate(page,frame.locator(selector));
+ for(const selector of ['[data-action="open-notebook"]','[data-action="start"][data-flow="play"]'])await activate(page,frame.locator(selector));
+ if(kind>=49){
+  const row=frame.locator('[data-action="large-print"][data-id="'+uid+'"]');
+  assert.match(await row.innerText(),/印刷専用/);
+  assert.equal(await frame.locator('[data-action="pick-play"][data-id="'+uid+'"]').count(),0);
+  await activate(page,row);
+  await frame.locator('[data-action="pick-print-mode"][data-mode="tile"]').waitFor();
+  assert.equal(await frame.locator('#board [data-cell],[data-action="begin-play"]').count(),0);
+  assert.deepEqual(await frame.evaluate(()=>NanpureAppTest.getLibrary()[0].grid),classic(kind).grid,'Printing preserves progress');
+  return frame;
+ }
+ for(const selector of ['[data-action="pick-play"][data-id="'+uid+'"]','[data-action="begin-play"][data-id="'+uid+'"]'])await activate(page,frame.locator(selector));
  await frame.locator('#board [data-cell="0"]').waitFor();
  // Notebook preferences are in NPStorage.meta (IndexedDB), not localStorage.
  // Exercise the real native select instead of depending on a storage shortcut.
@@ -115,17 +126,52 @@ async function normalJourney({page}){
  assert.equal((await grid(frame))[0],10,'A enters 10 in cell-first mode');await focused(frame,'#board [data-cell="0"]');
  await key(page,'Tab');const outside=await grid(frame);await key(page,'5');assert.deepEqual(await grid(frame),outside,'Digits outside the board do not change the grid');
 }
-async function hundredJourney({page}){
- const frame=await openNotebook(page,100);await roving(frame,board);await tabTo(page,cell(frame,0));
+async function printListJourney({page}){
+ const sizes=[36,49,100];
+ await page.route('**/batch',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{
+  date:'2026-12-21',combos:Object.fromEntries(sizes.map(n=>['normal:'+n+':1',10]))
+ }}));
+ await page.route('**/day?*',route=>{
+  const n=Number(new URL(route.request().url()).searchParams.get('size'));
+  return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{puzzles:Array(10).fill(classic(n))}});
+ });
+ await page.addInitScript(()=>{window.print=()=>window.printCalled=true;});
+ await page.goto(site+'/nanpure/play/');
+ const normal=page.locator('.kf-normal');
+ await activate(page,normal.locator(':scope > summary'));
+ for(const n of sizes){
+  const fold=normal.locator('.size-fold').filter({has:page.locator('.size-name',{hasText:n+'×'+n})});
+  await activate(page,fold.locator('summary'));
+  assert.equal(await fold.locator('.lv-btn').count(),n===36?1:0);
+  assert.equal(await fold.locator('.lv-print').count(),1);
+  if(n===36)continue;
+  assert.match(await fold.locator('summary').innerText(),/印刷専用/);
+  await activate(page,fold.locator('.lv-print'));
+  await focused(page,'#pc-question');
+  assert.equal(await page.locator('#pc-question').inputValue(),'0');
+  assert.equal(await page.locator('#pc-question option').count(),11);
+  assert.equal(await page.locator('#board .npc').count(),0);
+  if(n===49){
+   await key(page,'ArrowDown');
+   await activate(page,page.locator('#pc-layouts button').first());
+   await page.waitForFunction(()=>window.printCalled);
+   assert.deepEqual(await page.locator('#print-area .p-count').allTextContents(),['2問目／10問中','2問目／10問中']);
+   await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+  }else await key(page,'Escape');
+  await focused(page,'.lv-print');
+ }
+}
+async function largeJourney({page}){
+ const frame=await openNotebook(page,36);await roving(frame,board);await tabTo(page,cell(frame,0));
  const before=await grid(frame);await key(page,'3');
  for(let i=0;i<10;i++)await key(page,'ArrowRight');await focused(frame,'#board [data-cell="10"]');
- for(let i=0;i<10;i++)await key(page,'ArrowDown');await focused(frame,'#board [data-cell="1010"]');
- assert.deepEqual(await grid(frame),before,'100×100 block transitions only move focus');
+ for(let i=0;i<10;i++)await key(page,'ArrowDown');await focused(frame,'#board [data-cell="370"]');
+ assert.deepEqual(await grid(frame),before,'36×36 block transitions only move focus');
  for(let i=0;i<10;i++)await key(page,'ArrowUp');await key(page,'Home');
- await activate(page,frame.locator('[data-action="number-range"][data-range="4"]'));
- await activate(page,frame.locator('[data-action="number"][data-number="100"]'));
+ await activate(page,frame.locator('[data-action="number-range"][data-range="1"]'));
+ await activate(page,frame.locator('[data-action="number"][data-number="36"]'));
  await tabTo(page,cell(frame,0));await key(page,'Enter');
- assert.equal((await grid(frame))[0],100,'Number range and 100 are selectable with Tab and Enter');
+ assert.equal((await grid(frame))[0],36,'Number range and 36 are selectable with Tab and Enter');
  await focused(frame,'#board [data-cell="0"]');await roving(frame,board);
 }
 async function linkedJourney({page}){
@@ -185,7 +231,7 @@ async function crosswordJourney({page}){
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});const failures=[];
- const cases=[['normal',normalJourney],['hundred',hundredJourney],['linked',linkedJourney],['daily',dailyJourney],['shirupure',shirupureJourney],['paths',prototypeJourney],['tenbin',tenbinJourney],['crossword',crosswordJourney]];
+ const cases=[['normal',normalJourney],['large',largeJourney],['printList',printListJourney],['print49',({page})=>openNotebook(page,49)],['print100',({page})=>openNotebook(page,100)],['linked',linkedJourney],['daily',dailyJourney],['shirupure',shirupureJourney],['paths',prototypeJourney],['tenbin',tenbinJourney],['crossword',crosswordJourney]];
  try{for(const [name,run]of cases){
   if(process.env.NANPURE_KEYBOARD_CASE&&!process.env.NANPURE_KEYBOARD_CASE.split(',').includes(name))continue;
   const fixture=await setup(browser,{daily:name==='daily'});

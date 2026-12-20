@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>今日の3,060問｜ルール・大きさ・難易度で選ぶ無料ナンプレ</title>
-<meta name="description" content="ナンプレ帳でその日に公開された3,060問から遊べます。ふつうのナンプレやキラー、ジグソーを含む23種類のルールがあり、大きさと難易度の組み合わせごとに問題を選べます。初めてのルールは種類一覧で説明を見てから挑戦できます。">
+<meta name="description" content="毎日3,060問のナンプレを公開。36×36までは画面で遊べて、49×49と100×100は印刷専用です。ふつうのナンプレやキラー、ジグソーを含む23種類のルールがあり、大きさと難易度の組み合わせごとに問題を選べます。初めてのルールは種類一覧で説明を見てから挑戦できます。">
 <link rel="canonical" href="https://pareasobi.com/nanpure/play/">
 <style>
 :root{--ink:#20372d;--green:#285849;--line:#b9d2c0;--paper:#fffefa}
@@ -125,6 +125,12 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .play-msg.clear{color:#1c7c3c}
 .lv-cell{display:flex;flex-direction:column;gap:4px}
 .lv-print{min-height:38px;padding:4px 10px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:13.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.print-badge{background:#e6f3e9;color:#20543e;padding:3px 8px;border-radius:6px;font-size:13px;font-weight:800}
+.lv-row.print-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+.print-levels .kind-desc{grid-column:1/-1;margin:2px 0}
+.print-levels .lv-print{min-height:48px;font-size:14px;line-height:1.4}
+#pc-question{display:block;width:100%;min-height:44px;padding:4px 8px;font:inherit;font-size:16px;background:#fff;color:#23402f;border:2px solid #b9cec0;border-radius:10px}
+#pc-pick small{display:block;margin:5px 0;color:#41564a}
 .lv-print:active{background:#e7f2e9}
 .lv-print[disabled]{opacity:.45;cursor:default}
 #print-chooser{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
@@ -144,6 +150,7 @@ h1{font-size:26px;margin:10px 0 2px;color:var(--green)}
 .pc-cancel{margin-top:14px;width:100%;min-height:44px;border-radius:12px;border:2px solid #c4c4c4;background:#fff;color:#555;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 #print-area{display:none}
 @media print{
+ html,body{background:#fff!important}
  header,main,footer{display:none!important}
  #print-area{display:block;color:#000}
  #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -182,17 +189,19 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
  <section id="view-title">
   <h1>今日の3,060問</h1>
   <p class="batch-line" id="batch-line">読み込んでいます…</p>
-  <p class="intro">その日に新しく公開された問題です。ルールと大きさと難易度を選ぶと、その組み合わせの10問から1問が出ます。解いている途中の入力は、この端末に残ります。</p>
+  <p class="intro">ルール、大きさ、難易度の順に選んでください。36×36までは画面で遊ぶことも印刷することもできます。<strong>49×49と100×100は印刷専用です。</strong></p>
   <p class="msg msg-err" id="title-msg" role="alert"></p>
   <div id="kind-list"></div>
   <details class="kind-fold about-fold" id="about-fold">
    <summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">このページについて</span><span class="kind-chip"></span></summary>
   <section class="about" aria-label="このページについて">
    <h2>「今日の3,060問」について</h2>
-   <p>「今日の3,060問」は、その日に新しく公開されたナンプレの問題で遊べるページです。問題は毎日3,060問ずつ新しくなり、遊べるのはその日の問題だけです。過去の日付の問題は出ません。</p>
-   <p>問題は、ルール23種類と盤面の大きさと難易度の組み合わせごとに10問ずつ用意されています。組み合わせは全部で306通りあります。好きな組み合わせを選ぶと、その10問の中から1問が出題されます。</p>
+   <p>毎日3,060問のナンプレを公開しています。選べるのは当日の問題だけです。</p>
+   <p>問題は、ルール23種類と盤面の大きさと難易度の組み合わせごとに10問ずつ用意されています。組み合わせは全部で306通りあります。36×36までは、難易度を選ぶと10問の中から1問が出ます。</p>
+   <h2>49×49と100×100を印刷するには</h2>
+   <p>画面ではマスが小さく数字を入力しづらいため、印刷専用です。「ふつうのナンプレ」で大きさと難易度を選び、印刷したい問題と用紙を選んでください。何枚かに分けて大きく印刷することもできます。答えは問題のあとに印刷されます。</p>
    <h2>遊び方</h2>
-   <p>タイトル画面でルールの種類を開いて、大きさと難易度を選んでください。問題の画面に移ります。</p>
+   <p>画面で遊ぶときは、ルールの種類を開き、36×36までの大きさを選んでください。難易度を選ぶと問題の画面に移ります。</p>
    <p>盤面のマスを押して選んでから、下の数字ボタンを押すと数字が入ります。「消す」で選んだマスの数字を消せます。間違えたときは「一つ戻す」で1手前に戻れます。「答え合わせ」を押すと、間違っているマスが赤くなります。「全てリセット」を押すと、問題の最初の状態に戻ります。</p>
    <p>同じ組み合わせの問題は10問あります。「次の問題へ」と「前の問題へ」で行き来できます。解いている途中の入力はこの端末に残るので、ページを開き直しても続きから遊べます。ただし、続きから遊べるのは同じ日の間だけです。日付が変わると新しい日の問題に切り替わり、前日の解きかけの問題は開けなくなります。</p>
    <p>盤面が画面より大きい問題では、盤面の部分をスクロールして全体を見られます。大きな盤面は、まず全体を見渡してから解き始めるのがおすすめです。</p>
@@ -203,7 +212,7 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
    <p>盤面の大きさは4×4から100×100まであります。小さい盤面は短い時間で解けて、大きい盤面はじっくり取り組めます。難易度は、初めての人向けの超入門や入門から、上級者向けの難しい段階まで用意されています。</p>
    <p>最初は4×4や6×6の小さい盤面で遊び方に慣れて、慣れてきたら9×9や変形ルール、さらに大きな盤面に挑戦するのがおすすめです。</p>
    <h2>楽しみ方</h2>
-   <p>問題は毎日入れ替わるので、毎日新しい問題に挑戦できます。同じ組み合わせの10問を順番に解いて全部解き切るのも、毎日違う種類を1問ずつ試すのも楽しめます。解けなかった問題は、入力が端末に残っているので、時間を置いて続きに挑戦できます。</p>
+   <p>問題は毎日入れ替わるので、毎日新しい問題に挑戦できます。同じ組み合わせの10問を順番に解いて全部解き切るのも、毎日違う種類を1問ずつ試すのも楽しめます。画面で解いた途中の入力は端末に残るので、その日のうちなら続きから遊べます。</p>
   </section>
   </details>
  </section>
@@ -239,6 +248,11 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
   <div class="pc-panel" role="dialog" aria-modal="true" aria-label="印刷の並べ方">
    <p class="pc-title">印刷の並べ方</p>
    <p class="pc-combo" id="pc-combo-name"></p>
+   <div id="pc-pick" hidden>
+    <label class="pc-label" for="pc-question">印刷する問題</label>
+    <select id="pc-question"></select>
+    <small id="pc-note" aria-live="polite">答えは問題のあとに印刷されます。</small>
+   </div>
    <p class="pc-label">紙の大きさ</p>
    <div class="pc-papers">
     <button type="button" class="pc-paper" data-paper="A4">A4</button>
@@ -261,7 +275,7 @@ const $=id=>document.getElementById(id);
 const V_LEVELS=['超入門','入門','やさしい','ふつう','上級','難問','超難問','達人'];
 const V_KINDS=['thermo','arrow','renban','sandwich','skyscraper','antiknight','palindrome','whisper','diagonal','hyper','kropki','doubleArrow','slowThermo','doubleSandwich','twinKiller','clone'];
 const KINDS=[
- ['normal','ふつうのナンプレ','たて・よこ・太い枠に、同じ数字を入れない。',['ナンプレの基本の形です。たて1列・よこ1列・太い枠で囲まれたブロックの中に同じ数字が2つ入らないように、空いているマスへ数字を入れていきます。最初から入っている数字がヒントで、入る数字が1つしかないマスから順に決めていくのが基本の進め方です。','大きさは4×4から100×100まで18種類あります。組み合わせは105通りで、毎日1,050問が出ます。9×9は超入門から至高まで18段階の難易度があり、100×100は10段階です。小さい盤面で慣れてから大きな盤面へ進むこともできます。']],
+ ['normal','ふつうのナンプレ','たて・よこ・太い枠に、同じ数字を入れない。',['ナンプレの基本の形です。たて1列・よこ1列・太い枠で囲まれたブロックの中に同じ数字が2つ入らないように、空いているマスへ数字を入れていきます。最初から入っている数字がヒントで、入る数字が1つしかないマスから順に決めていくのが基本の進め方です。','大きさは4×4から100×100までの18種類で、49×49と100×100は印刷専用です。組み合わせは105通りで、毎日1,050問が出ます。9×9は超入門から至高まで18段階の難易度があり、100×100は10段階です。小さい盤面で慣れてから大きな盤面へ進むこともできます。']],
  ['diagonal','対角線ナンプレ','2本の長い対角線にも、1〜9を1回ずつ入れます。',['ふつうのナンプレに、2本の長い対角線の条件が加わった種類です。左上から右下と右上から左下の対角線の上でも1〜9を1回ずつ入れます。対角線が交わる中央のマスは、両方の対角線に属します。対角線の数字が決まると、離れた場所の候補も絞れます。','盤面は9×9だけです。難易度は超入門から達人まで8段階で、組み合わせは8通り、毎日80問が出ます。']],
  ['hyper','ハイパーナンプレ','薄い灰色の4つの3×3領域にも、1〜9を1回ずつ入れます。通常の太い枠のルールも守ります。',['盤面の中に薄い灰色で示された3×3の領域が4つあり、その中でも1〜9を1回ずつ入れる種類です。たて・よこ・太い枠の条件に、この4つの領域の条件が重なります。灰色の領域は行や列とずれて重なるため、思わぬ場所から数字が決まることがあります。','盤面は9×9だけです。難易度は超入門から達人まで8段階で、組み合わせは8通り、毎日80問が出ます。']],
  ['antiknight','アンチナイトナンプレ','縦2マス・横1マス、または縦1マス・横2マス離れたマスに同じ数字を置けません。',['チェスのナイトが動く位置関係にあるマス同士に、同じ数字を置けない種類です。縦に2マス・横に1マス、または縦に1マス・横に2マス離れたマスが対象です。数字を置いた場所からナイトの利きの形に候補が消えていくため、ふつうのナンプレとは違う場所の見方が要ります。','盤面は9×9だけです。難易度は超入門から達人まで8段階で、組み合わせは8通り、毎日80問が出ます。']],
@@ -370,8 +384,21 @@ function buildTitle(combos){
    const levels=bySize.get(size).sort((a,b)=>a-b);
    const names=levelNames(kind,size);
    const row=document.createElement('div');row.className='lv-row';
+   if(printOnly(size)){
+    row.classList.add('print-levels');
+    const hint=document.createElement('p');hint.className='kind-desc';
+    hint.textContent='画面ではマスが小さく入力しづらいため、印刷専用です。難易度を選ぶと、印刷する問題と用紙を選べます。';
+    row.append(hint);
+   }
    const maxL=levels[levels.length-1];
    for(const lv of levels){
+    if(printOnly(size)){
+     const pb=document.createElement('button');pb.type='button';pb.className='lv-print';
+     pb.textContent=(names[lv-1]?names[lv-1]+'（Lv.'+lv+'）':'Lv.'+lv)+'を印刷';
+     pb.setAttribute('aria-label',size+'×'+size+' '+pb.textContent);
+     pb.addEventListener('click',()=>printCombo(kind,size,lv,pb));
+     row.append(pb);continue;
+    }
     const b=document.createElement('button');b.type='button';b.className='lv-btn';
     b.setAttribute('style',gradStyle(maxL>1?(lv-1)/(maxL-1):0));
     b.innerHTML='';b.textContent=names[lv-1]||('Lv.'+lv);
@@ -390,6 +417,9 @@ function buildTitle(combos){
     const ssum=document.createElement('summary');ssum.className='size-summary';
     const stri=document.createElement('span');stri.className='size-tri';ssum.append(stri);
     const sn=document.createElement('span');sn.className='size-name';sn.textContent=size+'×'+size;ssum.append(sn);
+    if(printOnly(size)){
+     const badge=document.createElement('span');badge.className='print-badge';badge.textContent='印刷専用';ssum.append(badge);
+    }
     const schip=document.createElement('span');schip.className='size-chip';ssum.append(schip);
     sf.append(ssum);sf.append(row);body.append(sf);
    }else{
@@ -437,7 +467,9 @@ function loadProgress(){
   }
  }catch(e){}
 }
+function printOnly(size){return Number(size)>=49;}
 async function startCombo(kind,size,level,btn){
+ if(printOnly(size))return printCombo(kind,size,level,btn);
  const label=btn?btn.textContent:'';
  if(btn){btn.disabled=true;btn.textContent='読み込み中…';}
  try{
@@ -707,6 +739,10 @@ function updateNav(){
  $('btn-next').style.display=cur.idx<cur.puzzles.length-1?'':'none';
 }
 function openPuzzle(sel,push){
+ if(printOnly(sel.n)||printOnly(sel.puzzles[sel.idx].n)){
+  $('title-msg').textContent='49×49以上は印刷専用です。問題一覧から印刷してください。';
+  return;
+ }
  cur={kind:sel.kind,n:sel.n,level:sel.level,puzzles:sel.puzzles,idx:sel.idx,rec:sel.puzzles[sel.idx],
       grid:null,selGi:-1,selPanel:0,wrong:new Set(),history:[],cleared:false,cellEls:[],peers:new Set()};
  cur.grid=cur.rec.puzzle.slice();
@@ -939,6 +975,7 @@ function printCurrent(){
  runPrint(printItemHTML(cur.rec,cur.idx,cur.puzzles.length,cur.rec.puzzle,false));
 }
 async function printCombo(kind,size,level,btn){
+ const label=btn?.textContent;
  if(btn){btn.disabled=true;btn.textContent='読み込み中…';}
  try{
   const cacheKey=kind+':'+size+':'+level;
@@ -949,12 +986,13 @@ async function printCombo(kind,size,level,btn){
    if(!data.puzzles||!data.puzzles.length)throw new Error('empty');
    dayCache.set(cacheKey,data.puzzles);
   }
+  if(!$('print-chooser').hidden)return;
   pendingPrint={kind,size,level,btn,puzzles:dayCache.get(cacheKey)};
-  if(btn)btn.textContent='10問を印刷';
   openPrintChooser();
  }catch(e){
   $('title-msg').textContent='この組み合わせの問題を読み込めませんでした。時間をおいて試してね。';
-  if(btn){btn.disabled=false;btn.textContent='10問を印刷';}
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=label;}
  }
 }
 /* ---------- print layout: paper size & puzzles per page ---------- */
@@ -995,26 +1033,55 @@ function layoutOptions(paper,fp){
  for(const c of [2,4,6])if(bestGrid(paper,c,fp,P_HEAD,P_MIN))opts.push(c);
  return opts;
 }
-function sizedItemHTML(rec,idx,total,values,ans,wmm){
+function printCount(pp,idx){
+ return (idx+1+(pp.offset||0))+'問目／'+(pp.originalTotal||pp.puzzles.length)+'問中';
+}
+function sizedItemHTML(pp,idx,ans,wmm){
+ const rec=pp.puzzles[idx],values=ans?rec.solution:rec.puzzle;
  const b=printBoardSVG(rec,values,wmm);
- const head='<p class="p-head">'+comboName(rec.kind,rec.n,rec.level)+' <span class="p-count">'+(idx+1)+'問目／'+total+'問中</span></p>';
+ const head='<p class="p-head">'+comboName(rec.kind,rec.n,rec.level)+' <span class="p-count">'+printCount(pp,idx)+'</span></p>';
  return '<div class="'+(ans?'p-ans':'p-item')+'" style="width:'+wmm+'mm">'+head+'<div class="p-board">'+b.svg+'</div></div>';
 }
 let pcPaper='A4';
 try{const saved=localStorage.getItem('npPlayPrintPaper');if(saved&&PAPERS[saved])pcPaper=saved;}catch(e){}
 function openPrintChooser(){
- $('pc-combo-name').textContent=comboName(pendingPrint.kind,pendingPrint.size,pendingPrint.level)+'（10問）';
+ const {kind,size,level,puzzles}=pendingPrint;
+ $('pc-combo-name').textContent=comboName(kind,size,level)+'（全'+puzzles.length+'問）';
+ const pick=$('pc-question');
+ $('pc-pick').hidden=!printOnly(size);
+ pick.replaceChildren();
+ if(printOnly(size)){
+  puzzles.forEach((_,i)=>pick.add(new Option((i+1)+'問目',String(i))));
+  if(puzzles.length>1)pick.add(new Option('全'+puzzles.length+'問', '-1'));
+  updatePrintNote();
+ }
  renderPcOptions();
  $('print-chooser').hidden=false;
+ $('view-title').inert=true;
+ (printOnly(size)?pick:document.querySelector('.pc-paper.sel')).focus();
 }
+function selectedPrint(){
+ const pp=pendingPrint,idx=Number($('pc-question').value);
+ if(!printOnly(pp.size)||idx<0)return pp;
+ return {...pp,puzzles:[pp.puzzles[idx]],offset:idx,originalTotal:pp.puzzles.length};
+}
+function updatePrintNote(){
+ if(!pendingPrint)return;
+ const all=$('pc-question').value==='-1';
+ $('pc-note').textContent=(all?'全'+pendingPrint.puzzles.length+'問を印刷します。分割すると枚数が増えます。':'')+'答えは問題のあとに印刷されます。';
+}
+$('pc-question').addEventListener('change',updatePrintNote);
 function renderPcOptions(){
- document.querySelectorAll('.pc-paper').forEach(b=>b.classList.toggle('sel',b.dataset.paper===pcPaper));
+ document.querySelectorAll('.pc-paper').forEach(b=>{
+  const selected=b.dataset.paper===pcPaper;
+  b.classList.toggle('sel',selected);b.setAttribute('aria-pressed',String(selected));
+ });
  const fp=comboFootprint(pendingPrint.puzzles);
  const wrap=$('pc-layouts');wrap.innerHTML='';
  for(const count of layoutOptions(pcPaper,fp)){
   const b=document.createElement('button');b.type='button';b.className='pc-layout';
   b.textContent='1ページに'+count+'問';
-  b.addEventListener('click',()=>{const pp=pendingPrint,paper=pcPaper;closePrintChooser();doPrintBatch(pp,paper,count);});
+  b.addEventListener('click',()=>{const pp=selectedPrint(),paper=pcPaper;closePrintChooser();doPrintBatch(pp,paper,count);});
   wrap.append(b);
  }
  const splits=splitOptions(pcPaper,fp);
@@ -1025,13 +1092,15 @@ function renderPcOptions(){
  for(const opt of splits){
   const b=document.createElement('button');b.type='button';b.className='pc-layout';
   b.textContent=opt.cols+'×'+opt.rows+'（1問を'+opt.sheets+'枚に）';
-  b.addEventListener('click',()=>{const pp=pendingPrint,paper=pcPaper;closePrintChooser();doPrintSplit(pp,paper,opt);});
+  b.addEventListener('click',()=>{const pp=selectedPrint(),paper=pcPaper;closePrintChooser();doPrintSplit(pp,paper,opt);});
   swrap.append(b);
  }
 }
 function closePrintChooser(){
  $('print-chooser').hidden=true;
- if(pendingPrint&&pendingPrint.btn){pendingPrint.btn.disabled=false;pendingPrint.btn.textContent='10問を印刷';}
+ $('view-title').inert=false;
+ pendingPrint?.btn?.focus({preventScroll:true});
+ pendingPrint=null;
 }
 document.querySelectorAll('.pc-paper').forEach(b=>b.addEventListener('click',()=>{
  pcPaper=b.dataset.paper;
@@ -1040,7 +1109,14 @@ document.querySelectorAll('.pc-paper').forEach(b=>b.addEventListener('click',()=
 }));
 $('pc-cancel').addEventListener('click',closePrintChooser);
 $('pc-backdrop').addEventListener('click',closePrintChooser);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('print-chooser').hidden)closePrintChooser();});
+document.addEventListener('keydown',e=>{
+ if($('print-chooser').hidden)return;
+ if(e.key==='Escape'){closePrintChooser();return;}
+ if(e.key!=='Tab')return;
+ const first=$('pc-pick').hidden?document.querySelector('.pc-paper'):$('pc-question'),last=$('pc-cancel');
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 function doPrintBatch(pp,paper,count){
  const puzzles=pp.puzzles,total=puzzles.length;
  const fp=comboFootprint(puzzles);
@@ -1050,22 +1126,23 @@ function doPrintBatch(pp,paper,count){
  if(count===1){
   puzzles.forEach((rec,i)=>{
    const w=Math.min(pw,Math.max(80,Math.max(fps[i].W,fps[i].H)*13));
-   html+=sizedItemHTML(rec,i,total,rec.puzzle,false,w);
+   html+=sizedItemHTML(pp,i,false,w);
   });
  }else{
   const lay=bestGrid(paper,count,fp,P_HEAD,P_MIN);
   const cell=Math.floor(lay.cell*10)/10;
   for(let s=0;s<total;s+=count){
    html+='<div class="p-page'+(s+count>=total?' last':'')+'" style="grid-template-columns:repeat('+lay.cols+',1fr)">';
-   for(let i=s;i<Math.min(s+count,total);i++)html+=sizedItemHTML(puzzles[i],i,total,puzzles[i].puzzle,false,Math.floor(cell*fps[i].w*10)/10);
+   for(let i=s;i<Math.min(s+count,total);i++)html+=sizedItemHTML(pp,i,false,Math.floor(cell*fps[i].w*10)/10);
    html+='</div>';
   }
  }
- html+=printAnswersHTML(puzzles,paper,fp,fps);
+ html+=printAnswersHTML(pp,paper,fp,fps);
  setPageSize(paper);
  runPrint(html);
 }
-function printAnswersHTML(puzzles,paper,fp,fps){
+function printAnswersHTML(pp,paper,fp,fps){
+ const puzzles=pp.puzzles;
  const total=puzzles.length;
  let ans=null;
  for(const c of [10,6,4,2,1]){const b=bestGrid(paper,c,fp,P_HEAD_ANS,P_MIN_ANS);if(b){ans={count:c,cols:b.cols,cell:b.cell};break;}}
@@ -1073,11 +1150,11 @@ function printAnswersHTML(puzzles,paper,fp,fps){
  const acell=Math.floor(ans.cell*10)/10;
  let html='<div class="p-answers"><p class="p-sec">答え</p>';
  if(ans.count===1){
-  puzzles.forEach((rec,i)=>{html+=sizedItemHTML(rec,i,total,rec.solution,true,Math.floor(acell*fps[i].w*10)/10);});
+  puzzles.forEach((rec,i)=>{html+=sizedItemHTML(pp,i,true,Math.floor(acell*fps[i].w*10)/10);});
  }else{
   for(let s=0;s<total;s+=ans.count){
    html+='<div class="p-page'+(s+ans.count>=total?' last':'')+'" style="grid-template-columns:repeat('+ans.cols+',1fr)">';
-   for(let i=s;i<Math.min(s+ans.count,total);i++)html+=sizedItemHTML(puzzles[i],i,total,puzzles[i].solution,true,Math.floor(acell*fps[i].w*10)/10);
+   for(let i=s;i<Math.min(s+ans.count,total);i++)html+=sizedItemHTML(pp,i,true,Math.floor(acell*fps[i].w*10)/10);
    html+='</div>';
   }
  }
@@ -1152,7 +1229,7 @@ function doPrintSplit(pp,paper,opt){
    const info='全'+S+'枚中 '+n+'枚目（上から'+(r+1)+'段目・左から'+(c+1)+'列目）';
    html+='<div class="p-sheet'+((i===total-1&&n===S)?' last':'')+'" style="width:'+(Math.round((reg.x1-reg.x0)*cell*10)/10)+'mm">'
     +'<div class="p-sheet-head"><div>'
-    +'<p class="p-head">'+comboName(rec.kind,rec.n,rec.level)+' <span class="p-count">'+(i+1)+'問目／'+total+'問中</span></p>'
+    +'<p class="p-head">'+comboName(rec.kind,rec.n,rec.level)+' <span class="p-count">'+printCount(pp,i)+'</span></p>'
     +'<p class="p-sheet-info">'+info+'</p>'
     +'<p class="p-sheet-note">破線の外側は貼り合わせの重なり部分です</p>'
     +'</div><div class="p-minimap">'+minimapSVG(C,R,c,r)+'</div></div>'
@@ -1160,7 +1237,7 @@ function doPrintSplit(pp,paper,opt){
     +'</div>';
   }
  });
- html+=printAnswersHTML(puzzles,paper,fp,fps);
+ html+=printAnswersHTML(pp,paper,fp,fps);
  setPageSize(paper);
  runPrint(html);
 }

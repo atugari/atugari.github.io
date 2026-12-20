@@ -43,8 +43,18 @@ function openDetails(x){
  box.append(head,body);box.addEventListener('close',()=>{box.remove();if(detailDialog===box)detailDialog=null;dialog?.querySelector('[data-title-id="'+selected+'"]')?.focus({preventScroll:true})});document.body.append(box);box.showModal();
  if(x.earned&&!state.flags['title-viewed:'+x.id])void serial(()=>{const s=C.read(readJSON(KEY,state));s.flags['title-viewed:'+x.id]=true;if(persist(s)&&dialog)renderGallery()});
 }
+// Preserve historical clears without suggesting a new on-screen challenge.
+const printOnlyTitles=new Set(catalog.rows.filter(row=>{
+ const m=/^clear:(?:normal:size|first-level:normal):(\d+)(?::|$)/.exec(row.rule);
+ return m&&Number(m[1])>=49;
+}).map(row=>row.id));
+function galleryTitle(item){
+ if(!printOnlyTitles.has(item.id))return item;
+ return {...item,progress:null,name:item.name+'（旧称号）',
+  description:'49×49以上は印刷専用になったため、現在は新たに獲得できません。以前の獲得条件は次のとおりです。 '+item.description};
+}
 function renderGallery(){
- if(!dialog)return;state=C.read(readJSON(KEY,state));const all=C.project(state,catalog,stats),count=all.filter(x=>x.earned).length,unread=all.filter(x=>x.earned&&!state.flags['title-viewed:'+x.id]).length;
+ if(!dialog)return;state=C.read(readJSON(KEY,state));const all=C.project(state,catalog,stats).map(galleryTitle),count=all.filter(x=>x.earned).length,unread=all.filter(x=>x.earned&&!state.flags['title-viewed:'+x.id]).length;
  dialog.replaceChildren();const head=el('header',undefined,'np-titles-head'),h=el('h2','称号一覧');h.id='np-titles-heading';head.append(h,button('閉じる',()=>dialog.close()));
  const body=el('div',undefined,'np-titles-body'),summary=el('div',undefined,'np-titles-summary');summary.append(el('strong',count+' / 1,000'));const progress=el('progress');progress.max=1000;progress.value=count;progress.setAttribute('aria-label',t('獲得した称号の数'));summary.append(progress,el('span',t('{percent}％収集',{percent:(count/10).toFixed(1)})));body.append(summary);
  const tabs=el('nav',undefined,'np-title-tabs');tabs.setAttribute('aria-label',t('表示'));

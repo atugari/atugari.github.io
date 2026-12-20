@@ -64,7 +64,7 @@ async function dailyJourney(browser){
  assert.deepEqual(f.errors,[]);assert.deepEqual(f.writes,[]);await f.context.close();console.log('PASS native daily: settings entry, custom digits, moves, notes, Undo and dialog guard');
 }
 async function hugeJourney(browser){
- const f=await setup(browser),{page}=f,frame=await openNotebook(page,100);await editor(frame);await frame.locator('#np-key-bindings details').last().locator('summary').click();await assign(page,frame,'digit-100','q');await save(frame);await cell(frame,0).focus();await press(page,'q');assert.equal((await grid(frame))[0],100,'Custom 100 selects its number range and enters through the keypad');assert.equal(await cell(frame,0).innerText(),'100');assert.deepEqual(f.errors,[]);assert.deepEqual(f.writes,[]);await f.context.close();console.log('PASS 100×100: custom key selects a hidden number range and enters 100');
+ const f=await setup(browser),{page}=f,frame=await openNotebook(page,36);await editor(frame);await frame.locator('#np-key-bindings details').last().locator('summary').click();await assign(page,frame,'digit-36','q');await save(frame);await cell(frame,0).focus();await press(page,'q');assert.equal((await grid(frame))[0],36,'Custom 36 selects its number range and enters through the keypad');assert.equal(await cell(frame,0).innerText(),'36');assert.deepEqual(f.errors,[]);assert.deepEqual(f.writes,[]);await f.context.close();console.log('PASS 36×36: custom key selects a hidden number range and enters 36');
 }
 async function guardsJourney(browser){
  const f=await setup(browser),{page}=f,frame=await openNotebook(page);await editor(frame);
