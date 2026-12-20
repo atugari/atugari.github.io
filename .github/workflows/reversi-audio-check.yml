@@ -6,39 +6,50 @@ permissions: {}
 jobs:
   audio:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
-      - name: Check original sound choices and MP3 files
-        shell: python
+      - name: Install browser test library
+        run: npm install --no-audit --no-fund playwright@1.62.1
+      - name: Check game audio in Chrome
+        shell: bash
         run: |
-          from urllib.request import urlopen
-          import re, hashlib
-          from concurrent.futures import ThreadPoolExecutor
-          
-          game = 'https://osero.puzzle-hub-4826.workers.dev/'
-          def load(path):
-              with urlopen(game+path,timeout=20) as r:
-                  assert r.geturl().startswith(game)
-                  return r.read(12000000), r.headers
-          
-          def verify(x):
-              data,headers=load(x)
-              print("MP3",x,len(data),hashlib.sha256(data).hexdigest(),headers.get("Content-Type"),headers.get("Cross-Origin-Resource-Policy"),headers.get("Access-Control-Allow-Origin"))
-          
-          html=load('')[0].decode()
-          scripts=re.findall(r'<script\b[^>]*\bsrc=["\'](?:\./|/)?([a-zA-Z0-9_/.-]+\.js)(?:\?[^"\']*)?["\']',html)
-          docs=[html]+[load(src)[0].decode() for src in scripts if '..' not in src and not src.startswith('/')]
-          sources=set()
-          for content in docs:
-              matches=re.findall(r'["\'](?:\./|/)?([a-zA-Z0-9_./-]+\.(?:mp3|wav|ogg|m4a))["\']',content)
-              sources.update(x for x in matches if '..' not in x and not x.startswith('/'))
-              for match in re.finditer(r'\b(?:yume|mizu|todai|kiri|moody|hanabi|happy|hiyoko|goisi|ishi|click|lowbon|piko|pon|chirin|gurokken|flip|win|lose)\b[^{};\n]{0,110}\.(?:mp3|ogg|wav|m4a)',content):
-                  print('Sound',match[0][:128])
-              if 'yume' in content or 'gurokken' in content:
-                  print('audio references',len(matches),'inline',content.count('data:audio'))
-                  if not matches:
-                      print('audio labels',re.findall(r'.{0,18}(?:yume|gurokken|\.mp3).{0,65}',content)[:10])
-          print("Total files",len(sources))
-          assert 0<len(sources)<=30
-          with ThreadPoolExecutor(4) as pool:
-              list(pool.map(verify,sorted(sources)))
+          node <<'EOF'
+          const {chromium} = require('playwright'), crypto=require('node:crypto');
+          const game='https://osero.puzzle-hub-4826.workers.dev/';
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome'});
+            try {
+              const page=await browser.newPage({locale:'ja-JP',hasTouch:true,viewport:{width:390,height:820}});
+              page.setDefaultTimeout(4500);
+              const paths=new Set();
+              page.on('response',async r=>{
+                if(!r.url().startsWith(game))return;
+                if(r.url().match(/\.(mp3|ogg|wav|m4a)/)){
+                  const p=new URL(r.url()).pathname;
+                  paths.add(p); console.log('media',r.status(),p,r.headers()['content-type'],r.headers()['cross-origin-resource-policy'],r.headers()['access-control-allow-origin']);
+                }
+                if(['script','document'].includes(r.request().resourceType())){
+                  const s=await r.text().catch(()=>'');
+                  for (const m of s.matchAll(/\b(?:yume|mizu|todai|kiri|moody|hanabi|happy|hiyoko|goisi|ishi|click|lowbon|piko|pon|chirin|gurokken|flip|win|lose)\b[^{};\n]{0,110}\.(?:mp3|ogg|wav|m4a)/g))console.log('audio asset',m[0]);
+                  if(s.includes("gurokken"))console.log("list",s.match(/.{0,15}(?:gurokken|yume|\.mp3).{0,65}/g)?.slice(0,28));
+                }
+              });
+              const nav = await page.goto(game);
+              console.log('home',nav.status(),await page.title());
+              if(!nav.ok()) throw Error('Game page not available in CI');
+              await page.getByRole('button',{name:/設定/}).first().tap();
+              const bgm=page.getByRole('combobox',{name:'BGM'}),se=page.getByRole('combobox',{name:/置く/});
+              for (const sel of [bgm,se]){
+                const opts=await sel.locator('option').evaluateAll(els=>els.map(e=>e.value));
+                console.log('Sound menu',opts); if(opts.length!==8)throw Error('missing choices');
+                for(const val of opts.reverse()){
+                  console.log('choose',val);await sel.selectOption(val);
+                  if(sel===se)await page.getByRole('button',{name:/試聴/}).first().tap();
+                  await page.waitForTimeout(350);
+                }
+              }
+              for(const name of [/裏返る/,/勝った/,/負け/]){await page.getByRole('button',{name}).first().tap();await page.waitForTimeout(650)}
+              console.log('original game audio file count',paths.size);
+            } finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          EOF
