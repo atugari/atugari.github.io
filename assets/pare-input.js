@@ -272,7 +272,7 @@
     if(game==='tube-sort')return find('button.tube')||find('#again');
     if(game==='samegame')return find('#board button,button[id^="t0"],#again');
     if(game==='psi-clock')return find('#solo')||find('#commit')||find('button.card:not(:disabled)')||find('#board [data-choice]');
-    if(path==='nanpure/play/')return find('#board .npc[tabindex="0"]')||find('#kind-list .kind-summary')||find('#about-fold summary');
+    if(path==='nanpure/play/')return find('#board .npc[tabindex="0"]')||find('#kind-list .lv-print:focus')||find('#kind-list .kind-summary')||find('#about-fold summary');
     if(path==='puzzles/wado/')return find('#answer-input,#hint-toggle,.lv-main:not(:disabled)');
     if(path.endsWith('/notebook/wado-play.html'))return find('#play-start,#play-resume,#play-hint,#play-reveal,#play-next');
     if(game==='gomoku-osego'&&find('#goHome'))return find('#goResume')||find('#modeCpu');

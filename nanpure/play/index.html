@@ -469,6 +469,7 @@ function loadProgress(){
 }
 function printOnly(size){return Number(size)>=49;}
 async function startCombo(kind,size,level,btn){
+ $('title-msg').textContent='';
  if(printOnly(size))return printCombo(kind,size,level,btn);
  const label=btn?btn.textContent:'';
  if(btn){btn.disabled=true;btn.textContent='読み込み中…';}
@@ -975,6 +976,7 @@ function printCurrent(){
  runPrint(printItemHTML(cur.rec,cur.idx,cur.puzzles.length,cur.rec.puzzle,false));
 }
 async function printCombo(kind,size,level,btn){
+ $('title-msg').textContent='';
  const label=btn?.textContent;
  if(btn){btn.disabled=true;btn.textContent='読み込み中…';}
  try{
@@ -1058,7 +1060,9 @@ function openPrintChooser(){
  renderPcOptions();
  $('print-chooser').hidden=false;
  $('view-title').inert=true;
- (printOnly(size)?pick:document.querySelector('.pc-paper.sel')).focus();
+ const first=printOnly(size)?pick:document.querySelector('.pc-paper.sel');
+ if(window.PareControls?.usingPad())window.PareControls.select(first);
+ else first.focus();
 }
 function selectedPrint(){
  const pp=pendingPrint,idx=Number($('pc-question').value);
