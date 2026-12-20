@@ -1,3 +1,4 @@
+import{recordHanabi,hanabiReport}from'./hanabi-analytics.js';
 import{input,json,fail,hash,validKey,limit,owner}from'./http.js';
 import{japanDay}from'./shared/daily-plan.js';
 const EVENTS=new Set(['page_view','game_access','game_start','game_complete','screen_view','ad_impression','ad_click']);
@@ -10,6 +11,7 @@ export async function pareAnalytics(request,env,url){
  if(request.method==='POST'){
   if(request.headers.get('DNT')==='1'||request.headers.get('Sec-GPC')==='1')return json({ok:true,skipped:true});
   const data=await input(request,700);
+  if(Object.hasOwn(data,'hanabi'))return recordHanabi(db,request,data);
   const hasMetric=['metric','value','play'].some(k=>k in data);
   if(Object.keys(data).some(k=>!['visitor','session','game','screen','event','metric','value','play'].includes(k))||
     !validKey(data.visitor)||!validKey(data.session)||!clean(data.game,40)||!clean(data.screen)||!EVENTS.has(data.event))fail(400,'入力を確認してください。');
@@ -44,6 +46,10 @@ export async function pareAnalytics(request,env,url){
  }
  if(request.method==='GET'){
   if(!await owner(request,env))fail(403,'管理用キーを入力してください。');
+  if(url.searchParams.get('view')==='hanabi'){
+   const {results}=await db.prepare("SELECT game,metric,segment,total FROM pare_metric_total WHERE game='hanabi-fever' AND segment='all'").all();
+   return json({ok:true,hanabi:await hanabiReport(db,Date.now(),results||[])});
+  }
   const requested=Number(url.searchParams.get('days')||30),days=Number.isInteger(requested)?Math.max(1,Math.min(90,requested)):30;
   const now=Date.now(),today=japanDay(now),firstDay=japanDay(now-(days-1)*86400000);
   const [daily,unique,sessions,metricTotalRows,metricRecordRows,metricDailyRows]=await Promise.all([
@@ -87,7 +93,8 @@ export async function pareAnalytics(request,env,url){
   totals.uniquePlayers=Number(sitePlayers?.count)||0;
   const hub=games.get('pareasobi');if(hub){hub.uniqueVisitors=totals.uniqueVisitors;hub.uniquePlayers=totals.uniquePlayers;}
   totals.sessions=[...(sessions.results||[])].reduce((sum,row)=>sum+(Number(row.count)||0),0);
-  return json({ok:true,generatedAt:now,timezone:'Asia/Tokyo',days,from:firstDay,to:today,totals,games:[...games.values()].sort((a,b)=>b.accesses-a.accesses||a.id.localeCompare(b.id)),screens:[...screens.values()].sort((a,b)=>b.adImpressions-a.adImpressions||b.views-a.views),history:[...history.values()].sort((a,b)=>a.day.localeCompare(b.day)),uniqueByDay:[...uniqueByDay.values()].sort((a,b)=>a.day.localeCompare(b.day)||a.game.localeCompare(b.game)),metricTotals,metricRecords,metricDaily,note:'利用者数は同じ日のブラウザー単位の推定値です。実人数ではありません。DNT/GPCを有効にした訪問は記録しません。広告表示は広告配信側の実表示コールバックを受けた場合のみ記録します。'});
+  const hanabi=await hanabiReport(db,now,metricTotals);
+  return json({ok:true,hanabi,generatedAt:now,timezone:'Asia/Tokyo',days,from:firstDay,to:today,totals,games:[...games.values()].sort((a,b)=>b.accesses-a.accesses||a.id.localeCompare(b.id)),screens:[...screens.values()].sort((a,b)=>b.adImpressions-a.adImpressions||b.views-a.views),history:[...history.values()].sort((a,b)=>a.day.localeCompare(b.day)),uniqueByDay:[...uniqueByDay.values()].sort((a,b)=>a.day.localeCompare(b.day)||a.game.localeCompare(b.game)),metricTotals,metricRecords,metricDaily,note:'利用者数は同じ日のブラウザー単位の推定値です。実人数ではありません。DNT/GPCを有効にした訪問は記録しません。広告表示は広告配信側の実表示コールバックを受けた場合のみ記録します。'});
  }
  fail(405,'この操作は利用できません。');
 }
