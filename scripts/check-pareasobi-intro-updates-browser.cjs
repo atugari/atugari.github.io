@@ -55,7 +55,44 @@ async function contextFor(browser,width,height){
     }
     if(key==='wado'){assert.equal(await intro.count(),0,'wado intro removed');assert.equal(await page.locator('#levels .lv-main').count(),10,'wado shows 10 difficulty buttons');const wbox=await page.locator('#levels').boundingBox();assert(wbox&&wbox.height>120,'wado has a usable play area');continue;}
     
-    if(key==='crossword'){/* クロスワードは今日の3,060問と同じ作り（タイトル画面＋遊ぶ画面）に作り替えたため、紹介文は「このページについて」の折りたたみで確認し、盤面はタイトル画面で問題を選んで遊ぶ画面に入ってから確認する */const about=page.locator('details.about-fold'),aboutSummary=about.locator('summary');assert.equal(await about.evaluate(e=>e.open),false,'crossword about starts collapsed');await page.locator('#genreChips > *').first().waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#genreChips > *').count(),5,'crossword shows 5 genre chips');assert.equal(await page.locator('#clueChips > *').count(),3,'crossword shows 3 clue chips');await aboutSummary.click();assert.equal(await about.evaluate(e=>e.open),true,'crossword about opens');await aboutSummary.click();assert.equal(await about.evaluate(e=>e.open),false,'crossword about closes');await page.locator('.shelfBody:not([hidden]) .tile:enabled').first().click();await page.locator('#boardWrap table.cw').waitFor({state:'visible',timeout:30000});const cbox=await page.locator('#boardWrap').boundingBox();assert(cbox&&cbox.height>120,'crossword has a usable play area');continue;}
+    if(key==='crossword'){
+     const about=page.locator('details.about-fold'),aboutSummary=about.locator('summary');
+     assert.equal(await about.evaluate(e=>e.open),false,'crossword about starts collapsed');
+     const stock=JSON.parse(fs.readFileSync(path.join(root,'puzzles/crossword/stock/index.json'),'utf8'));
+     const available=Object.keys(stock).filter(k=>stock[k]>0);
+     const genres={all:'すべて',nature:'自然・生き物',life:'暮らし・食べ物',science:'科学・技術',culture:'歴史・文化・遊び'};
+     const keys=Object.keys(genres).filter(g=>available.some(k=>k.endsWith('-'+g)));
+     const chips=page.locator('#genreChips button'),clueChips=page.locator('#clueChips button');
+     await chips.first().waitFor({state:'visible',timeout:30000});
+     assert.deepEqual(await chips.allTextContents(),keys.map(g=>genres[g]),'all and only playable genres');
+     assert.equal(await clueChips.count(),3,'three clue levels available with no genre filter');
+     await aboutSummary.click();
+     assert.equal(await about.evaluate(e=>e.open),true,'crossword about opens');
+     const aboutText=await about.innerText();
+     for(const [g,label] of Object.entries(genres)){
+      assert.equal(aboutText.includes('「'+label+'」'),keys.includes(g),'crossword instructions match stock for '+g);
+     }
+     await aboutSummary.click();
+     assert.equal(await about.evaluate(e=>e.open),false,'crossword about closes');
+     for(const g of keys.slice().reverse()){
+      await chips.nth(keys.indexOf(g)).click();
+      const clues=['具体的','ほどよく広い','広い'].filter((_,i)=>available.some(k=>k.endsWith('-c'+i+'-'+g)));
+      assert.deepEqual(await clueChips.allTextContents(),clues,'playable clue levels for '+g);
+      for(const label of clues){
+       await page.getByRole('button',{name:label,exact:true}).click();
+       const idx=['具体的','ほどよく広い','広い'].indexOf(label);
+       const count=available.filter(k=>k.endsWith('-c'+idx+'-'+g)).length;
+       assert.equal(await page.locator('.tile:enabled').count(),count,'play choices match stock');
+       assert.equal(await page.locator('.tilePrint:enabled').count(),count,'print choices match stock');
+       assert(await page.locator('.shelfBody:not([hidden]) .tile:enabled').first().isVisible(),'a game is reachable');
+      }
+     }
+     await page.locator('.shelfBody:not([hidden]) .tile:enabled').first().click();
+     await page.locator('#boardWrap table.cw').waitFor({state:'visible',timeout:30000});
+     const cbox=await page.locator('#boardWrap').boundingBox();
+     assert(cbox&&cbox.height>120,'crossword has a usable play area');
+     continue;
+    }
     await intro.waitFor();assert.equal(await intro.evaluate(e=>e.open),false,key+' starts collapsed');
     await frame.waitFor({state:'visible',timeout:30000});
     await page.waitForFunction(()=>{const f=document.querySelector('#game');try{return !!f?.contentDocument?.querySelector('main')}catch{return false}},null,{timeout:30000});
