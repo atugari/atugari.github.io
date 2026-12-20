@@ -14,7 +14,24 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://pareasobi.com/nanpure/killer-sudoku/#page","url":"https://pareasobi.com/nanpure/killer-sudoku/","name":"キラーナンプレとは？ルール・解き方のコツ","description":"キラーナンプレのルールと解き方を紹介します。","inLanguage":"ja","isPartOf":{"@id":"https://pareasobi.com/nanpure/#app"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ナンプレ帳","item":"https://pareasobi.com/nanpure/"},{"@type":"ListItem","position":2,"name":"ナンプレの種類とサイズ","item":"https://pareasobi.com/nanpure/sudoku-types/"},{"@type":"ListItem","position":3,"name":"キラーナンプレ","item":"https://pareasobi.com/nanpure/killer-sudoku/"}]}]}</script>
 <script src="/nanpure/releases/2026.11.05.100/site-theme.js"></script>
 <link rel="stylesheet" href="/nanpure/assets/guide.css?v=theme-97"><link rel="stylesheet" href="/nanpure/assets/international.css?v=theme-97">
-<script defer src="/nanpure/assets/guide-banner.js"></script></head><body>
+<script defer src="/nanpure/assets/guide-banner.js"></script><style>
+.cage-row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));max-width:24rem;margin:1em auto;border:2px solid currentColor}
+.cage-row span{display:grid;place-items:center;aspect-ratio:1;font-weight:bold;border-inline-end:1px solid var(--line)}
+.cage-row span:nth-child(3n):not(:last-child){border-color:currentColor;border-width:2px}
+.cage-row span:nth-child(-n+2){color:#133f36;background:#d7f3df;border-block:2px dashed currentColor}
+.cage-row span:nth-child(2){border-inline-end:2px dashed currentColor}
+.cage-example summary{cursor:pointer;text-decoration:underline;font-weight:bold;padding-block:.65em}
+#cage-tool{border:1px solid var(--line);border-radius:12px;padding:1rem;margin-top:1rem}
+#cage-tool label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:0 1em .5em 0}
+#cage-tool select,#cage-tool button{font:inherit;min-height:44px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--card);color:var(--ink);cursor:pointer}
+#cage-tool fieldset{border:0;min-width:0;padding:0;margin:0}
+#cage-tool button{min-width:44px;margin:3px 3px 3px 0}
+#cage-tool button[aria-pressed=true]{background:#165843;color:white;text-decoration:line-through 2px}
+#cage-tool :focus-visible,.cage-example summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+#cage-result{margin:.8em 0 0;display:block;font-variant-numeric:tabular-nums}
+#cage-result span{display:inline-block;margin-inline-end:1em}
+@media print{#cage-tool{display:none}}
+</style></head><body>
 <a class="skip-link" href="#content">本文へ移動</a>
 <header class="guide-header"><a class="brand" href="/nanpure/"><span class="brand-mark" aria-hidden="true">数</span>ナンプレ帳</a><a class="header-play" href="/nanpure/">遊ぶ <span aria-hidden="true">↗</span></a></header>
 <main id="content" class="guide-main">
@@ -22,21 +39,91 @@
 <article>
 <header class="article-header"><p class="eyebrow">ナンプレのルール解説</p><h1>キラーナンプレとは？ルールと解き方のコツ</h1>
 <p class="lead">キラーナンプレ（キラー数独）は、通常のナンプレのルールに「点線で囲まれたマスの数字を足すと、指定された合計になる」という条件を加えたパズルです。数字そのものだけでなく、組み合わせと合計を考えるのが特徴です。</p>
-<p><a href="/nanpure/">ナンプレ帳で無料の問題に挑戦する</a></p></header>
+<p><a href="/nanpure/play/?kind=killer&amp;size=9">キラーナンプレの9×9で難易度を選ぶ</a></p></header>
 <section><h2>キラーナンプレの基本ルール</h2>
 <ol><li>各行に同じ数字を重複させずに入れます。</li><li>各列にも同じ数字を重複させません。</li><li>通常ナンプレと同じく、太い枠の中でも数字を重複させません。</li><li>点線で囲まれたひとまとまりを「ケージ」と呼び、その中の数字の合計をケージの端に書かれたヒントの数に合わせます。</li><li>同じケージの中では、同じ数字を使いません。</li></ol>
 <p>つまり、行・列・太い枠の条件と、ケージごとの合計条件を同時に満たす必要があります。ケージの合計だけを合わせても、通常のナンプレの条件に反していれば正解にはなりません。</p></section>
 <section><h2>ケージの合計から候補を絞る</h2>
 <p>最初は、マスの数が少ないケージや、合計の値が小さい・大きいケージに注目すると考えやすくなります。例えば9×9の問題で、2マスのケージの合計が3なら、使える数字の組み合わせは1と2です。合計が17なら、8と9の組み合わせになります。</p>
 <p>3マス以上のケージでは、合計に合う数字の組み合わせを考え、同じ行・列・太い枠にある数字の条件と照らし合わせます。候補を一度に決めようとせず、確定した数字から少しずつ候補を減らしていきましょう。</p></section>
+<section class="cage-example"><h2>例題　合計10の2マス、左に入るのはどっち？</h2>
+<p>9×9の一番上の行です。左端のAとBは、合わせて10になる一つのケージです。同じ行にはすでに1、3、6があり、Aと同じ列の4行目には2があります。AとBに入る数字を考えてみましょう。</p>
+<div class="cage-row" role="img" aria-label="左からA、B、空欄、1、空欄、3、空欄、6、空欄。AとBの合計は10。"><span>A</span><span>B</span><span></span><span>1</span><span></span><span>3</span><span></span><span>6</span><span></span></div>
+<details><summary>ヒント　合計から考える</summary>
+<p>1と9、2と8、3と7、4と6の4通りです。5と5は同じケージに同じ数字が二つ入るので使えません。この中で、1、3、6を一つも使わない組を探します。</p></details>
+<details><summary>答えと、左右の順番が決まる理由</summary>
+<p><strong>Aは8、Bは2です。</strong> 同じ行に1があるので1と9、3があるので3と7、6があるので4と6を消せます。残る組は2と8です。</p>
+<p>Aの列にはすでに2があるので、Aに入るのは8です。Bは10から8を引いて2と決まります。列の2はAだけに効く手がかりです。ここで組み合わせ全体から2を消すと、使える組がなくなってしまいます。</p></details>
+</section>
+<section id="cage-practice"><h2>9×9のケージの組み合わせを調べる</h2>
+<p>2〜4マスのケージで使える1〜9の組み合わせを、数字の順番を区別せずに数えます。例えば3マスで合計7なら、最も小さい組の1・2・3にあと1を足します。1か2に足すと数字が重なるので、1・2・4だけが残ります。</p>
+<div id="cage-tool" hidden>
+<label>マス数<select id="cage-count"><option>2</option><option>3</option><option>4</option></select></label>
+<label>合計<select id="cage-total"></select></label>
+<fieldset><legend>ケージのどのマスにも入らない数字</legend>
+<p>例題では1、3、6を押します。もう一度押すと選択を解除できます。</p>
+<div id="cage-exclude"></div></fieldset>
+<button type="button" id="cage-reset">例題の最初に戻す</button>
+<output id="cage-result" aria-live="polite" aria-atomic="true"></output>
+</div>
+<script>
+(()=>{
+ const el=id=>document.getElementById('cage-'+id);
+ const size=el('count'),sum=el('total'),excluded=el('exclude'),result=el('result');
+ function calculate(){
+  const groups=[],used=new Set([...excluded.querySelectorAll('[aria-pressed=true]')].map(b=>Number(b.textContent)));
+  function add(start,left,values){
+   if(values.length===Number(size.value)){
+    if(left===0)groups.push(values);
+    return;
+   }
+   for(let n=start;n<=9&&n<=left;n++)if(!used.has(n))add(n+1,left-n,[...values,n]);
+  }
+  add(1,Number(sum.value),[]);
+  const label=document.createElement('strong');
+  label.textContent=groups.length?groups.length+'通り':'候補がありません。合計と除外した数字を確認してください。';
+  result.replaceChildren(label,document.createElement('br'));
+  for(const values of groups){
+   const group=document.createElement('span');
+   group.textContent=values.join(' ＋ ');
+   result.append(group);
+  }
+ }
+ function totals(preferred){
+  const count=Number(size.value),low=count*(count+1)/2,high=count*10-low;
+  sum.replaceChildren();
+  for(let n=low;n<=high;n++)sum.add(new Option(String(n)));
+  sum.value=String(Math.max(low,Math.min(high,preferred)));
+  calculate();
+ }
+ for(let i=1;i<=9;i++){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=String(i);button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));calculate();
+  });
+  excluded.append(button);
+ }
+ function reset(){
+  size.value='2';
+  for(const b of excluded.children)b.setAttribute('aria-pressed','false');
+  totals(10);
+ }
+ size.addEventListener('change',()=>totals(Number(sum.value)));
+ sum.addEventListener('change',calculate);
+ el('reset').addEventListener('click',reset);
+ reset();el('tool').hidden=false;
+})();
+</script>
+</section>
 <section><h2>解くときの進め方</h2>
 <ul><li><strong>ケージのマス数と合計を見る：</strong>入れられる数字の組み合わせを考えます。</li><li><strong>行・列・ブロックを確認する：</strong>通常ナンプレのルールで使えない数字を除外します。</li><li><strong>交差する条件を使う：</strong>同じ行や列にある別のケージの合計も手がかりにします。</li><li><strong>確定した数字を反映する：</strong>数字が決まったら、ケージと通常ルールの両方の候補を更新します。</li></ul>
 <p>一つのヒントだけで決めつけず、すべての条件に矛盾しないかを確かめることが大切です。</p></section>
 <section><h2>通常ナンプレとの違い</h2>
 <p>通常ナンプレは行・列・ブロックの重複禁止を中心に解きます。キラーナンプレでは、それに加えてケージの合計とケージ内の数字の重複禁止があるため、計算と論理の両方を使います。計算問題というより、合計を手がかりに候補を絞るナンプレです。</p></section>
 <section><h2>ナンプレ帳でキラーナンプレに挑戦</h2>
-<p>ナンプレ帳では、キラーナンプレを含む複数のルールや盤面サイズを用意しています。選べる条件は問題作成画面で確認できます。スマートフォン・パソコンのブラウザから利用できます。</p>
-<p><a href="/nanpure/">ナンプレ帳を開く</a> ／ <a href="/nanpure/sudoku-types/">対応ルールと盤面サイズを見る</a></p></section>
+<p>「今日の3,060問」で「キラーナンプレ」を開き、大きさと難易度を選びます。初めてなら9×9の難易度が低い問題で、まず2マスのケージを探してみましょう。</p>
+<p><a href="/nanpure/play/?kind=killer&amp;size=9">9×9を開く</a> ／ <a href="/nanpure/play/?kind=killer&amp;size=16">16×16を開く</a> ／ <a href="/nanpure/play/?kind=killer&amp;size=25">25×25を開く</a> ／ <a href="/nanpure/sudoku-types/">対応ルールと盤面サイズを見る</a></p></section>
 </article>
 <nav class="related" aria-label="関連ページ"><h2>あわせて読みたい</h2><a href="/nanpure/sudoku-types/"><span>キラーとほかの変形ナンプレを比較</span><span aria-hidden="true">›</span></a><a href="/nanpure/guide/"><span>ナンプレの遊び方と保存</span><span aria-hidden="true">›</span></a><a href="/nanpure/learn/"><span>ナンプレの解き方を学ぶ</span><span aria-hidden="true">›</span></a><a href="/nanpure/print/"><span>紙で解くキラーナンプレの見本</span><span aria-hidden="true">›</span></a></nav>
 <footer style="margin-top:36px;padding-top:16px;border-top:1px solid #ddd7ca;font-size:13px"><a href="/nanpure/privacy/">プライバシーポリシー</a>　<a href="/nanpure/contact/">お問い合わせ</a>　<a href="/">パレあそび</a></footer>

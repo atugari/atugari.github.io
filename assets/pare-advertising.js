@@ -119,7 +119,7 @@
     if (!main || block.querySelector(".pare-ad-label")?.textContent.trim() !== "広告") return false;
     // The ad label is itself a paragraph. Footer links are not article content.
     for (const node of main.querySelectorAll("p, summary, article, li, .card")) {
-      if (node.closest("aside, footer, nav, header, [hidden]")) continue;
+      if (node.closest("aside, footer, nav, header, [hidden], [role=status], [role=alert], #noHit, #emptyResults")) continue;
       if (node.getClientRects().length && getComputedStyle(node).visibility === "visible" &&
           node.innerText.trim()) return true;
     }
@@ -133,7 +133,13 @@
     if (document.querySelector('#shelves .openbtn[aria-expanded="true"]')) return;
     if (document.querySelector("dialog[open]")) return;
     if (document.querySelector("#pbOverlay:not([hidden])")) return;
-    if (kind === "books" && !document.querySelector("#shelves > *")) return;
+    // Require actual entries. A search hint or an empty favorites view is not a list.
+    const visibleEntry = selector => Array.from(document.querySelectorAll(selector)).some(el =>
+      el.getClientRects().length && getComputedStyle(el).visibility === "visible" && el.textContent.trim());
+    if (kind === "books" && !visibleEntry("#shelves .openbtn")) return;
+    if (kind === "quiz" && !visibleEntry(".qrow")) return;
+    if (kind === "casual" && (!document.querySelector('#k-filters :is([data-set="home"], [data-set="all"])[aria-pressed="true"]')
+        || !visibleEntry(".gamebox > a.card"))) return;
     // Clearing a filter can move the anchor before IntersectionObserver updates.
     const rect = anchor.getBoundingClientRect();
     if (rect.width < 200 || rect.bottom < 0 ||
@@ -154,7 +160,7 @@
   }, {rootMargin: `0px 0px ${preloadDistance}px`});
   // Re-evaluate when a dialog closes or a dynamic catalogue finishes loading.
   const stateObserver = new MutationObserver(maybeRequest);
-  stateObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:["open","hidden","aria-expanded"]});
+  stateObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:["open","hidden","aria-expanded","aria-pressed"]});
   const sizeObserver = window.ResizeObserver ? new ResizeObserver(maybeRequest) : null;
   sizeObserver?.observe(anchor);
   print.addEventListener?.("change", maybeRequest);

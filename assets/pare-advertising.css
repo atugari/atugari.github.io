@@ -89,6 +89,7 @@
 body:has(
   #pbOverlay:not([hidden]),
   #searchBox:not(:placeholder-shown),
+  #k-filters button[aria-pressed="true"]:not([data-set="home"],[data-set="all"]),
   #shelves .openbtn[aria-expanded="true"],
   dialog[open]
 ) :is(.pare-advertising, #pare-ad-privacy) { display:none !important }

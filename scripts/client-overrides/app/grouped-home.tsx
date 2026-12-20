@@ -14,6 +14,7 @@ export default function GroupedHome({t,onPractice,onDaily,onPanel,markRead,unrea
    <button type="button" className="choice-card pattern-choice" onClick={()=>onPractice('open-pattern')}>{art('模')}<span className="choice-copy"><strong>{t('模様を描いて作る')}</strong><small>{t('数字を置く場所の模様を自分で描いて、その模様のナンプレを作れます。難易度も選べます。')}</small></span>{arrow}</button>
    <a className="choice-card learn-choice" data-learning-entry="" href="/nanpure/learn/">{art('学')}<span className="choice-copy"><strong>{t('ナンプレを学ぶ')}</strong><small>{t('ナンプレの解き方を学べます。候補を一つに絞る考え方など、次の数字の見つけ方を順番に読めます。')}</small></span>{arrow}</a>
   </div>
+  <button type="button" className="secondary-action np-saved-entry" onClick={()=>onPractice('open-notebook')}>{t('保存した問題')}・{t('印刷')}</button>
   <div className="home-lower-row"><a className="home-back-pare" href="/"><span aria-hidden="true">‹</span>{t('パレあそびに戻る')}</a><button type="button" className="home-updates-entry" onClick={()=>{markRead?.();onPanel('updates')}}>{t('更新情報')}{unread&&<span className="home-updates-dot" aria-label={t('未読のお知らせあり')}/>}</button></div>
   {resume&&<button type="button" className="secondary-action home-resume" onClick={resume}>{t('続きから遊ぶ')}</button>}
   <a className="home-support-button" href="https://ofuse.me/memberships/5107" target="_blank" rel="noopener noreferrer">{t('月100円で製作者を応援しよう♫')}</a>

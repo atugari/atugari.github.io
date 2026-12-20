@@ -191,6 +191,10 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
   <p class="batch-line" id="batch-line">読み込んでいます…</p>
   <p class="intro">ルール、大きさ、難易度の順に選んでください。36×36までは画面で遊ぶことも印刷することもできます。<strong>49×49と100×100は印刷専用です。</strong></p>
   <p class="msg msg-err" id="title-msg" role="alert"></p>
+  <div id="load-help" hidden>
+   <button type="button" class="btn btn-main" id="retry-list">もう一度読み込む</button>
+   <p>待っている間に、<a href="/nanpure/guide/#section-4">数字を決める練習</a>や<a href="/nanpure/learn/">解き方の解説</a>も読めます。</p>
+  </div>
   <div id="kind-list"></div>
   <details class="kind-fold about-fold" id="about-fold">
    <summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">このページについて</span><span class="kind-chip"></span></summary>
@@ -203,7 +207,7 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
    <h2>遊び方</h2>
    <p>画面で遊ぶときは、ルールの種類を開き、36×36までの大きさを選んでください。難易度を選ぶと問題の画面に移ります。</p>
    <p>盤面のマスを押して選んでから、下の数字ボタンを押すと数字が入ります。「消す」で選んだマスの数字を消せます。間違えたときは「一つ戻す」で1手前に戻れます。「答え合わせ」を押すと、間違っているマスが赤くなります。「全てリセット」を押すと、問題の最初の状態に戻ります。</p>
-   <p>同じ組み合わせの問題は10問あります。「次の問題へ」と「前の問題へ」で行き来できます。解いている途中の入力はこの端末に残るので、ページを開き直しても続きから遊べます。ただし、続きから遊べるのは同じ日の間だけです。日付が変わると新しい日の問題に切り替わり、前日の解きかけの問題は開けなくなります。</p>
+   <p>同じ組み合わせの問題は10問あります。「次の問題へ」と「前の問題へ」で行き来できます。同じ日に同じブラウザでルール・大きさ・難易度を選び直すと、最後に入力した解きかけの問題を再開できます。保存できるのは最近入力した8通りの組み合わせで、それぞれ10問分です。ブラウザの保存を制限している場合は再開できないことがあります。日付が変わると新しい日の問題に切り替わり、前日の解きかけの問題は開けなくなります。</p>
    <p>盤面が画面より大きい問題では、盤面の部分をスクロールして全体を見られます。大きな盤面は、まず全体を見渡してから解き始めるのがおすすめです。</p>
    <h2>ルールの種類</h2>
    <p>ふつうのナンプレのほかに対角線ナンプレやハイパーナンプレ、ジグソーナンプレ、キラーナンプレなどの変形ルールがあります。温度計ナンプレ、矢印ナンプレ、サンドイッチナンプレのように、盤面の線や外側の数字がヒントになるものもあります。9×9の盤面が2つある双子キラーや、複数の盤面をつないだマルチナンプレもあります。</p>
@@ -355,6 +359,8 @@ if(aboutFold){
 function buildTitle(combos){
  const wrap=$('kind-list');wrap.innerHTML='';
  const tstate=loadTitleState();
+ const params=new URLSearchParams(location.search);
+ let target=null;
  const track=(det,set,key)=>{
   det.addEventListener('toggle',()=>{
    if(det.open)set.add(key);else set.delete(key);
@@ -370,13 +376,15 @@ function buildTitle(combos){
   }
   if(!bySize.size)continue;
   const sec=document.createElement('details');sec.className='kind-fold kf-'+kind;
-  if(tstate.kinds.has(kind))sec.open=true;
+  const linked=params.get('kind')===kind;
+  if(tstate.kinds.has(kind)||linked)sec.open=true;
   track(sec,tstate.kinds,kind);
   const sum=document.createElement('summary');sum.className='kind-summary';
   const tri=document.createElement('span');tri.className='kind-tri';sum.append(tri);
   const nm=document.createElement('span');nm.className='kind-name';nm.textContent=name;sum.append(nm);
   const chip=document.createElement('span');chip.className='kind-chip';sum.append(chip);
   sec.append(sum);
+  if(linked)target=sum;
   const body=document.createElement('div');body.className='kind-body';
   const d=document.createElement('p');d.className='kind-desc';d.textContent=desc;body.append(d);
   for(const t of about||[]){const ap=document.createElement('p');ap.className='kind-desc';ap.textContent=t;body.append(ap);}
@@ -412,7 +420,8 @@ function buildTitle(combos){
    if(bySize.size>1){
     const sf=document.createElement('details');sf.className='size-fold';
     const skey=kind+':'+size;
-    if(tstate.sizes.has(skey))sf.open=true;
+    const selected=linked&&params.get('size')===String(size);
+    if(tstate.sizes.has(skey)||selected)sf.open=true;
     track(sf,tstate.sizes,skey);
     const ssum=document.createElement('summary');ssum.className='size-summary';
     const stri=document.createElement('span');stri.className='size-tri';ssum.append(stri);
@@ -421,6 +430,7 @@ function buildTitle(combos){
      const badge=document.createElement('span');badge.className='print-badge';badge.textContent='印刷専用';ssum.append(badge);
     }
     const schip=document.createElement('span');schip.className='size-chip';ssum.append(schip);
+    if(selected)target=ssum;
     sf.append(ssum);sf.append(row);body.append(sf);
    }else{
     body.append(row);
@@ -429,8 +439,15 @@ function buildTitle(combos){
   sec.append(body);
   wrap.append(sec);
  }
+ if(target){
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});
+ }
 }
+$('retry-list').addEventListener('click',initTitle);
 async function initTitle(){
+ $('load-help').hidden=true;$('title-msg').textContent='';
+ $('batch-line').textContent='読み込んでいます…';
  try{
   const r=await fetch(WORKER+'/batch');if(!r.ok)throw new Error('batch');
   const data=await r.json();batchDate=data.date;
@@ -438,9 +455,12 @@ async function initTitle(){
   const wd='日月火水木金土'.charAt(new Date(Date.UTC(by,bm-1,bd)).getUTCDay());
   $('batch-line').textContent=by+'年'+bm+'月'+bd+'日（'+wd+'）に公開された問題';
   buildTitle(data.combos||{});
+  if(!$('kind-list').childElementCount)throw new Error('empty list');
  }catch(e){
   $('batch-line').textContent='';
-  $('title-msg').textContent='問題を読み込めませんでした。時間をおいて開き直してね。';
+  $('kind-list').replaceChildren();
+  $('title-msg').textContent='今日の問題を読み込めませんでした。通信状況を確認して、もう一度お試しください。';
+  $('load-help').hidden=false;
  }
 }
 
@@ -448,30 +468,53 @@ async function initTitle(){
 const viewTitle=$('view-title'),viewPlay=$('view-play'),boardEl=$('board'),topLink=$('top-link');
 let cur=null,inPlay=false;
 const LSKEY='npPlayV1';
-function curKey(){return batchDate+'|'+cur.kind+'|'+cur.n+'|'+cur.level;}
+function progressKey(kind,n,level){return [batchDate,kind,n,level].join('|');}
+function readSaves(){
+ try{
+  const saves=JSON.parse(localStorage.getItem(LSKEY)||'{}').saves;
+  if(saves&&typeof saves==='object'&&!Array.isArray(saves))return saves;
+ }catch(e){}
+ return {};
+}
+function readGroup(saves,key){
+ const group=saves[key]||{};
+ // Older versions stored only the last grid for each difficulty.
+ if(Array.isArray(group.grid)&&Number.isInteger(group.idx))return {order:[group.idx],grids:{[group.idx]:group.grid}};
+ if(Array.isArray(group.order)&&group.grids&&typeof group.grids==='object')return group;
+ return {order:[],grids:{}};
+}
+function usable(grid,rec){
+ return rec&&Array.isArray(grid)&&grid.length===rec.puzzle.length&&
+  grid.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=rec.n&&(!rec.puzzle[i]||rec.puzzle[i]===v));
+}
 function saveProgress(){
  if(!cur)return;
  try{
-  const all=JSON.parse(localStorage.getItem(LSKEY)||'{}');all.saves=all.saves||{};
-  all.saves[curKey()]={idx:cur.idx,grid:cur.grid};
-  const keys=Object.keys(all.saves);while(keys.length>8){delete all.saves[keys.shift()];}
-  localStorage.setItem(LSKEY,JSON.stringify(all));
+  const saves=readSaves(),key=progressKey(cur.kind,cur.n,cur.level),group=readGroup(saves,key);
+  group.order=group.order.filter(i=>i!==cur.idx);
+  if(cur.grid.some((v,i)=>v!==cur.rec.puzzle[i])){
+   group.grids[cur.idx]=cur.grid;
+   if(!cur.cleared)group.order.unshift(cur.idx);
+  }else delete group.grids[cur.idx];
+  delete saves[key];
+  if(Object.keys(group.grids).length)saves[key]=group;
+  const keys=Object.keys(saves);while(keys.length>8)delete saves[keys.shift()];
+  localStorage.setItem(LSKEY,JSON.stringify({saves}));
  }catch(e){}
 }
 function loadProgress(){
- try{
-  const all=JSON.parse(localStorage.getItem(LSKEY)||'{}');const sv=(all.saves||{})[curKey()];
-  if(sv&&sv.idx===cur.idx&&Array.isArray(sv.grid)&&sv.grid.length===cur.rec.puzzle.length){
-   cur.grid=sv.grid.slice();
-   cur.rec.puzzle.forEach((v,i)=>{if(v)cur.grid[i]=v;});
-  }
- }catch(e){}
+ const {grids}=readGroup(readSaves(),progressKey(cur.kind,cur.n,cur.level));
+ if(usable(grids[cur.idx],cur.rec))cur.grid=grids[cur.idx].slice();
+}
+function reportLoadFailure(){
+ const message=$('title-msg');
+ message.textContent='選んだ問題を読み込めませんでした。通信状況を確認し、同じボタンをもう一度押してください。';
+ message.scrollIntoView({block:'center'});
 }
 function printOnly(size){return Number(size)>=49;}
 async function startCombo(kind,size,level,btn){
  $('title-msg').textContent='';
  if(printOnly(size))return printCombo(kind,size,level,btn);
- const label=btn?btn.textContent:'';
  if(btn){btn.disabled=true;btn.textContent='読み込み中…';}
  try{
   const cacheKey=kind+':'+size+':'+level;
@@ -483,9 +526,14 @@ async function startCombo(kind,size,level,btn){
    dayCache.set(cacheKey,data.puzzles);
   }
   const puzzles=dayCache.get(cacheKey);
-  openPuzzle({kind,n:size,level,puzzles,idx:Math.floor(Math.random()*puzzles.length)},true);
+  const {grids,order}=readGroup(readSaves(),progressKey(kind,size,level));
+  const idx=order.find(i=>Number.isInteger(i)&&usable(grids[i],puzzles[i])&&
+   grids[i].some((v,j)=>v!==puzzles[i].solution[j])&&grids[i].some((v,j)=>v!==puzzles[i].puzzle[j]));
+  const resumed=idx!==undefined;
+  openPuzzle({kind,n:size,level,puzzles,idx:idx??Math.floor(Math.random()*puzzles.length)},true);
+  if(resumed)$('play-msg').textContent='前回の続きから再開しました。';
  }catch(e){
-  $('title-msg').textContent='この組み合わせの問題を読み込めませんでした。時間をおいて試してね。';
+  reportLoadFailure();
  }finally{
   if(btn){btn.disabled=false;btn.textContent='';btn.textContent=(levelNames(kind,size)[level-1]||('Lv.'+level));const sm=document.createElement('small');sm.textContent='Lv.'+level;btn.append(sm);}
  }
@@ -992,7 +1040,7 @@ async function printCombo(kind,size,level,btn){
   pendingPrint={kind,size,level,btn,puzzles:dayCache.get(cacheKey)};
   openPrintChooser();
  }catch(e){
-  $('title-msg').textContent='この組み合わせの問題を読み込めませんでした。時間をおいて試してね。';
+  reportLoadFailure();
  }finally{
   if(btn){btn.disabled=false;btn.textContent=label;}
  }

@@ -99,6 +99,9 @@ function pdPlayEntry(){
  const copy=document.createElement('span');copy.className='choice-copy';
  const strong=document.createElement('strong');strong.textContent=t('今日の3,060問');
  const small=document.createElement('small');small.textContent=t('その日に新しく公開されたナンプレの問題3,060問で遊べます。ルールは、ふつうのナンプレからキラーやジグソーといった変形ルールまで23種類あり、盤面の大きさと難易度の組み合わせごとに10問ずつ用意されています。');
+ small.textContent=strong.textContent==='今日の3,060問'
+  ?'ふつうのナンプレやキラーなど23種類。大きさと難易度の組み合わせごとに10問ずつあります。36×36までは画面でも紙でも遊べます。49×49と100×100は印刷専用です。'
+  :small.textContent+' 49×49 / 100×100 → '+t('紙に印刷する');
  copy.append(strong,small);a.append(copy);
  const multi=choices.querySelector('.main-choice');
  if(multi&&multi.parentElement===choices)multi.after(a);else choices.append(a);

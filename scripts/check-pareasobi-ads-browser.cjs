@@ -64,6 +64,10 @@ async function render(browser, routePath, width, scenario = 'standard') {
     assert.equal(await page.locator('ins.adsbygoogle').getAttribute('data-ad-slot'),'0000000001');
     await page.addScriptTag({url:origin+'/assets/pare-advertising.js'});
     if (scenario === 'search' || scenario === 'reset') await page.fill('#searchBox','no results here');
+    if (scenario === 'favorites') {
+      await page.click('#k-filters [data-set="stars"]');
+      assert.equal(await page.locator('.gamebox:visible').count(),0);
+    }
     if (scenario === 'sizes') await page.locator('#shelves button.openbtn').first().click();
     if (scenario === 'overlay') await page.locator('#pbOverlay').evaluate(el => el.hidden=false);
     await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
@@ -101,6 +105,14 @@ async function render(browser, routePath, width, scenario = 'standard') {
       assert.equal(await ad.isVisible(),true);
       assert.equal(requests.length,1);
     }
+    if (routePath === '/kuuki/') {
+      await page.click('#k-filters [data-set="stars"]');
+      assert.equal(await ad.isVisible(),false);
+      assert.equal(await page.locator('#pare-ad-privacy').isVisible(),false);
+      await page.click('#k-filters [data-set="all"]');
+      assert.equal(await ad.isVisible(),true);
+      assert.equal(requests.length,1);
+    }
     await ad.locator('ins').evaluate(el => el.dataset.adStatus='unfilled');
     assert.equal(await ad.isVisible(),false);
     await ad.locator('ins').evaluate(el => el.dataset.adStatus='filled');
@@ -118,7 +130,7 @@ async function render(browser, routePath, width, scenario = 'standard') {
     tests.push(['/guide.html',360,'empty'],['/guide.html',360,'missingCSS'],['/guide.html',360,'noPolicy'],['/guide.html',360,'noLabel'],['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
       ['/about.html',390,'print'],['/faq.html',390,'dnt'],['/first-move/',390,'noindex'],
       ['/first-move/',390,'canonical'],['/puzzle-books/',390,'search'],['/puzzle-books/',390,'sizes'],
-      ['/kuuki/',390,'search'],['/kuuki/',390,'reset'],['/puzzle-books/',390,'reset'],['/puzzle-books/',390,'overlay']);
+      ['/kuuki/',390,'favorites'],['/game-quiz/library.html',390,'search'],['/kuuki/',390,'search'],['/kuuki/',390,'reset'],['/puzzle-books/',390,'reset'],['/puzzle-books/',390,'overlay']);
     const results=await Promise.allSettled(Array.from({length:3},async()=>{
       while(tests.length) await render(browser,...tests.shift());
     }));
