@@ -1210,3 +1210,46 @@ if(notes.some(n=>n.version===notebookFixVersion)){
  console.log('Prepared notebook-fix release',version,Object.keys(files).length,'verified files');
  console.log('Changed root pages:',changedRootPages.join(', '));
 }
+const dailyUpdateVersion='2026.12.20.128';
+if(notes.some(n=>n.version===dailyUpdateVersion)){
+ const previous20=notebookFixVersion,oldBase20=`/nanpure/releases/${previous20}/`,base20=`/nanpure/releases/${dailyUpdateVersion}/`;
+ const out20=path.join(root,base20),prior20=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior20.version!==previous20)throw Error('Unexpected release before daily update announcement');
+ fs.cpSync(path.join(root,oldBase20),out20,{recursive:true});
+ for(const file of walk(out20).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase20))fs.writeFileSync(file,text.replaceAll(oldBase20,base20));}
+ const shellFile20=path.join(out20,'shell/main.js');let shell20=fs.readFileSync(shellFile20,'utf8');
+ const oldMarker20=`var ka="${previous20}",wS=`,marker20=`var ka="${dailyUpdateVersion}",wS=`;
+ if(shell20.split(oldMarker20).length!==2)throw Error('Shell version anchor changed (daily update announcement)');
+ shell20=shell20.replace(oldMarker20,marker20);const start20=shell20.indexOf(marker20)+marker20.length,end20=shell20.indexOf(';',start20);
+ shell20=shell20.slice(0,start20)+JSON.stringify(publicReleases(notes))+shell20.slice(end20);
+ if(shell20.split('let p="').length!==2)throw Error('Shell announcement anchor changed (daily update announcement)');
+ shell20=shell20.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile20,shell20);
+ const home20=path.join(root,'nanpure/index.html');fs.writeFileSync(home20,fs.readFileSync(home20,'utf8').replaceAll(oldBase20,base20).replaceAll(previous20,dailyUpdateVersion));
+ const changedRootPages20=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase20,base20).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base20+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages20.push(path.relative(root,f));}
+ }
+ const digest20=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info20={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:dailyUpdateVersion,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest20,baseRelease:previous20};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info20));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:dailyUpdateVersion}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:dailyUpdateVersion,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio20=path.join(root,'nanpure-audio',dailyUpdateVersion);fs.cpSync(path.join(root,'nanpure-audio',previous20),audio20,{recursive:true});
+ const ai20=JSON.parse(fs.readFileSync(path.join(audio20,'index.json')));ai20.version=dailyUpdateVersion;fs.writeFileSync(path.join(audio20,'index.json'),JSON.stringify(ai20,null,2)+'\n');
+ const touchedFiles20=[...walk(out20).map(f=>path.relative(root,f)),...changedRootPages20,
+  'nanpure/index.html','nanpure/version.json','nanpure-version.json','nanpure/releases.json','nanpure/guide/index.html'];
+ const files20={...prior20.files};
+ for(const f of touchedFiles20)files20[f]=hash(fs.readFileSync(path.join(root,f)));
+ const pinned20=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV20=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions20=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV20);
+ const keep20=new Set([...versions20.slice(-10),...pinned20]);
+ for(const f of Object.keys(files20)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep20.has(mm[1]))delete files20[f];}
+ const manifest20={...prior20,...info20,base:base20,files:files20};
+ for(const file of Object.keys(manifest20.pareasobiNavigation?.sources||{}))manifest20.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest20,null,2)+'\n');
+ console.log('Prepared daily update announcement release',dailyUpdateVersion,Object.keys(files20).length,'verified files');
+ console.log('Changed root pages:',changedRootPages20.join(', '));
+}
