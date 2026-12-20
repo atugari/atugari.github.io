@@ -187,3 +187,51 @@ html body.bt-page .home .pare-pair a.pare-link{font-size:13px;padding:2px;min-he
  #rules .site-info{margin-top:6px}
  #rules #example{padding:7px}
 }
+
+/* Sound controls stay off the board. */
+.shortcuts{display:flex;gap:7px}
+.shortcuts [data-sound]{background:#e4f4ed;border:1px solid #8cb5a2;border-radius:22px;box-shadow:0 2px #153b2e26}
+.shortcuts [data-sound] span{font:700 18px/1 system-ui}
+#settings [data-sound]{background:#e9f4ed;border-color:#a9cec0}
+#soundPanel .mix{display:grid;gap:10px}
+.mix section{background:#edf6f0;border:1px solid #c7e1d5;padding:10px 12px;border-radius:16px;display:grid;gap:6px;min-width:0;align-content:start}
+.mix section+section{background:#fff5de;border-color:#f0dbab}
+.mix-row{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;font-weight:650}
+.mix-row b{font-size:17px}
+.mix-row select,.mix-row button{min-height:42px;background:#fff;border:1px solid #96b2a8;color:#14473a;font:inherit;padding:4px 9px;border-radius:11px}
+.mix-row select{min-width:0;flex:1;font-size:16px}
+.mix-row button{min-width:62px;box-shadow:0 2px #183e331d}
+.mix-row button[aria-pressed]{border-radius:24px;min-width:78px}
+.mix-row button[aria-pressed=true]{background:#12604f;color:white;border-color:#124b42}
+.mix-row button[aria-pressed=false]{color:#474e4d;background:#f1f2f2}
+.mix-row button:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+.mix-row input{min-width:0;flex:1;height:40px;accent-color:#106251;cursor:pointer;margin:0}
+.mix-row output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+.mix-row :focus-visible{outline:3px solid #0f71bb;outline-offset:1px}
+.auditions button{flex:1}
+.credit,.credit a{font-size:12px;color:#45645b;text-align:center;margin-top:12px}
+#soundStatus:not(:empty){color:#823919;font-size:14px;text-align:center;margin-top:6px}
+@media(max-width:370px){
+ .home .intro{padding:0;gap:5px}
+ .intro .brand{gap:7px}
+ .intro h1{font-size:26px}
+ .shortcuts .quiet{padding-inline:9px}
+ .mix section{padding:8px}
+ .mix-row{gap:5px}
+}
+@media(max-height:620px){
+ #soundPanel .sheetbar{padding-block:6px}
+ #soundPanel .mix{gap:7px}
+ .mix section{gap:4px;padding:6px 8px}
+ .mix-row input{height:34px}
+ .credit,.credit a{margin-top:7px}
+}
+@media(orientation:landscape) and (min-width:470px) and (max-height:620px){
+ #soundPanel{width:min(96vw,710px);padding:0 9px 8px}
+ #soundPanel .mix{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mix section{padding:6px;gap:4px}
+ .mix-row{gap:4px}
+ .mix-row button,.mix-row select{padding-inline:5px}
+ .mix-row button{min-width:52px}
+ #settings .stack>p{grid-column:2;grid-row:3}
+}
