@@ -56,7 +56,7 @@
  const groups=Array.from(document.querySelectorAll('h2.genre'));
  let group='home',recent=setOf('recent');
  const today=button('今日','');today.dataset.set='home';by('k-filters').prepend(today);
- const list=button('18本から選ぶ　›','browse');list.onclick=()=>{group='all';filter();by('k-filters').querySelector('[data-set=all]').focus({preventScroll:true})};
+ const list=button('18本から選ぶ　›','browse');list.onclick=()=>{group='all';filter();window.scrollTo(0,0);by('k-filters').querySelector('[data-set=all]').focus({preventScroll:true})};
  by('k-recent').after(list);
  const visible=()=>cards.filter(c=>!c.parentElement.hidden);
  cards.forEach(c=>{

@@ -38,7 +38,7 @@
     $('#resetBtn').addEventListener('click',()=>{if($('#undoBtn').disabled&&result.hidden)config.close()});
     const change=button('',()=>open(config)),menu=button('‹ メニュー',()=>leave());
     const options=button('その他',()=>open(config));
-    options.className='bt-btn';tools.append(options);top.append(menu,change);play.prepend(top);
+    menu.id='back';options.className='bt-btn';tools.append(options);top.append(menu,change);play.prepend(top);
     const text=$('#moveInfo');
     function update(){
       const lv=diff.querySelector('[aria-pressed=true]');

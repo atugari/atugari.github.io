@@ -68,7 +68,12 @@ footer{text-align:center}
 </style>
 <script defer src="/assets/pare-analytics.js"></script>
 <style>
-main.featured :is(.grid,.genre,.k-row){display:none}
+main.featured .k-opening{min-height:min(100svh - 16px,700px);display:flex;flex-direction:column;justify-content:center;padding-bottom:12px;gap:clamp(2px,1dvh,10px)}
+main.featured .k-opening>*{width:100%}
+main.featured .k-opening #k-day{margin:8px auto}
+main.featured .k-opening #k-list .k-art{width:clamp(44px,11dvh,85px)}
+main.featured .k-opening #k-list a{min-height:clamp(90px,18dvh,140px)}
+@media(max-height:650px){main.featured .k-opening #k-recent{margin-block:4px}}
 main.featured .browse{width:100%;padding:13px 8px;border-radius:15px;border:1px solid #b7cbd4;background:#fff;color:#123957;font:750 16px/1.35 system-ui;cursor:pointer;margin-top:4px}
 main.featured .browse:hover{background:#edf8fa}
 #k-filters{display:grid;grid-template-columns:auto auto 1.32fr 1fr 1fr auto;gap:4px}
@@ -85,11 +90,11 @@ main.featured .browse:hover{background:#edf8fa}
 #k-last .k-art{display:none}
 @media(max-height:650px){#k-day{padding:10px}#k-list a{min-height:76px}#k-day p{font-size:12px}#k-last{margin-top:5px}}
 @media(orientation:landscape) and (max-height:510px) and (min-width:540px){
- .wrap.featured{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px 14px}
+ .wrap.featured .k-opening{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px 14px}
  .wrap.featured :is(.k-title,.searchRow,#k-filters,.browse){grid-column:1;margin:0;width:100%}
  .wrap.featured #k-day{grid-area:1/2/5/3;margin:0}
  .wrap.featured #k-recent{grid-column:1/-1;margin:0}
- .wrap.featured>:is(details,p,footer,pare-controls){grid-column:1/-1}
+ .wrap.featured .k-opening{align-content:center}
  .wrap.featured #k-filters button{font-size:12px}
 }
 #k-filters{grid-template-columns:auto auto 1.18fr 1fr 1.42fr auto}
@@ -99,7 +104,7 @@ html body main.featured .pare-pair{margin:6px auto;--pair-face:transparent;--pai
 main.featured .pare-pair .pare-link{font-size:13px}
 main.featured footer{font-size:13px}
 @media(orientation:landscape) and (max-height:510px) and (min-width:540px){
- .wrap.featured{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .wrap.featured .k-opening{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .wrap.featured #k-filters{grid-template-columns:repeat(3,1fr)}
  .wrap.featured #k-filters button{min-height:33px}
  .wrap.featured #k-day{padding:10px}
@@ -108,11 +113,13 @@ main.featured footer{font-size:13px}
 </style></head>
 <body data-game="kuuki">
 <main class="wrap">
+ <div class="k-opening">
  <header class="k-title"><div><small>MINI GAMES　/　18</small><h1>空気ゲーム集</h1></div><a href="/kuuki/ranking/">ランキング ↗</a></header>
  <div class="searchRow"><input id="searchBox" type="search" placeholder="名前・遊び方で検索" aria-label="ゲームを探す"><button id="k-clear" aria-label="入力を消す" hidden>×</button><button id="k-choose">おまかせ ▶</button></div>
  <nav id="k-filters" aria-label="ジャンルとお気に入り"><button data-set="all" aria-pressed="true">全部</button><button data-set="action">アクション</button><button data-set="puzzle">パズル</button><button data-set="cards">カード・記憶</button><button data-set="stars" aria-label="お気に入り">★</button></nav>
  <section id="k-day"><div class="k-head"><h2>今日の3本</h2><span id="k-tally"></span></div><div id="k-list"></div><p>好きな1本を押して遊ぼう。記録が出たらクリア！</p></section>
  <section id="k-recent" hidden><div class="k-head"><h2>最近開いたゲーム</h2></div><div id="k-last"></div></section>
+ </div>
  <div class="k-row"><strong id="k-count" role="status">18本</strong><span>☆ でお気に入りに追加</span></div>
   <h2 class="genre" id="genre-action">アクション</h2>
   <div class="grid">

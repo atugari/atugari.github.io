@@ -265,7 +265,7 @@
     const d=dialog();
     if(d!==doc)return find('#mjTiles button,#start,#resume-quiz,button.autofocus,[autofocus],button.primary',d)||find('button:not(:disabled),a[href],input,select',d);
     if(home)return find('a.game-card');
-    if(game==='kuuki')return find('a.card');
+    if(game==='kuuki')return find('#k-list a')||find('a.card')||find('#resetSearch')||find('#searchBox');
     if(game==='simon')return find('#start')||find('.pad')||find('#pause');
     if(game==='maze-lab')return find('#board');
     if(game==='mahjong-solitaire')return find('button.tile:not(.blocked)')||find('#shuffle,#restart');
@@ -293,7 +293,7 @@
     if(fire)return find('#shoot, #lessonGo, #ok');
     if(quiz)return find('#next')||find('#answer-options .choice')||find('#back-home')||find('#start');
     if(game==='mahjong')return find('#hand button.t:not(.off)')||find('#actions button')||find('#btnStart2')||find('#btnStart')||find('#mjQuick')||find('#btnDoorStart')||find('#btnBackTitle');
-    if(game==='morris')return find('#fastPlay,#cpuStart')||find('.screen.active button:not(.leave-btn):not(.back-btn)');
+    if(game==='morris')return find('#resumeMatch,#fastPlay,#cpuStart')||find('.screen.active button:not(.leave-btn):not(.back-btn)');
     if(game==='weko')return find('#playCPU')||find('#wells button:enabled');
     if(maze && visible($('#board')))return $('#board');
     if(favorite[game]){const e=find(favorite[game]);if(e)return e}

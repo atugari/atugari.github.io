@@ -118,3 +118,16 @@ body.playing.land #scr-game .myhead-main>*{white-space:nowrap}
 body.playing.land #scr-game .myhead{grid-template-columns:1fr auto}
 body.playing.land #scr-game .myhead-meta{grid-column:2}
 body.playing.land #scr-game .myhead-main{padding-right:18px}
+/* Let the result replace the move prompt, with the winning line still in view. */
+.go-main .bt-table .bt-play:has(#resultOverlay:not([hidden])) #moveInfo,
+.go-main .bt-table #resultOverlay:not([hidden])~.bt-tools :is(#passBtn,#undoBtn){display:none}
+.go-main .bt-table #resultOverlay{margin:0}
+.go-main .bt-table .result-card{padding:7px 11px;gap:2px 8px}
+.go-main .bt-table .result-card .result-score{display:none}
+.go-main .bt-table .bt-play:has(#resultOverlay:not([hidden])){gap:7px}
+@media (orientation:portrait) and (max-height:700px){
+ .go-main .bt-table .bt-play:has(#resultOverlay:not([hidden])) .board-wrap{width:min(100%,100dvh - 265px);justify-self:center}
+}
+
+#screen-door .m-quick #resumeMatch:not([hidden]){background:#155e50;color:white;border-color:#0e5147}
+#screen-door .m-quick #resumeMatch:not([hidden])+#fastPlay{color:var(--ink);background:var(--surface);box-shadow:none;border-color:var(--line)}
