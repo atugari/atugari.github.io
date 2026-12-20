@@ -652,6 +652,21 @@ def check_crawl_files(root):
     print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")
 
 
+def align_wado_answer_spacing(root):
+    # wado.css adds a 2 mm gap before each reading only when printing.
+    # Use the same line breaks when measuring rows and previewing each A4 sheet.
+    version = json.loads((root / "nanpure/release-manifest.json").read_text())["version"]
+    page = root / "nanpure/releases" / version / "notebook/wado.html"
+    html = page.read_text(encoding="utf-8")
+    style = ('<style id="wado-answer-spacing">'
+             ':is(.wp-measure,#live-stage,#wado-print-root) .wp-sheet .wp-answers '
+             '.wado-word-list b{margin-right:2mm}</style>')
+    if style not in html:
+        if "</head>" not in html:
+            raise ValueError(f"Missing head in {page}")
+        page.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
+
+
 def main(root):
     slots = configured_slots(os.environ)
     for path in slots:
@@ -666,6 +681,7 @@ def main(root):
     shutil.copyfile(Path(__file__).parent / "client-overrides/public/notebook/wado-licenses.txt",
                     root / "puzzles/wado/wado-licenses.txt")
     runpy.run_path(str(Path(__file__).with_name("quiz-sources.py")))["publish"](root)
+    align_wado_answer_spacing(root)
     FIELD_NOTES["publish"](root)
     pending_practice = {p + "index.html" for p in FIELD_NOTES["games"]} | {"nanpure/play/index.html"}
     changed = ads = enabled = 0

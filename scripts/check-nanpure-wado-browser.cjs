@@ -39,11 +39,26 @@ const types={'.html':'text/html','.js':'text/javascript','.json':'application/js
  const originalSize=await page.locator('#wado-problemSize').inputValue();await paperSetting('wado-problemSize','largest');await page.waitForFunction(()=>document.querySelector('#live-stage .wp-sheet').style.getPropertyValue('--wp-board-size')==='120mm');await page.locator('#live-undo').click();assert.equal(await page.locator('#wado-problemSize').inputValue(),originalSize);await page.locator('#live-zoom').click();assert.equal(await page.locator('#live-zoom').getAttribute('aria-pressed'),'true');await page.locator('#live-next').click();assert.match(await page.locator('#live-page-number').textContent(),/^2 /);await page.locator('#live-zoom').click();assert(await page.locator('.live-page:not([hidden])').evaluate(n=>n.getBoundingClientRect().width>300),'paper fills phone width');await page.locator('#live-scale').selectOption('1.5');assert(await page.locator('#live-viewport').evaluate(n=>n.scrollWidth>n.clientWidth),'large preview scrolls horizontally');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'zoom stays within preview');await page.locator('#live-scale').selectOption('width');
  const problemSizes={compact:45,small:55,medium:70,large:90,largest:120};
  async function checkPaper(id,total,boardSize){
+  // A print-only gap can wrap a reading and push the ninth answer off the sheet.
+  const measureGap=id==='wado-print-answers'?await page.evaluate(()=>{
+   const probe=document.createElement('div');
+   probe.className='wp-measure';
+   probe.style.cssText='position:absolute;visibility:hidden';
+   probe.innerHTML='<section class="wp-sheet"><div class="wp-answers"><ul class="wado-word-list"><li><b>登録</b><span>とうろく</span></li></ul></div></section>';
+   document.body.append(probe);
+   const gap=getComputedStyle(probe.querySelector('b')).marginRight;
+   probe.remove();
+   return gap;
+  }):null;
   await page.locator('#live-kind').selectOption(id.replace('wado-print-',''));await page.locator('#live-print').click();await page.emulateMedia({media:'print'});await page.setViewportSize({width:794,height:1123});
   assert.equal(await page.locator('#wado-print-root .wp-item').count(),total,'all selected questions occur exactly once');
   const clipped=await page.locator('#wado-print-root .wp-sheet').evaluateAll(nodes=>nodes.filter(n=>{const g=n.querySelector('.wp-grid'),r=g.getBoundingClientRect();return n.scrollHeight>n.clientHeight+2||[...g.children].some(c=>{const b=c.getBoundingClientRect();return b.bottom>r.bottom+1||c.scrollWidth>c.clientWidth+1;});}).map(n=>n.dataset.itemCount));assert.deepEqual(clipped,[],'automatic paper fits '+id);
   if(id==='wado-print-questions'){assert.deepEqual(await page.locator('#wado-print-root .wado-center').allTextContents(),Array(total).fill(''));const width=await page.locator('#wado-print-root .wado-board').first().evaluate(n=>n.getBoundingClientRect().width);assert(Math.abs(width-boardSize*96/25.4)<1,'requested problem size is preserved');assert.equal(await page.locator('#wado-print-root input').count(),0);}
-  if(id==='wado-print-answers')assert.equal(await page.locator('#wado-print-root .wado-word-list li').count(),40);
+  if(id==='wado-print-answers'){
+   assert.equal(await page.locator('#wado-print-root .wado-word-list li').count(),40);
+   const printGap=await page.locator('#wado-print-root .wado-word-list b').first().evaluate(el=>getComputedStyle(el).marginRight);
+   assert.equal(measureGap,printGap,'reading spacing matches the print layout');
+  }
   await page.emulateMedia({media:'screen'});
  }
  for(const [size,mm]of Object.entries(problemSizes))for(const textSize of ['normal','largest']){
