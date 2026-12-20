@@ -131,7 +131,7 @@
   </script>
   <meta property="og:site_name" content="パレあそび">
   <link rel="stylesheet" href="/assets/board-table.css">
-  <link rel="stylesheet" href="play.css?v=3">
+  <link rel="stylesheet" href="play.css?v=4">
 </head>
 <body class="bt-page" data-game="reversi">
 <main class="rv">
@@ -141,7 +141,10 @@
         <div aria-hidden="true" class="logo"><i class="pt-stone pt-w"></i><i class="pt-stone pt-b"></i><i class="pt-stone pt-b"></i><i class="pt-stone pt-w"></i></div>
         <h1 id="title">オセロ</h1>
       </div>
-      <button class="quiet" data-help>遊び方</button>
+      <div class="shortcuts">
+        <button type="button" class="quiet" data-sound aria-haspopup="dialog" aria-label="音の設定"><span aria-hidden="true">♫</span>音</button>
+        <button class="quiet" data-help>遊び方</button>
+      </div>
     </div>
     <div class="choices">
       <button class="choose resume" id="resume" hidden>
@@ -193,11 +196,54 @@
   <div class="sheetbar"><h2 id="optionsTitle">対局の設定</h2><button class="quiet" data-close>閉じる</button></div>
   <div class="stack">
     <button id="review">一手ずつ振り返る</button>
+    <button data-sound aria-haspopup="dialog">音の設定</button>
     <button id="reset">最初からやり直す</button>
     <button data-help>遊び方</button>
     <label class="check"><input type="checkbox" id="confirmMove"> 置く前に返る石を確認する</label>
     <p>オンのときは、同じマスを2回押して確定。</p>
   </div>
+</dialog>
+<dialog id="soundPanel" class="sheet" aria-labelledby="soundTitle">
+  <div class="sheetbar"><h2 id="soundTitle">音の設定</h2><button class="quiet" data-close>閉じる</button></div>
+  <div class="mix">
+    <section aria-label="BGM">
+      <div class="mix-row"><b>BGM</b><button id="bgmOn" aria-label="BGMを流す" aria-pressed="true">オン</button></div>
+      <div class="mix-row">
+        <select id="bgmTrack" aria-label="BGMの曲">
+          <option value="yume">夢</option>
+          <option value="mizu">水に沈むピアノ</option>
+          <option value="todai">月明かりの灯台</option>
+          <option value="kiri">夏の霧</option>
+          <option value="moody">ムーディー・ナイト</option>
+          <option value="hanabi">打ち上げ花火</option>
+          <option value="happy">ハッピータイム</option>
+          <option value="hiyoko">ひよこの駆けっこ</option>
+        </select>
+        <button id="previewMusic" aria-label="BGMを試聴">試聴</button>
+      </div>
+      <label class="mix-row">音量<input id="bgmVol" type="range" min="0" max="100" value="50" aria-label="BGMの音量"><output for="bgmVol">50%</output></label>
+    </section>
+    <section aria-label="効果音">
+      <div class="mix-row"><b>効果音</b><button id="seOn" aria-label="効果音を鳴らす" aria-pressed="true">オン</button></div>
+      <div class="mix-row">
+        <select id="placeSe" aria-label="石を置く音">
+          <option value="goisi">碁石パチッ</option>
+          <option value="ishi">石を置く音</option>
+          <option value="click">カチッ</option>
+          <option value="lowbon">低いタップ</option>
+          <option value="piko">ピコッ</option>
+          <option value="pon">神秘的なポン</option>
+          <option value="chirin">チリン</option>
+          <option value="gurokken">グロッケン</option>
+        </select>
+        <button id="previewPlace" aria-label="石を置く音を試聴">試聴</button>
+      </div>
+      <label class="mix-row">音量<input id="seVol" type="range" min="0" max="100" value="80" aria-label="効果音の音量"><output for="seVol">80%</output></label>
+      <div class="mix-row auditions"><button id="previewFlip">裏返る音</button><button id="previewWin">勝った音</button></div>
+    </section>
+  </div>
+  <p id="soundStatus" role="status"></p>
+  <p class="credit">BGM <a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener">甘茶の音楽工房</a> ／ 効果音 <a href="https://pocket-se.info/" target="_blank" rel="noopener">ポケットサウンド</a></p>
 </dialog>
 <dialog id="difficulty" class="sheet" aria-labelledby="difficultyTitle">
   <div class="sheetbar"><h2 id="difficultyTitle">CPUの強さ</h2><button class="quiet" data-close>閉じる</button></div>
@@ -302,7 +348,8 @@
 <noscript>この盤で遊ぶにはJavaScriptを有効にしてください。</noscript>
 
 <script src="/assets/board-days.js?v=2"></script>
-<script src="table.js?v=2"></script>
+<script src="audio.js?v=1"></script>
+<script src="table.js?v=3"></script>
 <script defer src="/assets/pare-analytics.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const T=window.PareTable, $=id=>document.getElementById(id);
+  const audio=window.ReversiAudio;
   const game='reversi', key='reversi-v1', square=T.sq, color=p=>p===1?'黒':'白';
   const initial=()=>{const b=Array(64).fill(0);b[27]=b[36]=2;b[28]=b[35]=1;return b};
   const rays=Array.from({length:64},(_,i)=>{
@@ -93,6 +94,8 @@
   function play(m,keyboard=false){
     if(!started){started=true;document.dispatchEvent(new Event('pare-game-start'))}
     advance(m);
+    const result=current().turn?0:diff(current().b);
+    audio?.move(pair?result!==0:result>0);
     if(!current().turn){
       if(!pair){
         const stats=T.read('rv-level-'+level,[0,0,0]);
@@ -107,7 +110,7 @@
   function mayReset(){
     return !inProgress()||confirm('途中の対局を消して、新しい対局を始めますか？');
   }
-  function reset(){first();save();render()}
+  function reset(){audio?.clearEffects();first();save();render()}
   function unpick(){
     picked=null;board.querySelectorAll('.bt-picked,.bt-target').forEach(c=>c.classList.remove('bt-picked','bt-target'));
   }
@@ -198,6 +201,7 @@
   }
   const inProgress=()=>frames.length>1&&!!current().turn;
   function menu(){
+    audio?.leave();
     clearTimeout(cpuTimer);
     $('match').hidden=true;
     $('home').hidden=false;
@@ -211,6 +215,7 @@
     if(!resume){first();save()}
     $('home').hidden=true;
     $('match').hidden=false;
+    audio?.enter();
     render();
     if(pair||current().turn===1)cells[focusIndex].focus({preventScroll:true});
   }
@@ -267,6 +272,7 @@
   $('confirmMove').onchange=()=>{save();render()};
   $('hint').onclick=()=>preview(choose(choices,current().turn,2),true);
   $('undo').onclick=()=>{
+    audio?.clearEffects();
     do{frames.pop()}while(!pair&&current().turn===2&&frames.length>1);
     choices=moves(current().b,current().turn);save();render();
   };
@@ -296,4 +302,13 @@
     }
     return {task:'残り2マス。黒が勝てる一手はどっち？',tip:'黒を置くと、最後の一手まで進みます。',hint:'最後にどの方向から挟み返されるか、数えてみよう。',answers};
   },{backLabel:'メニューに戻る'});
+  document.querySelector('[data-today]').addEventListener('click',()=>{
+    const question=document.querySelector('.pt-dialog[open]');
+    if(!question)return;
+    audio?.enter();
+    question.addEventListener('click',event=>{
+      if(event.target.closest('button.pt-square'))audio?.move();
+    },true);
+    question.addEventListener('close',()=>audio?.leave(),{once:true});
+  });
 })();
