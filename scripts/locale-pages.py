@@ -1,0 +1,194 @@
+"""Assemble localized game directories and instructions before static publication."""
+from html import escape, unescape
+from pathlib import Path
+import re
+import json
+
+LABELS = json.loads(Path(__file__).with_name('locale-labels.json').read_text(encoding="utf-8"))
+# Names and order in the public Reversi game's language selector.
+REVERSI = {
+    "ja": "日本語", "en": "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文",
+    "ko": "한국어", "es": "Español", "fr": "Français", "de": "Deutsch",
+    "pt": "Português", "it": "Italiano", "nl": "Nederlands", "sv": "Svenska",
+    "pl": "Polski", "cs": "Čeština", "ru": "Русский", "id": "Bahasa Indonesia",
+    "vi": "Tiếng Việt", "th": "ไทย", "hi": "हिन्दी", "ar": "العربية",
+}
+SENTENCE = re.compile(r'(?<=[。.!?։။።۔។।])\s*')
+MARK = 'data-pare-locale="2"'
+
+
+def once(s, old, new):
+    if s.count(old) != 1:
+        raise ValueError(f"Expected one occurrence of {old[:85]}")
+    return s.replace(old, new, 1)
+
+
+def share_description(s):
+    desc = re.search(r'<meta name="description" content="([^"]*)"', s)[1]
+    return re.sub(r'(<meta (?:property="og|name="twitter):description" content=")[^"]*(")',
+                  lambda m: m[1] + desc + m[2], s)
+
+
+def game_languages(s, lang):
+    label = "ゲーム内の言語" if lang == "ja" else escape(LABELS[lang]["lang"])
+    items = ' · '.join(f'<bdi lang="{key}">{name}</bdi>' for key, name in REVERSI.items())
+    picker = ('<details class="game-languages"><summary>🌐 ' + label +
+              f' ({len(REVERSI)})</summary><div>{items}</div></details>')
+    s = re.sub(r'(<a class="hero-cta" [^>]*>.*?</a>)', lambda m: m[1] + picker, s, count=1)
+    return re.sub(r'<p>[^\n]*?(?<!\d)100(?!\d)[^\n]*?</p>',
+                  lambda m: m[0].replace("100", str(len(REVERSI))), s)
+
+
+def crosswords(desc, lang):
+    # Keep the localized solving instruction and the Japanese-only notice.
+    notice = re.search(r'[(（][^()（）]*[)）]\s*$', desc)
+    clue = SENTENCE.split(desc, 1)[0] if lang != "th" else "เติมตารางจากคำใบ้"
+    if not notice or clue == desc:
+        raise ValueError(f"Crossword instructions changed in {lang}")
+    return clue + ' ' + notice[0], notice[0]
+
+
+def home(s, lang, labels):
+    cards = {m[1]: m[2] for m in re.finditer(
+        r'id="card-(\d+)"[^>]*>.*?<div class="card-desc">(.*?)</div>', s, re.S)}
+    cross, jp = crosswords(cards["17"], lang)
+    kanji = labels["kanji"] + ' ' + jp
+    puzzle = '9×9 · 16×16 · 25×25<br>' + cards["13"].split("<br>")[-1]
+    modes = (f'CPU · {labels["m3t"]} / {labels["m4t"]}<br>'
+             f'{labels["online"]} · {labels["m4t"]} <bdi lang="ja">（日本語）</bdi>')
+    texts = {'13': puzzle, '16': kanji, '17': cross}
+    if lang == "en":
+        texts.update({
+            "13": "Choose a Sudoku variant, practise with hints or print a puzzle.",
+            "15": "Draw borders to divide the symbols into rooms. Start with practice boards or choose from 660 puzzles. (Japanese only)",
+            "17": "Solve Japanese clues across and down. Pick a size, vocabulary level and topic, then play or print a set of ten.",
+            "25": "Play three- or four-player riichi mahjong against the CPU. Online games use the standard four-player rules. The online lobby is in Japanese.",
+            "29": "Surround stones to capture them or trap them between yours to flip them. Make a line of five to win.",
+            "30": "Put one Lee in each row, column and coloured region. Lees cannot touch diagonally. 300 puzzles, in Japanese.",
+        })
+    for key, value in texts.items():
+        s = once(s, '<div class="card-desc">'+cards[key]+'</div>', '<div class="card-desc">'+value+'</div>')
+    s = re.sub(r'(<p class="hero-sub">[^<]*)<br>.*?</p>', r'\1</p>', s)
+    s = s.replace('aria-label="Welcome to Pare Asobi"', 'aria-labelledby="pare-welcome"')
+    s = s.replace('<p class="hero-title">', '<p id="pare-welcome" class="hero-title">')
+    s = s.replace(' target="_blank" rel="noopener" id="card-', ' id="card-')
+    s = s.replace('href="/mahjong/" id="card-', 'href="/mahjong/?lang='+lang+'" id="card-')
+    s = s.replace('lang="en" hreflang="ja">🌐 Languages', 'hreflang="ja">🌐 '+labels["lang"])
+    s = re.sub(r'<span style="[^"]*">ver2026\.10\.30</span>', '', s)
+    section = re.search(r'<section class="about"[^>]*>.*?</section>', s, re.S)[0]
+    intro, old_catalog, reversi, morris, old_puzzles, guides = re.findall(r'<p>(.*?)</p>', section)
+    example = '<bdi lang="ja">美□・内□・□疑・□量 → 美容・内容・容疑・容量</bdi>'
+    if lang == "en":
+        catalog = ('<a href="/puzzle-books/">Puzzle Books</a> brings together 85 types of pencil puzzle, including Kakuro, Yajilin and Nurikabe. '
+                   '<a href="/maze-books/">Maze Books</a> has 15 kinds of mazes. For a short game, try one of the 18 titles in the '
+                   '<a href="/kuuki/">Kuuki collection</a>. The Japanese home page lists the full collection.')
+        detail = ('In Wado Kaichin, read the top and left clues towards the centre, then read from the centre to the right and down. '
+                  'One character completes all four words. One possible answer here is <b lang="ja">容</b>.<br>' + example +
+                  '<br>In Gomoku Osego, captures and flips change the board. A line of five wins immediately. '
+                  'If both players pass in succession, the side with more stones wins. Equal counts mean a draw.')
+    else:
+        parts = [t for t in SENTENCE.split(old_catalog) if t]
+        if len(parts) != (4 if lang == "th" else 5):
+            raise ValueError(f"Check game descriptions in {lang}")
+        # The original list mixed up capture rules and winning conditions.
+        catalog = (parts[1] + '</p><p><a href="/mahjong/?lang=' + lang + '">' + labels["title"] + '</a><br>' +
+                   modes + '</p><p><a href="/gomoku-osego/">Gomoku Osego</a> · <bdi>8×8</bdi> ' + jp +
+                   '<br><a href="/puzzles/lee-frage/">Lee Frage</a> · ' + parts[-1] + ' ' + jp)
+        detail = '<a href="/puzzles/wado/">Wado Kaichin</a> · ' + kanji + '<br>' + example
+    catalog += '<br><a href="/" hreflang="ja" lang="ja">パレあそび（日本語）</a>'
+    s = once(s, '<p>'+old_catalog+'</p>', '<p>'+catalog+'</p>')
+    s = once(s, '<p>'+old_puzzles+'</p>', '<p>'+detail+'</p>')
+    # Keep controller focus and the selected card together. The right stick
+    # scrolls independently. Avoid reloading the current page on Back.
+    s = s.replace("if(bB && !_prev[idx+'_B']) window.location.href = 'index.html';",
+                  "if(bB && !_prev[idx+'_B']){ _cur=0; updateCursor(); window.scrollTo(0,0); }")
+    s = s.replace('const sy = Math.abs(ry) > 0.15 ? ry : (Math.abs(ly) > 0.15 ? ly : 0);',
+                  'const sy = Math.abs(ry) > 0.15 ? ry : 0;')
+    s = s.replace('setInterval(pollGamepad, 8);',
+                  'setInterval(function(){ if(_gpConnected && !document.hidden) pollGamepad(); }, 32);')
+    return s
+
+
+def guide(s, lang, kind):
+    link = 'https://pareasobi.com/'+lang+'/'
+    # Replace the obsolete nine-game footer with the translated home link.
+    last = re.search(r'<p>[^\n]*?(<a href="'+re.escape(link)+r'">.*?</a>).*?</p>', s)
+    s = once(s, last[0], '<p>← '+last[1]+'</p>')
+    if lang not in {'zh-hant','zh-hans','th','lo','km','my'}:
+        s = re.sub(r'</strong>(?=[^\s<.,!?:،])', '</strong> ', s)
+    # A quick match still depends on another available player.
+    play = re.findall(r'<section class="about"[^>]*>.*?</section>', s, re.S)[-2]
+    paragraphs = re.findall(r'<p><strong>.*?</strong>.*?</p>', play)
+    online = paragraphs[2 if lang == "en" and kind == "morris" else 0]
+    title, text = online[:-4].split('</strong>')
+    if lang == "th":
+        body = text.strip().removeprefix("เริ่มเกมด่วนและพบกับคู่ต่อสู้ใหม่ทันที ")
+    else:
+        body = SENTENCE.split(text.strip(), 1)[1]
+    if lang == "en":
+        body = ("Use quick match to look for an opponent. You may have to wait for another player. " + body)
+    s = once(s, online, title + '</strong> ' + body + '</p>')
+    if kind == "morris":
+        note = re.search(r'<section class="note".*?</section>', s, re.S)[0]
+        first = re.search(r'<p>.*?</p>', note)[0]
+        invitation = ("<p>Create a room and share its code or invitation link to play with a friend.</p>"
+                      if lang == "en" else "")
+        s = once(s, note, note.replace(first, invitation))
+    if kind == 'reversi':
+        s = game_languages(s, lang)
+    else:
+        s = once(s, 'class="hero-cta" href="https://pareasobi.com/morris/"',
+                 f'class="hero-cta" href="/morris/?lang={lang}"')
+    return s
+
+
+def edit(s, path):
+    if MARK in s:
+        return s
+    parts = path.parts
+    lang = parts[0]
+    if path.as_posix() in ("mahjong/index.html", "morris/index.html"):
+        return board(s, path.parts[0])
+    if path.as_posix() == 'reversi/index.html':
+        s = game_languages(s, 'ja')
+    elif lang in LABELS and parts[1:] in (('index.html',), ('reversi','index.html'), ('morris','index.html')):
+        labels = {k: escape(v, quote=False) for k,v in LABELS[lang].items()}
+        s = home(s, lang, labels) if len(parts) == 2 else guide(s, lang, parts[1])
+        s = share_description(s)
+    else:
+        return s
+    css = """<style data-pare-locale="2">
+    .game-languages{font-size:1rem;line-height:1.65;margin:12px auto 0;position:relative;max-width:42rem;overflow-wrap:anywhere}
+    .game-languages summary{cursor:pointer;padding:10px}
+    .game-languages div{padding:6px 12px 12px}
+    .game-languages bdi{display:inline-block}
+    .about a,.game-card .card-desc{overflow-wrap:anywhere}
+    @media(prefers-reduced-motion:reduce){.card-shot,.game-card{animation:none!important;transition:none!important}}
+    </style>"""
+    s = s.replace('if (!boxes.length) return;', "if (!boxes.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;")
+    return once(s, '</head>', css+'\n</head>')
+
+
+def board(s, game):
+    # Insert the explicit choice after settings load, without discarding
+    # existing settings, invite codes, or URL fragments. No values are executed.
+    if 'data-pare-board-lang' in s:
+        return s
+    if game == 'mahjong':
+        s = once(s, 'id="btnOnline">', 'id="btnOnline" data-i="online">')
+        s = once(s, 'loadSettings();\nvar BGM_SRC=', 'loadSettings();\nif(window.pareInitialLanguage)curLang=pareInitialLanguage(curLang, LANGS.map(function(l){return l[0];}));\nlangSel2.value=curLang;\nvar BGM_SRC=')
+        s = once(s, 'function onLangChange(v){curLang=v;', 'function onLangChange(v){if(window.pareUpdateLanguage)pareUpdateLanguage(v);curLang=v;')
+    else:
+        s = once(s, 'var langCur=(savedSettings.lang&&LANG_LIST.indexOf(savedSettings.lang)>=0)?savedSettings.lang:detectLang();',
+                 'var langCur=LANG_LIST.includes(savedSettings.lang) ? savedSettings.lang : detectLang(); if(window.pareInitialLanguage)langCur=pareInitialLanguage(langCur,LANG_LIST);')
+        s = once(s, 'langCur=l;saveSettings();applyLang(true);', 'langCur=l;if(window.pareUpdateLanguage)pareUpdateLanguage(l);saveSettings();applyLang(true);')
+    return once(s, '</head>', """<style>
+      #scr-home .door { overflow-wrap:anywhere }
+      #scr-home .door > * { max-width:100% }
+      html:not(:lang(ja)) #scr-home .door h1 { letter-spacing:normal; text-indent:0; font-size:clamp(30px,10vw,58px) }
+      .screen-head { flex-wrap:wrap }
+      .screen-head h1,.screen-head button,#scr-settings .setrow > * { max-width:100%; overflow-wrap:anywhere }
+      #langSel2 { min-height:44px }
+      #scr-home .door-tiles { max-width:100%; flex-wrap:nowrap }
+      @media(max-width:360px) { #scr-home .door-tiles .t { width:38px; height:54px } }
+    </style><script data-pare-board-lang src="/assets/pare-board-language.js"></script></head>""")

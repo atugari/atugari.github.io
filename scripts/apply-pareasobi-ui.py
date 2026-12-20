@@ -13,6 +13,7 @@ from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 
 
+LOCALE_PAGES = runpy.run_path(str(Path(__file__).with_name("locale-pages.py")))
 FIELD_NOTES = runpy.run_path(str(Path(__file__).with_name("field-notes.py")))
 GUIDE_EXAMPLES = runpy.run_path(str(Path(__file__).with_name("guide-examples.py")))
 PLAYING_TIPS = runpy.run_path(str(Path(__file__).with_name("playing-tips.py")))
@@ -354,6 +355,7 @@ def lesson_shelf(html, path):
 
 
 def update_page(html, path, slot=None):
+    html = LOCALE_PAGES["edit"](html, path)
     html = reading_link(html, path)
     html = maze_tip(html, path)
     html = FIELD_NOTES["embed"](html, path.as_posix())

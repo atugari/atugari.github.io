@@ -83,7 +83,7 @@ details.game-intro>summary,details.game-more>summary{font-weight:700;cursor:poin
 .game-intro-content,.game-more-content{margin-top:9px;line-height:1.75;color:#33473c}
 .dlgBack{position:fixed;inset:0;background:rgba(44,36,19,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px}
 .dlgBack[hidden]{display:none}
-.dlg{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(100%,430px);box-shadow:0 12px 40px rgba(40,30,10,.25)}
+.dlg{max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(100%,430px);box-shadow:0 12px 40px rgba(40,30,10,.25)}
 .dlg h2{font-size:1.15rem;margin:.2rem 0}
 .dlgSub{color:var(--muted);font-size:.85rem;margin-top:.3rem;line-height:1.5}
 .dlg fieldset{border:1px solid var(--line);border-radius:10px;margin-top:.7rem;padding:.45rem .7rem .6rem}
@@ -101,7 +101,18 @@ details.game-intro>summary,details.game-more>summary{font-weight:700;cursor:poin
   .pGrid[data-per="1"],.pGrid[data-per="2"]{grid-template-columns:1fr}
   .pGrid[data-per="4"],.pGrid[data-per="6"]{grid-template-columns:1fr 1fr}
   .pItem{break-inside:avoid}
-  .pCap{font-size:11pt;font-weight:700;margin:0 0 2mm;color:#000}
+  .pCap{font-size:10pt;line-height:1.3;font-weight:700;margin:0 0 2mm;color:#000;overflow-wrap:anywhere}
+  .pItem{min-width:0}
+  .pGrid[data-per="6"] .pCap{font-size:9pt}
+  .pKey .pItem{border-top:1px solid #666;padding:3mm 0}
+  .pKey .pClues{font-size:9.5pt;overflow-wrap:anywhere}
+  .pCw{margin-inline:auto}
+  #printArea{background:white}
+  #printArea .pCw td{padding:0;line-height:1;box-sizing:border-box}
+  #printArea .pCw td.black{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #printArea .pCw td.black::after{content:"";position:absolute;inset:0;border:1mm solid #333}
+  #printArea .pCw .num{font-size:5pt;line-height:1}
+  #printArea .pAnswers .num{display:none}
   .pClues{font-size:8.5pt;line-height:1.5;color:#000;margin-top:2mm}
   .pClues b{font-weight:700}
   table.pCw{border-collapse:collapse}
@@ -193,7 +204,7 @@ a.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;b
 <p><strong>スマホでも遊べますか？</strong></p>
 <p>スマホ・PCのブラウザで遊べます。</p>
 <p><strong>印刷できますか？</strong></p>
-<p>難易度ボタンの下の「10問を印刷」や、遊ぶ画面の「この問題を印刷」から、紙の大きさ（A4・A3）と並べ方（1ページに1・2・4・6問）を選んで印刷できます。答えを付けることもできます。</p>
+<p>難易度ボタンの下の「10問を印刷」や、遊ぶ画面の「この問題を印刷」から、紙の大きさ（A4・A3）と並べ方（1ページに盤面を1・2・4・6問分）を選べます。カギの文章が長い組み合わせでは、盤面の後にカギを別紙でまとめて印刷します。答えは希望する場合だけ最後に付きます。</p>
 <h2>言葉の出典</h2>
 <p>言葉の一部は、JMdict（Electronic Dictionary Research and Development Group 提供）をもとに作成しています。JMdict は <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" style="color:inherit">クリエイティブ・コモンズ 表示-継承 4.0（CC BY-SA 4.0）</a>ライセンスで提供されています。</p>
 <p><a href="/puzzles/" style="color:inherit">パズルで遊ぶ</a> ・ <a href="/" style="color:inherit">パレあそびトップページ</a></p>
@@ -218,11 +229,12 @@ a.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;b
 </article>
 </main>
 <div class="dlgBack" id="printDlg" hidden>
-<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+<div class="dlg" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
 <h2 id="dlgTitle">印刷の並べ方</h2>
 <p class="dlgSub" id="dlgSub"></p>
 <fieldset><legend>紙の大きさ</legend><label><input type="radio" name="paper" id="paperA4" value="A4" checked> A4</label><label><input type="radio" name="paper" id="paperA3" value="A3"> A3</label></fieldset>
-<fieldset><legend>並び方</legend><label><input type="radio" name="per" id="per1" value="1"> 1ページに1問</label><label><input type="radio" name="per" id="per2" value="2" checked> 1ページに2問</label><label><input type="radio" name="per" id="per4" value="4"> 1ページに4問</label><label><input type="radio" name="per" id="per6" value="6"> 1ページに6問</label></fieldset>
+<fieldset id="layoutPicker"><legend>盤面の並び方</legend><label><input type="radio" name="per" id="per1" value="1"> 1ページに1問</label><label><input type="radio" name="per" id="per2" value="2" checked> 1ページに2問</label><label><input type="radio" name="per" id="per4" value="4"> 1ページに4問</label><label><input type="radio" name="per" id="per6" value="6"> 1ページに6問</label></fieldset>
+<p class="dlgSub" id="printPlan" role="status"></p>
 <label class="dlgCheck"><input type="checkbox" id="dlgAnswer"> 答え（埋まった盤面）を付ける</label>
 <div class="dlgBtns"><button id="dlgCancel" type="button">やめる</button><button class="primary" id="dlgGo" type="button">印刷する</button></div>
 </div>
@@ -549,11 +561,25 @@ by('setStart').addEventListener('input',()=>by('setStart').setCustomValidity('')
 const printArea=by('printArea');
 const pageStyle=document.createElement('style'); document.head.append(pageStyle);
 let dlgCtx=null;
+function separateClues(paper,per,n){
+  return per>=4 || (per===2 && paper==='A4' && n>7);
+}
+function printPlan(){
+  const paper=by('paperA3').checked?'A3':'A4';
+  const per=dlgCtx?Number(by('layoutPicker').querySelector(':checked').value):1;
+  const n=SIZES[dlgCtx?dlgCtx.size:selSize].n;
+  const split=separateClues(paper,per,n);
+  by('printPlan').textContent=(split?'盤面の後に、同じ問題番号のカギを別紙で印刷します。':'盤面とカギを同じページに印刷します。')+
+    (by('dlgAnswer').checked?'最後に答えのページが付きます。':'');
+}
+by('printDlg').addEventListener('change',printPlan);
 function openDlg(ctx){
   dlgCtx=ctx;
   by('dlgSub').textContent=ctx
     ? 'クロスワード・'+comboLabel(ctx.size,ctx.level,selClue,selGenre)+' 第'+ctx.start+'問から'+Math.min(10,stockCount(ctx.size,ctx.level,selClue,selGenre))+'問'
     : 'クロスワード・'+comboLabel(selSize,selLevel,selClue,selGenre)+'　'+(qIndex+1)+'問目／'+setSize()+'問中（第'+curNo+'問）';
+  by('layoutPicker').hidden=!ctx;
+  printPlan();
   by('printDlg').hidden=false;
 }
 function closeDlg(){ by('printDlg').hidden=true; dlgCtx=null; }
@@ -564,7 +590,7 @@ by('dlgGo').addEventListener('click',async()=>{
   const paper=by('paperA3').checked?'A3':'A4';
   const per=by('per6').checked?6:by('per4').checked?4:by('per1').checked?1:2;
   const ans=by('dlgAnswer').checked;
-  const ctx=dlgCtx; closeDlg();
+  const ctx=dlgCtx; if(by('printDlg').hidden)return; closeDlg();
   if(ctx){
     let problems;
     try{problems=await loadStock(ctx.size,ctx.level,selClue,selGenre)}
@@ -575,7 +601,7 @@ by('dlgGo').addEventListener('click',async()=>{
     for(let i=0;i<Math.min(10,n);i++){ const no=((start-1+i)%n)+1; items.push({p:problems[no-1],no,size:ctx.size,level:ctx.level}); }
     printItems(items,paper,per,ans);
   }else{
-    printItems([{p:cur,no:curNo,size:selSize,level:selLevel}],paper,per,ans);
+    printItems([{p:cur,no:curNo,size:selSize,level:selLevel}],paper,1,ans);
   }
 });
 function staticBoard(p,withAnswer,cellMm){
@@ -586,7 +612,7 @@ function staticBoard(p,withAnswer,cellMm){
     const tr=document.createElement('tr');
     for(let c=0;c<p.n;c++){
       const idx=r*p.n+c, td=document.createElement('td');
-      td.style.width=cellMm+'mm'; td.style.height=cellMm+'mm'; td.style.fontSize=Math.max(7,cellMm*0.52)+'pt';
+      td.style.width=cellMm+'mm'; td.style.height=cellMm+'mm'; td.style.fontSize=Math.max(8,cellMm*1.55)+'pt';
       if(!p.grid[idx]){ td.className='black'; tr.append(td); continue; }
       if(numAt[idx]){ const s=document.createElement('span'); s.className='num'; s.textContent=numAt[idx]; td.append(s); }
       if(withAnswer) td.append(document.createTextNode(p.grid[idx]));
@@ -596,12 +622,13 @@ function staticBoard(p,withAnswer,cellMm){
   }
   return table;
 }
-function makeCell(it,answer,cellMm){
+function makeCell(it,answer,cellMm,split,keysOnly=false){
   const cell=document.createElement('div'); cell.className='pItem';
   const cap=document.createElement('p'); cap.className='pCap';
-  cap.textContent=(answer?'答え：':'')+'クロスワード・'+comboLabel(it.size,it.level,selClue,selGenre)+'　第'+it.no+'問（'+it.p.id+'）';
+  cap.textContent=(answer?'答え':keysOnly?'カギ':'クロスワード')+'　第'+it.no+'問（'+it.p.id+'）';
   cell.append(cap);
-  cell.append(staticBoard(it.p,answer,cellMm));
+  if(!keysOnly)cell.append(staticBoard(it.p,answer,cellMm));
+  if(answer || (split && !keysOnly))return cell;
   const cl=document.createElement('div'); cl.className='pClues';
   const fmt=d=>it.p.entries.filter(e=>e.d===d).map(e=>e.num+'. '+e.clue).join('　');
   const b1=document.createElement('b'); b1.textContent='ヨコのカギ：';
@@ -610,9 +637,9 @@ function makeCell(it,answer,cellMm){
   cell.append(cl);
   return cell;
 }
-function paginate(cells,per){
+function paginate(cells,per,kind=''){
   for(let i=0;i<cells.length;i+=per){
-    const page=document.createElement('div'); page.className='pPage';
+    const page=document.createElement('div'); page.className='pPage '+kind;
     const grid=document.createElement('div'); grid.className='pGrid'; grid.dataset.per=String(per);
     for(const c of cells.slice(i,i+per)) grid.append(c);
     page.append(grid); printArea.append(page);
@@ -620,10 +647,17 @@ function paginate(cells,per){
 }
 function printItems(items,paper,per,ans){
   printArea.replaceChildren();
-  const boardMm=per<=2?118:88;
-  const cellMm=Math.floor(boardMm/Math.max(...items.map(it=>it.p.n)));
-  paginate(items.map(it=>makeCell(it,false,cellMm)),per);
-  if(ans) paginate(items.map(it=>makeCell(it,true,cellMm)),per);
+  const n=Math.max(...items.map(it=>it.p.n));
+  const split=separateClues(paper,per,n);
+  const sizes=paper==='A3'?{1:176,2:96,4:124,6:108}:{1:114,2:split?108:63,4:86,6:70};
+  const cellMm=Math.floor(sizes[per]*10/n)/10;
+  paginate(items.map(it=>makeCell(it,false,cellMm,split)),per);
+  if(split){
+    const page=document.createElement('div');page.className='pPage pKey';
+    for(const it of items)page.append(makeCell(it,false,cellMm,true,true));
+    printArea.append(page);
+  }
+  if(ans)paginate(items.map(it=>makeCell(it,true,cellMm,split)),per,'pAnswers');
   pageStyle.textContent='@page{size:'+paper+' portrait;margin:10mm}';
   setTimeout(()=>window.print(),30);
 }
@@ -647,5 +681,6 @@ function printItems(items,paper,per,ans){
 })();
 </script>
 
+<script defer src="/assets/pare-print-dialog.js"></script>
 </body>
 </html>

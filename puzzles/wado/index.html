@@ -68,7 +68,7 @@ rt{display:none!important}
 .history-note{color:#5b7267;font-size:13px;line-height:1.6}
 .dlgBack{position:fixed;inset:0;background:rgba(35,64,58,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px}
 .dlgBack[hidden]{display:none}
-.dlg{background:#fffefa;border:1px solid #acbdb0;border-radius:16px;padding:18px;width:min(100%,430px);box-shadow:0 12px 40px rgba(35,64,58,.25)}
+.dlg{max-height:100%;overflow:auto;overscroll-behavior:contain;background:#fffefa;border:1px solid #acbdb0;border-radius:16px;padding:18px;width:min(100%,430px);box-shadow:0 12px 40px rgba(35,64,58,.25)}
 .dlg h2{font-size:1.15rem;margin:0;color:#23403a}
 .dlgSub{color:#5b7267;font-size:.85rem;margin-top:.3rem;line-height:1.5}
 .dlg fieldset{border:1px solid #acbdb0;border-radius:10px;margin-top:.7rem;padding:.45rem .7rem .6rem}
@@ -105,7 +105,7 @@ rt{display:none!important}
 </style></head><body data-game="wado"><header><nav><a id="wado-top-link" href="/" data-i18n-skip translate="no">パレあそびに戻る</a></nav><h1>和同開珎問題</h1></header>
 <main class="wado-main">
  <section id="view-title">
-  <div class="daily-head"><span class="daily-label">今日の問題</span><span class="daily-level" id="daily-level"></span></div>
+  <div class="daily-head"><span class="daily-label" id="daily-label">今日の問題</span><span class="daily-level" id="daily-level"></span></div>
   <h2 class="q">真ん中に入る漢字は？</h2>
   <div class="board welcome-board" data-i18n-skip translate="no">
    <div class="cell pos-top" id="sample-top"></div><div class="arrow pos-atop">↓</div>
@@ -181,11 +181,11 @@ rt{display:none!important}
 <p class="site-links" style="text-align:center;font-size:0.85rem;margin:14px 0 20px"><a href="/privacy.html">プライバシーポリシー</a>　・　<a href="/terms.html">利用規約</a>　・　<a href="/contact.html">お問い合わせ</a></p>
 <noscript><p style="text-align:center">遊ぶにはJavaScriptを有効にしてください。</p></noscript>
 <div class="dlgBack" id="printDlg" hidden>
-<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+<div class="dlg" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
 <h2 id="dlgTitle">印刷の並べ方</h2>
 <p class="dlgSub" id="dlgSub"></p>
 <fieldset><legend>紙の大きさ</legend><label><input type="radio" name="wado-paper" id="paperA4" value="A4" checked> A4</label><label><input type="radio" name="wado-paper" id="paperA3" value="A3"> A3</label></fieldset>
-<fieldset><legend>並び方</legend><label><input type="radio" name="wado-per" id="per1" value="1"> 1ページに1問</label><label><input type="radio" name="wado-per" id="per2" value="2" checked> 1ページに2問</label><label><input type="radio" name="wado-per" id="per4" value="4"> 1ページに4問</label><label><input type="radio" name="wado-per" id="per6" value="6"> 1ページに6問</label></fieldset>
+<fieldset id="layoutPicker"><legend>並び方</legend><label><input type="radio" name="wado-per" id="per1" value="1"> 1ページに1問</label><label><input type="radio" name="wado-per" id="per2" value="2" checked> 1ページに2問</label><label><input type="radio" name="wado-per" id="per4" value="4"> 1ページに4問</label><label><input type="radio" name="wado-per" id="per6" value="6"> 1ページに6問</label></fieldset>
 <p class="dlgSub">答えは印刷されません。</p>
 <div class="dlgBtns"><button id="dlgCancel" type="button">やめる</button><button class="primary" id="dlgGo" type="button">印刷する</button></div>
 </div>
@@ -193,6 +193,24 @@ rt{display:none!important}
 <div id="printArea" aria-hidden="true"></div>
 <script>
 'use strict';
+// A blocked or full browser store must not interrupt a puzzle or its answer.
+const wadoStore=(()=>{
+  const memory=new Map();
+  function fallback(){
+    const notice=document.querySelector('.history-note');
+    if(notice)notice.textContent='ブラウザに保存できないため、新しい記録はこのページを開いている間だけ残ります。';
+  }
+  return {
+    getItem(key){
+      if(memory.has(key))return memory.get(key);
+      try{return localStorage.getItem(key);}catch(e){fallback();return null;}
+    },
+    setItem(key,value){
+      try{localStorage.setItem(key,value);memory.delete(key);}
+      catch(e){memory.set(key,value);fallback();}
+    }
+  };
+})();
 const API='https://pare-wado.puzzle-hub-4826.workers.dev';
 const LEVEL_NAMES=['とても簡単','かなり簡単','簡単','少し簡単','普通','少し難しい','難しい','かなり難しい','とても難しい','激ムズ'];
 const LEVEL_COUNTS={1:227,2:301,3:456,4:560,5:972,6:865,7:615,8:1000,9:876,10:338};
@@ -219,7 +237,7 @@ LEVEL_NAMES.forEach((name,i)=>{
   const b=document.createElement('button');
   b.type='button';b.className='lv-main';b.dataset.level=String(i+1);b.setAttribute('data-i18n-skip','');b.setAttribute('translate','no');
   b.innerHTML=levelLabel(i+1);
-  if(localStorage.getItem('pare-wado-level')===String(i+1))b.classList.add('last');
+  if(wadoStore.getItem('pare-wado-level')===String(i+1))b.classList.add('last');
   b.addEventListener('click',()=>start(i+1,b));
   const pb=document.createElement('button');
   pb.type='button';pb.className='lv-print';pb.setAttribute('data-i18n-skip','');pb.setAttribute('translate','no');
@@ -229,13 +247,13 @@ LEVEL_NAMES.forEach((name,i)=>{
   levelsEl.append(row);
 });
 function showSolvedCount(){
-  const n=Number(localStorage.getItem('pare-wado-solved')||0);
+  const n=Number(wadoStore.getItem('pare-wado-solved')||0);
   const el=$('solved-count');
   if(n>0){el.textContent='今までに解いた問題：'+n+'問';el.hidden=false;}
 }
 showSolvedCount();
 const HISTORY_KEY='pare-wado-history';
-function loadHistory(){try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return[];}}
+function loadHistory(){try{const h=JSON.parse(wadoStore.getItem(HISTORY_KEY)||'[]');return Array.isArray(h)?h.filter(e=>e&&typeof e.k==="string"):[];}catch(e){return[];}}
 function recordHistory(p,solvedKanji){
   if(!p||!p.arms||!p.answer)return;
   const key=keyOf(p);
@@ -243,7 +261,7 @@ function recordHistory(p,solvedKanji){
   if(h.some(e=>e.k===key)){renderHistory();return;}
   h.push({k:key,lv:p.level||0,top:p.arms.top||'',left:p.arms.left||'',right:p.arms.right||'',bottom:p.arms.bottom||'',ans:p.answer,mine:solvedKanji||p.answer,date:jstToday()});
   while(h.length>1000)h.shift();
-  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(h));}catch(e){}
+  try{wadoStore.setItem(HISTORY_KEY,JSON.stringify(h));}catch(e){}
   renderHistory();
 }
 function renderHistory(){
@@ -262,30 +280,39 @@ function renderHistory(){
 }
 renderHistory();
 function keyOf(p){return p.arms.top+p.arms.left+p.arms.right+p.arms.bottom+p.answer;}
+let requestId=0;
 async function start(level,btn){
+  const id=++requestId;
   $('title-error').hidden=true;
   if(btn){btn.disabled=true;btn.textContent='読み込んでいます…';}
   try{
     const r=await fetch(API+'/puzzle?level='+level+(lastKey?'&avoid='+encodeURIComponent(lastKey):''));
     if(!r.ok)throw new Error('bad');
     const p=await r.json();
+    if(id!==requestId)return;
     openPuzzle(p);
     history.pushState({view:'play'},'');
   }catch(e){
+    if(id!==requestId)return;
     $('title-error').hidden=false;
+    $('title-error').scrollIntoView({block:'nearest'});
   }finally{
     if(btn){btn.disabled=false;btn.innerHTML=levelLabel(level);}
   }
 }
 async function nextPuzzle(){
   if(!current)return;
+  const id=++requestId;
   const level=current.level;
   $('next').disabled=true;$('next').textContent='読み込んでいます…';
   try{
     const r=await fetch(API+'/puzzle?level='+level+'&avoid='+encodeURIComponent(keyOf(current)));
     if(!r.ok)throw new Error('bad');
-    openPuzzle(await r.json());
+    const puzzle=await r.json();
+    if(id!==requestId)return;
+    openPuzzle(puzzle);
   }catch(e){
+    if(id!==requestId)return;
     $('feedback').textContent='問題を読み込めませんでした。通信を確認してもう一度押してください。';
     $('feedback').className='feedback ng';
   }finally{
@@ -295,7 +322,7 @@ async function nextPuzzle(){
 function openPuzzle(p){
   current=p;grade=1;hintIndex=0;hintOpen=false;revealed=false;solved=false;
   lastKey=keyOf(p);
-  localStorage.setItem('pare-wado-level',String(p.level));
+  wadoStore.setItem('pare-wado-level',String(p.level));
   $('play-meta').textContent='【難易度/'+LEVEL_NAMES[p.level-1]+'】';
   for(const k of ['top','left','right','bottom'])$('cell-'+k).textContent=p.arms[k]||'';
   const center=$('cell-center');center.textContent='？';center.classList.remove('solved');
@@ -328,15 +355,22 @@ function showSampleExample(){
 }
 function setDaily(p,dateStr,levelName){
   daily=p;dailyDate=dateStr||jstToday();sampleSolved=false;
+  document.querySelector('#sample-form button').disabled=false;
+  $('daily-label').textContent=p===FALLBACK?'練習問題':'今日の問題';
   for(const k of ['top','left','right','bottom'])$('sample-'+k).textContent=p.arms[k]||'';
   $('daily-level').textContent=levelName?('【難易度/'+levelName+'】'):'';
   const c=$('sample-center');c.textContent='？';c.classList.remove('solved');
   $('sample-input').value='';$('sample-input').disabled=false;
   $('sample-feedback').textContent='';$('sample-feedback').className='feedback';
   $('sample-example').hidden=true;$('sample-example').innerHTML='';
-  let saved=null;try{saved=JSON.parse(localStorage.getItem('pare-wado-daily')||'null');}catch(e){}
+  if(p===FALLBACK){
+    $('sample-feedback').textContent='今日の問題を読み込めなかったため、練習問題を表示しています。';
+    return;
+  }
+  let saved=null;try{saved=JSON.parse(wadoStore.getItem('pare-wado-daily')||'null');}catch(e){}
   if(saved&&saved.date===dailyDate&&saved.key===dailyKeyOf(p)&&p.answers.includes(saved.v)){
     sampleSolved=true;
+    document.querySelector('#sample-form button').disabled=true;
     c.textContent=saved.v;c.classList.add('solved');
     $('sample-input').value=saved.v;$('sample-input').disabled=true;
     const fb=$('sample-feedback');fb.textContent='正解！';fb.className='feedback ok';
@@ -347,38 +381,42 @@ $('sample-form').addEventListener('submit',e=>{
   e.preventDefault();
   if(!daily||sampleSolved)return;
   const v=$('sample-input').value.trim();
-  if(!v)return;
   const fb=$('sample-feedback');
+  if(!v){fb.textContent='中央に入る漢字を1文字入力してください。';return;}
   if(daily.answers.includes(v)){
     sampleSolved=true;
+    document.querySelector('#sample-form button').disabled=true;
     const c=$('sample-center');c.textContent=v;c.classList.add('solved');
     $('sample-input').disabled=true;
     fb.textContent='正解！';fb.className='feedback ok';
-    try{localStorage.setItem('pare-wado-daily',JSON.stringify({date:dailyDate,key:dailyKeyOf(daily),v}));}catch(e){}
-    recordHistory(daily,v);
+    if(daily!==FALLBACK){
+      wadoStore.setItem('pare-wado-daily',JSON.stringify({date:dailyDate,key:dailyKeyOf(daily),v}));
+      recordHistory(daily,v);
+    }
     showSampleExample();
   }else{
     fb.textContent='ちがうみたい。もう一度考えてみて。';fb.className='feedback ng';
   }
 });
+document.querySelector('#sample-form button').disabled=true;
 $('sample-feedback').textContent='読み込んでいます…';
 const dailyFail=()=>setDaily(FALLBACK,jstToday(),'');
 const dailyCtl=window.AbortController?new AbortController():null;
 if(dailyCtl)setTimeout(()=>dailyCtl.abort(),15000);
-fetch(API+'/daily',dailyCtl?{signal:dailyCtl.signal}:{}).then(r=>r.json()).then(d=>{if(d&&d.puzzle&&d.puzzle.answers)setDaily(d.puzzle,d.date,LEVEL_NAMES[d.level-1]);else dailyFail();}).catch(dailyFail);
+fetch(API+'/daily',dailyCtl?{signal:dailyCtl.signal}:{}).then(r=>r.json()).then(d=>{if(d&&d.puzzle&&d.puzzle.arms&&Array.isArray(d.puzzle.answers)&&d.puzzle.answers.length)setDaily(d.puzzle,d.date,LEVEL_NAMES[d.level-1]);else dailyFail();}).catch(dailyFail);
 $('answer-form').addEventListener('submit',e=>{
   e.preventDefault();
   if(!current||solved)return;
   const v=$('answer-input').value.trim();
-  if(!v)return;
   const fb=$('feedback');
+  if(!v){fb.textContent='中央に入る漢字を1文字入力してください。';return;}
   if(current.answers.includes(v)){
     solved=true;
     const center=$('cell-center');center.textContent=v;center.classList.add('solved');
     $('answer-input').disabled=true;$('answer-submit').disabled=true;
     fb.textContent=v===current.answer?'正解！':'正解！ その漢字でも全部の熟語が成り立ちます。';
     fb.className='feedback ok';
-    localStorage.setItem('pare-wado-solved',String(Number(localStorage.getItem('pare-wado-solved')||0)+1));
+    wadoStore.setItem('pare-wado-solved',String(Number(wadoStore.getItem('pare-wado-solved')||0)+1));
     recordHistory(current,v);
     showExample();
   }else{
@@ -419,9 +457,10 @@ $('reveal').addEventListener('click',()=>{
 });
 $('next').addEventListener('click',nextPuzzle);
 function toTitle(){
+  ++requestId;closePrintDialog();
   inPlay=false;topLinkBusy=false;syncTopLink();
   $('view-play').hidden=true;$('view-title').hidden=false;
-  document.querySelectorAll('#levels .lv-main').forEach(b=>b.classList.toggle('last',localStorage.getItem('pare-wado-level')===b.dataset.level));
+  document.querySelectorAll('#levels .lv-main').forEach(b=>b.classList.toggle('last',wadoStore.getItem('pare-wado-level')===b.dataset.level));
   showSolvedCount();renderHistory();
   window.scrollTo(0,0);
 }
@@ -430,17 +469,19 @@ let printCtx=null;
 function openPrintDialog(items,label){
   printCtx={items:items};
   $('dlgSub').textContent=label+'（'+items.length+'問）';
+  $('layoutPicker').hidden=items.length===1;
   $('printDlg').hidden=false;
 }
 function closePrintDialog(){$('printDlg').hidden=true;printCtx=null;}
 $('dlgCancel').addEventListener('click',closePrintDialog);
+$('printDlg').addEventListener('click',ev=>{if(ev.target===$('printDlg'))closePrintDialog()});
 $('dlgGo').addEventListener('click',()=>{
   if(!printCtx)return;
   const paper=document.querySelector('input[name="wado-paper"]:checked').value;
   const per=Number(document.querySelector('input[name="wado-per"]:checked').value);
   const items=printCtx.items;
   closePrintDialog();
-  doPrint(items,paper,per);
+  doPrint(items,paper,items.length===1?1:per);
 });
 function printBoardEl(p){
   const b=document.createElement('div');b.className='pBoard';
@@ -472,6 +513,8 @@ function doPrint(items,paper,per){
   setTimeout(()=>window.print(),30);
 }
 async function printSet(level,btn){
+  const id=++requestId;
+  $('title-error').hidden=true;
   const orig=btn.textContent;
   btn.disabled=true;btn.textContent='読み込み中…';
   try{
@@ -480,14 +523,17 @@ async function printSet(level,btn){
       const r=await fetch(API+'/puzzle?level='+level+(avoid?'&avoid='+encodeURIComponent(avoid):''));
       if(!r.ok)throw new Error('bad');
       const p=await r.json();
+      if(id!==requestId)return;
       const k=keyOf(p);avoid=k;
       if(seen.has(k))continue;
       seen.add(k);items.push(p);
     }
-    if(!items.length)throw new Error('empty');
+    if(items.length!==10)throw new Error('incomplete');
     openPrintDialog(items,'難易度'+level+'（'+LEVEL_NAMES[level-1]+'）の問題');
   }catch(e){
+    if(id!==requestId)return;
     $('title-error').hidden=false;
+    $('title-error').scrollIntoView({block:'nearest'});
   }finally{
     btn.disabled=false;btn.textContent=orig;
   }
@@ -496,4 +542,5 @@ $('print-one').addEventListener('click',()=>{if(current)openPrintDialog([current
 window.addEventListener('popstate',()=>{toTitle();});
 </script>
 
+<script defer src="/assets/pare-print-dialog.js"></script>
 </body></html>
