@@ -7,7 +7,10 @@
   const groups = Array.from(document.querySelectorAll(".jump a[href^='#']"), link => {
     const section = document.getElementById(link.hash.slice(1));
     const entries = Array.from(section.querySelectorAll(".qrow"), row => ({
-      row, searchable: normalize(row.id + " " + row.textContent)
+      row,
+      // Keep dates, link status and report controls out of question searches.
+      searchable: normalize([row.id, ...Array.from(row.querySelectorAll(":scope > h3, :scope > p"),
+        part => part.textContent.replace(/^答え：/, ""))].join(" "))
     }));
     return { link, section, entries };
   });

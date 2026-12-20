@@ -63,6 +63,15 @@ async function render(browser, routePath, width, scenario = 'standard') {
     assert.equal(await ad.count(),1);
     assert.equal(await page.locator('ins.adsbygoogle').getAttribute('data-ad-slot'),'0000000001');
     await page.addScriptTag({url:origin+'/assets/pare-advertising.js'});
+    if (scenario === 'search' && routePath === '/game-quiz/library.html') {
+      await page.fill('#searchBox','ふぁみこん １９８３');
+      assert.equal(await page.locator('#history-famicom').isVisible(),true);
+      await page.fill('#searchBox','リンク切れを報告');
+      assert.equal(await page.locator('.qrow:not([hidden])').count(),0);
+      assert.equal(await ad.isVisible(),false);
+      await page.click('#quiz-reset');
+      assert.equal(await page.locator('.qrow[hidden]').count(),0);
+    }
     if (scenario === 'search' || scenario === 'reset') await page.fill('#searchBox','no results here');
     if (scenario === 'favorites') {
       await page.click('#k-filters [data-set="stars"]');

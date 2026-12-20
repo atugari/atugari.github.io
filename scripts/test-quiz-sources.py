@@ -34,7 +34,10 @@ class SourceChecks(unittest.TestCase):
                 self.assertFalse(change(paused,day,ok).get('paused'))
 
     def test_redirect_restrictions(self):
-        for url in ('http://example.com', 'https://127.0.0.1/a', 'https://example.com@invalid.com',
+        self.assertEqual(core['checked_url']('https://www.example.com:443/path'), 'www.example.com')
+        for url in ('https://example.com:444/path', 'https://example.com:443:443/',
+                    'https://example.local:443/', 'https://example.com@invalid.com:443/',
+                    'https://127.0.0.1:443/path', 'http://example.com:443/', 'http://example.com', 'https://127.0.0.1/a', 'https://example.com@invalid.com',
                     'https://localhost/', 'ftp://example.com/file'):
             with self.assertRaises(ValueError):
                 core['checked_url'](url)

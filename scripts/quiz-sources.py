@@ -46,8 +46,10 @@ def checked_url(url):
     p = urlsplit(url)
     # Editorial input is restricted to public HTTPS sites. Do not follow
     # redirects with credentials, address literals, local names or custom ports.
-    if (p.scheme != 'https' or not re.fullmatch(r'(?:[a-z0-9-]+\.)+[a-z]{2,63}', p.netloc.lower())
-            or p.netloc.lower().endswith(('.internal', '.local', '.localhost', '.test'))):
+    # Some publishers include the default HTTPS port in Location.
+    host = p.netloc.lower().removesuffix(':443')
+    if (p.scheme != 'https' or not re.fullmatch(r'(?:[a-z0-9-]+\.)+[a-z]{2,63}', host)
+            or host.endswith(('.internal', '.local', '.localhost', '.test'))):
         raise ValueError('Unexpected target')
     return p.hostname
 
