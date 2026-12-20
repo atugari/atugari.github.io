@@ -1178,7 +1178,14 @@
     }
   </style>
   <noscript><style>.daily-sec{display:none}</style></noscript>
-</head>
+<style>
+#card-23{grid-column:1/-1}
+.game-card:has(.pare-emblem){padding-block:10px}
+.game-card .pare-emblem{display:block;width:clamp(37px,9vw,49px);height:auto;flex:none;margin-right:4px}
+.game-card .card-head:has(.pare-emblem){display:flex;align-items:center;flex-wrap:nowrap;margin:0 0 8px;gap:6px}
+.game-card .card-head:has(.pare-emblem) .card-title{white-space:normal;line-height:1.38;min-width:0}
+.game-card:has(.pare-emblem) .card-desc{text-wrap:pretty}
+</style></head>
 <body data-game="pareasobi">
 
 <div class="app">
@@ -1316,30 +1323,30 @@
 
     <a class="game-card reversi-bg card-pink" href="/reversi/" id="card-23" data-published="2026-11-16" data-title="オセロ">
       <div class="card-body">
-        <div class="card-head"><div class="card-title">オセロ</div></div>
-        <div class="card-desc">相手の石を自分の石で挟んでひっくり返し、最後に石が多いほうが勝ち。CPU対戦、2人プレイ、オンライン対戦ができます。ハート形やドーナツ形の盤にも挑戦できます。</div>
+        <div class="card-head"><svg class="pare-emblem" aria-hidden="true" viewBox="0 0 56 56" width="48" height="48"><rect x="0" y="0" width="56" height="56" rx="14" fill="#08765e"/><path d="M28 5V51M5 28H51" stroke="#60ad94" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="16" cy="16" r="9" fill="#fffbec"/><circle cx="16" cy="40" r="9" fill="#122131"/><circle cx="40" cy="16" r="9" fill="#122131"/><circle cx="40" cy="40" r="9" fill="#fffbec"/></svg><div class="card-title">オセロ</div></div>
+        <div class="card-desc">相手の石を挟んでひっくり返そう。CPU戦と、1台で遊べる2人対戦。残り2マスから勝ちを探す「今日の一手」も。</div>
       </div>
     </a>
 
-    <p class="card-note"><a href="/reversi/">オセロ</a>を開くと、すぐにCPUと対戦できます。オンライン対戦や変則盤は、同じ運営者の別ページ（osero.puzzle-hub-4826.workers.dev）で遊べます。</p>
+    <p class="card-note"><a href="/reversi/">オセロ</a>のオンライン対戦や変則盤は、同じ運営者の別ページ（osero.puzzle-hub-4826.workers.dev）で遊べます。</p>
 
     <a class="game-card morris-bg card-blue" href="/morris/" id="card-24" data-published="2026-11-16" data-title="ナイン・メンズ・モリス">
       <div class="card-body">
-        <div class="card-head"><div class="card-title">ナイン・メンズ・モリス</div></div>
-        <div class="card-desc">線に沿って自分の駒を3つ並べると、相手の駒を1つ取れます。手持ちの駒を置き終えて残りが3つになると、どの空き点にも移動できます。CPU戦、2人対戦、オンライン対戦で遊べます。</div>
+        <div class="card-head"><svg class="pare-emblem" aria-hidden="true" viewBox="0 0 56 56" width="48" height="48"><rect x="0" y="0" width="56" height="56" rx="14" fill="#233851"/><path d="M9 9H47V47H9ZM16 16H40V40H16ZM23 23H33V33H23ZM28 9V23M28 33V47M9 28H23M33 28H47" stroke="#bfddde" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 9H47" stroke="#ffd66a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9" cy="9" r="4.6" fill="#ffd66a"/><circle cx="28" cy="9" r="4.6" fill="#ffd66a"/><circle cx="47" cy="9" r="4.6" fill="#ffd66a"/><circle cx="16" cy="28" r="4.6" fill="#fffbec"/><circle cx="40" cy="40" r="4.6" fill="#fffbec"/><circle cx="28" cy="47" r="4.6" fill="#fffbec"/></svg><div class="card-title">ナイン・メンズ・モリス</div></div>
+        <div class="card-desc">線に沿って駒を3つ並べると、相手の駒を1つ取れます。迷ったらヒントを見て、勝負がついたら一手ずつ振り返ってみよう。</div>
       </div>
     </a>
     <a class="game-card mahjong-bg card-mint" href="/mahjong/" id="card-25" data-published="2026-11-21" data-title="麻雀">
       <div class="card-body">
-        <div class="card-head"><div class="card-title">麻雀</div></div>
-        <div class="card-desc">牌を引いては捨て、役を作ってあがりを目指すリーチ麻雀です。CPU戦は4人打ちと3人打ち、オンライン対戦は4人打ちの「ふつう」ルールで遊べます。</div>
+        <div class="card-head"><svg class="pare-emblem" aria-hidden="true" viewBox="0 0 56 56" width="48" height="48"><rect x="0" y="0" width="56" height="56" rx="14" fill="#095048"/><rect x="10" y="7" width="36" height="45" rx="6" fill="#d6b375"/><rect x="10" y="4" width="36" height="44" rx="6" fill="#fffbec"/><circle cx="19" cy="14" r="5" fill="#12628b"/><circle cx="19" cy="14" r="2" fill="#fffbec"/><circle cx="19" cy="38" r="5" fill="#12628b"/><circle cx="19" cy="38" r="2" fill="#fffbec"/><circle cx="37" cy="14" r="5" fill="#12628b"/><circle cx="37" cy="14" r="2" fill="#fffbec"/><circle cx="37" cy="38" r="5" fill="#12628b"/><circle cx="37" cy="38" r="2" fill="#fffbec"/><circle cx="28" cy="26" r="5" fill="#c3332a"/><circle cx="28" cy="26" r="2" fill="#fffbec"/></svg><div class="card-title">麻雀</div></div>
+        <div class="card-desc">3人打ち・4人打ちのCPU戦と、4人のオンライン対戦。どの牌を切ると待ちがいちばん多くなる？　「今日の何切る」で腕試し。</div>
       </div>
     </a>
 
     <a class="game-card card-yellow" href="/gomoku-osego/" id="card-27" data-published="2026-11-30" data-title="五目オセ碁">
       <div class="card-body">
-        <div class="card-head"><div class="card-title">五目オセ碁</div></div>
-        <div class="card-desc">囲んで取ったり、挟んで返したりしながら、縦・横・斜めのどれかに自分の石を5つ並べれば勝ちです。両者が続けてパスしたときは、石の数で勝敗が決まります。</div>
+        <div class="card-head"><svg class="pare-emblem" aria-hidden="true" viewBox="0 0 56 56" width="48" height="48"><rect x="0" y="0" width="56" height="56" rx="14" fill="#f1bd76"/><path d="M8 6V50M6 8H50M18 6V50M6 18H50M28 6V50M6 28H50M38 6V50M6 38H50M48 6V50M6 48H50" stroke="#ad7441" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="8" cy="48" r="4.8" fill="#122131"/><circle cx="18" cy="38" r="4.8" fill="#122131"/><circle cx="28" cy="28" r="4.8" fill="#122131"/><circle cx="38" cy="18" r="4.8" fill="#122131"/><circle cx="48" cy="8" r="4.8" fill="#122131"/><circle cx="18" cy="28" r="4.8" fill="#fffbec"/><circle cx="28" cy="38" r="4.8" fill="#fffbec"/><circle cx="38" cy="28" r="4.8" fill="#fffbec"/><circle cx="28" cy="18" r="4.8" fill="#fffbec"/></svg><div class="card-title">五目オセ碁</div></div>
+        <div class="card-desc">囲んで取り、挟んで返す。縦・横・斜めのどれかに5つ並べれば勝ち！　置く前に、取れる石と裏返る石を見比べられます。</div>
       </div>
     </a>
 
@@ -1388,8 +1395,8 @@
 
     <a class="game-card card-blue" href="/kuuki/" id="card-93" data-published="2026-12-10" data-title="空気ゲーム集">
       <div class="card-body">
-        <div class="card-head"><div class="card-title">空気ゲーム集</div></div>
-        <div class="card-desc">スネークや2048、倉庫番、試験管ソートなど、無料のミニゲーム18本で遊べます。全ゲームの記録を集めたランキングも見られます。</div>
+        <div class="card-head"><svg class="pare-emblem" aria-hidden="true" viewBox="0 0 56 56" width="48" height="48"><rect x="0" y="0" width="56" height="56" rx="14" fill="#233851"/><path d="M9 41H22V15H34V27H39" stroke="#59deca" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="39" cy="27" r="5.5" fill="#59deca"/><circle cx="40" cy="26" r="1.8" fill="#233851"/><circle cx="44" cy="43" r="5.5" fill="#fd835c"/></svg><div class="card-title">空気ゲーム集</div></div>
+        <div class="card-desc">スネークや2048、倉庫番など、さっと遊べる18本。迷ったら日替わりの「今日の3本」へ。気に入ったゲームは★で集められます。</div>
       </div>
     </a>
 
@@ -1400,8 +1407,8 @@
     <div class="section-label group-label" id="tools"><span class="group-name framed">道具</span></div>
     <a class="game-card nanpure-bg card-blue" href="/kototsutsumi/" id="card-101" data-title="ことづつみ" style="grid-column:1/-1">
       <div class="card-body">
-        <div class="card-head"><div class="card-title">ことづつみ（β版）</div></div>
-        <div class="card-desc">ファイルを端末内で暗号化してリンクや画像で渡せます。受け取る人には秘密鍵を別の方法で伝えてください。</div>
+        <div class="card-head"><svg class="pare-emblem" aria-hidden="true" viewBox="0 0 56 56" width="48" height="48"><rect x="0" y="0" width="56" height="56" rx="14" fill="#126054"/><path d="M8 20L28 9l20 11v18L28 48 8 38Z" fill="#fff1ce"/><path d="M8 20l20 10 20-10M28 30v18" stroke="#126054" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M18 15l20 10v17m0-27L18 25v17" stroke="#cc7344" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div class="card-title">ことづつみ（β版）</div></div>
+        <div class="card-desc">ファイルを端末内で暗号化して、リンクや画像で渡せます。鍵は別の方法で相手に伝えてください。練習用のファイルで、包んで開くところまで試せます。</div>
       </div>
     </a>
 

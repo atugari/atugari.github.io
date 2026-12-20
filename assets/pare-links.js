@@ -5,6 +5,10 @@
   const $ = selector => document.querySelector(selector);
   const path = location.pathname.replace(/index\.html$/, '');
   const [,root,sub] = path.split('/');
+  if (document.body.dataset.uxGame===root && document.getElementById('rankResult')) {
+    const games=document.createElement('script');
+    games.src='/kuuki/play.js'; document.head.append(games);
+  }
   const foreign = sub === 'reversi' || sub === 'morris';
   const home = foreign ? '/'+root+'/' : '/';
   const name = document.title.split(/[|｜–—]/)[0].trim().slice(0,50);

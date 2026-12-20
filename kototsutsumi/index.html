@@ -5,26 +5,83 @@
 *{box-sizing:border-box}body{margin:0;background:#f7f6ee;color:#193e37;font:15px/1.7 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:24px 15px}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:800;font-size:19px}small,footer{font-size:12px;color:#536d65;font-weight:500}h1{font-size:clamp(21px,5vw,30px);margin:32px 0 18px}article{background:white;padding:clamp(15px,4vw,28px);border-radius:24px;border:1px solid #dce3d9;box-shadow:0 8px 28px #244d3910}button,select,textarea{font:inherit;color:inherit;border:none;border-radius:12px;padding:12px;cursor:pointer}button{font-weight:700;background:#edf2ec;flex:1}nav{background:#edf2ec;border-radius:15px;padding:4px;margin-bottom:20px}nav button{padding:10px 2px}button.active,.primary{background:#086653;color:white}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled){filter:brightness(.94)}select{padding:8px;font-size:14px;background:#f2f3ee}#drop{display:block;width:100%;margin:16px 0;background:#f1f9f3;border:1.5px dashed #81b29c;padding:20px 8px;overflow-wrap:anywhere}svg{display:block;margin:auto auto 10px}textarea{display:block;width:100%;cursor:text;border:1px solid #cedbd3;background:#fafbf9;resize:vertical;font:15px/1.5 monospace;margin:10px 0;min-height:110px}progress{width:100%;accent-color:#087a61;height:10px}p{overflow-wrap:anywhere;font-size:14px}aside{margin:18px 2px;font-size:13px}summary{cursor:pointer;font-weight:bold}footer{margin-top:18px}a{color:inherit}#msg{color:#a13719}label{font-weight:bold}[hidden]{display:none!important}
 </style>
 <style>input,select{width:100%;padding:12px;border:1px solid #ccdcd3;border-radius:10px;background:#f7faf8;font-size:16px;margin:6px 0 14px}button{margin:4px 0}canvas{display:block;width:min(100%,120px);margin:12px auto}fieldset{border:none;padding:0;margin:16px 0;min-width:0}fieldset button{width:100%}.private{background:#fff2d8;padding:14px;border-radius:14px;color:#753e13}textarea{min-height:80px}h1{margin:18px 0}p{margin:8px 0}#msg:empty{display:none}input[type=checkbox]{width:auto}#msg{position:sticky;bottom:8px;background:#fff4da;padding:10px;border-radius:10px}</style>
-<body data-game="kototsutsumi">
+<style>body{background:#f5f4ef;color:#143e39;font-size:15px;line-height:1.6}
+main{max-width:650px;padding:17px clamp(12px,4vw,22px) 36px}
+header{font-size:20px;letter-spacing:.04em}
+header small{color:#24574f;background:#e0eee8;border-radius:30px;padding:5px 9px}
+header span{display:flex;align-items:center;gap:9px}
+header svg{margin:0;width:34px;height:34px}
+h1{font-size:clamp(21px,4.7vw,30px);line-height:1.5;margin:22px 0 6px;letter-spacing:.02em;text-wrap:balance}
+.k-sub{color:#476561;margin:0 0 16px;font-size:14px}
+article{border-radius:20px;box-shadow:0 4px 20px #2049370d;padding:clamp(14px,4vw,25px)}
+nav{margin-bottom:16px;border-radius:14px;padding:4px;gap:5px}
+nav button{margin:0;padding:11px 0;font-size:16px}
+button{touch-action:manipulation;min-height:45px;line-height:1.4;font-size:15px}
+button.active,.primary,#save{background:#095a50;color:white}
+#save{width:100%}
+button:disabled{opacity:.56}
+label{display:block;font-size:14px}
+input,textarea,select{min-width:0;max-width:100%;color:#193e37;font-size:16px}
+input::file-selector-button{background:#155e53;color:white;padding:11px;border:0;border-radius:9px;cursor:pointer;margin-right:8px;font-weight:700}
+input[type=file]{font-size:14px;padding:10px;border:2px dashed #89b9ac;background:#f4faf6;cursor:pointer;margin-bottom:4px}
+#drop{margin:0;border:0;background:none;padding:0}
+#drop.over input,#imagepick.over input{background:#d0ede1;border-color:#005647}
+#chosen,#imageCount,#keyCount,#typeNote{font-size:13px;color:#376057;line-height:1.5;margin:1px 0 10px;overflow-wrap:anywhere}
+#opts{padding:11px 12px;background:#f4f6f4;border-radius:12px;margin:12px 0}
+#opts label{margin-top:9px}
+#opts summary{font-size:14px}
+#opts select{margin-bottom:3px;background:white;font-size:15px}
+#modeHint{color:#466158;font-size:13px}
+.private{padding:14px;color:#673b18;margin:10px 0}
+.private b,#publish>b{font-size:16px}
+#info,#result:not(:empty){padding:11px 13px;border-radius:12px;background:#e4f4ed;font-weight:750;color:#164f3c}
+#secret{margin-bottom:6px;background:#fffef9;font-family:monospace}
+#peek{flex:.48}
+label:has(#confirmKey){display:flex;gap:9px;align-items:center;cursor:pointer;min-height:50px}
+#confirmKey{width:22px;height:22px;flex-shrink:0;margin:0;accent-color:#086653}
+#publish{padding:13px;background:#edf7f4;border:1px solid #c6e4db;border-radius:14px}
+#publish[disabled]>:not(b):not(#unlock){display:none}
+#publish:not([disabled]) #unlock{display:none}
+#share{margin:10px 0 6px}
+#publish small{display:block;line-height:1.5}
+#input,#out{min-height:96px;background:#f7faf9}
+#msg{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 30px),550px);bottom:14px;background:#633819;color:white;z-index:3;box-shadow:0 4px 12px #0002;pointer-events:none}
+#msg.good{background:#0d594d}
+#wipe{color:#5c3f2b;background:#fff;border:1px solid #d1d7d1;font-size:14px}
+#demo{background:transparent;text-decoration:underline;text-underline-offset:4px;color:#145e50;padding:8px 0;font-size:14px;min-height:39px}
+#training{border-radius:12px;padding:14px;border:1px solid #91beb1;background:#eef8f3;margin:10px 0}
+#training button{font-size:14px;padding:10px;background:#115d50;color:white;width:100%}
+aside{font-size:13px;color:#52655f}
+:focus-visible{outline:3px solid #097bab;outline-offset:2px}
+#expire{color:#83340c;text-align:center;font-weight:750;font-size:13px}
+input[type=password]{font-family:monospace}
+</style><body data-game="kototsutsumi">
 <script defer src="/assets/pare-analytics.js"></script>
-<main><header><span>✳　ことづつみ</span><small>β版　端末内で暗号化</small></header>
-<h1>鍵を持つ人に、ファイルを渡す。</h1>
-<article><nav><button id="send" class="active">包む</button><button id="receive">開く</button></nav>
-<div id="from"><label for="mode">渡し方</label><select id="mode"><option value="A" selected>自動 ・ リンク優先</option><option value="I">画像＋文字（最大4 MiB）</option><option value="S">誤り訂正あり ・ 最大1 MiB</option><option value="D">大容量 ・ 最大4 MiB</option><option value="T">文字のみ</option></select>
+<main><header><span><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#126054"/><path d="M6 15L20 7l14 8v12l-14 7-14-7Z" fill="#fff1ce"/><path d="M6 15l14 7 14-7M20 22v12" fill="none" stroke="#126054" stroke-width="2"/><path d="M13 11l14 7v13m0-20-14 7v13" stroke="#cc7344" stroke-width="3" fill="none"/></svg>ことづつみ</span><small>β版　端末内で暗号化</small></header>
+<h1>ファイルを包んで、鍵は別便で。</h1><p class="k-sub">送る人は「包む」、受け取った人は「開く」を選んでください。</p>
+<article><nav aria-label="渡す・受け取る"><button id="send" class="active" aria-pressed="true">包む</button><button id="receive" aria-pressed="false">開く</button></nav>
+<div id="from">
+<div id="drop"><label for="file">包むファイルを選ぶ</label><input type="file" id="file">
+<p id="chosen"></p><p id="modeHint">ここにドラッグしても選べます。小さいファイルならリンクだけ、大きい場合は公開コードと画像を作ります。どちらも鍵が必要です。</p></div>
+<details id="opts"><summary>渡し方の設定　<span id="how">自動 ／ 280文字</span></summary><label for="mode">渡し方</label><select id="mode"><option value="A" selected>自動 ・ リンク優先</option><option value="I">画像＋文字（最大4 MiB）</option><option value="S">誤り訂正あり ・ 最大1 MiB</option><option value="D">大容量 ・ 最大4 MiB</option><option value="T">文字のみ</option></select>
 <label for="limit">ポストの目安</label><select id="limit"><option value="280">通常 · 280文字</option><option value="25000">長文 · 25,000文字</option></select>
-<label for="file">ファイルを選択</label><input type="file" id="file">
-<p>小さなファイルはリンクと鍵だけで開けます。圧縮後に約1 KBを超える場合は画像も必要です。画像は最大4枚、合計約4 MiBまで。設定変更で鍵が変わります。</p><div id="ready" hidden><p id="info"></p>
+
+<p>小さなファイルはリンクと鍵だけで開けます。圧縮後に約1 KBを超える場合は画像も必要です。画像は最大4枚、合計約4 MiBまで。設定変更で鍵が変わります。</p></details>
+<button id="demo">初めての方へ　練習用のファイルで試す ›</button>
+<div id="training" hidden><b>練習モード</b><p>自分の端末だけで「開く」まで試せます。「練習用.txt」を包みました。次はリンクと鍵を使って開いてみましょう。</p>
+<button id="demoStep">練習用のリンクと鍵で「開く」へ</button></div>
+<div id="ready" hidden><p id="info"></p>
 <fieldset class="private"><b>① 秘密鍵を別の経路で渡す</b><p>鍵は投稿禁止。相手を確認し、対面や暗号化された個別チャットで渡してください。鍵を失うと復元できません。</p>
 <input id="secret" readonly type="password" autocomplete="off" aria-label="発行した秘密鍵"><section><button id="peek">表示</button><button id="keycopy">鍵をコピー</button></section></fieldset>
 <label><input type="checkbox" id="confirmKey"> 鍵を別の場所に控えました</label>
-<fieldset id="publish" disabled><b>② 公開用のデータを渡す</b><button class="primary" id="share">まとめて共有</button><small>対応端末で共有先を選べます。画像方式ではコードと画像がすべて付いたか投稿前に確認してください。</small>
+<fieldset id="publish" disabled><b id="publishTitle">② 公開用のデータを渡す</b><p id="unlock">鍵を控えたら、上のチェックを入れてください。</p><button class="primary" id="share">まとめて共有</button><small>対応端末で共有先を選べます。画像方式ではコードと画像がすべて付いたか投稿前に確認してください。</small>
 <div id="picture"><div id="tiles" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><p>保存した画像すべてと下のコードを一緒に投稿します。2048×2048のまま保存してください。縮小や加工で読めない場合に備え、元のPNGも保管してください。</p></div>
 <textarea id="out" aria-label="公開コード" readonly></textarea><small id="count"></small><button class="primary" id="copy">公開コードをコピー</button></fieldset></div></div>
 <div id="to" hidden><label for="input">リンクまたは公開コード</label><textarea id="input" maxlength="60000" spellcheck="false" autocapitalize="off" placeholder="リンクまたはKT6・KT4のコード、またはKT5のテストコード"></textarea>
-<div id="imagepick"><label for="image">画像をまとめて選択（順不同・KT5は1枚）</label><input type="file" multiple id="image" accept="image/png,image/jpeg,image/webp"></div>
+<p id="typeNote" aria-live="polite"></p><div id="imagepick"><label for="image">画像をまとめて選択（順不同・KT5は1枚）</label><input type="file" multiple id="image" accept="image/png,image/jpeg,image/webp"><p id="imageCount"></p></div>
 <label for="key">別に受け取った秘密鍵</label><input id="key" type="password" autocomplete="off" maxlength="160" placeholder="52文字の鍵（KT5のみ64桁）">
-<section><button id="check" class="primary">復元して確認</button></section><p id="result"></p><button id="save" hidden>ファイルを保存</button></div>
-<p id="msg" role="status"></p><section><button id="wipe">入力・鍵・結果を消去</button></section></article>
+<p id="keyCount"></p><section><button id="check" class="primary">復元して確認</button></section><p id="result"></p><button id="save" hidden>ファイルを保存</button></div>
+<p id="expire" hidden></p><p id="msg" role="status"></p><section><button id="wipe">入力・鍵・結果を消去</button></section></article>
 <aside>リンク自体に暗号文が含まれ、有効期限はありません。10分間操作がないと画面をリセットします。コピー履歴や保存ファイルは残ります。鍵をコピーした後は公開コードで上書きし、履歴にもご注意ください。</aside>
 <details><summary>安全に使うために</summary><p>毎回新しい256ビットのランダム鍵を発行し、名前と内容をAES-GCMで暗号化します。暗号文を文字と画像に分けます。公開コードは半角英数字です。空白、改行、全角英数字、小文字は自動補正します。大容量モードは画像の縮小や再圧縮に弱いため、受け取りを確認するまで元データを保管してください。文字方式では容量からおおよそのサイズが分かります。</p><p>鍵を持つ人は複製や再配布ができます。送信者の本人確認やウイルス検査はできません。信頼できる相手から受け取り、出所不明のファイルは開かないでください。保存名の一部は安全のため変更されます。</p><p>共有権限のあるデータだけを扱い、内容を説明して手動で投稿してください。大量投稿や禁止物の共有を避け、<a href="https://help.x.com/ja/rules-and-policies/authenticity" target="_blank" rel="noreferrer">Xのルール</a>を守ってください。KT5実験画像は1枚ずつ、検証用の鍵とコードで復元します。旧KT1〜KT3コードには旧版を使います。</p></details><footer>来場者数の集計には日替わりの識別子を使います。ファイル名・内容・秘密鍵・共有リンクは集計に含めません。<br><a href="/privacy.html">プライバシーポリシー</a>　<a href="/">パレあそびに戻る</a></footer></main>
 <script>
@@ -147,16 +204,103 @@ parts[a[2]]=a.slice(8)}
 corrections=fixed;return join(...parts)}
 function padding(n){let a=new Uint8Array(n);for(let i=0;i<n;i+=65536)crypto.getRandomValues(a.subarray(i,i+65536));return a}
 let gen=0,rev=0,r,timer
-const msg=s=>$('msg').textContent=s
+let previousMode=$('mode').value,previousLimit=$('limit').value
+let sample=false,chosen=null,noticeTimer,expiresAt=0
+function statusNote(s){
+  clearTimeout(noticeTimer)
+  $('msg').classList.toggle('good',/コピーしました|共有画面|準備中|暗号化中|消去しました/.test(s))
+  $('msg').textContent=s
+  if(s&&!s.endsWith('中…'))noticeTimer=setTimeout(()=>$('msg').textContent='',5200)
+}
+function changeSettings(){
+  if(!$('ready').hidden&&!confirm('設定を変更すると新しい鍵とデータを作り直します。今の組み合わせを置き換えますか？')){
+    $('mode').value=previousMode;$('limit').value=previousLimit;return
+  }
+  previousMode=$('mode').value;previousLimit=$('limit').value
+  $('how').textContent=$('mode').selectedOptions[0].textContent.split('・')[0].trim()+' ／ '+previousLimit+'文字'
+  make()
+}
+function updatePick(){
+  const value=$('input').value.trim(),s=clean(value)
+  const link=value.includes('#open='),txt=/^KT[46]T/.test(s),images=/^KT[46]I/.test(s)||s.startsWith('KT5')
+  $('imagepick').hidden=link||txt
+  $('typeNote').textContent=!value?'':link?'リンクを受け取りました。画像は不要です。':txt?'文字のみ。画像は不要です。':images?'画像も必要です。受け取った元画像をすべて選択してください。':'リンクまたは公開コードを確認してください。'
+  const n=$('image').files.length
+  $('imageCount').textContent=n?n+'枚を選択中'+(n>4?'（最大4枚です）':''):''
+  const length=clean($('key').value).length,expected=s.startsWith('KT5')?64:52
+  $('keyCount').textContent=length?length+' / '+expected+'文字'+(length===expected?'　入力済み':''):''
+}
+function resetForm(){
+  sample=false;chosen=null;$('chosen').textContent='';$('training').hidden=true;$('demo').hidden=false
+  $('opts').hidden=false;$('drop').hidden=false;$('expire').hidden=true
+  $('keycopy').textContent='鍵をコピー';$('imageCount').textContent='';$('keyCount').textContent='';$('typeNote').textContent=''
+  $('key').type='password';$('demoStep').hidden=false;$('input').readOnly=false
+}
+function fileChanged(f){
+  if(!f)return
+  if(!$('ready').hidden&&!confirm('別のファイルを包むと、今の鍵と公開用データが画面から消えます。変更しますか？')){
+    $('file').value='';return
+  }
+  chosen=f
+  $('chosen').textContent=f.name+'　'+f.size.toLocaleString('ja-JP')+' バイト'
+  $('demo').hidden=true
+  make()
+}
+function showReady(){
+  $('ready').hidden=sample
+  if(sample){$('demoStep').disabled=false;return}
+  const isLink=linkMode()
+  $('publishTitle').textContent=isLink?'② リンクを渡す':sharedFiles.length?'② 公開コードと画像'+sharedFiles.length+'枚を渡す':'② 公開コードを渡す'
+  $('keycopy').textContent='鍵をコピー'
+  $('opts').open=false
+  $('ready').scrollIntoView({block:'nearest'})
+}
+for(const [id,input] of [['drop','file'],['imagepick','image']]){
+  const area=$(id)
+  area.ondragover=e=>{e.preventDefault();area.classList.add('over')}
+  area.ondragleave=()=>area.classList.remove('over')
+  area.ondrop=e=>{
+    e.preventDefault();area.classList.remove('over')
+    const files=e.dataTransfer.files
+    if(!files.length||files.length>(input==='file'?1:4))return msg(input==='file'?'ファイルは一つずつ選択してください。':'画像は4枚まで選べます。')
+    if(input==='file'){$('file').value='';fileChanged(files[0])}
+    else{$('image').files=files;$('image').oninput()}
+  }
+}
+$('demo').onclick=async()=>{
+  if(chosen||$('input').value||$('key').value||$('image').files.length||r)return msg('練習の前に「入力・鍵・結果を消去」を押してください。')
+  sample=true;$('demoStep').disabled=true;$('training').hidden=false;$('drop').hidden=true;$('opts').hidden=true
+  $('demo').hidden=true
+  chosen=new File(['ことづつみで、ファイルを開けました。'],'練習用.txt',{type:'text/plain'})
+  await make()
+}
+$('demoStep').onclick=()=>{
+  if(!sample||!$('secret').value)return
+  if(($('input').value||$('key').value||$('image').files.length||r)&&!confirm('「開く」の入力と結果を消して、練習を続けますか？'))return
+  const key=$('secret').value,code=$('out').value
+  wipe();$('receive').click();$('input').value=code;$('key').value=key;$('input').oninput()
+  $('check').focus()
+  msg('練習用のリンクと鍵を入れました。「復元して確認」を押してください。')
+}
+setInterval(()=>{
+ const n=Math.ceil((expiresAt-Date.now())/1000)
+ $('expire').hidden=!(n>0&&n<=60&&(chosen||$('input').value||$('key').value||r||$('image').files.length))
+ if(!$('expire').hidden)$('expire').textContent='あと'+n+'秒で入力を消去します。画面を押すと延長できます。'
+},1000)
+
+const msg=statusNote
 function clearResult(){rev++;r=null;$('save').hidden=true;$('result').textContent='';msg('')}
 function forget(){$('share').textContent='まとめて共有';$('copy').textContent='公開コードをコピー';sharedFiles=[];gen++;$('ready').hidden=true;$('secret').value=$('out').value=$('info').textContent='';$('secret').type='password';$('peek').textContent='表示';$('confirmKey').checked=false;$('publish').disabled=true;$('tiles').replaceChildren();msg('')}
-function wipe(){forget();clearResult();for(let id of ['file','input','key','image'])$(id).value='';$('imagepick').hidden=false}
-function arm(){clearTimeout(timer);timer=setTimeout(()=>{wipe();msg('10分経過したため消去しました。')},600000)}
+function wipe(){resetForm();forget();clearResult();for(let id of ['file','input','key','image'])$(id).value='';$('imagepick').hidden=false}
+function arm(){expiresAt=Date.now()+600000;clearTimeout(timer);timer=setTimeout(()=>{wipe();msg('10分経過したため消去しました。')},600000)}
 for(let e of ['pointerdown','keydown','input'])addEventListener(e,arm)
-addEventListener('pagehide',wipe);$('wipe').onclick=wipe
-for(let t of ['send','receive'])$(t).onclick=()=>{let b=t=='receive';$('from').hidden=b;$('to').hidden=!b;$('send').classList.toggle('active',!b);$('receive').classList.toggle('active',b);msg('')}
+addEventListener('pagehide',wipe);$('wipe').onclick=()=>{
+ if((chosen||$('key').value||$('input').value||r||$('image').files.length)&&!confirm('両方のタブの入力、鍵、結果を消去しますか？'))return
+ wipe();msg('画面の入力を消去しました。コピー履歴や保存ファイルは残ります。')
+}
+for(let t of ['send','receive'])$(t).onclick=()=>{let b=t=='receive';$('send').setAttribute('aria-pressed',String(!b));$('receive').setAttribute('aria-pressed',String(b));$('from').hidden=b;$('to').hidden=!b;$('send').classList.toggle('active',!b);$('receive').classList.toggle('active',b);msg('')}
 async function make(){
-forget();let id=gen,f=$('file').files[0],m=$('mode').value,max=+$('limit').value
+forget();let id=gen,f=chosen,m=sample?'A':$('mode').value,max=+$('limit').value
 if(!f)return
 if(!crypto.subtle)return msg('暗号機能が使えません。HTTPSまたは端末のブラウザで開いてください。')
 if(f.size>MAX)return msg('8 MiB以下のファイルを選んでください。')
@@ -186,16 +330,19 @@ $('secret').value=base32(key);key.fill(0);plain.fill(0)
 $('out').value=prefix+m+base32(join(iv,m=='T'?cipher:cipher.slice(0,-total)))
 $('count').textContent=$('out').value.length+' / '+max+' 文字'
 $('info').textContent=f.name+' ・ '+f.size+' B　'+(m=='I'?total/unit+'枚 ・ '+(dense?'大容量（訂正なし）':'誤り訂正あり')+' ・ ':'')+'新しい鍵を発行しました。'
-$('ready').hidden=false;msg('')
+showReady();msg('')
 }catch{if(id===gen)msg('暗号化できませんでした。最新のブラウザでお試しください。')}}
-for(let id of ['file','mode'])$(id).onchange=make;$('limit').onchange=make
-$('confirmKey').onchange=()=>$('publish').disabled=!$('confirmKey').checked
+$('file').onchange=()=>fileChanged($('file').files[0]);$('mode').onchange=$('limit').onchange=changeSettings
+$('confirmKey').onchange=()=>{$('publish').disabled=!$('confirmKey').checked;if($('confirmKey').checked)$('publish').scrollIntoView({block:'nearest'})}
 $('peek').onclick=()=>{let h=$('secret').type=='password';$('secret').type=h?'text':'password';$('peek').textContent=h?'隠す':'表示'}
-for(let [btn,id] of [['copy','out'],['keycopy','secret']])$(btn).onclick=async()=>{try{await navigator.clipboard.writeText($(id).value);msg(id=='secret'?'秘密鍵をコピーしました。投稿しないでください。':'公開コードをコピーしました。')}catch{$(id).type='text';$(id).select();msg('選択部分を手動でコピーしてください。')}}
+for(let [btn,id] of [['copy','out'],['keycopy','secret']])$(btn).onclick=async()=>{try{await navigator.clipboard.writeText($(id).value);msg(id=='secret'?'秘密鍵をコピーしました。投稿しないでください。':linkMode()?'リンクをコピーしました。':'公開コードをコピーしました。')}catch{$(id).type='text';$(id).select();msg('選択部分を手動でコピーしてください。')}}
 function save(b,name){let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
-for(let id of ['input','key','image'])$(id).oninput=()=>{clearResult();$('imagepick').hidden=clean($('input').value).startsWith('KT4T')}
+for(let id of ['input','key','image'])$(id).oninput=()=>{clearResult();updatePick()}
 $('check').onclick=async()=>{
 clearResult();let id=rev,s=clean($('input').value),m=s[3]
+if(!s)return msg('受け取ったリンクまたは公開コードを入力してください。')
+if(!$('key').value.trim())return msg('別に受け取った秘密鍵を入力してください。')
+if(!$('imagepick').hidden&&$('image').files.length>4)return msg('画像は4枚までです。')
 if(/^KT5[A-Z2-7]{128}$/.test(s)){try{return await legacy5(s,id)}catch(e){if(id===rev)msg(e.message=='size'?'縮小された画像です。2048 × 2048 px が必要です。':'KT5の認証に失敗しました。');return}}
 let raw=$('input').value.trim(),token=raw.match(/^https?:\/\/[^#]+#open=([A-Za-z0-9_-]+)$/)?.[1]
 if(token&&!/^[A-Za-z0-9_-]{40,1500}$/.test(token))return msg('リンクを確認してください。')
@@ -209,7 +356,7 @@ k.fill(0);a=p.slice(4,4+p[1]*65536+p[2]*256+p[3]);if(p[0])a=await transform(a,ne
 let name=new TextDecoder('utf-8',{fatal:true}).decode(a.slice(0,i)).replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'_').slice(0,120)
 if(!/\.(txt|json|csv|png|jpg|jpeg|webp|gif|mp3|wav|zip|pdf|bin|sav|dat)$/i.test(name))name+='.bin'
 if(id!=rev)return
-r={name,data:a.slice(i+1)};$('key').value='';$('result').textContent=name+' ・ '+r.data.length+' B　認証成功'+(m=='I'&&s[2]=='4'?' ・ 訂正 '+corrections+' 箇所':'');$('save').hidden=false;msg('')
+r={name,data:a.slice(i+1)};$('key').value='';updatePick();$('result').textContent=name+' ・ '+r.data.length+' B　認証成功'+(m=='I'&&s[2]=='4'?' ・ 訂正 '+corrections+' 箇所':'');$('save').hidden=false;msg('');$('save').scrollIntoView({block:'nearest'})
 }catch(e){if(id!==rev)return;if(e.message=='gone')return msg('リンクが期限切れか、保管データがありません。');if(e.message=='size')return msg('画像サイズが違います。2048 × 2048 px の元画像を使ってください。');if(/^count[1-4]$/.test(e.message))return msg('この画像は合計'+e.message.slice(-1)+'枚のセットです。すべて選択してください。');msg('復元できません。鍵・コード・画像の組み合わせと、画像が縮小されていないか確認してください。')}}
 $('save').onclick=()=>save(new Blob([r.data],{type:'application/octet-stream'}),r.name)
 let sharedFiles=[]
@@ -234,7 +381,7 @@ async function linkSend(data,compressed,id){
  $('count').textContent='暗号文入りリンク ・ 期限なし'
  $('info').textContent='画像は不要です。鍵とリンクは別々に渡してください。'
  $('share').textContent='リンクを共有';$('copy').textContent='リンクをコピー'
- $('ready').hidden=false;msg('')}
+ showReady();msg('')}
 async function linkRead(token,key){
  let b=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
  let p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:aad},await importK(key),b.slice(12)))
@@ -243,7 +390,7 @@ function route(){
  let match=location.hash.match(/^#open=([A-Za-z0-9_-]{40,1500})$/)
  if(match){$('receive').click();$('input').value=home()+location.hash;$('input').oninput();$('key').focus();history.replaceState(null,'',location.pathname)}
 }
-$('input').oninput=()=>{clearResult();let s=$('input').value.trim();$('imagepick').hidden=/^KT[46]T/.test(clean(s))||s.includes('#open=')}
+
 addEventListener('hashchange',route)
 route()
 arm()

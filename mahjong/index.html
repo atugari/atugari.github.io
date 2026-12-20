@@ -745,7 +745,47 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
 #mjReconnect .mj-reconnect-card{background:var(--panel,#fff);color:var(--ink,#222);border-radius:14px;padding:22px;max-width:320px;text-align:center}
 #mjReconnect button{margin:6px}
 </style>
-</head>
+<style>html:not(:lang(ja)) .mj-ja,html:lang(ja) .door .door-note,html:lang(ja) .door .door-sub-text{display:none!important}
+body.on-title{background:#071f24}
+.door{background:radial-gradient(ellipse at 45% 30%,#165a53 0%,#103c39 44%,#0a252b 85%);border:1px solid #bd9656;box-shadow:inset 0 0 0 5px #0b312f,inset 0 0 0 6px #bbaa704a;border-radius:25px}
+html:lang(ja) .door{padding:70px 16px 24px;gap:10px;justify-content:center}
+html:lang(ja) .door h1{margin:0;font-size:50px;color:#fff1c9;letter-spacing:.28em;text-shadow:0 3px #07372c}
+#mjQuick{background:linear-gradient(#ffe0a1,#f4bd5f);color:#372612;font-size:20px;font-weight:850;box-shadow:0 4px #996329;border:0;border-radius:15px;width:min(100%,370px);padding:12px;cursor:pointer}
+#mjQuick small{display:block;font-size:13px;font-weight:700;letter-spacing:0;margin-top:4px}
+#mjScorecard{font-size:12px;color:#d2eee7;margin:0;text-wrap:balance}
+html:lang(ja) .door :is(#btnDoorStart,.door-online,#mjDaily){width:min(100%,370px);margin:0;border-radius:13px;font-weight:750;font-size:16px;background:#f6fff70e;border:1px solid #ffffff4a;color:white;letter-spacing:0;min-height:46px;padding:10px;cursor:pointer}
+html:lang(ja) .door #mjDaily{color:#ffe3a5;border-color:#daa762;background:#2119082e}
+html:lang(ja) .door #btnDoorStart{font-size:0}
+html:lang(ja) .door #btnDoorStart:after{content:"人数・ルール・強さを選ぶ";font-size:16px}
+html:lang(ja) .door-back{order:3;margin:0}.door .door-links{order:4}
+.door :is(.door-links a,.door-back,.door-guide){color:#dddcd2}
+.door .door-guide{margin:0}
+.door button:hover{filter:brightness(1.12)}
+#mjQuiz{padding:18px;border-radius:20px;border:1px solid #9e895b;width:min(96vw,510px);background:#103f39;color:white;overflow:auto;max-height:95dvh}
+#mjQuiz::backdrop{background:#051816cf}
+#mjQuiz h2{font-size:22px;color:#ffde9a;margin:0}
+#mjQuiz p{text-wrap:balance;font-size:14px;line-height:1.65}
+#mjQuiz header{display:flex;align-items:center;justify-content:space-between}
+#mjQuiz button:not(.t){padding:10px;min-height:42px;background:#ffe7af;border:0;font-weight:bold;color:#372610;border-radius:10px;cursor:pointer}
+#mjTiles{display:grid;grid-template-columns:repeat(7,1fr);gap:7px 4px;padding:12px 0}
+#mjTiles>.t{width:100%;height:auto;aspect-ratio:3/4;margin:0;min-width:0;cursor:pointer}
+#mjText{min-height:3.3em;color:#ffeda9;font-weight:700}
+#mjDays{display:block;font-size:12px;color:#c3e4d8;margin-top:12px}
+#scr-game .table{background:radial-gradient(ellipse at 50% 65%,#18725c,#0b5146 68%,#083932);border-color:#8a6640}
+#scr-game .discards{background:#062e2966}
+#scr-game .mj-fresh{outline:2px solid #ffb22f;outline-offset:1px}
+#scr-game .t.mj-match{outline:3px solid #5af5ed;outline-offset:-2px}
+#scr-game .t.mj-dim{opacity:.57}
+#scr-game .t.mj-riichi{outline:3px solid #fee38b;outline-offset:-3px}
+#scr-game .t.mj-picked,#mjTiles .t.mj-picked{transform:translateY(-5px);outline:3px solid #ffa817;outline-offset:-2px;box-shadow:0 4px #ffb128;z-index:2}
+#scr-game #msg{overflow-wrap:anywhere}
+#menuPop [aria-pressed=true].mj-ja{color:#10443c;background:#c5f3ce}
+#mjTiles .t:focus-visible,#hand .t:focus-visible{outline:3px solid #5ce5ff;outline-offset:-3px}
+@media(max-height:520px) and (orientation:landscape){
+ html:lang(ja) .door{display:grid;grid-template-columns:1fr 1fr;align-content:center;padding:58px 15px 12px}
+ .door .door-tiles,.door .door-links{grid-column:1/-1}.door .door-tiles .t{width:30px;height:40px}
+}
+</style></head>
 <body class="on-title" data-game="mahjong">
 <div class="wrap">
 
@@ -758,6 +798,9 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
     <div class="door-tiles" id="homeTiles" aria-hidden="true"></div>
     <h1 data-i="title">麻雀</h1>
     <p class="door-sub-text" data-i="subtitle">CPUと対戦するリーチ麻雀。4人打ちと3人打ち、どちらも遊べます。</p>
+    <button class="mj-ja" id="mjQuick">CPUとすぐ対戦<small id="mjQuickSub"></small></button>
+    <p class="mj-ja" id="mjScorecard"></p>
+    <button class="mj-ja" id="mjDaily">今日の何切る</button>
     <button class="door-start" id="btnDoorStart" data-i="doorStart">スタート</button>
     <a class="door-back" href="https://pareasobi.com/"><span data-i="back">パレあそびに戻る</span></a>
     <button class="door-online" id="btnOnline">オンライン対戦</button>
@@ -815,6 +858,8 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
     <h1>遊び方と説明</h1>
   </div>
   <div class="guide-body">
+    <p>「CPUとすぐ対戦」で前回の設定を使えます。日本語のCPU戦では、牌を一度押すと、同じ種類の牌が光ります。別の牌を押すと選び直せます。同じ牌をもう一度押すと捨てます。卓のメニューで1回の操作にも変更できます。</p>
+    <p>「シャンテン」はテンパイまでの目安です。数が小さいほど近く、あと1枚で形がそろう状態がテンパイです。表示される待ち牌は手の形をもとにしたもので、残り枚数、役の有無やフリテンは別に確認してください。</p>
     <p>パレあそびの麻雀は、ブラウザでそのまま遊べるリーチ麻雀です。登録もインストールもいらず、料金はかかりません。4人打ちと3人打ちがあり、CPUとの対戦のほかに、離れた人と遊べるオンライン対戦もできます。オンライン対戦は4人打ち・ふつうルール（東風戦と東南戦）で、3人打ちはCPUとの対戦で選べます。ルールは「ふつう」「日本プロ麻雀連盟公式」「Mリーグ」の3種類から選べます。対戦の長さは東風戦と東南戦があり、CPUの強さは4段階です。初めての人は、まずCPU戦の東風戦から始めるのがおすすめです。</p>
     <h2>遊び方の要約</h2>
     <p>配られた13枚に1枚ツモって1枚捨てることを繰り返し、同じ色で数字の続く3枚（順子）や同じ牌3枚（刻子）といった「面子」を4つと、同じ牌2枚の「雀頭」を1つそろえた人が上がりです。他人の捨て牌で完成したらロン、自分でツモったらツモです。鳴いていない手（門前）でテンパイ（あと1枚で完成の形）になったら、リーチをかけて点数を増やすことができます。リーチには持ち点1,000点以上が必要で、宣言のときに1,000点を供託に出します。ただし、役のない形では上がれません。上がるたびに点数が受け渡され、決めた局数が終わった時点で一番点数の多い人の勝ちです。詳しいルールは、対戦前の画面や対戦中のメニューにある「ルール」でも読めます。</p>
@@ -1037,7 +1082,9 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
       <div class="center-info" id="centerInfo"></div>
       <button class="menubtn" id="btnMenu" aria-haspopup="true" aria-expanded="false">≡ <span data-i="menu">メニュー</span></button>
       <div class="menupop" id="menuPop" hidden>
-        <div class="menupop-title" id="menuTitle"></div>
+        <button class="mj-ja" id="mjCloseMenu">卓に戻る</button><div class="menupop-title" id="menuTitle"></div>
+        <button class="mj-ja" id="mjConfirm" hidden></button>
+        <button class="mj-ja" id="mjShow" hidden></button>
         <button id="menuRules" data-i="rules">ルール</button>
         <div class="menu-settings">
           <div class="lab" data-i="tileColor">牌の色</div>
@@ -1074,7 +1121,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
     <div class="myarea">
       <div class="myhead" id="myhead"></div>
       <div class="promptrow">
-        <div class="msg" id="msg"></div>
+        <div class="msg" id="msg" role="status"></div>
         <div class="actions" id="actions"></div>
       </div>
       <div class="myflex">
@@ -1092,7 +1139,13 @@ footer{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
   </div>
 </section>
 
-<!-- MAHJONG ONLINE ADDITION: online lobby screen -->
+<dialog id="mjQuiz" aria-labelledby="mjQuestion" lang="ja">
+  <header><h2 id="mjQuestion">今日の何切る</h2><button id="mjClose">閉じる</button></header>
+  <p>待ち牌の合計が最も多くなる一打は？</p>
+  <div id="mjTiles"></div><p id="mjText" aria-live="polite"></p>
+  <button id="mjReveal">答えを見る</button>
+  <p>4人打ちの練習問題です。手牌と今切る牌を除き、あと1枚で形がそろう牌を数えます。役やフリテンは考えません。</p><small id="mjDays"></small>
+</dialog>
 <section id="scr-online" class="screen">
   <div class="screen-head">
     <button class="backbtn" id="mjBackHome">← タイトルに戻る</button>
@@ -1285,6 +1338,7 @@ function applyLang(){
   if(window.NPFurigana)window.NPFurigana.beforeLanguageChange();
   document.querySelectorAll("[data-i]").forEach(function(el){el.textContent=t(el.getAttribute("data-i"));});
   document.documentElement.lang=curLang;
+  document.getElementById("btnDoorStart").setAttribute("aria-label",curLang==="ja"?"人数・ルール・強さを選ぶ":t("doorStart"));
   document.documentElement.dir=RTL_LANGS[curLang]?"rtl":"ltr";
   var lq=document.getElementById("langSearch");if(lq)lq.placeholder=t("langSearch");
   var md=document.getElementById("mydisc"); if(md)md.setAttribute("aria-label",t("ariaMyDiscards"));
@@ -3036,6 +3090,7 @@ async function nextTurn(){
 }
 async function handleTurn(p,fromClaim,kanClaim){
   if(G.over)return;
+  const inMatch=G;
   /* tsumo check: not allowed right after a pon/chi claim (no tile drawn) */
   var ctx=winCtx(p);
   var ev=(fromClaim&&!kanClaim)?null:evalHand(p,null,true,ctx);
@@ -3043,6 +3098,7 @@ async function handleTurn(p,fromClaim,kanClaim){
     await humanTurn(p,ev,fromClaim);
   }else{
     await sleep(CFG.cpu===2?520:680);
+    if(G!==inMatch||G.over)return;
     if(ev){winHand(p,null,true);return;}
     /* kita in sanma */
     if(CFG.players===3&&tryKita(p)){ render(); }
@@ -3103,7 +3159,15 @@ function humanTurn(p,tsumoEv,fromClaim){
       else if(id==="kan"){ doSelfKan(p,kanOpts[0]).then(function(){ var ev3=evalHand(p,null,true,winCtx(p)); humanTurn(p,ev3,false).then(resolve); }); }
     });
     if(!p._riichiDeclare) humanTurnArmDiscard(p,resolve,false);
-    if(p.riichi){
+    if(p.riichi&&tsumoEv){
+      showActions([{id:"tsumo",label:t("btnTsumo"),cls:"danger"},{id:"pass",label:t("btnPass")}],function(id){
+        if(humanResolve!==resolve)return;
+        humanResolve=null;setMsg("");
+        if(id==="tsumo"){winHand(p,null,true);resolve();}
+        else doDiscard(p,p.hand.find(x=>x._drawn)||p.hand[p.hand.length-1],false).then(resolve);
+      });
+      if(curLang==="ja")setMsg("ツモできます");
+    }else if(p.riichi){
       /* auto tsumogiri after short delay unless tsumo chosen */
       setMsg(t("msgRiichiAuto"));
       setTimeout(function(){
@@ -3119,7 +3183,7 @@ function humanTurn(p,tsumoEv,fromClaim){
   });
 }
 function humanTurnArmDiscard(p,resolve,isRiichi){
-  renderHandInteractive(p,function(tile){
+  practiceDesk.arm(p,function(tile){
     if(humanResolve!==resolve)return;
     humanResolve=null;clearActions();
     var riichiNow=!!p._riichiDeclare; p._riichiDeclare=false;
@@ -3171,7 +3235,9 @@ async function doDiscard(p,tile,riichiDeclare){
   logMsg(p.name+" ： "+tileName(d));
   render();
   saveCpuGame("calls");
+  const discardGame=G;
   await sleep(260);
+  if(G!==discardGame||G.over)return;
   /* ron checks: human first prompt handled inside */
   var res=await resolveCalls(p,d);
   if(G.over)return;
@@ -3804,6 +3870,7 @@ function tileEl(x,opts){
   var b=document.createElement(opts.button?"button":"span");
   b.className="t"+(x.t>=27?" honor":"")+(x.red?" red":"")+(opts.small?" sm2":"")+(opts.cls?" "+opts.cls:"");
   if(x.back){b.className+=" back";b.innerHTML=tileArtSvg(null,true);return b;}
+  b.dataset.tile=x.t;
   b.setAttribute("aria-label",tileName(x));
   b.setAttribute("title",tileName(x));
   b.innerHTML=tileFaceHtml(x);
@@ -3882,7 +3949,7 @@ function render(){
   var myArea=document.querySelector(".myarea"); if(myArea)myArea.classList.toggle("turn",G.turn===0&&!G.over);
   var md2=document.getElementById("mydisc"); md2.innerHTML=""; md2.classList.remove("t1","t2","t3"); if(RIVER_TIGHT[0])md2.classList.add("t"+RIVER_TIGHT[0]); me.discards.forEach(function(x){md2.appendChild(tileEl(x,{}));});
   var mm=document.getElementById("mymelds"); mm.innerHTML=""; me.melds.forEach(function(m){var s=document.createElement("span");s.className="meld";m.tiles.forEach(function(x){s.appendChild(tileEl(x,{}));});mm.appendChild(s);});
-  renderHandStatic();
+  practiceDesk.clear();renderHandStatic();practiceDesk.markLast();
   fitGame();
   tightenRivers();
   requestAnimationFrame(function(){fitGame();tightenRivers();});
@@ -3915,6 +3982,7 @@ function renderHandStatic(){
   me.hand.forEach(function(x){ var el=tileEl(x,{button:true,cls:(x._drawn?"drawn":"")+" off"}); h.appendChild(el); });
 }
 function renderHandInteractive(p,onPick){
+  document.getElementById('mjConfirm').hidden=document.getElementById('mjShow').hidden=true;
   var h=document.getElementById("hand"); h.innerHTML="";
   p.hand.forEach(function(x){
     var el=tileEl(x,{button:true,cls:x._drawn?"drawn":""});
@@ -4052,6 +4120,7 @@ function showFinalModal(){
     return "<tr"+(rank===0?" class='winner'":"")+"><td>"+tf("rankFmt",{n:rank+1})+"</td><td>"+p.name+"</td><td class='score-val' data-from='"+prev[i]+"' data-to='"+p.score+"'>"+prev[i]+t("scoreSuffix")+"</td></tr>";
   }).join("");
   openModal("<h2>"+t("finalTitle")+"</h2><table class='rank-table'><tr><th>"+t("rankHead")+"</th><th>"+t("nameHead")+"</th><th>"+t("scoreHead")+"</th></tr>"+rows+"</table><button id='mHome'>"+t("backToSettings")+"</button>");
+  practiceDesk.saveEnd(order.indexOf(0)+1);
   document.getElementById("mHome").addEventListener("click",function(){closeModal();showScreen("settings");});
   animateScoreVals(modal.querySelectorAll(".score-val"));
 }
@@ -5041,6 +5110,7 @@ function mjNavPop(e){
 }
 window.addEventListener("popstate",mjNavPop);
 function showScreen(name){
+  if(name==="home")practiceDesk.refresh();
   if(!mjNavSilent)mjNavGo(name);
   document.getElementById("scr-home").classList.toggle("on",name==="home");
   var pl=document.getElementById("scr-play"); if(pl)pl.classList.toggle("on",name==="play");
@@ -5167,7 +5237,7 @@ btnMenu.addEventListener("click",function(e){
 menuPop.addEventListener("click",function(e){ e.stopPropagation(); });
 document.addEventListener("click",function(){ closeMenu(); });
 document.getElementById("menuRules").addEventListener("click",function(){ closeMenu(); rulePage=0; showRules(); });
-document.getElementById("menuQuit").addEventListener("click",function(){ closeMenu(); if(G)G.over=true; humanResolve=null; clearActions(); clearCpuSave(); showScreen("home"); });
+document.getElementById("menuQuit").addEventListener("click",function(){ if(curLang==="ja"&&G&&!G.over&&!confirm("このCPU対局を終了しますか？ 途中の記録も消えます。"))return;closeMenu(); if(G)G.over=true; humanResolve=null; clearActions(); clearCpuSave(); showScreen("home"); });
 /* ---------- forgiving taps & a still page while playing ----------
    For players whose finger drifts a little after touching (the player
    asked for this with older players in mind): while a game is on, a
@@ -5242,6 +5312,136 @@ document.addEventListener("touchmove",function(e){
   if(t&&t.closest&&t.closest(".modal,.menupop"))return;
   e.preventDefault();
 },{passive:false});
+/* Local CPU helpers and the daily wait exercise. Online play has its own input path. */
+const practiceDesk=(()=>{
+  const el=id=>document.getElementById(id);
+  const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('pare-mj-'+k))??d}catch{return d}};
+  const put=(k,d)=>{try{localStorage.setItem('pare-mj-'+k,JSON.stringify(d))}catch{}};
+  const day=()=>Math.floor((Date.now()+32400000)/86400000);
+  const tile=t=>({t,red:false});
+  const journal=()=>read('daily',[]);
+  const stats=()=>read('cpu-'+CFG.players,{games:0,first:0,best:0});
+  let confirmTile=read('select',true),tutor=read('show',true);
+  function refresh(){
+    const st=stats();
+    el('btnDoorStart').setAttribute('aria-label',curLang==='ja'?'人数・ルール・強さを選ぶ':t('doorStart'));
+    el('mjQuickSub').textContent=CFG.players+'人打ち ・ '+(CFG.len?'半荘戦':'東風戦')+' ・ '+['やさしい','ふつう','つよい','かなりつよい'][CFG.cpu];
+    el('mjScorecard').textContent=st.games?CFG.players+'人打ち　'+st.games+'戦　1位 '+st.first+'回　最高 '+st.best+'点':'対局の途中で閉じても、続きから遊べます。';
+    el('mjDaily').textContent='今日の何切る'+(journal().includes(day())?'　✓':'');
+    el('mjConfirm').setAttribute('aria-pressed',String(confirmTile));
+    el('mjConfirm').textContent='2回押して捨てる　'+(confirmTile?'ON':'OFF');
+    el('mjShow').setAttribute('aria-pressed',String(tutor));
+    el('mjShow').textContent='手牌の進み具合　'+(tutor?'ON':'OFF');
+  }
+  function saveEnd(rank){
+    if(G.deskDone)return;
+    G.deskDone=true;
+    let s=stats();s.games++;if(rank===1)s.first++;
+    s.best=Math.max(s.best,G.players[0].score);
+    put('cpu-'+CFG.players,s);refresh();
+    if(curLang==='ja'){
+      const home=el('mHome'),b=document.createElement('button');
+      b.className='bigbtn';b.textContent='同じ設定でもう一戦';
+      b.onclick=()=>{closeModal();startFromSettings()};
+      const p=document.createElement('p');p.textContent=el('mjScorecard').textContent;
+      home.before(p,b);
+    }
+  }
+  function options(h,n,closed,visible,sanma){
+    let c=countsOf(h),outs=[],total=0,sh=shanten(c,n,closed);
+    if(sh===0)for(let i=0;i<34;i++){
+      if(sanma&&i>0&&i<8||c[i]===4)continue;
+      c[i]++;
+      if(isWinningCounts(c,n)){outs.push(i);total+=Math.max(0,4-visible[i])}
+      c[i]--;
+    }
+    return {sh,outs,total};
+  }
+  let selection=null;
+  function clear(){
+    selection=null;
+    document.querySelectorAll('.mj-match,.mj-picked').forEach(b=>b.classList.remove('mj-match','mj-picked'));
+  }
+  function advice(x,p){
+    if(!tutor)return tileName(x)+'　もう一度で確定';
+    let a=options(p.hand.filter(y=>x!==y),p.melds.length,p.menzen,visibleCounts(p),CFG.players===3);
+    return tileName(x)+' 切り → '+(a.sh===0?'テンパイ　待ち '+a.outs.map(i=>tileName(tile(i))).join('・'):a.sh+'シャンテン');
+  }
+  function arm(p,onPick){
+    const h=el('hand');h.innerHTML='';clear();
+    const ja=curLang==='ja';
+    el('mjConfirm').hidden=el('mjShow').hidden=!ja;
+    if(ja)setMsg(p._riichiDeclare?'光る牌でリーチ':p.riichi?'リーチ中':confirmTile?'牌を選び、もう一度で確定':'捨てる牌を選んでください');
+    p.hand.forEach((x,i)=>{
+      const b=tileEl(x,{button:true,cls:x._drawn?'drawn':''});
+      h.appendChild(b);
+      const blocked=p.riichi||p._riichiDeclare&&shanten(countsOf(p.hand.filter(y=>y!==x)),p.melds.length,true)!==0;
+      b.disabled=!!blocked;
+      if(p._riichiDeclare)b.classList.add(blocked?'mj-dim':'mj-riichi');
+      b.onkeydown=e=>{
+        if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault();
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();let d=e.key==='ArrowLeft'?-1:1;
+          for(let k=i+d;k>=0&&k<h.children.length;k+=d)if(!h.children[k].disabled){h.children[k].focus();break}
+        }
+      };
+      b.onclick=()=>{
+        if(p.riichi||G.over||G.players[G.turn]!==p||!h.contains(b))return;
+        if(!ja||!confirmTile||selection===b){clear();setMsg('');onPick(x);return}
+        clear();selection=b;
+        b.classList.add('mj-picked');
+        document.querySelectorAll('#scr-game .t').forEach(c=>{if(c!==b&&c.dataset.tile===String(x.t))c.classList.add('mj-match')});
+        const txt=advice(x,p);
+        setMsg(txt.length>27?txt.split('　')[0]+'　待ち多数':txt);
+        b.title=txt;
+      };
+    });
+  }
+  function markLast(){
+    const d=G.lastDiscard;if(!d||!d.tile||!G.players[d.from])return;
+    const river=G.players[d.from].discards;
+    if(!river.length||river[river.length-1].t!==d.tile.t)return;
+    const box=d.from===0?el('mydisc'):document.querySelector('#opps .discards[data-player="'+d.from+'"]');
+    box?.children[river.length-1]?.classList.add('mj-fresh');
+  }
+  el('mjQuick').onclick=()=>{
+    if(loadCpuSave()){resumeCpuGame();return}
+    startFromSettings();
+  };
+  el('mjConfirm').onclick=()=>{confirmTile=!confirmTile;put('select',confirmTile);clear();refresh();if(humanResolve&&!G.players[0]._riichiDeclare)setMsg(confirmTile?'牌を選び、もう一度で確定':'捨てる牌を選んでください')};
+  el('mjShow').onclick=()=>{tutor=!tutor;put('show',tutor);refresh();if(selection&&el('hand').contains(selection))setMsg(advice(G.players[0].hand[Array.from(el('hand').children).indexOf(selection)],G.players[0]))};
+  el('mjCloseMenu').onclick=()=>{closeMenu();btnMenu.focus({preventScroll:true})};
+  const pack=["234566cdeggqqq","hhllmnooppqvvv","0112233dddfghp","11677788bcdhhh","012bbccddmnopw","23344599dfgggh","ijklnooopppqqt","5678eijknopsss","345flnopqqqxxx","001223678mmopq","defiijklllmnop","345bccdddeijjj","6699aabbcddeff","abbblmnooopuuu","3458bbccccdnop","88aabcdeeefffg","234jkkllmnpppx","234bccdnoppxxx","566778defgijkp","1235fffiiijkkl","112334aaabcdww","456iijkklrrrss","abcddefijjknop","56799abjkkkklv","012559abdeefgg","000678abcfmnoo","0333bcdfghjklm","01112efgjjjkll","1233bcdfghsssu","678gggkkkllmmr","11bcdefgllmnno","1123efgimnovvv","0009abcdegjjjk","566778jjjkqqqv","3334455defijkk","abchhkkknoopqq","234567deegggtt","456aaailllmmno","1112233bcdfght","bbbeefgijkklmp","34568oppppqvvv","234999bccdmnoo","23339abcccjjkl","123aabbbccgijk","cccfffggglnnop","567bbcccdjkkkl","333efgklmpqqqr","5677778abcefgi","ddddefghhmnnno","2344456678cdde","8bcdfghnnooopp","55679abdeeenop","011223fffnopqs","012bcdjklnooow","01112bbbbdefgh","3335667788eeeh","bdeklllmoppppq","678888bbfggklm","9abkmmnopppttt","1111234556678g","33355fghjjklmn","123333ghhhmnor","00112266beeehh","345888bnoooxxx","01113456cdeijk","01223344ijkwww","012cccdfghnopp","346678klmmmmoo","4444556jklrrrw","0011112cccklmr","12223346defklm","11iijjkkkllmmu","8999ccdeefghhh","9abffghllmmmnn","556aaamnoopqww","022344bbbcccss","011223abdjjklm","334abbbccdefgh","1555iijklmnnop","0111223fghlopq","234567cdeeopqv","13455666abcmno","44bbbbdeefglmn","9abllnoppqqrrr","2deffffggghhhh","123bcccdfggjkl","0112235ijkkklm","1234cdeijkmttt","234456abccdefj","45666678eeelmo","33fffjjkllmmno","1445556667opqq","23338abcdefjkl","aaikkllmmnnnop","012abccdddlmnx","123457defhhhkk","012efffggijkmm","aaacccckkllmmn","77dddijklmnoop","678effghlmnppp","0cdejklpqqqwww","888cdejklmmnqq","222aaadddfffgk","344556789abefg","45699abfghtttw","678cdemnnooopt","defhklllnopppp","34599bbbbdeklm","233457abckkklm","555ejklopppuuu","345bbblnnnnops","2344456677778v","567bcdfghhmnnn","012bbjkllllmmn","234456678ikkkv","234566hhhmnooo","4999cdeijknopp","2678jklnnnpqqq","0001222defhmmm","567888fhhhopqu","345bijjkklmwww","cdeeeffgghklmu","567bcdeeefnopt","abbeffgghnnnop","eeefijjjjkqttt","678lmnnnnopqqs","4569aabcdlllvv","0012333fghhijk","556677dddemmmx","8889abciiimmms","123333567hnnno","9aaaabbccciiiq","011222334amnop","23339aaakkllmm","3567bcdeklmxxx","88899aabbhhoov","05567efgooppqq","9abhjkklllmmmm","0112233334567d","efffjjjklmnnop","bcdefffhhhmnov","0125aaabcdeklm","555efgkllmmmnt","566667777ccdeu","2eeefjjjklmnop","kklmmmmnnoppqq","5566677cccmmmo","234aaacglllopq","678bccddeeemnp","2234ffgghhjqqq","1113444cgggppp","33377bcddeflmm","029abcdelmnrrr","9abddeffgijktt","0123abbcklmnnn","222ddefijkmnox","ccdddeeeefklmr","345888deeffghv","99aabcdeijjkkl","345678ijjjklpp","6dddeeefgggrrr","00001123445678","1222334fghilmn","00067789abllmn","44678bbblmnopp","245667bcdffklm","01234555bddlmn","356678dddggmno","01277888bbcnop","333bcdmmnqqqxx","23499befgggijk","345cddefghhqqq","3678cddeeefuuu","9aabccfghiiiss","4556679bcddefg","23456667888bcc","666deeeffgkkkm","345efgijjklmqq","aaacdddeeeklmp","333fghhhhlnott"];
+  el('mjDaily').onclick=()=>{
+    const d=day(),hand=Array.from(pack[d%pack.length],v=>tile(parseInt(v,36)));
+    const list=hand.map(x=>options(hand.filter(y=>x!==y),0,true,countsOf(hand),false));
+    const max=Math.max(...list.map(a=>a.total)),win=list.findIndex(a=>a.total===max);
+    let done=false;
+    const msg=el('mjText'),row=el('mjTiles');row.replaceChildren();
+    const names=i=>list[i].outs.map(t=>tileName(tile(t))).join('・');
+    const show=(i,reveal)=>{
+      if(done)return;
+      const a=list[i],good=a.total===max;
+      Array.from(row.children).forEach((b,k)=>b.classList.toggle('mj-picked',k===i));
+      msg.textContent=(good?(reveal?'答え　':'正解！　'):'')+tileName(hand[i])+'を切ると'+(a.sh===0?'、待ちは'+names(i)+'。最大'+a.total+'枚。':'テンパイになりません。')+(good?'':' 別の牌も試そう。');
+      if(good){
+        done=true;el('mjReveal').hidden=true;
+        if(!reveal){let j=journal();if(!j.includes(d))j.push(d);put('daily',j);refresh()}
+        el('mjDays').textContent=(reveal?'答えを表示しました':'本日クリア')+'　／　累計 '+journal().length+'日';
+      }
+    };
+    hand.forEach((x,i)=>{let b=tileEl(x,{button:true});b.onclick=()=>show(i,false);row.appendChild(b)});
+    msg.textContent='捨てたい牌を一つ選んでください。';
+    el('mjDays').textContent='午前0時に更新　／　累計 '+journal().length+'日';
+    el('mjReveal').hidden=false;el('mjReveal').onclick=()=>show(win,true);
+    el('mjQuiz').showModal();
+  };
+  el('mjClose').onclick=()=>el('mjQuiz').close();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  refresh();
+  return {refresh,saveEnd,arm,markLast,clear};
+})();
+
 applyRuleset();
 applyLang();
 syncAllSegs();
@@ -5609,6 +5809,7 @@ function mjBuildMirror(st){
 
 /* ---------------- state handling ---------------- */
 function mjOnState(st){
+  document.getElementById("mjConfirm").hidden=document.getElementById("mjShow").hidden=true;
   MJ.lastState = st;
   if(st.you && typeof st.you.seat === "number" && MJ.session){
     MJ.session.seat = st.you.seat;

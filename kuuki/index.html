@@ -7,67 +7,106 @@
 <meta name="description" content="スネークや2048、倉庫番など、気軽に遊べる小さなゲーム18本をまとめたページです。アクション、パズル、カード・記憶のジャンル別に探せます。全ゲームの記録を集めたランキングも見られます。">
 <link rel="canonical" href="https://pareasobi.com/kuuki/">
 <meta name="google-adsense-account" content="ca-pub-5560584474086870">
-<style>
-body{margin:0;background:linear-gradient(180deg,#a5ddff 0,#dff4ff 220px,#f2faff 100%);background-color:#dff4ff;color:#17384a;font-family:sans-serif;min-height:100vh}
-a{color:#0b6fa4}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(223,244,255,0.96);box-shadow:0 2px 8px rgba(13,90,128,0.15);padding:10px 12px 8px}
-.topbar .inner{max-width:960px;margin:0 auto}
-h1{font-size:24px;margin:2px 0 8px;color:#0d5a80;text-align:center}
-.lead{font-size:14px;line-height:1.7;color:#45626f;text-align:center;margin:0 0 10px}
-.searchRow{display:flex;gap:8px;align-items:center}
-#searchBox{flex:1;font-size:16px;padding:10px 12px;border:2px solid #7cc3e8;border-radius:10px;background:#fff;color:#17384a;box-sizing:border-box}
-#searchBox:focus{outline:3px solid #ffb340;outline-offset:1px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:inline-block;padding:7px 14px;border-radius:999px;background:#fff;border:2px solid #7cc3e8;color:#0d5a80;font-size:14px;font-weight:bold;text-decoration:none}
-.chip.rank{background:#ffb340;border-color:#ffb340;color:#5b3800}
-.wrap{max-width:960px;margin:0 auto;padding:6px 12px 28px}
-.rankBanner{display:block;margin:14px 0 4px;border:3px solid #ffb340;border-radius:14px;background:#fff;padding:14px 12px;box-shadow:0 3px 10px rgba(13,90,128,0.18);text-decoration:none;text-align:center}
-.rankBanner .cap{font-size:13px;color:#e07b00;font-weight:bold}
-.rankBanner .ttl{font-size:21px;font-weight:bold;color:#f28c13;margin:2px 0}
-.rankBanner .sub{font-size:13px;color:#45626f}
-h2.genre{font-size:19px;margin:26px 0 10px;color:#0b6fa4;scroll-margin-top:170px;text-align:left}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{display:block;background:rgba(255,255,255,0.92);border-radius:12px;padding:14px 16px;box-shadow:0 1px 5px rgba(13,90,128,0.12);text-decoration:none;color:#17384a;text-align:left}
-.card:hover{box-shadow:0 3px 10px rgba(13,90,128,0.22)}
-.card .name{font-size:17px;font-weight:bold;color:#0d5a80;margin-bottom:5px}
-.card .desc{font-size:13px;line-height:1.7;color:#45626f}
-.card .go{font-size:13px;font-weight:bold;color:#f28c13;margin-top:7px}
-#noHit{display:none;font-size:15px;color:#45626f;text-align:center;padding:26px 0;line-height:1.8}
-footer{margin-top:34px;text-align:center;font-size:13px;color:#45626f;line-height:2}
-.backBtn{display:inline-block;background:#0d5a80;color:#fff;font-weight:bold;font-size:15px;padding:11px 26px;border-radius:999px;text-decoration:none;margin-bottom:10px}
-.starter{background:#f8fdff;border:1px solid #9fd2eb;border-radius:14px;margin-top:18px;line-height:1.75}
-.starter summary{color:#0d5a80;cursor:pointer;padding:12px 16px;font-size:15px;font-weight:bold}
-.starter div{padding:0 16px 12px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-.starter p{font-size:15px;margin:0}.starter a{font-weight:bold;color:#0d5a80}
-.card .go,.rankBanner .cap,.rankBanner .ttl{color:#994d00}
-#searchBox{min-width:0}
-h2.genre{scroll-margin-top:220px}
-@media(max-width:550px),(max-height:600px){.topbar{position:static}h2.genre{scroll-margin-top:12px}}
-.practice-link a{display:inline-block;padding:14px 0;color:#0d5a80;font-weight:bold;text-underline-offset:.2em}
+<style>body{margin:0;font-family:system-ui,"Noto Sans JP",sans-serif;color:#193247;background:#f4f8fa}
+body *{box-sizing:border-box}
+[hidden]{display:none!important}
+a{color:#075e75;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #bd5200;outline-offset:2px}
+.wrap{width:min(100% - 24px,990px);margin:auto;padding:10px 0 36px}
+.k-title,.k-row,.k-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.k-title{margin:16px 0 14px}
+.k-title h1{font-size:clamp(22px,4vw,32px);line-height:1.3;letter-spacing:.03em;margin:0}
+.k-title small{color:#00676e;font-size:11px;letter-spacing:.13em;font-weight:800}
+.k-title a,#k-choose{color:white;background:#153751;text-decoration:none;border-radius:14px;font-size:14px;font-weight:750;padding:11px;border:0;white-space:nowrap}
+.searchRow{display:flex;gap:6px;position:relative}
+#searchBox{flex:1;min-width:0;appearance:none;border:1px solid #bbcfd8;border-radius:12px;padding:10px 36px 10px 12px;font-size:16px;background:white;color:#153751}
+#searchBox::-webkit-search-cancel-button{display:none}
+#k-clear{position:absolute;right:109px;top:3px;background:transparent;font-size:22px;line-height:34px;width:32px;border:0}
+#k-choose{background:#007571;width:106px;padding:9px 5px}
+#k-filters{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#k-filters button,.chip{min-height:39px;border-radius:10px;border:1px solid #c6d7e0;background:white;padding:6px 12px;font-size:14px;font-weight:750}
+#k-filters button[aria-pressed=true]{color:#fff;background:#153751;border-color:#153751}
+.k-head h2{margin:0;font-size:18px}
+#k-day{border-radius:18px;background:linear-gradient(122deg,#133754,#06565e);padding:14px;color:white;margin:16px auto 12px}
+#k-tally{font-weight:800;color:#ffe097}
+#k-day p{font-size:12px;margin:9px 0 0;color:#e2f6f5;text-align:center;text-wrap:balance}
+#k-list,#k-last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#k-last{display:flex;flex-wrap:wrap}
+#k-list a,#k-last a{border:1px solid #93eae335;background:#ffffff13;color:white;display:flex;font-size:14px;align-items:center;text-align:center;border-radius:13px;flex-direction:column;padding:8px 2px;gap:6px;text-decoration:none;font-weight:750;line-height:1.3;text-wrap:balance}
+#k-list a.done{color:#153751;background:#ffd77c}
+#k-last a{color:#174058;padding:6px 9px;flex-direction:row;background:white;border:1px solid #c6d7e0}
+#k-last .k-art{width:30px}
+#k-recent{margin:18px 0}
+.k-row{font-weight:800;color:#41677a;font-size:14px;margin:18px 0 10px}
+.k-row span{color:#5a7280;font-size:12px}
+.genre{margin:0 0 9px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:20px}
+.gamebox{position:relative;border-radius:16px;background:white;border:1px solid #dbe6eb;box-shadow:0 3px 0 #1748620b}
+.card{display:grid;grid-template-columns:64px auto;column-gap:13px;align-content:center;height:100%;text-decoration:none;color:inherit;padding:14px;border-radius:16px}
+.k-art{width:56px;aspect-ratio:1;display:block;align-self:center}
+.card>.k-art{grid-area:1/1/4/2;width:100%}
+.name{font-size:16px;font-weight:850;line-height:1.4;padding-right:31px}
+.desc{padding-top:4px}.desc,.record{font-size:13px;line-height:1.55;margin-top:4px;color:#436271}
+.record{font-weight:700;color:#086c68}
+.record:empty{display:none}
+.go{display:none}
+.star{position:absolute;top:0;right:2px;width:44px;height:44px;border:none;background:none;font-size:25px;color:#5c7788}
+.star[aria-pressed=true]{color:#ba5904}
+#noHit{display:none;padding:16px;text-align:center;line-height:2}
+.starter,footer,.practice-link{font-size:14px;line-height:1.8;margin:18px 0}
+.starter summary{font-weight:bold;cursor:pointer}
+footer{text-align:center}
+@media(min-width:740px){#k-list a{flex-direction:row;justify-content:center;gap:12px;font-size:16px}.k-art{width:66px}}
+@media(max-width:940px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:615px){.grid{grid-template-columns:1fr;gap:9px}.card{grid-template-columns:58px auto;padding:11px}.k-title a{font-size:13px}#k-filters button{padding-inline:8px;font-size:13px;flex:auto}#k-list a{font-size:13px}}
+@media(max-width:355px){#k-filters button{padding-inline:4px;font-size:12px}.card{grid-template-columns:48px auto;column-gap:9px}.desc{font-size:12px}}
+#k-filters button[data-set="stars"]{min-width:38px}
+@media(max-width:360px){#k-filters{gap:4px}#k-filters button{padding-inline:3px;font-size:12px}#searchBox{padding-right:25px;font-size:16px}}
+@media(hover:hover){.gamebox:hover,#k-list a:hover,#k-last a:hover{box-shadow:0 0 0 2px #21bbaa}}
 </style>
 <script defer src="/assets/pare-analytics.js"></script>
 </head>
 <body data-game="kuuki">
-<div class="topbar">
-  <div class="inner">
-    <h1>空気ゲーム集</h1>
-    <p class="lead">気軽に遊べる小さなゲーム18本をまとめました。どれも無料・登録不要で、スマホでもPCでも遊べます。</p>
-    <div class="searchRow"><input id="searchBox" type="search" placeholder="ゲーム名や言葉で探す（例：へび、カード、タイム）" aria-label="ゲームを探す"></div>
-    <nav class="chips" aria-label="ジャンル">
-      <a class="chip" href="#genre-action">アクション</a>
-      <a class="chip" href="#genre-puzzle">パズル</a>
-      <a class="chip" href="#genre-cards">カード・記憶</a>
-      <a class="chip rank" href="/kuuki/ranking/">ランキングを見る</a>
-    </nav>
-  </div>
-</div>
 <main class="wrap">
-  <a class="rankBanner" href="/kuuki/ranking/">
-    <div class="cap">みんなの記録</div>
-    <div class="ttl">総合ランキング</div>
-    <div class="sub">全部のゲームの記録を集めたランキングと、ゲームごとのランキングが見られます。</div>
-  </a>
+ <header class="k-title"><div><small>MINI GAMES　/　18</small><h1>空気ゲーム集</h1></div><a href="/kuuki/ranking/">ランキング ↗</a></header>
+ <div class="searchRow"><input id="searchBox" type="search" placeholder="名前・遊び方で検索" aria-label="ゲームを探す"><button id="k-clear" aria-label="入力を消す" hidden>×</button><button id="k-choose">おまかせ ▶</button></div>
+ <nav id="k-filters" aria-label="ジャンルとお気に入り"><button data-set="all" aria-pressed="true">全部</button><button data-set="action">アクション</button><button data-set="puzzle">パズル</button><button data-set="cards">カード・記憶</button><button data-set="stars" aria-label="お気に入り">★</button></nav>
+ <section id="k-day"><div class="k-head"><h2>今日の3本</h2><span id="k-tally"></span></div><div id="k-list"></div><p>記録が出れば達成。ランキング登録は不要です。</p></section>
+ <section id="k-recent" hidden><div class="k-head"><h2>最近開いたゲーム</h2></div><div id="k-last"></div></section>
+ <div class="k-row"><strong id="k-count" role="status">18本</strong><span>☆ でお気に入りに追加</span></div>
+  <h2 class="genre" id="genre-action">アクション</h2>
+  <div class="grid">
+    <a class="card" href="/snake/" data-search="スネーク すねーく ヘビ へび スコア 難易度"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#142c45"/><path d="M10 46h15V18h14v15" stroke-width="9" stroke="#56deca" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="34" r="7" fill="#56deca"/><circle cx="40" cy="35" r="2" fill="#142c45"/><circle cx="50" cy="50" r="6" fill="#ff7264"/></svg><div class="name">スネーク</div><div class="desc">餌を食べよう。壁と自分の体に当たると終了。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/breakout/" data-search="ブロック崩し ブロック パドル ボール ステージ アイテム"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#684a86"/><rect x="7" y="9" width="15" height="9" rx="3" fill="#ffcf64"/><rect x="7" y="20" width="15" height="9" rx="3" fill="#ff7264"/><rect x="7" y="31" width="15" height="9" rx="3" fill="#56deca"/><rect x="24" y="9" width="15" height="9" rx="3" fill="#ffcf64"/><rect x="24" y="20" width="15" height="9" rx="3" fill="#ff7264"/><rect x="24" y="31" width="15" height="9" rx="3" fill="#56deca"/><rect x="41" y="9" width="15" height="9" rx="3" fill="#ffcf64"/><rect x="41" y="20" width="15" height="9" rx="3" fill="#ff7264"/><rect x="29" y="50" width="25" height="5" rx="3" fill="#fff4d3"/><circle cx="45" cy="40" r="4" fill="#fff3cb"/></svg><div class="name">ブロック崩し</div><div class="desc">パドルで打ち返し、ブロックを全部壊そう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/pong/" data-search="ポン ポンゲーム パドル 対戦 打ち合う 7点先取"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#086464"/><rect x="8" y="14" width="6" height="23" rx="3" fill="#fff4d3"/><rect x="50" y="30" width="6" height="23" rx="3" fill="#ffcf64"/><rect x="31" y="6" width="2" height="4" rx="3" fill="#56deca"/><rect x="31" y="14" width="2" height="4" rx="3" fill="#56deca"/><rect x="31" y="22" width="2" height="4" rx="3" fill="#56deca"/><rect x="31" y="30" width="2" height="4" rx="3" fill="#56deca"/><rect x="31" y="38" width="2" height="4" rx="3" fill="#56deca"/><rect x="31" y="46" width="2" height="4" rx="3" fill="#56deca"/><rect x="31" y="54" width="2" height="4" rx="3" fill="#56deca"/><circle cx="23" cy="31" r="5" fill="#fff3cb"/></svg><div class="name">ポン</div><div class="desc">下のパドルが自分。先に7点取ると勝ち。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/mole/" data-search="もぐらたたき もぐら タップ 得点 爆弾 金色"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#574737"/><circle cx="32" cy="38" r="20" fill="#c69565"/><circle cx="24" cy="32" r="3" fill="#142c45"/><circle cx="40" cy="32" r="3" fill="#142c45"/><circle cx="32" cy="38" r="5" fill="#ff7264"/><rect x="6" y="46" width="52" height="6" rx="3" fill="#ffcf64"/></svg><div class="name">もぐらたたき</div><div class="desc">もぐらをタップ。爆弾は叩かず見送ろう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/dodge/" data-search="そよかぜラン そよ風ラン タップで避けるゲーム タップ ジャンプ 障害物 距離 ラン 走る"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#294573"/><path d="M6 48h52" stroke-width="4" stroke="#fff6dc" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="31" width="10" height="16" rx="3" fill="#ff7264"/><path d="M12 35Q30 2 50 21" stroke-width="3" stroke="#82cbff" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="18" r="8" fill="#ffcf64"/></svg><div class="name">そよかぜラン</div><div class="desc">タップでジャンプ。障害物を避けて進もう。</div><div class="go">遊ぶ →</div></a>
+  </div>
+
+  <h2 class="genre" id="genre-puzzle">パズル</h2>
+  <div class="grid">
+    <a class="card" href="/ochimono/" data-search="おちもの 落ちもの ブロック 積む 消す テトリス"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#3f487d"/><rect x="8" y="44" width="11" height="11" rx="2" fill="#56deca"/><rect x="20" y="44" width="11" height="11" rx="2" fill="#56deca"/><rect x="32" y="44" width="11" height="11" rx="2" fill="#56deca"/><rect x="8" y="32" width="11" height="11" rx="2" fill="#56deca"/><rect x="20" y="8" width="11" height="11" rx="2" fill="#ffcf64"/><rect x="32" y="8" width="11" height="11" rx="2" fill="#ffcf64"/><rect x="44" y="8" width="11" height="11" rx="2" fill="#ffcf64"/><rect x="32" y="20" width="11" height="11" rx="2" fill="#ffcf64"/></svg><div class="name">おちもの</div><div class="desc">横一列をそろえて消そう。上まで積むと終了。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/2048/" data-search="2048 数字 タイル 重ねる スコア"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#9c4534"/><rect x="8" y="8" width="23" height="23" rx="3" fill="#fff6dc"/><text x="19" y="25" font-family="system-ui" font-size="16" font-weight="900" text-anchor="middle" fill="#102a42">2</text><rect x="33" y="8" width="23" height="23" rx="3" fill="#ffcf64"/><text x="44" y="25" font-family="system-ui" font-size="16" font-weight="900" text-anchor="middle" fill="#102a42">4</text><rect x="8" y="33" width="23" height="23" rx="3" fill="#ff7264"/><text x="19" y="50" font-family="system-ui" font-size="16" font-weight="900" text-anchor="middle" fill="#102a42">8</text><rect x="33" y="33" width="23" height="23" rx="3" fill="#ffcf64"/><text x="44" y="50" font-family="system-ui" font-size="16" font-weight="900" text-anchor="middle" fill="#102a42">4</text></svg><div class="name">2048</div><div class="desc">同じ数字を重ねて、2048を作ろう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/merge-catch/" data-search="マージキャッチ 図形 受け止める 3つ 消す コンボ キャッチ"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#4b457b"/><circle cx="23" cy="19" r="9" fill="#56deca"/><circle cx="42" cy="29" r="9" fill="#ff7264"/><path d="M11 39l4 12h34l4-12" stroke-width="5" stroke="#fff6dc" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="name">マージキャッチ</div><div class="desc">同じ形を3つキャッチ。8枠いっぱいで終了。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/tube-sort/" data-search="試験管ソート 試験管 色 液体 注ぎ分ける そろえる"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#1c556a"/><rect x="10" y="12" width="12" height="40" rx="5" fill="#fff6dc"/><rect x="12" y="31" width="8" height="18" rx="3" fill="#ff7264"/><rect x="12" y="21" width="8" height="10" rx="3" fill="#56deca"/><rect x="26" y="12" width="12" height="40" rx="5" fill="#fff6dc"/><rect x="28" y="31" width="8" height="18" rx="3" fill="#ffcf64"/><rect x="28" y="21" width="8" height="10" rx="3" fill="#ff7264"/><rect x="42" y="12" width="12" height="40" rx="5" fill="#fff6dc"/><rect x="44" y="31" width="8" height="18" rx="3" fill="#56deca"/><rect x="44" y="21" width="8" height="10" rx="3" fill="#ffcf64"/></svg><div class="name">試験管ソート</div><div class="desc">試験管を2本選び、同じ色の水をまとめよう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/minesweeper/" data-search="マインスイーパー 地雷 推理 数字 タイム"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#35556d"/><rect x="8" y="8" width="24" height="24" rx="3" fill="#fff6dc"/><text x="20" y="27" font-family="system-ui" font-size="19" font-weight="900" text-anchor="middle" fill="#3273b1">1</text><rect x="34" y="8" width="22" height="24" rx="3" fill="#56deca"/><rect x="8" y="34" width="24" height="22" rx="3" fill="#56deca"/><path d="M44 54V36h9l-9 7" stroke-width="4" stroke="#ff7264" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="name">マインスイーパー</div><div class="desc">数字を手がかりに、地雷以外を全部開こう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/15puzzle/" data-search="15パズル スライド タイル 数字 そろえる"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#3469a1"/><rect x="8" y="8" width="15" height="15" rx="3" fill="#fff6dc"/><text x="15.5" y="20" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">1</text><rect x="24" y="8" width="15" height="15" rx="3" fill="#fff6dc"/><text x="31.5" y="20" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">2</text><rect x="40" y="8" width="15" height="15" rx="3" fill="#fff6dc"/><text x="47.5" y="20" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">3</text><rect x="8" y="24" width="15" height="15" rx="3" fill="#fff6dc"/><text x="15.5" y="36" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">4</text><rect x="24" y="24" width="15" height="15" rx="3" fill="#ffcf64"/><text x="31.5" y="36" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">5</text><rect x="40" y="24" width="15" height="15" rx="3" fill="#fff6dc"/><text x="47.5" y="36" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">6</text><rect x="8" y="40" width="15" height="15" rx="3" fill="#fff6dc"/><text x="15.5" y="52" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">7</text><rect x="24" y="40" width="15" height="15" rx="3" fill="#fff6dc"/><text x="31.5" y="52" font-family="system-ui" font-size="11" font-weight="900" text-anchor="middle" fill="#102a42">8</text></svg><div class="name">15パズル</div><div class="desc">数字を順に並べ、右下を空けよう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/sokoban/" data-search="倉庫番 荷物 押す 目標 面 タイム"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#27715e"/><rect x="21" y="16" width="33" height="33" rx="3" fill="#ffcf64"/><path d="M25 20l25 25m0-25L25 45" stroke-width="4" stroke="#9f592f" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="48" r="8" fill="#fff6dc"/></svg><div class="name">倉庫番</div><div class="desc">荷物を押して、すべての目標「◎」へ運ぼう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/samegame/" data-search="さめがめ 同じ 図形 まとめて 消す 全消し ボーナス"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#324679"/><circle cx="16" cy="16" r="7" fill="#ff7264"/><circle cx="32" cy="16" r="7" fill="#56deca"/><circle cx="48" cy="16" r="7" fill="#56deca"/><circle cx="16" cy="32" r="7" fill="#ff7264"/><circle cx="32" cy="32" r="7" fill="#ff7264"/><circle cx="48" cy="32" r="7" fill="#ffcf64"/><circle cx="16" cy="48" r="7" fill="#ff7264"/><circle cx="32" cy="48" r="7" fill="#ffcf64"/><circle cx="48" cy="48" r="7" fill="#ffcf64"/></svg><div class="name">さめがめ</div><div class="desc">同じ印の塊を選び、もう一度押して消そう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/lightsout/" data-search="ライツアウト ライト 明暗 反転 消す 灯り"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#303557"/><rect x="9" y="9" width="14" height="14" rx="3" fill="#526592"/><rect x="25" y="9" width="14" height="14" rx="3" fill="#ffcf64"/><rect x="41" y="9" width="14" height="14" rx="3" fill="#526592"/><rect x="9" y="25" width="14" height="14" rx="3" fill="#ffcf64"/><rect x="25" y="25" width="14" height="14" rx="3" fill="#ffcf64"/><rect x="41" y="25" width="14" height="14" rx="3" fill="#ffcf64"/><rect x="9" y="41" width="14" height="14" rx="3" fill="#526592"/><rect x="25" y="41" width="14" height="14" rx="3" fill="#ffcf64"/><rect x="41" y="41" width="14" height="14" rx="3" fill="#526592"/></svg><div class="name">ライツアウト</div><div class="desc">押したマスと上下左右を反転。全部消そう。</div><div class="go">遊ぶ →</div></a>
+  </div>
+
+  <h2 class="genre" id="genre-cards">カード・記憶</h2>
+  <div class="grid">
+    <a class="card" href="/memory/" data-search="神経衰弱 カード めくる ペア 記憶 タイム 色 形"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#2d6769"/><rect x="8" y="18" width="30" height="36" rx="3" fill="#ffcf64"/><rect x="26" y="10" width="30" height="37" rx="3" fill="#fff6dc"/><text x="41" y="36" font-family="system-ui" font-size="22" font-weight="900" text-anchor="middle" fill="#ff7264">♥</text></svg><div class="name">神経衰弱</div><div class="desc">カードを2枚めくり、同じ絵柄をそろえよう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/simon/" data-search="サイモン 光る 順番 覚える 記憶 ラウンド"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#24364d"/><path d="M32 32L18 18" stroke-width="13" stroke="#ff7264" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 32L46 18" stroke-width="13" stroke="#56deca" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 32L18 46" stroke-width="13" stroke="#ffcf64" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 32L46 46" stroke-width="13" stroke="#82cbff" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="10" fill="#142c45"/></svg><div class="name">サイモン</div><div class="desc">光った順番を覚えて、同じ順に押そう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/mahjong-solitaire/" data-search="麻雀ソリティア 麻雀 牌 ペア 一人用"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#146854"/><rect x="11" y="15" width="29" height="40" rx="3" fill="#ffcf64"/><rect x="24" y="8" width="29" height="40" rx="3" fill="#fff6dc"/><circle cx="32" cy="20" r="4" fill="#ff7264"/><circle cx="32" cy="35" r="4" fill="#142c45"/><circle cx="44" cy="20" r="4" fill="#142c45"/><circle cx="44" cy="35" r="4" fill="#ff7264"/></svg><div class="name">麻雀ソリティア</div><div class="desc">上と左右どちらかが空いた同じ牌を2枚選ぼう。</div><div class="go">遊ぶ →</div></a>
+    <a class="card" href="/solitaire/" data-search="ソリティア トランプ カード 場札 組札 定番"><svg class="k-art" viewBox="0 0 64 64" aria-hidden="true"><rect x="0" y="0" width="64" height="64" rx="15" fill="#1f5e66"/><rect x="9" y="16" width="30" height="39" rx="3" fill="#ff7264"/><rect x="24" y="9" width="30" height="39" rx="3" fill="#fff6dc"/><text x="39" y="35" font-family="system-ui" font-size="23" font-weight="900" text-anchor="middle" fill="#102a42">♠</text></svg><div class="name">ソリティア</div><div class="desc">赤黒交互にK→A。右上の組札をA→Kにそろえよう。</div><div class="go">遊ぶ →</div></a>
+  </div>
+
+  <div id="noHit" role="status"><span id="k-empty">該当するゲームがありません。</span><br><button type="button" id="resetSearch" class="chip">全18本を表示</button></div>
 
   <details class="starter">
     <summary>迷ったときの3本と遊ぶコツ</summary>
@@ -77,38 +116,7 @@ h2.genre{scroll-margin-top:220px}
       <p><a href="/memory/">神経衰弱</a>　1枚目はまだ見ていないカードを開きます。ペアの場所を覚えていたら、2枚目で取りにいけます。</p>
     </div>
   </details>
-  <h2 class="genre" id="genre-action">アクション</h2>
-  <div class="grid">
-    <a class="card" href="/snake/" data-search="スネーク すねーく ヘビ へび スコア 難易度"><div class="name">スネーク</div><div class="desc">餌を食べると伸びていくヘビを操作する古典ゲーム。壁や自分の体をよけながらスコアを伸ばします。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/breakout/" data-search="ブロック崩し ブロック パドル ボール ステージ アイテム"><div class="name">ブロック崩し</div><div class="desc">パドルでボールを跳ね返してブロックを壊すゲーム。全8ステージ、アイテムや残機あり。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/pong/" data-search="ポン ポンゲーム パドル 対戦 打ち合う 7点先取"><div class="name">ポン</div><div class="desc">パドルでボールを打ち合う対戦ゲーム。コンピューター相手に7点先取で勝負します。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/mole/" data-search="もぐらたたき もぐら タップ 得点 爆弾 金色"><div class="name">もぐらたたき</div><div class="desc">出てきたもぐらをタップして得点を競うゲーム。金色のもぐらは高得点、爆弾は見送るのがコツ。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/dodge/" data-search="そよかぜラン そよ風ラン タップで避けるゲーム タップ ジャンプ 障害物 距離 ラン 走る"><div class="name">そよかぜラン</div><div class="desc">タップでジャンプして障害物を避けながら走り続けるゲーム。2段ジャンプもできます。進んだ距離を競います。</div><div class="go">遊ぶ →</div></a>
-  </div>
-
-  <h2 class="genre" id="genre-puzzle">パズル</h2>
-  <div class="grid">
-    <a class="card" href="/ochimono/" data-search="おちもの 落ちもの ブロック 積む 消す テトリス"><div class="name">おちもの</div><div class="desc">落ちてくるブロックを積んで、横1列そろえると消える落ち物パズル。先を読みながら積めます。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/2048/" data-search="2048 数字 タイル 重ねる スコア"><div class="name">2048</div><div class="desc">同じ数字のタイルを重ねて大きな数字を作るパズル。2048を目指してスコアを伸ばします。もどす機能は1手分だけ。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/merge-catch/" data-search="マージキャッチ 図形 受け止める 3つ 消す コンボ キャッチ"><div class="name">マージキャッチ</div><div class="desc">落ちてくる図形を受け止めて3つそろえて消すキャッチパズル。コンボでスコアを伸ばします。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/tube-sort/" data-search="試験管ソート 試験管 色 液体 注ぎ分ける そろえる"><div class="name">試験管ソート</div><div class="desc">色の液体を注ぎ分けて、同じ色を1本にそろえるパズル。難易度は4色・6色・8色の3段階で、必ず解ける問題だけが出ます。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/minesweeper/" data-search="マインスイーパー 地雷 推理 数字 タイム"><div class="name">マインスイーパー</div><div class="desc">数字を手がかりに地雷の場所を推理して開けていくパズル。初級・中級・上級の3段階で、最初のマスは必ず安全です。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/15puzzle/" data-search="15パズル スライド タイル 数字 そろえる"><div class="name">15パズル</div><div class="desc">空きマスを使ってタイルをスライドさせ、数字を順番にそろえるパズル。3×3と4×4が選べます。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/sokoban/" data-search="倉庫番 荷物 押す 目標 面 タイム"><div class="name">倉庫番</div><div class="desc">荷物を押して目標のマスへ運ぶパズル。全10面で、面ごとにクリアタイムを競います。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/samegame/" data-search="さめがめ 同じ 図形 まとめて 消す 全消し ボーナス"><div class="name">さめがめ</div><div class="desc">つながった同じ図形をまとめて消すパズル。たくさんつながるほど高得点で、全消しでボーナスが入ります。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/lightsout/" data-search="ライツアウト ライト 明暗 反転 消す 灯り"><div class="name">ライツアウト</div><div class="desc">押したマスと、その上下左右のマスの明暗が反転するパズル。すべての灯りを消すのが目標で、盤面は4×4・5×5・6×6。</div><div class="go">遊ぶ →</div></a>
-  </div>
-
-  <h2 class="genre" id="genre-cards">カード・記憶</h2>
-  <div class="grid">
-    <a class="card" href="/memory/" data-search="神経衰弱 カード めくる ペア 記憶 タイム 色 形"><div class="name">神経衰弱</div><div class="desc">裏向きのカードを2枚ずつめくり、色と形が同じペアを探す記憶ゲーム。難易度は3段階。クリアタイムを競います。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/simon/" data-search="サイモン 光る 順番 覚える 記憶 ラウンド"><div class="name">サイモン</div><div class="desc">光る順番を覚えて同じ順に押す記憶ゲーム。ラウンドが進むほど長くなります。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/mahjong-solitaire/" data-search="麻雀ソリティア 麻雀 牌 ペア 一人用"><div class="name">麻雀ソリティア</div><div class="desc">上に牌が重なっておらず、左右のどちらかが空いている牌を、同じ絵柄で2枚ずつ取ります。難易度は3段階。</div><div class="go">遊ぶ →</div></a>
-    <a class="card" href="/solitaire/" data-search="ソリティア トランプ カード 場札 組札 定番"><div class="name">ソリティア</div><div class="desc">トランプを場札から組札へ順番にそろえる定番のカードゲーム。1枚めくりと3枚めくりが選べます。</div><div class="go">遊ぶ →</div></a>
-  </div>
-
-  <div id="noHit" role="status">該当するゲームがありません。<br><button type="button" id="resetSearch" class="chip">全18本を表示</button></div>
-
+  <p>お気に入り・履歴・記録はこのブラウザに保存します。今日の3本は日本時間の午前0時に入れ替わります。</p>
   <p class="practice-link"><a href="/strategy/mini/">図で考える2048・マインスイーパー・ライツアウトの攻略</a><br><a href="/guide.html#practice">倉庫番の一手クイズ｜この箱、押しても大丈夫？</a></p>
   <footer>
     <a class="backBtn" href="/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a><br>
@@ -116,39 +124,4 @@ h2.genre{scroll-margin-top:220px}
     空気ゲーム集 ― パレあそび
   </footer>
 </main>
-<script>
-(function(){
-  var box=document.getElementById('searchBox');
-  var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var heads=Array.prototype.slice.call(document.querySelectorAll('h2.genre'));
-  var noHit=document.getElementById('noHit');
-  function clearSearch(){
-    box.value='';
-    box.dispatchEvent(new Event('input',{bubbles:true}));
-  }
-  document.getElementById('resetSearch').onclick=function(){clearSearch();box.focus()};
-  document.querySelectorAll('a[href^="#genre-"]').forEach(function(a){a.addEventListener('click',clearSearch)});
-  function norm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-96)}).replace(/\s+/g,'')}
-  box.addEventListener('input',function(){
-    var q=norm(box.value);
-    var anyVisible=false;
-    cards.forEach(function(c){
-      var hay=norm(c.querySelector('.name').textContent+' '+c.querySelector('.desc').textContent+' '+(c.getAttribute('data-search')||''));
-      var show=!q||hay.indexOf(q)>=0;
-      c.style.display=show?'':'none';
-      if(show)anyVisible=true;
-    });
-    heads.forEach(function(h){
-      var grid=h.nextElementSibling;
-      var visible=Array.prototype.some.call(grid.querySelectorAll('.card'),function(c){return c.style.display!=='none'});
-      h.style.display=visible?'':'none';
-      grid.style.display=visible?'':'none';
-    });
-    document.querySelector('.starter').hidden=!!q;
-    document.querySelector('.practice-link').hidden=!!q;
-    noHit.style.display=anyVisible?'none':'block';
-  });
-})();
-</script>
-</body>
-</html>
+<script src="play.js"></script></body></html>
