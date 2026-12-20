@@ -53,7 +53,9 @@
     pong:'左右で下のパドルを動かします。Start で一時停止。',
     dodge:'決定を押すとジャンプ。押す長さで高さを調整できます。Start で一時停止。',
     mole:'十字キーで穴を選び、決定でたたきます。キーボードは矢印と Enter、または上段から 1～3、4～6、7～9。Start で一時停止。',
-    simon:'光った順にパッドを選んで決定。キーボードでは 1～4 でも入力できます。',
+    simon:'「あなたの番」と出たら十字キーで色を選び、光った順に決定します。Start で一時停止・再開。キーボードは 1～4 で色を入力、P で一時停止・再開。',
+    weko:'十字キーで今置ける場所を選び、下のボタンで決定します。L・R で盤面とメニューを行き来できます。',
+    'maze-lab':'矢印か十字キーで移動。L・R で迷路の種類や「一手戻す」を選べます。右のボタンで迷路の移動に戻ります。',
     '2048':'十字キーか矢印で、すべての数字をその方向に動かします。',
     '15puzzle':'十字キーか矢印で、空きマスに入れる数字を動かします。',
     sokoban:'十字キーか矢印で移動し、箱を押します。',
@@ -61,17 +63,18 @@
     'game-quiz':'十字キーで答えを選び、決定で解答。解説を読んだらもう一度決定で次へ。キーボードは 1～4 または A～D。',
     reversi:'盤面で方向を選び、決定で石を置きます。確認をオンにしているときは同じマスで再度決定します。',
     'gomoku-osego':'盤面で十字キーか矢印を押すと空いているマスに移動します。決定で石を置きます。',
-    morris:'交点を選んで決定。移動は駒を選んでから行き先を選びます。右ボタンで選択を解除します。',
+    morris:'交点を選んで決定。移動は駒を選んでから行き先を選びます。右ボタンで選択を解除。退出するときは「退出」を選んで決定します。',
     mahjong:'十字キーで手牌やアクションを選び、決定で操作します。捨て方はゲーム内の設定に従います。',
     'tile-atelier':'試遊中は十字キーで移動、下ボタンで決定、右ボタンで取り消し、Start で保存。絵を描くときはポインターを使えます。',
     paledrop:'メニューは十字キーで選び、下のボタンで決定、右で戻ります。対戦中のボタンは設定で変更できます。Start でメニューを操作します。',
-    'psi-clock':'カードを選んで決定し、行動を確定します。キーボードは 1～4 でもカードを選べます。'
+    'psi-clock':'カードを選んで決定し、盤面で対象を選びます。最後に「発動する」で確定。右ボタンで選び直せます。キーボードは 1～4 でもカードを選べます。'
   };
   function special(){
     if(!isJP)return '';
     if(parentPuzzle||game==='four')return '枠で囲まれた問題は、下のボタンで中に入って操作します。問題から抜けるには右のボタン、シルプレではホーム画面で右のボタンを押してください。';
     if(fire)return '打ち上げボタンを選び、決定を長押しして連続で打ち上げます。ツリーの移動や星をたどるときはポインターを使えます。';
     if(maze)return '迷路を選んだら十字キーか矢印で進みます。L・R で盤面とほかの操作を切り替えられます。';
+    if(path==='puzzles/wado/')return '十字キーで難易度を選び、下のボタンで開始。ヒントや解答例もコントローラーで開けます。答えの漢字は変換が必要なので、文字欄を選んで端末のキーボードで入力してください。';
     if(lee)return '十字キーか矢印でマスを選び、決定で×印をオン・オフ。左ボタンか Shift＋Enter で動物を置いたり外したりできます。';
     if(path==='slitherlink/')return '辺を選んで決定で線を引きます。左ボタンか Shift＋Enter で×印を入力できます。';
     if(tips[game])return tips[game];
@@ -139,7 +142,7 @@
     const external=!!$('input[type=file],[id*=print i], [class*=print i]')||root==='kototsutsumi';
     const notes=[];
     if(root==='kototsutsumi')notes.push('メッセージや鍵は端末のキーボードで入力してください。内容を別の入力パネルに表示しないため、このページでは簡易キーボードを使いません。');
-    else if(many&&!pale)notes.push(tr('パッドで文字欄を選ぶと簡易キーボードが開きます。漢字変換や非公開の入力欄には端末のキーボードを使ってください。簡易キーボードには日本語入力システムや秘密の文字を保護する機能がありません。','Use the system keyboard for IME conversion or private fields. The on-screen keypad only enters basic characters.'));
+    else if(many&&!pale&&path!=='puzzles/wado/')notes.push(tr('パッドで文字欄を選ぶと簡易キーボードが開きます。漢字変換や非公開の入力欄には端末のキーボードを使ってください。簡易キーボードには日本語入力システムや秘密の文字を保護する機能がありません。','Use the system keyboard for IME conversion or private fields. The on-screen keypad only enters basic characters.'));
     if(external)notes.push(tr('印刷やファイル選択などの確認画面は端末側で管理されます。ページの操作が届かないときは、端末のキーかタッチで確定してください。','Print and file dialogs are controlled by your device. Use its own buttons, keyboard or touch to confirm.'));
     extra.textContent=notes.join(' ');
     hint.textContent=!navigator.getGamepads?tr('このブラウザからコントローラーを読み取れません。キーボードかタッチを使ってください。','Gamepad access unavailable. Use keyboard or touch.'):padIndex===null?tr('接続後、このページを開いたままボタンを一度押してください。機種によりボタンの表示と位置が異なります。','Press a button on the controller to connect. Button labels may differ.'):tr('コントローラー接続中','Controller connected');
@@ -148,7 +151,7 @@
   opener.onclick=help;close.onclick=()=>panel.close();
   panel.onclose=()=>{helper=false;textField=null;keys.replaceChildren();instructions.hidden=false;keys.hidden=true;};
   panel.addEventListener('click',e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()});
-  window.PareControls={busy:()=>!!(helper||cursor||hand),usingPad:()=>lastInput==='pad',showHelp:()=>{prevPad[8]=true;help()},leave:frame=>{
+  window.PareControls={busy:()=>!!(helper||cursor||hand),usingPad:()=>lastInput==='pad',select:el=>{hand=true;highlight(el)},showHelp:()=>{prevPad[8]=true;help()},leave:frame=>{
     if(!localFrame(frame))return;
     frame.blur();window.focus();hand=true;lastInput='pad';highlight(frame);schedule();
   },enter:()=>{
@@ -163,6 +166,9 @@
     'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉ、。'];
   alphabets.push(...alphabets.slice(3).map(t=>t.replace(/[ぁ-ん]/g,c=>String.fromCharCode(c.charCodeAt(0)+96))));
   function typeIn(e){
+    if(e.matches('#answer-input,#sample-input,.wd-answer-row input')&&(game==='four'||path==='puzzles/wado/')){
+      e.focus();toast('答えの漢字は端末のキーボードで変換して入力してください。');return;
+    }
     if(e.readOnly || e.matches('[type=password],[autocomplete*=password],[autocomplete=one-time-code]')||
        /secret|password|token|key|passphrase/i.test(e.id+' '+e.name) || root==='kototsutsumi'){
       toast(tr('この欄は内容を保護するため、端末のキーボードで入力してください。','Use your device keyboard for this field.'));return
@@ -256,15 +262,24 @@
   };
   function preferred(){
     const d=dialog();
-    if(d!==doc)return find('#start,#resume-quiz,button.autofocus,[autofocus],button.primary',d)||find('button:not(:disabled),a[href],input,select',d);
+    if(d!==doc)return find('#mjTiles button,#start,#resume-quiz,button.autofocus,[autofocus],button.primary',d)||find('button:not(:disabled),a[href],input,select',d);
     if(home)return find('a.game-card');
+    if(game==='kuuki')return find('a.card');
+    if(game==='simon')return find('#start')||find('.pad')||find('#pause');
+    if(game==='maze-lab')return find('#board');
+    if(game==='mahjong-solitaire')return find('button.tile:not(.blocked)')||find('#shuffle,#restart');
+    if(game==='tube-sort')return find('button.tube')||find('#again');
+    if(game==='samegame')return find('#board button,button[id^="t0"],#again');
+    if(game==='psi-clock')return find('#solo')||find('#commit')||find('button.card:not(:disabled)')||find('#board [data-choice]');
+    if(path==='puzzles/wado/')return find('#answer-input,#hint-toggle,.lv-main:not(:disabled)');
+    if(path.endsWith('/notebook/wado-play.html'))return find('#play-start,#play-resume,#play-hint,#play-reveal,#play-next');
     if(turnBoard)return find('#again,#resultAgainBtn')||find('#board button[tabindex="0"]')||find('#board .bt-open,#board button.cell');
     if(lee)return find('#board .cell');
     if(game==='slitherlink')return find('#board .hit')||find('.lv-btn[data-kind="std"][data-w="5"][data-level="easy"]')||find('.lv-btn');
     if(slide)return find('#board button,#board [tabindex],#board,button[data-dir]');
     if(game==='four')return find('iframe.pb-frame,button.daily-cell:not(.daily-given),button.cw-arrow,input.cw-answer,.sp-play button')||find('button.daily-cell,[data-four-link]');
     if(game==='nanpure')return find('.pd-cell:not(.pd-given)')||find('.choice-card:not(:disabled)');
-    if(path==='puzzles/crossword/')return find('.tile')||find('#small-crossword')||find('#grid button,#nextQ');
+    if(path==='puzzles/crossword/')return find('#boardWrap input')||find('.tile')||find('#small-crossword')||find('#grid button,#nextQ');
     if(path==='four/pb-play.html')return find('#board [role=button]')||find('#tools button');
     if(parentPuzzle)return find('#game')||find('[data-sound]');
     if(notebook){
@@ -273,9 +288,9 @@
     }
     if(fire)return find('#shoot, #lessonGo, #ok');
     if(quiz)return find('#next')||find('#answer-options .choice')||find('#back-home')||find('#start');
-    if(game==='mahjong')return find('#hand button.t:not(.off)')||find('#actions button')||find('#btnStart2')||find('#btnStart')||find('#btnDoorStart')||find('#btnBackTitle');
+    if(game==='mahjong')return find('#hand button.t:not(.off)')||find('#actions button')||find('#btnStart2')||find('#btnStart')||find('#mjQuick')||find('#btnDoorStart')||find('#btnBackTitle');
     if(game==='morris')return find('#fastPlay,#cpuStart')||find('.screen.active button:not(.leave-btn):not(.back-btn)');
-    if(game==='weko')return find('#playCPU')||find('#wells [tabindex="0"]');
+    if(game==='weko')return find('#playCPU')||find('#wells button:enabled');
     if(maze && visible($('#board')))return $('#board');
     if(favorite[game]){const e=find(favorite[game]);if(e)return e}
     return find('#board [role=button],#board button,#grid button,.daily-cell,.pd-cell,.lv-btn,.combo-btn,button#start,#small-crossword,.lv-main,#btn-start,.card[data-i]') ||
@@ -298,7 +313,7 @@
     const at=current(),all=controls(),n=all.length;
     if(!n)return;
     let i=all.indexOf(at);
-    if(i<0){highlight(preferred()||all[0]);return}
+    if(i<0){highlight(game==='maze-lab'?find('#choices button'):preferred()||all[0]);return}
     const same=group(at);
     // Shoulder buttons skip large boards. A single move returns to the grid.
     do{i=(i+step+n)%n}while(same&&group(all[i])===same&&all[i]!==at&&same.matches('#board,#grid,.board,.grid,#answer-options,.daily-board,.daily-sudoku,.pd-grid'));
@@ -340,6 +355,14 @@
   function activate(el,secondary=false){
     if(!el||!visible(el)||inside(el,blocked))return;
     if(!shown(el)){highlight(el);return}
+    if(game==='psi-clock'&&el.matches('.card,[data-choice]')){
+      const card=el.matches('.card');
+      if(card)el.click();
+      else routeKey('Enter',el);
+      const next=card?find('#board [data-choice]'):find('#commit');
+      if(next)highlight(next);
+      return;
+    }
     if(secondary){
       const {x,y}=aimAt(el);
       el.dispatchEvent(new MouseEvent('contextmenu',{clientX:x,clientY:y,button:2,bubbles:true,cancelable:true,view:window}));
@@ -349,7 +372,10 @@
     if(el.matches('textarea,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=url],input[type=tel],input[type=password],input[type=number]')){typeIn(el);return}
     const after=restore(el), before=dialog();
     const ref=notebook&&el.matches('[data-edge],[data-cell]')?(el.hasAttribute('data-edge')?'data-edge':'data-cell'):null;
-    const entering=el.matches('#start,#btnStart,#btnStart2,#btnDoorStart,#fastPlay,#cpuStart,.lv-btn,.combo-btn,#playCPU,#solo');
+    const entering=el.matches('#start,#mjQuick,#btnStart,#btnStart2,#btnDoorStart,#fastPlay,#cpuStart,.lv-btn,.combo-btn,#playCPU,#solo');
+    if(game==='maze-lab'&&inside(el,'#choices')){
+      el.click();hand=false;highlight($('#board'));return
+    }
     if(entering)waitRelease=true;
     if(typeof el.click==='function')el.click();
     else{
@@ -392,16 +418,19 @@
       return;
     }
     if(playing()){releaseKeys();find('#pause')?.click();aim.hidden=true;highlight(preferred());return}
-    if(hand){hand=false;clear();if(slide)toast(tr('十字キーで移動','D-pad · move'));else highlight(preferred());return}
+    if(hand){hand=false;clear();if(morris&&find('#screen-game.active')){doc.activeElement?.blur?.();return}if(slide)toast(tr('十字キーで移動','D-pad · move'));else highlight(preferred());return}
     if(childPuzzle&&(path==='four/pb-play.html'||doc.querySelector('body[data-screen="home"]'))){
       window.parent.PareControls?.leave(window.frameElement);
       return;
     }
     if(home){clear();doc.activeElement?.blur?.();window.scrollTo({top:0,behavior:'instant'});return}
     if(morris){send('Escape',true);return}
+    if(game==='psi-clock'&&find('#board')){
+      routeKey('Escape',body);highlight(find('button.card:not(:disabled)'));return;
+    }
     if(quiz&&find('#quit,#recap-quit')){find('#quit,#recap-quit').click();return}
     const menu=find('#back,#top-link,#back-home,#btnBackTitle,#btnBackFromGuide,#btnBackFromUpdates,#toTitle,#close,.back-btn,.to-books, [data-portal],.pare-pair a');
-    if(menu){highlight(menu);toast(tr('戻る先を選びました。下ボタンで移動','Press the bottom button to go back.'));return}
+    if(menu){hand=true;highlight(menu);toast(tr('戻る先を選びました。下ボタンで移動','Press the bottom button to go back.'));return}
     doc.activeElement?.blur?.();clear();window.scrollTo({top:0,behavior:'instant'});
   }
 
@@ -553,7 +582,7 @@
     send(code,true,el);send(code,false,el);
   }
   function nativeBoard(){
-    if(maze)return find('#board');
+    if(maze||game==='maze-lab')return find('#board');
     if(morris&&find('#screen-game.active')&&!modal())return body;
     if(slide&&!modal()&&dialog()===doc)return body;
   }
@@ -693,7 +722,7 @@
       at=preferred();
       if(!at)return;
       highlight(at);
-      if(!at.matches('#start,#btnDoorStart,#fastPlay,#cpuStart,#btnStart,#next,#back-home,#shoot,#resume-quiz'))return;
+      if(!at.matches('#start,#mjQuick,#btnDoorStart,#fastPlay,#cpuStart,#btnStart,#next,#back-home,#shoot,#resume-quiz'))return;
     }
     if(path==='puzzles/lee-frage/'&&inside(at,'[role=gridcell]'))tapCell(at);
     else if(at.matches('canvas,svg#board'))routeKey('Enter',at);
@@ -776,6 +805,19 @@
       return;
     }
     if(edge(4)||edge(5)){traverse(edge(5)?1:-1);return}
+    if(game==='simon'&&!hand&&find('#pause')&&!modal()){
+      const pad=find('.pad'), at=current(), pause=$('#pause');
+      if(edge(9)||edge(1)){pause.click();highlight(preferred());return}
+      if(!pad){
+        if(edge(0)&&pause.textContent.trim()==='再開')pause.click();
+        return;
+      }
+      const base=at?.matches('.pad')?at:pad;
+      const next=step?near([...doc.querySelectorAll('.pad')],base,dx,dy):null;
+      if(next||at!==base)highlight(next||base);
+      if(edge(0))activate(next||base);
+      return;
+    }
     if(arcade&&playing()&&!hand){
       if(edge(1)){back();return}
       directPad(d,edge,dx,dy,game==='snake'?newDir:step);return;
@@ -794,7 +836,10 @@
         if(!step)return;
       }
     }
+    if(!hand&&(game==='weko'||game==='psi-clock')&&!modal()&&
+       !find('#playCPU,#solo')&&!preferred()&&find('#wells,#board'))return;
     if(!hand&&nativeBoard()){
+      if(game==='maze-lab'&&edge(0)){traverse(1);return}
       if(step&&(!slide||newDir||game==='sokoban'))boardAction(dir);
       if(edge(0)){
         if(slide)traverse(1);
@@ -834,8 +879,14 @@
   doc.addEventListener('visibilitychange',()=>doc.hidden?reset():schedule());
   doc.addEventListener('fullscreenchange',mount);
   window.addEventListener('resize',()=>{if(cursor)aimMove(0,0)});
-  if(turnBoard||game==='mahjong'||game==='slitherlink'||game==='four'||game==='nanpure'){
-    const target=turnBoard?$('#board'):game==='mahjong'?$('#hand'):game==='four'||game==='nanpure'?$('main')||body:$('#board');
+  const watch={
+    'simon':'main','weko':'#wells','mahjong-solitaire':'#board','tube-sort':'#board',
+    'samegame':'#board','psi-clock':'#clicks','mahjong':'#hand','slitherlink':'#board',
+    'four':'main','nanpure':'main'
+  };
+  const puzzles=path==='puzzles/wado/'||path==='puzzles/crossword/'||path.endsWith('/notebook/wado-play.html');
+  if(turnBoard||watch[game]||puzzles){
+    const target=turnBoard?$('#board'):puzzles?$('main')||body:$(watch[game])||body;
     if(target){
       let pending=false;
       new MutationObserver(()=>{
@@ -845,9 +896,10 @@
           pending=false;
           if(hand||cursor||helper||lastInput!=='pad'||modal())return;
           const focus=preferred();
+          if(game==='simon'&&focus?.matches('.pad')&&mark?.id==='pause'){highlight(focus);return}
           if(!visible(mark)||game==='slitherlink'&&mark?.id==='help'||game==='four'&&mark?.matches('.pare-link')||game==='mahjong'&&mark?.matches('.t.off'))highlight(focus);
         });
-      }).observe(target,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','aria-disabled']});
+      }).observe(target,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','aria-disabled','hidden']});
     }
   }
   if(childPuzzle&&path==='four/pb-play.html'&&$('#board')){

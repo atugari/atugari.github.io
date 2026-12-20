@@ -1856,7 +1856,10 @@ function navActivate(){if(!navTarget)return;if(navTarget.kind==="el")navTarget.e
 function navBack(){var sheet=document.getElementById("logSheet");if(sheet&&!sheet.hidden){closeLog();return;}var scr=document.querySelector(".screen.active");if(!scr)return;if(scr.id==="screen-game"&&S&&S.selected!==null&&!S.over){S.selected=null;render();return;}var b=scr.querySelector(".leave-btn")||scr.querySelector(".back-btn");if(b)b.click();}
 document.addEventListener("keydown",function(e){if(e.target.closest?.("input,select,textarea,dialog")||document.querySelector("dialog[open]"))return;var k=e.key;
 if(k==="Tab"){navTarget=null;navShow();return;}
-if(k==="ArrowLeft"||k==="ArrowRight"||k==="ArrowUp"||k==="ArrowDown"){e.preventDefault();navMove(k==="ArrowLeft"?-1:k==="ArrowRight"?1:0,k==="ArrowUp"?-1:k==="ArrowDown"?1:0);}else if((k==="Enter"||k===" ")&&navTarget){e.preventDefault();if(!e.repeat)navActivate();}else if(k==="Enter"&&e.target===document.body&&document.querySelector("#screen-game.active")){e.preventDefault();navMove(0,0);}else if(k==="Escape"){navBack();}});
+if(k==="ArrowLeft"||k==="ArrowRight"||k==="ArrowUp"||k==="ArrowDown"){e.preventDefault();navMove(k==="ArrowLeft"?-1:k==="ArrowRight"?1:0,k==="ArrowUp"?-1:k==="ArrowDown"?1:0);}else if((k==="Enter"||k===" ")&&navTarget){e.preventDefault();if(!e.repeat)navActivate();}else if(k==="Enter"&&e.target===document.body&&document.querySelector("#screen-game.active")){e.preventDefault();navMove(0,0);}else if(k==="Escape"){
+if(!e.isTrusted&&window.PareControls?.usingPad()&&document.querySelector("#screen-game.active")&&document.getElementById("logSheet")?.hidden&&(!S||S.selected===null||S.over)){
+var quit=document.getElementById("leaveBtn");window.PareControls.select(quit);return;}
+navBack();}});
 document.addEventListener("click",function(e){if(e.target.closest?.("dialog"))return;navTarget=null;navShow();});
 /* ===== 音：BGM4曲＋置く音4種＋取る音・開始音・負け音（商用利用可フリー素材。BGM＝甘茶の音楽工房／効果音＝ポケットサウンド。ファイルはassets/に自前で置き、外部へはつながない） ===== */
 /* 木盤でじっくり考える対戦に合わせて、BGMは静かな4曲、置く音は盤や石に当たる感触の4音を選んだ */
