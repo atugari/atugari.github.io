@@ -131,3 +131,39 @@ body.playing.land #scr-game .myhead-main{padding-right:18px}
 
 #screen-door .m-quick #resumeMatch:not([hidden]){background:#155e50;color:white;border-color:#0e5147}
 #screen-door .m-quick #resumeMatch:not([hidden])+#fastPlay{color:var(--ink);background:var(--surface);box-shadow:none;border-color:var(--line)}
+
+/* Clear roles for actions that sit next to one another. */
+.go-main .go-top #back,#screen-game #leaveBtn{border-radius:25px}
+#goHome #mode2p,#screen-door #fastPair{background:#eef6ff;border-color:#a2bed6;color:#1b4b69}
+#goHome .go-links button:last-child,#screen-door #fastNet{background:#e1f1ea;color:#174b42;border-color:#98bdad}
+.go-main .bt-table #goOptions,#screen-game #logBtn{background:#21584f;border-color:#17483d;color:white;box-shadow:0 2px #153a31}
+.go-main .bt-table #undoBtn,#screen-game #undoBtn{background:#e9f4ff;color:#17496a;border-color:#98b9cf}
+.go-main .bt-table #passBtn{background:#fff0da;color:#723d15;border-color:#c59f63}
+.go-main .bt-table #reviewGame{background:#fffdf8;color:#18493e;border-color:#97b5a6}
+.game-sheet #resetBtn,#screen-game #resignBtn,#menuPop #menuQuit{border-color:#d89077;color:#852d1d;background:#fff0ea}
+#screen-game #mHint{background:#ffdf90;color:#5e3c09;border-color:#bb8429;box-shadow:0 2px #b28637}
+#screen-game #resignBtn{order:4}
+#screen-door #fastTut,#scr-home .door #btnGuide{background:#fffdf4;border-radius:25px;border:1px solid #baa271;color:#4c431c;box-shadow:0 2px #3e300f3f;text-decoration:none}
+#scr-home .door #btnGuide{padding:4px 19px;font-size:15px;min-height:40px}
+#scr-home .door #btnDoorStart{background:#e1f4ed;color:#123f36;box-shadow:0 3px #54897a}
+#scr-home .door #btnOnline{background:#1b4a61;color:white;border-color:#73a9be;box-shadow:0 2px #092532}
+#menuPop #mjCloseMenu{background:#125a4e;color:white;box-shadow:0 2px #093830;position:sticky;top:0;z-index:1}
+#scr-guide .guide-body>details>summary,.game-sheet>details>summary{cursor:pointer;min-height:44px;scroll-margin-top:70px}
+.game-sheet>details{scroll-margin-top:68px}
+.game-sheet .bt-panel .bt-row a{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#f4faf7;color:#165340;border:1px solid #94b3a4;padding:7px 12px;min-height:42px;text-decoration:none}
+#menuPop #mjConfirm,#menuPop #mjShow{font-size:16px;text-align:left;padding-inline:14px}
+:is(.go-main,#scr-home,#screen-door,#actionsCard) button:not(:disabled):active{filter:brightness(.91);transform:translateY(1px)}
+
+.game-sheet>.fold{margin-block:7px}
+.game-sheet>.fold>summary{padding-block:7px;font-size:16px}
+.game-sheet>.fold>summary .fold-title{font-size:16px}
+.game-sheet .bt-panel .bt-row a[href="#ranking"]{font-size:14px;min-height:38px;padding:4px 12px}
+html:lang(ja) #scr-play .sub{display:none}
+#scr-play .mode-card.sel{background:#fff8de}
+#scr-play #btnStart{box-shadow:0 3px #b36e10}
+@media(max-height:675px){
+ #scr-play .mode-card{padding:10px 12px}
+ #scr-play .cards{gap:7px;margin-block:10px}
+ #scr-play .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+ #scr-play .rowbtns button{font-size:14px;padding:5px;margin:0}
+}

@@ -153,3 +153,37 @@ html body.bt-page .home .pare-pair a.pare-link{font-size:13px;padding:2px;min-he
  .pt-dialog .pt-head h2{font-size:16px}
  .pt-dialog :is(.pt-close,.pt-nav,.pt-main){font-size:13px;padding-inline:2px}
 }
+
+/* Use distinct shapes as well as colour for each action. */
+#match .tools button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#match .tools svg{width:1.14em;height:1.14em;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#match .tools #undo{border-color:#96b9ce;background:#edf6ff;color:#144564}
+#match .tools #hint{border-color:#d19d42;background:#ffe7a4;color:#56360c;box-shadow:0 3px #cc9d44}
+#match .tools #more{background:#21574e;border-color:#133e34;box-shadow:0 3px #123e33;color:white}
+#match .tools button:disabled{box-shadow:none;opacity:.58}
+#match #back,.home [data-help]{border-radius:24px;background:#fffefa;border-color:#9bbcb0;box-shadow:0 2px #153b2e26}
+.home #online{background:#edf6ff;color:#174d6e;border-color:#acc6d7}
+.home #online small{color:#2b5a75}
+#strength{background:#fffdf9;box-shadow:0 2px #16392624}
+#settings #reset{color:#943d24;border-color:#db9b80;background:#fff3ea}
+#settings #review{color:#1b4871;border-color:#acc7d9;background:#e9f4ff}
+#rules .learn,.rules .site-info{border:none;margin:0;padding:0}
+#rules .learn summary,.rules .site-info summary{cursor:pointer;padding:9px 12px;background:#eef6f1;border:1px solid #bdd5c5;border-radius:11px;color:#15483f;min-height:42px}
+#rules .site-info{margin-top:10px}
+#rules .about h2{display:none}
+#rules .about{padding:10px 4px}
+#rules .stack{gap:7px}
+#rules .stack>p{margin:3px 0}
+#match .tools button:not(:disabled):active,.quiet:active,.choose:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:350px),(max-height:450px){
+ #match .tools button{gap:3px;padding-inline:3px;font-size:13px}
+}
+#rules .chapters>summary{cursor:pointer;padding:9px 12px;min-height:42px;border:1px solid #aecbbf;border-radius:11px;background:#e8f5ef;color:#19483c;font-weight:bold}
+#rules .chapters[open]{grid-column:1/-1}
+#rules .learn{margin-top:6px}
+#rules .learn summary{background:#fffefa}
+@media(max-height:590px){
+ #rules .stack{gap:5px}
+ #rules .site-info{margin-top:6px}
+ #rules #example{padding:7px}
+}

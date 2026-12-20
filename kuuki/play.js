@@ -40,13 +40,83 @@
      next.href=goal?'/'+goal+'/':'/kuuki/';next.textContent=goal?'次の1本へ ›':n===3?'今日の3本 ✓':'今日の3本';
    }
    fav.onclick=()=>{if(favorite(root))show();else mark.textContent='このブラウザでは保存できません'};
+   // Each game keeps its own board and input handlers. Open longer material separately.
+   const main=document.querySelector('main'),head=main.querySelector(':scope > header');
+   const ends={snake:'.controls',breakout:'#hint',pong:'#status',mole:'.controls',dodge:'.controls',
+     ochimono:'.utility','2048':'.controls','merge-catch':'.controls','tube-sort':'.actions',
+     minesweeper:'.panel','15puzzle':'#status',sokoban:'.pad',samegame:'.actions',
+     lightsout:'#message',memory:'.progress',simon:'.panel','mahjong-solitaire':'.actions',solitaire:'#message'};
+   const end=main.querySelector(':scope > '+ends[root]);
+   const menu=button('遊び方・記録','k-open');
+   if(end&&head){
+     const panel=document.createElement('dialog'),bar=document.createElement('div'),title=document.createElement('b');
+     panel.className='k-sheet';panel.setAttribute('aria-label','遊び方と記録');
+     const close=button('ゲームに戻る','k-return');
+     close.onclick=()=>panel.close();
+     title.textContent='遊び方と記録';
+     bar.className='k-bar';bar.append(title,close);panel.append(bar);
+     for(const e of Array.from(main.children).slice(Array.from(main.children).indexOf(end)+1)){
+       if(!e.matches('script,style,link,dialog,template,[role=dialog],.modal,#modal,#overlay'))panel.append(e);
+     }
+     // Explanations duplicated in the HUD go with the full instructions.
+     const secondary={minesweeper:'.panel .hint',simon:'.panel .sub',pong:'.hint',
+       'mahjong-solitaire':'.zoomrow span',solitaire:'.muted'};
+     if(secondary[root]){
+       const note=main.querySelector(secondary[root]);
+       if(note)bar.after(note);
+     }
+     if(root==='minesweeper')goal.textContent='タップで開く。長押しで旗を立てよう。';
+     if(root==='pong')goal.textContent='下のパドルを左右に動かそう。7点先取！';
+     if(root==='2048'){
+       const scores=head.querySelector('.scores');
+       if(scores)head.after(scores);
+       goal.textContent='指で滑らせて同じ数を重ねよう。';
+     }
+     const sound=by('sound');
+     if(sound&&head.contains(sound))bar.after(sound);
+     menu.setAttribute('aria-haspopup','dialog');
+     head.append(menu);
+     const controls=panel.querySelector('pare-controls');
+     const how=Array.from(panel.children).find(e=>e.matches('details')&&e.querySelector('summary')?.textContent.includes('遊び方'));
+     const resultCard=panel.querySelector(':scope > #result,:scope > #recordSection,:scope > #recordBox');
+     if(how){bar.after(how);how.name='k-topic'}
+     if(controls)(how||bar).after(controls);
+     // The next game and favourite remain reachable without scrolling through a ranking.
+     bar.after(rail);
+     if(resultCard)bar.after(resultCard);
+     for(const d of panel.querySelectorAll(':scope > details'))d.name='k-topic';
+     document.body.append(panel);
+     menu.onclick=()=>{
+       const pause=by('pause'),overlay=by('overlay');
+       if(pause&&!pause.disabled&&!overlay?.offsetHeight&&pause.textContent.includes('一時停止'))pause.click();
+       const rank=by('rankBox'),form=by('rankForm');
+       if(form&&form.style.display!=="none")rail.after(rank);
+       else if(rank&&rank.previousElementSibling===rail)panel.append(rank);
+       panel.showModal();panel.scrollTop=0;
+       for(const d of panel.querySelectorAll(':scope > details[open]'))d.open=false;
+     };
+     // Keep cursor keys and shortcuts in the open sheet.
+     panel.addEventListener('keydown',e=>e.stopPropagation());
+     panel.addEventListener('close',()=>{menu.focus({preventScroll:true})});
+     if(by('again')&&panel.contains(by('again')))by('again').addEventListener('click',()=>panel.close());
+     if(resultCard)new MutationObserver(()=>{
+       if(!panel.open)menu.textContent=resultCard.hidden||resultCard.classList.contains('hidden')?'遊び方・記録':'結果・記録';
+     }).observe(resultCard,{attributes:true,attributeFilter:['hidden','class']});
+     main.classList.add('k-table');
+   }
    let last=by('rankResult');
    function result(){
      const text=last.textContent.trim().slice(0,100);
      if(!text||by('rankForm').style.display==='none')return;
+     menu.textContent='結果・記録';
      if(save('last-'+root,{text,d:currentDay()})){show();mark.textContent=mark.textContent.replace('前回の記録','今回の記録')}
    }
-   if(last&&by('rankForm'))new MutationObserver(result).observe(last,{childList:true,characterData:true,subtree:true});
+   if(last&&by('rankForm')){
+     new MutationObserver(result).observe(last,{childList:true,characterData:true,subtree:true});
+     new MutationObserver(()=>{
+       if(by('rankForm').style.display==='none')menu.textContent='遊び方・記録';
+     }).observe(by('rankForm'),{attributes:true,attributeFilter:['style']});
+   }
    save('recent',[root,...setOf('recent').filter(id=>id!==root)].slice(0,5));show();listen(show);
    return;
  }

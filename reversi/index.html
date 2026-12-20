@@ -131,7 +131,7 @@
   </script>
   <meta property="og:site_name" content="パレあそび">
   <link rel="stylesheet" href="/assets/board-table.css">
-  <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="play.css?v=3">
 </head>
 <body class="bt-page" data-game="reversi">
 <main class="rv">
@@ -182,15 +182,15 @@
     </div>
     <div class="surface"><div id="board" class="bt-board" role="group" aria-label="オセロ盤。矢印で移動、Enterで決定"></div></div>
     <div class="tools">
-      <button id="undo">1手戻す</button>
-      <button id="hint">ヒント</button>
-      <button id="more" aria-haspopup="dialog">その他</button>
+      <button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg>1手戻す</button>
+      <button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>ヒント</button>
+      <button id="more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12m4 0h2M3 12h3m4 0h11M3 18h9m4 0h5M15 4v4h4V4ZM6 10v4h4v-4ZM12 16v4h4v-4Z"/></svg>設定</button>
     </div>
     <div id="outcome" class="tools" hidden><button id="again">もう一局</button><button id="endReview">振り返る</button></div>
   </section>
 </main>
 <dialog id="settings" class="sheet" aria-labelledby="optionsTitle">
-  <div class="sheetbar"><h2 id="optionsTitle">対局メニュー</h2><button class="quiet" data-close>閉じる</button></div>
+  <div class="sheetbar"><h2 id="optionsTitle">対局の設定</h2><button class="quiet" data-close>閉じる</button></div>
   <div class="stack">
     <button id="review">一手ずつ振り返る</button>
     <button id="reset">最初からやり直す</button>
@@ -218,19 +218,12 @@
 <dialog class="sheet rules" id="rules" aria-labelledby="ruleTitle">
   <div class="sheetbar"><h2 id="ruleTitle">遊び方</h2><button class="quiet" data-close>閉じる</button></div>
   <div class="stack">
-    <p>黒から交互に、相手の石を挟むように置きます。縦・横・斜めに挟んだ石が自分の色に変わります。</p>
+    <p>黒から交互に置きます。縦・横・斜めに挟んだ相手の石が、自分の色に変わります。</p>
     <button id="example" aria-label="石を返す例を試す"><span class="mini" aria-hidden="true"><i></i><i></i><i></i></span><span id="try">黄色い点に黒を置いてみよう</span></button>
-    <p>置けないときは自動でパス。ふたりとも置けなくなったら、石が多いほうの勝ちです。</p>
+    <p>置けないときは自動でパス。最後に石が多いほうが勝ち！</p>
     <div id="inputHelp"></div>
-    <details class="learn"><summary>ルール・勝つためのコツ・よくある質問</summary>
-  <section class="about" aria-label="オセロ（リバーシ）について">
-    <h2>オセロ（リバーシ）とは</h2>
-    <p>オセロは、リバーシとも呼ばれる、2人で対戦する定番のボードゲームです。1人が黒石、もう1人が白石を持ち、1つの盤面を共有します。ルールは1分ほどで覚えられますが、たった1手で対局全体がひっくり返ることがあるのが、オセロの奥深さです。</p>
-    <p>盤面は8×8のマスで、最初は真ん中に黒石と白石が2つずつ斜めに置かれています。そこから順番に石を置いていき、挟んだ相手の石が自分の色にひっくり返ります。盤面が全部埋まるか、両者とも置ける場所が無くなったら対局終了で、盤面の石が多い方の勝ちです。</p>
-    <p>オセロは1970年代に日本で生まれて、世界に広まったゲームです。「覚えるのに1分、極めるのに一生」と言われるほど、ルールは簡単でも読み合いは深く、世界大会も開かれています。序盤は石の数よりも置ける場所の多さが大事で、終盤は残りのマスを数えて打つなど、対局の進み方に合わせて考え方が変わっていきます。</p>
-    <p>このページの盤では、3段階のCPU戦と同じ端末での2人対戦ができます。途中の盤面とCPU戦の戦績は、このブラウザに保存します。保存が使えない環境でも対局できます。「今日の一手」は、残り2マスから黒が勝てる手を探す日替わりの練習です。</p>
-  </section>
-
+    <details class="chapters"><summary>詳しいルールとコツ</summary>
+    <details class="learn" name="reversi-topic"><summary>石の置き方とパス</summary>
   <section class="about" aria-label="オセロ（リバーシ）の遊び方">
     <h2>遊び方</h2>
     <ol>
@@ -243,7 +236,19 @@
       <li><strong>終盤は数えてから打ちます。</strong>辺の石を固めると盤面が安定し、角を取りやすくなります。残りのマスが少なくなったら、それぞれの手で何個返せるかを数えてから打つと、最後の逆転を防げます。</li>
     </ol>
   </section>
-
+    </details>
+    <details class="learn" name="reversi-topic"><summary>勝つためのコツ</summary>
+  <section class="about" aria-label="オセロ（リバーシ）の勝つためのコツ">
+    <h2>勝つためのコツ</h2>
+    <ul>
+      <li><strong>角を取るかどうかが勝敗を分けます。</strong>角のマスにある石は二度と返りません。角の隣のマス（縦・横・斜め）は相手に角を渡しやすいので、相手が角を取れる形になる手は避けましょう。</li>
+      <li><strong>自分が置ける場所を多く保ちます。</strong>選択肢が多いほど有利な手を選べます。逆に相手が置ける場所を減らすと、相手は打ちたい手を打てなくなります。序盤に石を取り過ぎると相手の置ける場所が増えてしまうので、数の多さだけを追わないことが大切です。</li>
+      <li><strong>辺の石を固めると盤面が安定します。</strong>辺の石は返されにくく、安定した自分の石が増えると、終盤に角を取りやすくなります。</li>
+      <li><strong>終盤は数えてから打ちます。</strong>残りのマスが少なくなったら、それぞれの手で何個返せるか、相手に何個返されるかを数えてから打つと、最後の逆転を防げます。</li>
+    </ul>
+  </section>
+    </details>
+    <details class="learn" name="reversi-topic"><summary>オンライン対戦</summary>
   <section class="about" aria-label="オセロ（リバーシ）の遊び方の種類">
     <h2>対戦ロビーでできること</h2>
     <p><a href="https://osero.puzzle-hub-4826.workers.dev">対戦ロビー</a>はパレあそびが運営する別ページです。ロビーの記録や設定は、このページの対局とは別です。</p>
@@ -255,17 +260,8 @@
     <p><strong>速さも選べます。</strong>通常の対戦は1手20秒でテンポよく進みます。じっくり考えたいときは、ゆっくり対戦（1手60秒）もあります。ゲーム内では、画面上部の「言語」から日本語を含む20言語を選べます。対戦中は設定から切り替えられます。</p>
     <p><strong>表示や操作の設定も変えられます。</strong>対戦中は棋譜（打ち手の記録）が表示され、設定で着手前の確認を入れたり、盤面の見た目を変えたりできます。月間のランキングで1位になると、年月入りの優勝称号が付きます。</p>
   </section>
-
-  <section class="about" aria-label="オセロ（リバーシ）の勝つためのコツ">
-    <h2>勝つためのコツ</h2>
-    <ul>
-      <li><strong>角を取るかどうかが勝敗を分けます。</strong>角のマスにある石は二度と返りません。角の隣のマス（縦・横・斜め）は相手に角を渡しやすいので、相手が角を取れる形になる手は避けましょう。</li>
-      <li><strong>自分が置ける場所を多く保ちます。</strong>選択肢が多いほど有利な手を選べます。逆に相手が置ける場所を減らすと、相手は打ちたい手を打てなくなります。序盤に石を取り過ぎると相手の置ける場所が増えてしまうので、数の多さだけを追わないことが大切です。</li>
-      <li><strong>辺の石を固めると盤面が安定します。</strong>辺の石は返されにくく、安定した自分の石が増えると、終盤に角を取りやすくなります。</li>
-      <li><strong>終盤は数えてから打ちます。</strong>残りのマスが少なくなったら、それぞれの手で何個返せるか、相手に何個返されるかを数えてから打つと、最後の逆転を防げます。</li>
-    </ul>
-  </section>
-
+    </details>
+    <details class="learn" name="reversi-topic"><summary>よくある質問</summary>
   <section class="about" aria-label="オセロ（リバーシ）のよくある質問">
     <h2>よくある質問</h2>
     <p><strong>オセロは無料ですか？</strong>はい。パレあそびのオセロは完全無料で、登録もアプリのインストールも要りません。</p>
@@ -280,7 +276,16 @@
     <p><strong>オセロとリバーシは違うゲームですか？</strong>同じゲームです。オセロはリバーシの代表的な名前で、黒と白の石をひっくり返すゲームを指します。</p>
     <p>他のゲームも見たいときは、<a href="https://pareasobi.com/">パレあそびのトップページ</a>へ。パレあそびには、ナンプレ帳やモリスなど、オセロ以外の無料ゲームもあります。対戦ゲームなら、<a href="/morris/">三つ並べて相手の駒を取るモリス</a>や、<a href="/gomoku-osego/">挟む・囲む・並べる五目オセ碁</a>もあります。ペンシルパズルを解きたい方は、<a href="/puzzle-books/">41種類から選べるパズル帳</a>をご覧ください。</p>
   </section>
-
+    </details>
+    <details class="learn" name="reversi-topic"><summary>オセロとは</summary>
+  <section class="about" aria-label="オセロ（リバーシ）について">
+    <h2>オセロ（リバーシ）とは</h2>
+    <p>オセロは、リバーシとも呼ばれる、2人で対戦する定番のボードゲームです。1人が黒石、もう1人が白石を持ち、1つの盤面を共有します。ルールは1分ほどで覚えられますが、たった1手で対局全体がひっくり返ることがあるのが、オセロの奥深さです。</p>
+    <p>盤面は8×8のマスで、最初は真ん中に黒石と白石が2つずつ斜めに置かれています。そこから順番に石を置いていき、挟んだ相手の石が自分の色にひっくり返ります。盤面が全部埋まるか、両者とも置ける場所が無くなったら対局終了で、盤面の石が多い方の勝ちです。</p>
+    <p>オセロは1970年代に日本で生まれて、世界に広まったゲームです。「覚えるのに1分、極めるのに一生」と言われるほど、ルールは簡単でも読み合いは深く、世界大会も開かれています。序盤は石の数よりも置ける場所の多さが大事で、終盤は残りのマスを数えて打つなど、対局の進み方に合わせて考え方が変わっていきます。</p>
+    <p>このページの盤では、3段階のCPU戦と同じ端末での2人対戦ができます。途中の盤面とCPU戦の戦績は、このブラウザに保存します。保存が使えない環境でも対局できます。「今日の一手」は、残り2マスから黒が勝てる手を探す日替わりの練習です。</p>
+  </section>
+    </details>
     </details>
   </div>
   <details class="site-info"><summary>サイト情報とお問い合わせ</summary>

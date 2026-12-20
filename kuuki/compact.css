@@ -3,7 +3,7 @@ body[data-ux-game] .k-hall{font-size:14px;color:#185e58!important;white-space:no
 body[data-ux-game] main>header{justify-content:flex-start;gap:8px}
 body[data-ux-game] main>header>:last-child{margin-left:auto}
 body[data-ux-game] main>header h1{overflow-wrap:anywhere}
-@media (max-width:780px),(max-height:700px){
+@media (max-width:780px),(max-height:970px){
  body[data-ux-game] main{padding:6px 10px 36px}
  body[data-ux-game] main>header{margin:0;min-height:42px;gap:5px}
  body[data-ux-game] main>header h1{font-size:clamp(16px,5vw,21px);margin:0;line-height:1.28;letter-spacing:0}
@@ -18,14 +18,14 @@ body[data-ux-game] main>header h1{overflow-wrap:anywhere}
  body[data-ux-game] main :is(.toolbar,.tools,.actions,.controls,.levelrow,.utility)>:is(button,select){font-size:14px;min-height:42px;padding-inline:6px}
  body[data-ux-game] :is(.panel,.arena,.stage,.field,.court,.board) .overlay .pare-pair{margin:0;padding:0}
  body[data-ux-game] .overlay .pare-pair .pare-link{font-size:12px;min-height:36px;padding:3px}
- body[data-ux-game=pong] main .court{width:min(100%,max(200px,72dvh - 160px))}
+ body[data-ux-game=pong] main .court{width:min(100%,max(200px,72dvh - 177px))}
  body[data-ux-game=pong] .toolbar label{font-size:13px}
  body[data-ux-game=pong] .toolbar #level{width:85px;min-width:0;flex:1}
  body[data-ux-game=pong] .scoreboard b{font-size:24px}
- body[data-ux-game=snake] main .board{width:min(100%,max(220px,100dvh - 334px))}
- body[data-ux-game=breakout] .arena{width:min(100%,max(215px,82dvh - 172px));margin:auto}
+ body[data-ux-game=snake] main .board{width:min(100%,max(220px,100dvh - 338px))}
+ body[data-ux-game=breakout] .arena{width:min(100%,max(215px,82dvh - 182px));margin:auto}
  body[data-ux-game=sokoban] main .board{width:min(100%,max(196px,100dvh - 390px));margin:6px auto}
- body[data-ux-game=15puzzle] main .board,body[data-ux-game=lightsout] main .board{width:min(100%,max(216px,100dvh - 314px));margin:6px auto}
+ body[data-ux-game="15puzzle"] main #board,body[data-ux-game=lightsout] main .board{width:min(100%,max(216px,100dvh - 325px));margin:6px auto}
  body[data-ux-game=tube-sort] #board{min-height:0;padding:16px 0 6px;row-gap:12px}
  body[data-ux-game=tube-sort] #message{min-height:24px;padding-block:3px}
  body[data-ux-game=minesweeper] .panel,body[data-ux-game=simon] .panel{padding:6px;margin-top:4px}
@@ -40,8 +40,8 @@ body[data-ux-game] main>header h1{overflow-wrap:anywhere}
  body[data-ux-game=solitaire] main .tools>:is(select,button){min-width:0;font-size:12px;padding-inline:1px;line-height:1.24}
  body[data-ux-game=solitaire] main .muted{font-size:12px;margin:3px 0}
 }
-@media (max-width:780px),(max-height:700px){
- body[data-ux-game] main>header div>small{display:none}
+@media (max-width:780px),(max-height:970px){
+ body[data-ux-game] main>header>div>small{display:none}
  body[data-ux-game=simon] .settings label{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px}
  body[data-ux-game=simon] .settings select{margin-block:0}
  body[data-ux-game=simon] .actions{margin-top:2px}
@@ -69,7 +69,7 @@ body[data-ux-game] main>header h1{overflow-wrap:anywhere}
  body[data-ux-game=pong] main .court{width:min(100%,71dvh)}
  body[data-ux-game=pong] main .toolbar{display:grid;grid-template-columns:1fr 1fr}
  body[data-ux-game=pong] main .toolbar #level{width:100%}
- body[data-ux-game=snake] main .board,body[data-ux-game=sokoban] main .board,body[data-ux-game=lightsout] main .board,body[data-ux-game="15puzzle"] main .board{width:100%}
+ body[data-ux-game=snake] main .board,body[data-ux-game=sokoban] main .board,body[data-ux-game=lightsout] main .board,body[data-ux-game="15puzzle"] main #board{width:100%}
  body[data-ux-game=breakout] main .arena{width:min(100%,79dvh)}
  body[data-ux-game=simon] main .panel:first-of-type{display:contents}
  body[data-ux-game=simon] main .panel:first-of-type>*{grid-column:2;margin:2px 0}
@@ -106,4 +106,115 @@ body[data-ux-game] main>header h1{overflow-wrap:anywhere}
 @media (orientation:landscape) and (max-height:520px) and (min-width:540px){
  body[data-ux-game=samegame] main #board{width:min(100%,calc((100dvh - 28px) * var(--w) / var(--h)))}
  body[data-ux-game=merge-catch] main>#arena{height:calc(100dvh - 32px)}
+}
+
+/* Secondary actions stay off the playing surface. */
+body[data-ux-game] main.k-table{padding-block:5px;box-sizing:border-box}
+body[data-ux-game] main.k-table header{display:flex;flex-wrap:nowrap;line-height:1.2;gap:6px}
+body[data-ux-game] .k-table header h1{font-size:clamp(15px,4.8vw,24px);margin:0;letter-spacing:0}
+body[data-ux-game] main.k-table .k-hall{min-height:40px;padding:5px 8px!important;text-decoration:none;border-radius:22px;background:white;border:1px solid #afc7bf;box-shadow:0 2px #19433a20}
+body[data-ux-game] .k-table button.k-open,body[data-ux-game] .k-sheet button.k-return{color:white;background:#194f45;border:1px solid #1e534a;border-radius:11px;box-shadow:0 2px #12382f;min-height:40px;padding:4px 9px;font:700 13px/1.3 system-ui,sans-serif;flex:none;white-space:nowrap;cursor:pointer}
+body[data-ux-game] .k-sheet{box-sizing:border-box;position:fixed;inset:0;margin:auto;border:none;background:#f5faf7;color:#153e36;border-radius:18px;padding:0 14px 16px;width:min(96vw,530px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;text-align:left;line-height:1.6}
+body[data-ux-game] .k-sheet::backdrop{background:#102f29c9}
+body[data-ux-game] .k-sheet .k-bar{display:flex;align-items:center;background:inherit;position:sticky;z-index:5;top:0;justify-content:space-between;gap:6px;padding:10px 0}
+body[data-ux-game] .k-sheet>details{margin:7px 0;border:1px solid #bdcfc8;border-radius:12px;background:white;padding:2px 12px}
+body[data-ux-game] .k-sheet>details summary{padding:8px 0;cursor:pointer;color:#194f45;font-weight:750}
+body[data-ux-game] .k-sheet #sound{margin-top:6px;width:100%}
+body[data-ux-game] .k-table :is(#start,#jump,#launch,#confirm,#again){background:#12644f;color:white;box-shadow:0 3px #063e31;border:1px solid #12644f;font-weight:800;border-radius:12px}
+body[data-ux-game] .k-table :is(#restart,#reset){background:#fff5ee;color:#883e24;border:1px solid #cc997e;box-shadow:0 2px #502b0f22}
+body[data-ux-game] .k-table :is(#undo,#pause){background:#e9f4ff;color:#184861;border:1px solid #a3bdcd;box-shadow:0 2px #16384933}
+body[data-ux-game] .k-table button#hint{background:#ffedb9;border:1px solid #d7af59;color:#5b3e11;box-shadow:0 2px #87662138}
+body[data-ux-game] .k-table button#new{background:#175b51;color:#fff}
+body[data-ux-game] .k-table button:disabled{opacity:.48;box-shadow:none}
+body[data-ux-game] .k-table :is(button:not(:disabled),.k-hall):active{box-shadow:none;filter:brightness(.92)}
+body[data-ux-game=solitaire] .k-table>.muted{display:none}
+body[data-ux-game=solitaire] .k-table .pile{height:auto!important;min-height:0;margin-top:8px}
+body[data-ux-game=solitaire] .k-table #columns{align-items:stretch;min-height:calc(min(380px,100dvh - 372px))}
+body[data-ux-game=solitaire] .k-table .pile::after{content:"";display:block;padding-top:145%;margin-top:var(--last,0px)}
+body[data-ux-game=solitaire] .k-table #message{margin:4px 0;line-height:1.3}
+body[data-ux-game=solitaire] .k-table .table{padding-block:6px}
+@media(orientation:landscape) and (max-height:520px) and (min-width:540px){
+ body[data-ux-game=solitaire] main.k-table{display:grid;grid-template-columns:min(53vw,90dvh) minmax(0,1fr);align-items:center;gap:5px 12px}
+ body[data-ux-game=solitaire] .k-table>*{grid-column:2}
+ body[data-ux-game=solitaire] .k-table .table{grid-area:1/1/8/2}
+ body[data-ux-game=solitaire] .k-table #columns{min-height:calc(100dvh - 108px)}
+ body[data-ux-game=solitaire] .k-table .tools{grid-template-columns:1fr 1fr 1fr}
+ body[data-ux-game=solitaire] .k-table .tools #level{grid-column:span 2}
+ body[data-ux-game] main.k-table .k-open{font-size:12px;padding-inline:6px}
+ body[data-ux-game] main.k-table header h1{font-size:15px}
+}
+body[data-ux-game] .k-table header .sub{display:none}
+body[data-ux-game] main.k-table header h1{overflow-wrap:normal;word-break:normal}
+body[data-ux-game="2048"]{padding:0}
+body[data-ux-game="2048"] main.k-table>.scores{display:flex;align-items:center;gap:8px;margin:4px 0}
+body[data-ux-game="2048"] main.k-table>.scores .score{flex:1;display:flex;align-items:center;gap:8px;justify-content:center;line-height:1.25;padding:5px}
+body[data-ux-game="2048"] main.k-table>.scores small{display:block}
+body[data-ux-game=mahjong-solitaire] .k-table .actions{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:4px}
+body[data-ux-game=mahjong-solitaire] .k-table .actions button{min-width:0;font-size:12px;padding:2px}
+body[data-ux-game=mahjong-solitaire] .k-table .zoomrow button{width:100%}
+body[data-ux-game=mahjong-solitaire] main.k-table #viewport{width:min(100%,max(186px,100dvh - 386px))}
+body[data-ux-game=mahjong-solitaire] main.k-table:has(#zoom[aria-pressed=true]) #viewport{width:100%}
+body[data-ux-game=simon] .k-table .actions{display:grid;grid-template-columns:repeat(3,1fr)}
+body[data-ux-game=simon] .k-table .actions button{font-size:13px;padding-inline:1px;min-width:0}
+body[data-ux-game=simon] .k-table #message{font-size:17px;margin:0;line-height:1.4}
+body[data-ux-game=simon] .k-table #detail{font-size:13px;margin:0;line-height:1.4}
+body[data-ux-game=simon] .k-table #status{line-height:1.4}
+body[data-ux-game=sokoban] main.k-table #status{line-height:1.3;min-height:0}
+body[data-ux-game=dodge] .k-table .legend{line-height:1.25;margin:3px 0}
+body[data-ux-game=solitaire] main.k-table{max-width:600px}
+body[data-ux-game=minesweeper] .k-table .panel{margin-bottom:0;padding-block:3px}
+body[data-ux-game=minesweeper] .k-table #viewport{max-height:max(220px,100dvh - 289px)}
+@media(min-width:781px) and (min-height:521px){
+ body[data-ux-game] main.k-table{max-width:min(570px,100dvh - 240px)}
+ body[data-ux-game=dodge] main.k-table{max-width:min(500px,100dvh - 350px)}
+ body[data-ux-game=merge-catch] main.k-table #arena{max-height:calc(100dvh - 365px)}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:540px){
+ body[data-ux-game] main.k-table{align-content:center;min-height:100dvh;grid-auto-rows:auto;padding-block:3px}
+ body[data-ux-game] main.k-table>header{margin-block:0}
+ body[data-ux-game] main.k-table>:is(.board,.court,.arena,.field,.stage,#board,#arena),body[data-ux-game=simon] main.k-table .panel:first-of-type .board,body[data-ux-game=mahjong-solitaire] main.k-table .table,body[data-ux-game=minesweeper] main.k-table #viewport{grid-row:1/10;align-self:center;margin-block:0}
+ body[data-ux-game="2048"] main.k-table>.scores{grid-column:2}
+ body[data-ux-game="2048"] main.k-table{min-height:0}
+ body[data-ux-game="2048"] main.k-table #board{max-width:calc(100dvh - 18px)}
+ body[data-ux-game=solitaire] main.k-table{max-width:900px}
+ body[data-ux-game=solitaire] main.k-table .ux-card-labels{display:none}
+ body[data-ux-game=solitaire] main.k-table .stats{margin:0}
+ body[data-ux-game=simon] .k-table .ux-goal,body[data-ux-game=mahjong-solitaire] .k-table .ux-goal{display:none}
+ body[data-ux-game=simon] .k-table #status{padding-block:2px}
+ body[data-ux-game=simon] .k-table .actions button{font-size:12px}
+ body[data-ux-game=mahjong-solitaire] main.k-table #viewport{width:min(100%,100dvh - 94px)}
+ body[data-ux-game=mahjong-solitaire] main.k-table .actions button{font-size:11px;line-height:1.15}
+ body[data-ux-game=merge-catch] main.k-table #arena{height:calc(100dvh - 42px)}
+ body[data-ux-game=sokoban] main.k-table .pad{margin:0}
+ body[data-ux-game=sokoban] main.k-table .tools{margin-block:1px}
+}
+body[data-ux-game="2048"] main.k-table{margin:0 auto}
+body[data-ux-game="2048"] main.k-table #restart{background:#175b51;color:white;border-color:#13564f}
+body[data-ux-game=sokoban] main.k-table .pad{margin-block:1px}
+@media(orientation:landscape) and (max-height:520px) and (min-width:540px){
+ body[data-ux-game=pong] main.k-table>.court{max-width:62dvh}
+ body[data-ux-game=merge-catch] main.k-table #arena{height:calc(100dvh - 54px)}
+ body[data-ux-game=mahjong-solitaire] main.k-table #viewport{width:min(100%,100dvh - 102px)}
+ body[data-ux-game=minesweeper] main.k-table #viewport{width:min(100%,100dvh - 23px);max-height:calc(100dvh - 15px)}
+ body[data-ux-game=sokoban] main.k-table .stats,body[data-ux-game=snake] main.k-table .stats,body[data-ux-game=simon] main.k-table .stats{display:flex;justify-content:space-around;gap:4px;padding-block:0;margin:0}
+ body[data-ux-game=sokoban] main.k-table .stats>*,body[data-ux-game=snake] main.k-table .stats>*,body[data-ux-game=simon] main.k-table .stats>*{padding:0 4px}
+ body[data-ux-game=sokoban] main.k-table .pad{grid-template-rows:repeat(2,40px)}
+ body[data-ux-game=sokoban] main.k-table .pad button{height:40px;min-height:40px}
+ body[data-ux-game=simon] main.k-table .stats>*{display:flex;align-items:center;flex-direction:column}
+}
+@media(orientation:portrait) and (max-height:610px){
+ body[data-ux-game=sokoban] main.k-table .pad{grid-template-rows:repeat(2,44px);gap:4px}
+ body[data-ux-game=sokoban] main.k-table .pad button{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ body[data-ux-game=pong] main.k-table .scoreboard>*{padding-block:0}
+ body[data-ux-game=pong] main.k-table .scoreboard{margin:0;padding-block:1px}
+}
+@media(orientation:portrait) and (max-height:680px){
+ body[data-ux-game=dodge] main.k-table .stage{width:min(100%,100dvh - 280px);margin-inline:auto}
+ body[data-ux-game=minesweeper] main.k-table #viewport{max-width:calc(100dvh - 297px);margin-inline:auto}
+}
+@media(orientation:landscape) and (max-height:350px){
+ body[data-ux-game=merge-catch] main.k-table #arena{height:calc(100dvh - 62px)}
+ body[data-ux-game="15puzzle"] main.k-table #board,body[data-ux-game=lightsout] main.k-table #board,body[data-ux-game=simon] main.k-table .panel:first-of-type .board{width:min(100%,100dvh - 48px);justify-self:center}
 }

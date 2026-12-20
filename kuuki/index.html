@@ -65,6 +65,12 @@ footer{text-align:center}
 #k-filters button[data-set="stars"]{min-width:38px}
 @media(max-width:360px){#k-filters{gap:4px}#k-filters button{padding-inline:3px;font-size:12px}#searchBox{padding-right:25px;font-size:16px}}
 @media(hover:hover){.gamebox:hover,#k-list a:hover,#k-last a:hover{box-shadow:0 0 0 2px #21bbaa}}
+
+#k-choose,.browse,#k-list a,#k-last a{box-shadow:0 3px #0c34422e}
+#k-list a{background:#245570;border:1px solid #6397af}
+#k-filters button[data-set=stars]{color:#70460f;background:#fff4cc;border-color:#caa765}
+#k-filters button[data-set=stars][aria-pressed=true]{background:#854708;color:white}
+.k-opening :is(button,a):active{transform:translateY(1px);box-shadow:none}
 </style>
 <script defer src="/assets/pare-analytics.js"></script>
 <style>

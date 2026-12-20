@@ -3,8 +3,10 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>ことづつみ｜暗号化してリンクや画像で渡す</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6ee;color:#193e37;font:15px/1.7 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:24px 15px}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:800;font-size:19px}small,footer{font-size:12px;color:#536d65;font-weight:500}h1{font-size:clamp(21px,5vw,30px);margin:32px 0 18px}article{background:white;padding:clamp(15px,4vw,28px);border-radius:24px;border:1px solid #dce3d9;box-shadow:0 8px 28px #244d3910}button,select,textarea{font:inherit;color:inherit;border:none;border-radius:12px;padding:12px;cursor:pointer}button{font-weight:700;background:#edf2ec;flex:1}nav{background:#edf2ec;border-radius:15px;padding:4px;margin-bottom:20px}nav button{padding:10px 2px}button.active,.primary{background:#086653;color:white}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled){filter:brightness(.94)}select{padding:8px;font-size:14px;background:#f2f3ee}#drop{display:block;width:100%;margin:16px 0;background:#f1f9f3;border:1.5px dashed #81b29c;padding:20px 8px;overflow-wrap:anywhere}svg{display:block;margin:auto auto 10px}textarea{display:block;width:100%;cursor:text;border:1px solid #cedbd3;background:#fafbf9;resize:vertical;font:15px/1.5 monospace;margin:10px 0;min-height:110px}progress{width:100%;accent-color:#087a61;height:10px}p{overflow-wrap:anywhere;font-size:14px}aside{margin:18px 2px;font-size:13px}summary{cursor:pointer;font-weight:bold}footer{margin-top:18px}a{color:inherit}#msg{color:#a13719}label{font-weight:bold}[hidden]{display:none!important}
+
 </style>
-<style>input,select{width:100%;padding:12px;border:1px solid #ccdcd3;border-radius:10px;background:#f7faf8;font-size:16px;margin:6px 0 14px}button{margin:4px 0}canvas{display:block;width:min(100%,120px);margin:12px auto}fieldset{border:none;padding:0;margin:16px 0;min-width:0}fieldset button{width:100%}.private{background:#fff2d8;padding:14px;border-radius:14px;color:#753e13}textarea{min-height:80px}h1{margin:18px 0}p{margin:8px 0}#msg:empty{display:none}input[type=checkbox]{width:auto}#msg{position:sticky;bottom:8px;background:#fff4da;padding:10px;border-radius:10px}</style>
+<style>input,select{width:100%;padding:12px;border:1px solid #ccdcd3;border-radius:10px;background:#f7faf8;font-size:16px;margin:6px 0 14px}button{margin:4px 0}canvas{display:block;width:min(100%,120px);margin:12px auto}fieldset{border:none;padding:0;margin:16px 0;min-width:0}fieldset button{width:100%}.private{background:#fff2d8;padding:14px;border-radius:14px;color:#753e13}textarea{min-height:80px}h1{margin:18px 0}p{margin:8px 0}#msg:empty{display:none}input[type=checkbox]{width:auto}#msg{position:sticky;bottom:8px;background:#fff4da;padding:10px;border-radius:10px}
+</style>
 <style>body{background:#f5f4ef;color:#143e39;font-size:15px;line-height:1.6}
 main{max-width:650px;padding:17px clamp(12px,4vw,22px) 36px}
 header{font-size:20px;letter-spacing:.04em}
@@ -106,6 +108,22 @@ input[type=password]{font-family:monospace}
  #to #keyCount,#to #typeNote{margin-block:0;font-size:12px}
  main>article #msg{font-size:13px;position:static;margin:2px 0}
 }
+
+#demo,#another{width:100%;border:1px solid #8eb6bd;background:#e8f4fa;color:#144f63;text-decoration:none;box-shadow:0 2px #20455328}
+#wipe{border-color:#dcb49c;background:#fff6f1;color:#853818}
+#opts{border:1px solid #c0d1c9}
+#peek,#copy{background:white;color:#16564c;border:1px solid #6c9f97}
+#keycopy,#share{background:#095a50;color:white}
+#training,#publish{line-height:1.45}
+button:not(:disabled){cursor:pointer;box-shadow:0 2px #183c3326}
+button:not(:disabled):active{box-shadow:none;transform:translateY(1px)}
+nav button:not(.active){background:#fff;color:#14584b;border:1px solid #adcbc1}
+@media(max-height:660px){
+ #opts{margin-block:6px}
+ #from #ready p{margin:4px 0}
+ #from #ready #info,#publish{padding:7px}
+ #from #ready :is(input,section,label){margin-block:4px}
+}
 </style><body data-game="kototsutsumi">
 <script defer src="/assets/pare-analytics.js"></script>
 <main><header><span><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#126054"/><path d="M6 15L20 7l14 8v12l-14 7-14-7Z" fill="#fff1ce"/><path d="M6 15l14 7 14-7M20 22v12" fill="none" stroke="#126054" stroke-width="2"/><path d="M13 11l14 7v13m0-20-14 7v13" stroke="#cc7344" stroke-width="3" fill="none"/></svg>ことづつみ</span><small>β版　端末内で暗号化</small></header>
@@ -118,8 +136,8 @@ input[type=password]{font-family:monospace}
 <label for="limit">ポストの目安</label><select id="limit"><option value="280">通常 · 280文字</option><option value="25000">長文 · 25,000文字</option></select>
 
 <p>小さなファイルはリンクと鍵だけで開けます。圧縮後に約1 KBを超える場合は画像も必要です。画像は最大4枚、合計約4 MiBまで。設定変更で鍵が変わります。</p></details>
-<button id="demo">練習用ファイルで試す ›</button>
-<div id="training" hidden><b>練習モード</b><p>自分の端末だけで「開く」まで試せます。「練習用.txt」を包みました。次はリンクと鍵を使って開いてみましょう。</p>
+<button id="demo">練習用ファイルで試す　›</button>
+<div id="training" hidden><b>練習モード</b><p>「練習用.txt」を包みました。次は自分で開いてみましょう。</p>
 <button id="demoStep">練習用のリンクと鍵で「開く」へ</button></div>
 <div id="ready" hidden><p id="info"></p>
 <fieldset class="private"><b>① 秘密鍵を別の経路で渡す</b><p>鍵は投稿禁止。相手を確認し、対面や暗号化された個別チャットで渡してください。鍵を失うと復元できません。</p>
@@ -133,8 +151,8 @@ input[type=password]{font-family:monospace}
 <label for="key">② 別に受け取った秘密鍵を入れる</label><input id="key" type="password" autocomplete="off" maxlength="160" placeholder="52文字の鍵（KT5のみ64桁）">
 <p id="keyCount"></p><section><button id="check" class="primary">復元して確認</button></section></div><p id="result" role="status"></p><button id="save" hidden>ファイルを保存</button><button id="another">別のファイルを開く</button></div>
 <p id="expire" hidden></p><p id="msg" role="status"></p><section><button id="wipe">入力・鍵・結果を消去</button></section></article>
-<aside>リンク自体に暗号文が含まれ、有効期限はありません。10分間操作がないと画面をリセットします。コピー履歴や保存ファイルは残ります。鍵をコピーした後は公開コードで上書きし、履歴にもご注意ください。</aside>
-<details><summary>安全に使うために</summary><p>毎回新しい256ビットのランダム鍵を発行し、名前と内容をAES-GCMで暗号化します。暗号文を文字と画像に分けます。公開コードは半角英数字です。空白、改行、全角英数字、小文字は自動補正します。大容量モードは画像の縮小や再圧縮に弱いため、受け取りを確認するまで元データを保管してください。文字方式では容量からおおよそのサイズが分かります。</p><p>鍵を持つ人は複製や再配布ができます。送信者の本人確認やウイルス検査はできません。信頼できる相手から受け取り、出所不明のファイルは開かないでください。保存名の一部は安全のため変更されます。</p><p>共有権限のあるデータだけを扱い、内容を説明して手動で投稿してください。大量投稿や禁止物の共有を避け、<a href="https://help.x.com/ja/rules-and-policies/authenticity" target="_blank" rel="noreferrer">Xのルール</a>を守ってください。KT5実験画像は1枚ずつ、検証用の鍵とコードで復元します。旧KT1〜KT3コードには旧版を使います。</p></details><footer>来場者数の集計には日替わりの識別子を使います。ファイル名・内容・秘密鍵・共有リンクは集計に含めません。<br><a href="/privacy.html">プライバシーポリシー</a>　<a href="/">パレあそびに戻る</a></footer></main>
+<aside>リンクに期限はありません。10分間操作がないと入力を消去します。コピー履歴や保存ファイルは残ります。</aside>
+<details><summary>安全に使うために</summary><p>リンク自体に暗号文が含まれます。鍵をコピーした後は公開コードで上書きし、コピー履歴にもご注意ください。</p><p>毎回新しい256ビットのランダム鍵を発行し、名前と内容をAES-GCMで暗号化します。暗号文を文字と画像に分けます。公開コードは半角英数字です。空白、改行、全角英数字、小文字は自動補正します。大容量モードは画像の縮小や再圧縮に弱いため、受け取りを確認するまで元データを保管してください。文字方式では容量からおおよそのサイズが分かります。</p><p>鍵を持つ人は複製や再配布ができます。送信者の本人確認やウイルス検査はできません。信頼できる相手から受け取り、出所不明のファイルは開かないでください。保存名の一部は安全のため変更されます。</p><p>共有権限のあるデータだけを扱い、内容を説明して手動で投稿してください。大量投稿や禁止物の共有を避け、<a href="https://help.x.com/ja/rules-and-policies/authenticity" target="_blank" rel="noreferrer">Xのルール</a>を守ってください。KT5実験画像は1枚ずつ、検証用の鍵とコードで復元します。旧KT1〜KT3コードには旧版を使います。</p></details><footer>来場者数の集計には日替わりの識別子を使います。ファイル名・内容・秘密鍵・共有リンクは集計に含めません。<br><a href="/privacy.html">プライバシーポリシー</a>　<a href="/">パレあそびに戻る</a></footer></main>
 <script>
 const $=id=>document.getElementById(id),MAX=8388608
 async function transform(a,stream){
