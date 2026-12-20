@@ -1380,7 +1380,14 @@
               cell.dataset.r = rr; cell.dataset.c = cc;
               cell.setAttribute("role", "gridcell");
               cell.setAttribute("aria-label", (rr + 1) + "行目 " + (cc + 1) + "列目");
+              cell.addEventListener("contextmenu", function (e) {
+                e.preventDefault();
+                if (!playing || isOffline || gesture) return;
+                toggleAnimal(rr, cc);
+                renderCounter();
+              });
               cell.addEventListener("pointerdown", function (e) {
+                if (e.button !== 0) return;
                 e.preventDefault();
                 if (!playing || isOffline) return;
                 startGesture(e, rr, cc);

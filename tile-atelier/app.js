@@ -1622,10 +1622,11 @@ function pad(ms) {
     const next=beatKey(view,Math.max(0,ms-gameStart));
     if(next!==lastBeat){lastBeat=next;drawGame($("#game"),view,playing,true);}
   }
-  const g = Array.from(navigator.getGamepads?.() ?? []).find(Boolean);
+  let g;
+  try { g = Array.from(navigator.getGamepads?.() ?? []).find(Boolean); } catch {}
   const s = $("#pad");
   if (s) s.textContent = g ? "コントローラー接続中" : "コントローラー未接続";
-  if (g) {
+  if (g && !document.hidden && document.hasFocus() && !modal.open && !window.PareControls?.busy()) {
     const b = g.buttons.map((x) => x?.pressed);
     if (!modal.open && ms - lastInput > 120) {
       const key =

@@ -21,7 +21,7 @@ window.makeController=function makeController(api){
   function settings(config){
     listening='';
     const panel=document.createElement('div');panel.className='controller';
-    panel.innerHTML='<strong>コントローラー</strong><p></p><div class="pad-binds">'+api.actions.map(a=>'<button class="assign" data-pad="'+a+'">'+api.names[a]+'<kbd></kbd></button>').join('')+'<button class="assign" data-default>初期配置に戻す</button></div><p>左スティックは左右移動・下で落下。Start は一時停止／戻る。観戦は左右で切替、A で拡大、B で全員、X で比較、Y で自動。表記は標準配置です。</p>';
+    panel.innerHTML='<strong>コントローラー</strong><p></p><div class="pad-binds">'+api.actions.map(a=>'<button class="assign" data-pad="'+a+'">'+api.names[a]+'<kbd></kbd></button>').join('')+'<button class="assign" data-default>初期配置に戻す</button></div><p>メニューは十字キーで移動、下ボタン（A / ×）で決定、右ボタン（B / ○）で戻ります。左スティックは左右移動・下で落下。Start は一時停止／戻る。観戦は左右で切替、A で拡大、B で全員、X で比較、Y で自動。表記は標準配置です。</p>';
     config.prepend(panel);
     panel.querySelector('[data-default]').onclick=reset;
     for(const b of panel.querySelectorAll('[data-pad]'))b.onclick=()=>{listening=listening===b.dataset.pad?'':b.dataset.pad;refresh()};
@@ -38,6 +38,20 @@ window.makeController=function makeController(api){
     const focused=items.includes(document.activeElement)?document.activeElement:null;
     const first=parent.querySelector('[data-do=solo],.gold,[data-p=start]:not(:disabled),[data-p=create],[data-p=close],[data-p=demo]')||items[0];
     if(k===1||k===9){api.escape();return}
+    if(k>=12&&k<=15&&focused&&!focused.matches('select,input[type=range]')){
+      const dx=k===14?-1:k===15?1:0,dy=k===12?-1:k===13?1:0;
+      const bounds=focused.getBoundingClientRect();
+      let next,best=Infinity;
+      for(const button of items){
+        const r=button.getBoundingClientRect();
+        const x=(r.left+r.right-bounds.left-bounds.right)/2;
+        const y=(r.top+r.bottom-bounds.top-bounds.bottom)/2;
+        const along=x*dx+y*dy,off=Math.abs(x*dy+y*dx);
+        if(along<4)continue;
+        if(along+off*2<best){best=along+off*2;next=button}
+      }
+      if(next){next.focus();return}
+    }
     if(k===0){
       const b=focused||first;
       if(!b)return;
@@ -61,11 +75,21 @@ window.makeController=function makeController(api){
     const pads=padList();
     const gp=pads.find(g=>g.index===activeIndex)||pads.find(g=>g.buttons.some(b=>b.pressed))||pads[0];
     if(!gp){if(activeIndex>=0)disconnect();return}
-    if(gp.index!==activeIndex){release();last.clear();activeIndex=gp.index;detected=gp.id||'Gamepad';refresh()}
+    if(gp.index!==activeIndex){release();last.clear();activeIndex=gp.index;
+      if(!api.playing()&&!api.watching()&&!api.modal.childElementCount){
+        api.root.querySelector('[data-do=solo]:not(:disabled)')?.focus({preventScroll:true});
+      }
+      detected=gp.id||'Gamepad';refresh()}
     const down=new Set();
     gp.buttons.forEach((b,i)=>{if(b.pressed||b.value>.55)down.add(i)});
     const x=gp.axes[0]||0,y=gp.axes[1]||0;
+    if(window.PareControls?.busy()){
+      release();last=down;nextMove=t+320;return;
+    }
     if(!api.modal.querySelector('.controller'))listening='';
+    if(!listening&&!api.playing()&&!api.watching()&&down.has(8)&&!last.has(8)&&window.PareControls?.showHelp){
+      release();last=down;window.PareControls.showHelp();return;
+    }
     const raw=[...down].find(k=>!last.has(k));
     if(listening){
       if(raw!==undefined){

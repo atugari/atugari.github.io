@@ -71,6 +71,7 @@
   function poll(now) {
     scheduled=false;
     if (document.hidden) return;
+    if (window.PareControls) return;
     const p=readPad();
     if (!p) {
       if (padIndex!==null) clear();
@@ -79,7 +80,7 @@
       return;
     }
     schedule();
-    const accept = down(p,1), back = down(p,0);
+    const accept = down(p,0), back = down(p,1);
     if (padIndex!==p.index) {
       padIndex=p.index;
       acceptHeld=accept; backHeld=back; held='';

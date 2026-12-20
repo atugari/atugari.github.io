@@ -21,6 +21,7 @@ PLAYING_TIPS = runpy.run_path(str(Path(__file__).with_name("playing-tips.py")))
 UI_CSS = "/assets/pare-ui.css"
 GAME_CSS = "/assets/pare-game.css"
 GAME_JS = "/assets/pare-game.js"
+INPUT_JS = "/assets/pare-input.js"
 LINK_CSS = "/assets/pare-links.css"
 LINK_JS = "/assets/pare-links.js"
 GAME_ROOTS = set("""
@@ -354,7 +355,7 @@ def lesson_shelf(html, path):
     return html.replace('<title>', '<link rel="stylesheet" href="/assets/pare-lessons.css"><title>', 1)
 
 
-def update_page(html, path, slot=None):
+def update_page(html, path, slot=None, *, active_release=None):
     html = LOCALE_PAGES["edit"](html, path)
     html = reading_link(html, path)
     html = maze_tip(html, path)
@@ -384,6 +385,10 @@ def update_page(html, path, slot=None):
         offset = markup.head_end if markup.head_end is not None else markup.body_start
         kind = page_kind(path)
         resources = []
+        # Keep archived releases frozen. The live notebook is assembled before this step.
+        live = path.parts[:2] != ("nanpure", "releases") or path.parts[2] == active_release
+        if live and INPUT_JS not in markup.scripts:
+            resources.append(f'<script defer src="{INPUT_JS}"></script>')
         if game_navigation(path):
             if LINK_CSS not in markup.styles:
                 resources.append(f'<link rel="stylesheet" href="{LINK_CSS}">')
@@ -669,10 +674,11 @@ def align_wado_answer_spacing(root):
 
 def main(root):
     slots = configured_slots(os.environ)
+    active_release = json.loads((root / "nanpure/release-manifest.json").read_text())["version"]
     for path in slots:
         if not (root / path).is_file():
             raise FileNotFoundError(root / path)
-    for resource in (UI_CSS, GAME_CSS, GAME_JS, ADS_CSS, ADS_JS, LINK_JS, LINK_CSS):
+    for resource in (UI_CSS, GAME_CSS, GAME_JS, INPUT_JS, ADS_CSS, ADS_JS, LINK_JS, LINK_CSS):
         file = root / resource.lstrip("/")
         if not file.is_file():
             raise FileNotFoundError(file)
@@ -690,7 +696,7 @@ def main(root):
         if relative.parts[0] in NON_SITE_DIRS:
             continue
         old = page.read_bytes().decode("utf-8")
-        updated, removed = update_page(old, relative, slots.get(relative.as_posix()))
+        updated, removed = update_page(old, relative, slots.get(relative.as_posix()), active_release=active_release)
         updated = game_guide_banner(updated, relative.as_posix(), slots.get("guide.html"))
         public_path = relative.as_posix()
         if "data-field-note=" in updated:
