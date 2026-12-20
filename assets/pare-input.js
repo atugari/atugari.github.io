@@ -32,6 +32,8 @@
   const modal = () => [...doc.querySelectorAll('dialog[open], [aria-modal="true"],[role="dialog"]')].filter(visible).at(-1);
   const dialog = () => modal() || (arcade && find('#overlay')) || (game==='2048' && find('#modal')) || doc;
   const inside = (e,s) => !!e?.closest?.(s);
+  // Daily Sudoku reveals its focused cell within the board viewport itself.
+  const dailyCell = e => inside(e,'.mode-daily .board-viewport [data-cell]');
   const make = (type,attrs={},text='') => {
     const e=doc.createElement(type);
     for(const [a,v] of Object.entries(attrs))e.setAttribute(a,v);
@@ -242,7 +244,7 @@
       if(e.tabIndex<0&&!e.hasAttribute('tabindex')&&!e.matches('a,button,select,input,textarea,summary'))e.setAttribute('tabindex','-1');
       e.focus?.({preventScroll:true});
     }
-    if(scroll){
+    if(scroll&&!dailyCell(e)){
       const r=e.getBoundingClientRect();
       if(r.top<8||r.bottom>innerHeight-8||r.left<0||r.right>innerWidth)e.scrollIntoView({block:r.height>innerHeight-14?'start':'center',inline:'nearest',behavior:'instant'});
     }
@@ -701,7 +703,7 @@
   // Run after the game's own arrows (Sudoku, mazes, Reversi, etc.).
   window.addEventListener('keydown',e=>{
     if(simulated.has(e)||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||!arrows[e.key]||
-       cursor||helper||home||morris||pale||arcade||slide||dedicated()||inside(e.target,edit))return;
+       cursor||helper||home||morris||pale||arcade||slide||dedicated()||dailyCell(e.target)||inside(e.target,edit))return;
     if(inside(e.target,'#board,#grid,.grid,.board,.pd-grid,.daily-board,.cards,.tubes,.hand,.bt-board,#tools,.pad,.controls,#wells')&&move(...arrows[e.key],true))e.preventDefault();
   });
   doc.addEventListener('focusin',e=>{if(e.target!==mark&&e.target!==pop)clear()});

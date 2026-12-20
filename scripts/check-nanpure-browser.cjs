@@ -172,7 +172,7 @@ async function checkResponsiveDailyPlay(browser,root,viewport,n){
  },saved);
  page.on('pageerror',error=>errors.push(error.message));
  const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav'};
- await page.route(/^https:\/\/atugari\.github\.io\/(?:nanpure|puzzles)\//,route=>{
+ await page.route(/^https:\/\/atugari\.github\.io\/(?:nanpure|puzzles|assets|strategy)\//,route=>{
   const url=new URL(route.request().url()),file=path.join(root,url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname);
   if(!file.startsWith(root)||!fs.existsSync(file))return route.fulfill({status:404,body:'Missing asset'});
   return route.fulfill({status:200,contentType:types[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)});
@@ -187,6 +187,8 @@ async function checkResponsiveDailyPlay(browser,root,viewport,n){
  });
  try{
   await page.goto('https://atugari.github.io/nanpure/?lang=en',{waitUntil:'domcontentloaded'});
+  // Exercise the shared controls from this build, independently of the last deployment.
+  assert(await page.evaluate(()=>!!window.PareControls),'Shared controls loaded on the daily board');
   await page.locator('.home-resume').click();
   await page.waitForFunction(n=>document.querySelectorAll('.mode-daily .variable-board .cell').length===n*n,n,{timeout:15000});
   await settleDailyLayout(page);
@@ -310,7 +312,7 @@ async function checkResponsiveFreePlay(browser,root,viewport){
  const notebookGate=new Promise(resolve=>{releaseNotebook=resolve;});
  const isNotebookIndex=url=>/\/notebook\/index\.html$/.test(new URL(url).pathname);
  const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav'};
- await page.route(/^https:\/\/atugari\.github\.io\/(?:nanpure|puzzles)\//,async route=>{
+ await page.route(/^https:\/\/atugari\.github\.io\/(?:nanpure|puzzles|assets|strategy)\//,async route=>{
   const url=new URL(route.request().url());
   if(url.pathname.includes('/notebook/')&&!/\/notebook\/i18n(?:-data)?\.js$|\/notebook\/i18n\//.test(url.pathname))notebookRequests++;
   if(isNotebookIndex(url.href)){indexRequests++;await notebookGate;}
@@ -590,7 +592,7 @@ async function checkJigsawCreationAndPrint(page,lang,expected){
  const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await context.route('https://pagead2.googlesyndication.com/**',route=>route.fulfill({status:200,contentType:'application/javascript',body:'/* AdSense is disabled in automated checks. */'}));
  const root=path.resolve(process.argv[2]||'_site');const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav'};
- await page.route(/^https:\/\/atugari\.github\.io\/(?:nanpure|puzzles)\//,async route=>{const u=new URL(route.request().url()),file=path.join(root,u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);if(!file.startsWith(root)||!fs.existsSync(file))return route.fulfill({status:404,body:'Missing asset'});await route.fulfill({status:200,contentType:types[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)})});
+ await page.route(/^https:\/\/atugari\.github\.io\/(?:nanpure|puzzles|assets|strategy)\//,async route=>{const u=new URL(route.request().url()),file=path.join(root,u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);if(!file.startsWith(root)||!fs.existsSync(file))return route.fulfill({status:404,body:'Missing asset'});await route.fulfill({status:200,contentType:types[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)})});
  if(process.env.NP_BROWSER_FOCUS==='responsive'){await context.close();for(const viewport of [{width:390,height:844},{width:375,height:667},{width:320,height:568}])await checkResponsiveFreePlay(browser,root,viewport);return;}
  for(const view of['','daily','ranking','calendar','contact','replies','backup','privacy','manage']){
   const apiPath={daily:'/api/daily',ranking:'/api/ranking',calendar:'/api/daily/archive',contact:'/api/contact',replies:'/api/contact'}[view];
