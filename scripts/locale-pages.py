@@ -98,14 +98,13 @@ def home(s, lang, labels):
     catalog += '<br><a href="/" hreflang="ja" lang="ja">パレあそび（日本語）</a>'
     s = once(s, '<p>'+old_catalog+'</p>', '<p>'+catalog+'</p>')
     s = once(s, '<p>'+old_puzzles+'</p>', '<p>'+detail+'</p>')
-    # Keep controller focus and the selected card together. The right stick
-    # scrolls independently. Avoid reloading the current page on Back.
-    s = s.replace("if(bB && !_prev[idx+'_B']) window.location.href = 'index.html';",
-                  "if(bB && !_prev[idx+'_B']){ _cur=0; updateCursor(); window.scrollTo(0,0); }")
-    s = s.replace('const sy = Math.abs(ry) > 0.15 ? ry : (Math.abs(ly) > 0.15 ? ly : 0);',
-                  'const sy = Math.abs(ry) > 0.15 ? ry : 0;')
-    s = s.replace('setInterval(pollGamepad, 8);',
-                  'setInterval(function(){ if(_gpConnected && !document.hidden) pollGamepad(); }, 32);')
+    # Do not reorder featured cards already above the new-release marker.
+    s = s.replace("if (now - d.getTime() > MONTH){",
+                  "if (now - d.getTime() > MONTH && (newLabel.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING)){")
+    # Use the same spatial navigation as the Japanese directory.
+    start = s.index("  // ===== コントローラー操作")
+    end = s.index("</script>", start)
+    s = s[:start] + '</script>\n<script defer src="/assets/pare-directory.js">' + s[end:]
     return s
 
 
@@ -183,7 +182,8 @@ def board(s, game):
                  'var langCur=LANG_LIST.includes(savedSettings.lang) ? savedSettings.lang : detectLang(); if(window.pareInitialLanguage)langCur=pareInitialLanguage(langCur,LANG_LIST);')
         s = once(s, 'langCur=l;saveSettings();applyLang(true);', 'langCur=l;if(window.pareUpdateLanguage)pareUpdateLanguage(l);saveSettings();applyLang(true);')
     return once(s, '</head>', """<style>
-      #scr-home .door { overflow-wrap:anywhere }
+      #scr-home .door,#scr-play,#scr-settings { overflow-wrap:anywhere }
+      #scr-play .rowbtns button,#scr-play .bigbtn { min-width:0; max-width:100%; overflow-wrap:anywhere; white-space:normal }
       #scr-home .door > * { max-width:100% }
       html:not(:lang(ja)) #scr-home .door h1 { letter-spacing:normal; text-indent:0; font-size:clamp(30px,10vw,58px) }
       .screen-head { flex-wrap:wrap }

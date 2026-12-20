@@ -17,6 +17,41 @@ document.addEventListener('DOMContentLoaded', () => {
   const gameLanguage = () => document.documentElement.lang || 'ja';
   const home = () => gameLanguage() === 'ja' ? '/' : '/' + gameLanguage().toLowerCase() + '/';
   const countText = (n,total) => n+' / '+total;
+  // The two original buttons both opened the same settings page at the top.
+  // Keep the pre-game route and take the secondary action to the language row.
+  if (mahjong) {
+    id('btnToSettings').addEventListener('click', () => {
+      const search = id('langSearch');
+      if (!id('scr-settings').classList.contains('on')) return;
+      search.focus({preventScroll:true});
+      search.closest('.setrow').scrollIntoView({block:'center',behavior:'instant'});
+    });
+    const names = [];
+    for (const locale of ['ja','en']) {
+      try { names.push(new Intl.DisplayNames([locale], {type:'language'})); }
+      catch (_) { /* Keep native names and codes on older browsers. */ }
+    }
+    const norm = s => s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '');
+    const choices = LANGS.map(([code, name]) => {
+      const aliases = [code,name];
+      for (const formatter of names) {
+        try { aliases.push(formatter.of(code) || ''); } catch (_) {}
+      }
+      return {code,name,aliases:aliases.map(norm)};
+    });
+    id('langSearch').addEventListener('input', event => {
+      const query=norm(event.target.value.trim());
+      if (!query) return;
+      const select = id('langSel2');
+      select.replaceChildren();
+      for (const item of choices) {
+        if (item.aliases.some(alias => alias.includes(query))) {
+          select.add(new Option(item.name,item.code));
+        }
+      }
+      select.value=gameLanguage();
+    });
+  }
   const pickers = [];
   for (const key of mahjong ? ['langSel2'] : ['langSelDoor','langSelSettings']) {
     const select = id(key);
@@ -73,6 +108,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (back) back.href = home();
     for (const picker of pickers) { if (picker.input.value) picker.clear(); else picker.sync(); }
     if (mahjong) {
+      id('btnStart').textContent = ja ? '対戦する（ルール設定へ）' : t('homePlay')+' → '+t('settingsTitle');
+      id('btnToSettings').textContent = '🌐 '+t('lang');
+      const backToPlayers = ja ? '← 対戦人数の選択に戻る' : (document.documentElement.dir==='rtl'?'→ ':'← ')+t('playTitle');
+      id('btnBackHome').textContent = backToPlayers;
+      id('btnBackHome2').textContent = backToPlayers;
       id('btnGuide').textContent = ja ? '遊び方と説明' : t('rules')+' (日本語)';
       id('btnOnline').textContent = ja ? 'オンライン対戦' : t('online')+' (日本語)';
       document.querySelector('.door-note').textContent = ja
