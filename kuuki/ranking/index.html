@@ -32,8 +32,9 @@ h3{font-size:15px;margin:14px 0 4px;color:#1f9bd8}
 <div id="heroSub"></div>
 </div>
 <h2>総合ランキング</h2>
-<div id="overallList" class="list">読み込み中…</div>
-<p class="note">総合ランキングの決め方：全部のゲーム・全部門のランキングで5位までに入ると、順位に応じて点が入ります（1位＝10点、2位＝7点、3位＝5点、4位＝3点、5位＝1点）。同じ部門に同じ名前の記録が複数あるときは、一番良い順位だけを数えます。点の合計が多い人が上で、同点のときは1位の数が多い方が上になります。いろいろなゲームで上位に入るほど、総合で上に行けます。</p>
+<div id="overallList" class="list" role="status">読み込み中…</div>
+<button type="button" id="rankRetry" hidden style="margin:12px 0;padding:12px 18px;border:1px solid #17644f;border-radius:10px;color:#17644f;background:white;font:inherit;cursor:pointer">もう一度読み込む</button>
+<p class="note">総合ランキングの決め方：全部のゲーム・全部門のランキングで5位までに入ると、順位に応じて点が入ります（1位＝10点、2位＝7点、3位＝5点、4位＝3点、5位＝1点）。同じ部門に同じ名前の記録が複数あるときは、一番良い順位だけを数えます。点の合計が多い人が上で、同点なら、1位になった回数が多い人が上です。それも同じなら、2位から5位までの回数を順に比べます。同じ名前の記録は一人分として集計します。いろいろなゲームで上位に入るほど、総合で上に行けます。</p>
 <div id="boardsWrap"></div>
 <p style="font-size:13px;color:#45626f">記録は各ゲームのページから送信できます。名前は12文字までです。</p>
 <p class="navLinks"><a href="/kuuki/">空気ゲーム集へ戻る</a>　<a href="/">パレあそびのトップへ戻る</a> <a href="/privacy.html#advertising">パレあそびの広告・プライバシーポリシー</a></p>
@@ -41,18 +42,23 @@ h3{font-size:15px;margin:14px 0 4px;color:#1f9bd8}
 <script>
 var RANK_API="https://kuuki-ranking.puzzle-hub-4826.workers.dev";
 var POINTS=[0,10,7,5,3,1];
-function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";return v+"点"}
+function rankFmt(kind,v){if(kind==="ms")return (v/1000).toFixed(1)+"秒";if(kind==="sec"){var m=(v/60)|0,s=v%60;return m+":"+(s<10?"0":"")+s}if(kind==="combo")return v+"コンボ";if(kind==="meter")return v+" m";if(kind==="round")return v+"ラウンド";return v+"点"}
 function rankEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-var rankCbN=0;
-function rankJsonp(path,cb){rankCbN++;var name="rkpCb"+rankCbN+"x"+Date.now();var sc=document.createElement("script");window[name]=function(d){try{cb(d)}catch(e){}try{delete window[name]}catch(e){}if(sc&&sc.parentNode)sc.parentNode.removeChild(sc)};sc.onerror=function(){cb(null)};sc.src=RANK_API+path+(path.indexOf("?")>=0?"&":"?")+"callback="+name;document.body.appendChild(sc)}
-function rankGet(path,cb){if(window.fetch){fetch(RANK_API+path).then(function(r){return r.json()}).then(function(d){cb(d)}).catch(function(){rankJsonp(path,cb)})}else rankJsonp(path,cb)}
+function rankGet(path,cb){
+  var controller=new AbortController();
+  var stop=setTimeout(function(){controller.abort()},15000);
+  fetch(RANK_API+path,{signal:controller.signal})
+    .then(function(r){return r.ok?r.json():null})
+    .catch(function(){return null})
+    .then(function(d){clearTimeout(stop);cb(d)});
+}
 // 総合集計：boardsData = [{game, gameLabel, board, boardLabel, kind, records:[{rank,name,value}]}]
 // 部門ごとに、名前ごとの一番良い順位だけを見て、5位までに点を付ける。
 function computeOverall(boardsData){
-  var agg={};
+  var agg=Object.create(null);
   for(var i=0;i<boardsData.length;i++){
     var recs=boardsData[i].records||[];
-    var seen={};
+    var seen=Object.create(null);
     for(var j=0;j<recs.length&&j<5;j++){
       var r=recs[j];
       if(seen[r.name])continue;
@@ -91,7 +97,8 @@ function renderBoards(boardsData){
     var b=boardsData[i];
     if(b.game!==curGame){curGame=b.game;h+="<h2>"+rankEsc(b.gameLabel)+"</h2>"}
     h+="<h3>"+rankEsc(b.boardLabel)+"</h3>";
-    if(!b.records||!b.records.length){h+='<div class="list">まだ記録がありません</div>'}
+    if(b.failed){h+='<div class="list">この部門の記録を取得できませんでした。</div>'}
+    else if(!b.records||!b.records.length){h+='<div class="list">まだ記録がありません</div>'}
     else{
       h+='<div class="list">';
       var n=Math.min(10,b.records.length);
@@ -101,17 +108,35 @@ function renderBoards(boardsData){
   }
   w.innerHTML=h;
 }
+var retry=document.getElementById("rankRetry");
+retry.onclick=loadAll;
+function unavailable(message){
+  document.getElementById("heroName").textContent="集計できませんでした";
+  document.getElementById("overallList").textContent=message;
+  retry.hidden=false;
+}
 function loadAll(){
+  retry.hidden=true;
+  document.getElementById("heroName").textContent="読み込み中…";
+  document.getElementById("overallList").textContent="各部門の記録を確認しています。";
+  document.getElementById("boardsWrap").replaceChildren();
   rankGet("/api/boards",function(def){
-    if(!def||!def.ok){document.getElementById("heroName").textContent="読み込めませんでした";document.getElementById("overallList").textContent="読み込めませんでした";return}
+    if(!def||!def.ok||!def.games){unavailable("部門の一覧を取得できませんでした。通信状況をご確認ください。");return}
     var jobs=[];
-    for(var g in def.games){if(g==="snake-dx"||g==="ochimono-dx")continue;var gd=def.games[g];for(var i=0;i<gd.boards.length;i++){jobs.push({game:g,gameLabel:gd.label,board:gd.boards[i].key,boardLabel:gd.boards[i].label,kind:gd.boards[i].kind})}}
-    var data=new Array(jobs.length),done=0;
+    for(var g in def.games){if(g==="snake-dx"||g==="ochimono-dx")continue;var gd=def.games[g];for(var i=0;i<gd.boards.length;i++){jobs.push({game:g,gameLabel:g==="dodge"?"そよかぜラン":gd.label,board:gd.boards[i].key,boardLabel:gd.boards[i].label,kind:gd.boards[i].kind})}}
+    if(!jobs.length){unavailable("表示できる部門がありません。");return}
+    var data=new Array(jobs.length),done=0,failed=0;
     for(var j=0;j<jobs.length;j++){(function(idx,job){
       rankGet("/api/ranking?game="+job.game+"&board="+job.board,function(d){
-        job.records=(d&&d.ok&&d.records)?d.records:[];
+        job.failed=!d||!d.ok||!Array.isArray(d.records);
+        if(job.failed)failed++;
+        job.records=job.failed?[]:d.records;
         data[idx]=job;done++;
-        if(done===jobs.length){renderOverall(data);renderBoards(data)}
+        if(done===jobs.length){
+          if(failed)unavailable(failed+"部門の記録を取得できなかったため、総合順位を表示できません。");
+          else renderOverall(data);
+          renderBoards(data);
+        }
       });
     })(j,jobs[j])}
   });

@@ -50,7 +50,10 @@ button:disabled{opacity:.45;cursor:default}
 .state.status-won{color:var(--accent)}
 .meta{color:var(--muted);font-size:.85rem;white-space:nowrap}
 .boardWrap{border:1px solid #ded3b9;background:#faf1dc;border-radius:15px;padding:10px;margin-top:.5rem}
-table.cw{border-collapse:collapse;margin:0 auto;background:#fff}
+table.cw{border-collapse:collapse;margin:0 auto;background:#fff;table-layout:fixed}
+table.cw td input{min-width:0;padding:0}
+.clues li[role=button]:focus-visible{outline:2px solid #17644f}
+.shelfBody[hidden],.sizeShelf[hidden]{display:none!important}
 table.cw td{border:1px solid #8a9a8a;padding:0;position:relative}
 table.cw td.black{background:#33463a}
 table.cw td .num{position:absolute;top:0;left:2px;font-size:9px;color:#5a7264;pointer-events:none;line-height:1.2}
@@ -165,7 +168,7 @@ a.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;b
 <div class="picker" id="picker">
 <div class="pickerRow"><span class="pickerLabel">ジャンル</span><div class="chips" id="genreChips" role="group" aria-label="ジャンルの選択"></div></div>
 <div class="pickerRow"><span class="pickerLabel">ヒントの具体性</span><div class="chips" id="clueChips" role="group" aria-label="ヒントの具体性の選択"></div></div>
-<div class="setbar"><span class="pickerLabel">遊ぶ10問</span><span><input id="setStart" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="10問の開始番号"><button id="setApply" type="button">この10問にする</button></span><span class="setnote" id="setNote"></span></div>
+<div class="setbar"><span class="pickerLabel">開始番号</span><span><input id="setStart" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="10問の開始番号"><button id="setApply" type="button">番号を設定</button></span><span class="setnote" role="status" id="setNote"></span></div>
 <div class="shelves" id="shelves"></div>
 </div>
 </details>
@@ -209,7 +212,7 @@ a.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;b
 <section><h3>ヨコのカギ</h3><ol id="cluesAcross"></ol></section>
 <section><h3>タテのカギ</h3><ol id="cluesDown"></ol></section>
 </div>
-<p class="instructions">マスを押すと、そのマスから始まる言葉が選ばれます。もう一度押すとタテとヨコが切り替わります。カギの一覧を押しても選べます。文字はひらがなで入れても大丈夫です。</p>
+<p class="instructions">白いマスかカギを選び、ひらがなかカタカナで入力します。交点をもう一度押すか、スペースキーを押すとタテとヨコが切り替わります。矢印キーで隣の白いマスに移れます。</p>
 </section>
 </article>
 </main>
@@ -245,7 +248,7 @@ let inputs=[], selEntry=null, selCell=null, started=0, doneAt=0, finished=false;
 const SMALL={'ァ':'ア','ィ':'イ','ゥ':'ウ','ェ':'エ','ォ':'オ','ッ':'ツ','ャ':'ヤ','ュ':'ユ','ョ':'ヨ','ヮ':'ワ','ヵ':'カ','ヶ':'ケ'};
 function normChar(ch){
   if(!ch) return '';
-  ch=String(ch).slice(-1);
+  ch=String(ch).normalize('NFKC').slice(-1);
   if(ch>='ぁ'&&ch<='ゖ') ch=String.fromCharCode(ch.charCodeAt(0)+0x60);
   if(SMALL[ch]) ch=SMALL[ch];
   return /^[ァ-ヴー]$/.test(ch)?ch:'';
@@ -259,9 +262,10 @@ async function loadStock(s,l,c,g){
   const key=comboKey(s,l,c,g);
   if(stockCache[key]) return stockCache[key];
   const r=await fetch('stock/'+key+'.json');
-  if(!r.ok){ stockCache[key]=[]; return stockCache[key]; }
+  if(!r.ok) throw new Error('stock');
   const data=await r.json();
-  stockCache[key]=data.problems||[];
+  if(!Array.isArray(data.problems)||!data.problems.length) throw new Error('stock');
+  stockCache[key]=data.problems;
   return stockCache[key];
 }
 function stockCount(s,l,c,g){ return (manifest&&manifest[comboKey(s,l,c,g)])||0; }
@@ -293,13 +297,17 @@ function buildShelves(){
       const cnt=stockCount(si,li,selClue,selGenre);
       tb.innerHTML=''; tb.textContent=ln;
       const sm=document.createElement('small'); sm.textContent=cnt?('Lv.'+(li+1)+' ・ 全'+cnt+'問'):'準備中'; tb.append(sm);
-      tb.disabled=!cnt;
-      tb.addEventListener('click',()=>{ selSize=si; selLevel=li; setStart=1; playQuestion(0); by('boardWrap').scrollIntoView({block:'nearest'}); });
+      if(!cnt){ tileBtns[si].push(tb); return; }
+      tb.addEventListener('click',()=>{
+        if(!applyStart(cnt))return;
+        selSize=si; selLevel=li; markTiles(); showPlay(); playQuestion(0);
+      });
       const pb=document.createElement('button'); pb.type='button'; pb.className='tilePrint'; pb.textContent=Math.min(10,cnt)+'問を印刷';
       pb.disabled=!cnt;
-      pb.addEventListener('click',()=>openDlg({size:si,level:li}));
+      pb.addEventListener('click',()=>{ if(applyStart(cnt))openDlg({size:si,level:li,start:setStart}); });
       tw.append(tb,pb); tiles.append(tw); tileBtns[si].push(tb);
     });
+    sh.hidden=!tiles.childElementCount;
     body.append(tiles);
     tg.addEventListener('click',()=>{
       const open=body.hidden;
@@ -309,16 +317,36 @@ function buildShelves(){
     head.append(nm,tg); sh.append(head,body); shelvesEl.append(sh);
     shelfBodies.push(body); shelfToggles.push(tg);
   });
+  if(!stockCount(selSize,selLevel,selClue,selGenre)){selSize=tileBtns.findIndex(row=>row.some(b=>b.isConnected));selLevel=tileBtns[selSize].findIndex(b=>b.isConnected);}
   shelfBodies[selSize].hidden=false; shelfToggles[selSize].textContent='閉じる';
 }
 function markTiles(){
   tileBtns.forEach((row,si)=>row.forEach((b,li)=>b.setAttribute('aria-current',String(si===selSize&&li===selLevel))));
 }
 function refreshPickers(){
-  buildChips('genreChips',GENRES,selGenre,v=>{ selGenre=v; refreshPickers(); setStart=1; playQuestion(0); });
-  buildChips('clueChips',CLUES.map((c,i)=>[i,c]),selClue,v=>{ selClue=v; refreshPickers(); setStart=1; playQuestion(0); });
+  const offered=(g,c)=>SIZES.some((_,s)=>LEVELS.some((_,l)=>stockCount(s,l,c,g)>0));
+  const clues=CLUES.map((c,i)=>[i,c]);
+  const genres=GENRES.filter(([g])=>clues.some(([c])=>offered(g,c)));
+  const choices=clues.filter(([c])=>offered(selGenre,c));
+  if(!offered(selGenre,selClue)) selClue=choices[0][0];
+  buildChips('genreChips',genres,selGenre,v=>{selGenre=v;refreshPickers()});
+  buildChips('clueChips',choices,selClue,v=>{selClue=v;refreshPickers()});
   buildShelves(); markTiles();
 }
+let loadId=0;
+function showPlay(){
+  by('view-title').style.display='none'; by('view-play').style.display='block';
+  by('top-link').textContent='‹ クロスワードのトップへ戻る';
+  window.scrollTo(0,0);
+}
+function showTitle(){
+  ++loadId;
+  by('view-play').style.display='none'; by('view-title').style.display='';
+  by('top-link').textContent='‹ パレあそびへ戻る'; window.scrollTo(0,0);
+}
+by('top-link').addEventListener('click',e=>{
+  if(by('view-play').style.display!=='none'){e.preventDefault();showTitle()}
+});
 /* ---------- 遊ぶ画面 ---------- */
 function updateNow(){
   const n=stockCount(selSize,selLevel,selClue,selGenre);
@@ -328,7 +356,25 @@ function updateNow(){
   by('meta').textContent=cur?('問題番号 '+cur.id):'';
 }
 async function playQuestion(i){
-  const problems=await loadStock(selSize,selLevel,selClue,selGenre);
+  const request=++loadId;
+  const controls=['checkBtn','clearBtn','prevQ','nextQ','printOne'];
+  controls.forEach(id=>by(id).disabled=true);
+  by('nowline').textContent='問題を読み込んでいます…';
+  by('boardWrap').inert=true;
+  by('cluesAcross').inert=by('cluesDown').inert=true;
+  let problems;
+  try{problems=await loadStock(selSize,selLevel,selClue,selGenre)}
+  catch(e){
+    if(request===loadId){
+      by('boardWrap').replaceChildren();by('cluesAcross').replaceChildren();by('cluesDown').replaceChildren();
+      by('nowline').textContent='問題を読み込めませんでした。上のリンクで一覧に戻り、もう一度選んでください。';
+      by('state').textContent=by('meta').textContent='';
+    }
+    return;
+  }
+  if(request!==loadId)return;
+  by('boardWrap').inert=by('cluesAcross').inert=by('cluesDown').inert=false;
+  controls.forEach(id=>by(id).disabled=false);
   const n=problems.length;
   if(!n){
     cur=null;
@@ -357,6 +403,7 @@ function renderBoard(){
   const wrap=by('boardWrap'); wrap.replaceChildren();
   const table=document.createElement('table'); table.className='cw';
   const cellPx=cur.n>=11?30:cur.n>=9?34:40;
+  table.style.width='min(100%, '+(cellPx*cur.n)+'px)';
   const numAt={};
   for(const e of cur.entries) numAt[e.r*cur.n+e.c]=e.num;
   const selCells=selEntry?new Set(entryCells(selEntry)):[];
@@ -364,7 +411,7 @@ function renderBoard(){
     const tr=document.createElement('tr');
     for(let c=0;c<cur.n;c++){
       const idx=r*cur.n+c, td=document.createElement('td');
-      td.style.width=cellPx+'px'; td.style.height=cellPx+'px';
+      td.style.height=cellPx+'px';
       if(!cur.grid[idx]){ td.className='black'; tr.append(td); continue; }
       if(selCells.has(idx)) td.className=idx===selCell?'sel':'word';
       if(numAt[idx]){ const s=document.createElement('span'); s.className='num'; s.textContent=numAt[idx]; td.append(s); }
@@ -372,9 +419,12 @@ function renderBoard(){
       inp.type='text'; inp.value=inputs[idx]; inp.dataset.idx=idx;
       inp.setAttribute('aria-label',(r+1)+'行'+(c+1)+'列');
       inp.autocomplete='off';
-      inp.addEventListener('focus',()=>selectCell(idx,false));
-      inp.addEventListener('click',()=>selectCell(idx,true));
-      inp.addEventListener('input',()=>onInput(idx,inp));
+      let repeat=false;
+      inp.addEventListener('pointerdown',()=>{repeat=selCell===idx && document.activeElement===inp});
+      inp.addEventListener('focus',()=>{selectCell(idx,false);inp.select()});
+      inp.addEventListener('click',()=>{if(repeat)selectCell(idx,true);repeat=false;inp.select()});
+      inp.addEventListener('compositionend',()=>onInput(idx,inp));
+      inp.addEventListener('input',e=>{if(!e.isComposing&&inp.value!==inputs[idx])onInput(idx,inp)});
       inp.addEventListener('keydown',ev=>onKey(ev,idx));
       td.append(inp); tr.append(td);
     }
@@ -393,39 +443,41 @@ function selectCell(idx,toggle){
     selEntry=cand.find(e=>e.d===0)||cand[0];
   }
   selCell=idx;
-  renderBoard(); renderClues();
+  const word=new Set(entryCells(selEntry));
+  by('boardWrap').querySelectorAll('input').forEach(el=>{
+    const i=Number(el.dataset.idx);
+    el.parentNode.classList.toggle('sel',i===idx);
+    el.parentNode.classList.toggle('word',i!==idx&&word.has(i));
+  });
+  document.querySelectorAll('.clues li').forEach(el=>el.classList.toggle('sel',el.entry===selEntry));
   const inp=by('boardWrap').querySelector('input[data-idx="'+idx+'"]');
-  if(inp&&document.activeElement!==inp) inp.focus({preventScroll:true});
+  if(inp&&document.activeElement!==inp)inp.focus({preventScroll:true});
 }
 function onInput(idx,inp){
-  const v=normChar(inp.value);
-  inputs[idx]=v; inp.value=v;
-  inp.closest('td').classList.remove('wrong');
-  if(!started&&v) started=performance.now();
-  if(v&&selEntry){
-    const cells=entryCells(selEntry);
-    const pos=cells.indexOf(idx);
-    if(pos>=0&&pos<cells.length-1){
-      const nxt=cells[pos+1]; selCell=nxt;
-      const ni=by('boardWrap').querySelector('input[data-idx="'+nxt+'"]');
-      if(ni) ni.focus({preventScroll:true});
-      renderBoardKeepFocus(nxt);
-    }
+  if(!inp.isConnected)return;
+  const chars=Array.from(inp.value.normalize('NFKC'),normChar).filter(Boolean);
+  if(inp.value&&!chars.length){inp.value=inputs[idx];inp.select();return}
+  const cells=entryCells(selEntry);
+  const pos=cells.indexOf(idx);
+  if(pos<0)return;
+  const values=chars.length?chars:[''];
+  for(let j=0;j<values.length&&pos+j<cells.length;j++){
+    const i=cells[pos+j],field=by('boardWrap').querySelector('input[data-idx="'+i+'"]');
+    inputs[i]=field.value=values[j];field.parentNode.classList.remove('wrong');
   }
+  if(!started&&chars.length)started=performance.now();
+  if(chars.length)selectCell(cells[Math.min(cells.length-1,pos+chars.length)],false);
   updateState(); tick();
 }
-function renderBoardKeepFocus(idx){
-  renderBoard();
-  const ni=by('boardWrap').querySelector('input[data-idx="'+idx+'"]');
-  if(ni) ni.focus({preventScroll:true});
-}
 function onKey(ev,idx){
+  if(ev.isComposing||ev.keyCode===229||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+  if(ev.key===' '){ev.preventDefault();selectCell(idx,true);return}
   const r=Math.floor(idx/cur.n), c=idx%cur.n;
   let nxt=null;
   if(ev.key==='ArrowRight') nxt=r*cur.n+Math.min(cur.n-1,c+1);
   else if(ev.key==='ArrowLeft') nxt=r*cur.n+Math.max(0,c-1);
-  else if(ev.key==='ArrowDown') nxt=Math.min(cur.n*cur.n-1,idx+cur.n);
-  else if(ev.key==='ArrowUp') nxt=Math.max(0,idx-cur.n);
+  else if(ev.key==='ArrowDown') nxt=r+1<cur.n?idx+cur.n:idx;
+  else if(ev.key==='ArrowUp') nxt=r?idx-cur.n:idx;
   else if(ev.key==='Backspace'&&!inputs[idx]&&selEntry){
     const cells=entryCells(selEntry); const pos=cells.indexOf(idx);
     if(pos>0) nxt=cells[pos-1];
@@ -440,8 +492,10 @@ function renderClues(){
       if(selEntry===e) li.className='sel';
       const cn=document.createElement('span'); cn.className='cn'; cn.textContent=e.num;
       li.append(cn, document.createTextNode(e.clue+'（'+e.answer.length+'文字）'));
-      li.addEventListener('click',()=>{ selEntry=e; selCell=e.r*cur.n+e.c; renderBoard(); renderClues();
-        const inp=by('boardWrap').querySelector('input[data-idx="'+selCell+'"]'); if(inp) inp.focus({preventScroll:true}); });
+      li.entry=e;li.tabIndex=0;li.setAttribute('role','button');
+      li.addEventListener('click',()=>{selEntry=e;selectCell(e.r*cur.n+e.c,false);
+        document.activeElement.scrollIntoView({block:'nearest'})});
+      li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click()}});
       ol.append(li);
     }
   };
@@ -452,6 +506,7 @@ function updateState(){
   const total=cur.grid.filter(Boolean).length;
   const filled=inputs.filter((v,i)=>v&&cur.grid[i]).length;
   const allOk=cur.grid.every((g,i)=>!g||inputs[i]===g);
+  if(!allOk){finished=false;doneAt=0;}
   if(allOk&&!finished){ finished=true; doneAt=performance.now(); }
   by('state').textContent=finished?'完成！　全部のマスが正しく埋まりました。':('入れたマス '+filled+' / '+total+'マス');
   by('state').className='state '+(finished?'status-won':'');
@@ -471,19 +526,23 @@ by('checkBtn').addEventListener('click',()=>{
     inp.closest('td').classList.toggle('wrong',!!bad);
     if(bad) wrong++;
   });
-  if(!wrong&&inputs.some((v,i)=>v&&cur.grid[i])) by('state').textContent=finished?'完成！　全部のマスが正しく埋まりました。':'間違いはありません。このまま続けましょう。';
-  else if(wrong) by('state').textContent='間違いが '+wrong+' マスあります（赤いマス）。';
   updateState();
+  if(wrong)by('state').textContent='間違いが '+wrong+' マスあります。赤いマスを確認してください。';
+  else if(!finished)by('state').textContent=inputs.some(Boolean)?'入力した文字は合っています。残りの白いマスを埋めてください。':'白いマスに文字を入れてください。';
 });
 by('prevQ').addEventListener('click',()=>playQuestion(qIndex-1));
 by('nextQ').addEventListener('click',()=>playQuestion(qIndex+1));
-by('setApply').addEventListener('click',()=>{
-  const v=by('setStart').value.trim().normalize('NFKC');
-  const n=stockCount(selSize,selLevel,selClue,selGenre);
-  if(!/^\d{1,6}$/.test(v)||Number(v)<1||Number(v)>n){ by('setStart').setCustomValidity('開始番号は1から'+n+'の数字で入力してください。'); by('setStart').reportValidity(); return; }
-  by('setStart').setCustomValidity('');
-  setStart=Number(v); playQuestion(0);
-});
+function applyStart(n){
+  const field=by('setStart'),v=field.value.trim().normalize('NFKC');
+  if(!/^\d{1,6}$/.test(v)||Number(v)<1||Number(v)>n){
+    field.setCustomValidity('開始番号は1から'+n+'の数字で入力してください。');
+    field.reportValidity();return false;
+  }
+  field.setCustomValidity('');setStart=Number(v);field.value=String(setStart);
+  by('setNote').textContent='第'+setStart+'問から始めます。最後の問題の次は第1問です。';
+  return true;
+}
+by('setApply').addEventListener('click',()=>applyStart(stockCount(selSize,selLevel,selClue,selGenre)));
 by('setStart').addEventListener('input',()=>by('setStart').setCustomValidity(''));
 /* ---------- 印刷 ---------- */
 const printArea=by('printArea');
@@ -492,7 +551,7 @@ let dlgCtx=null;
 function openDlg(ctx){
   dlgCtx=ctx;
   by('dlgSub').textContent=ctx
-    ? 'クロスワード・'+comboLabel(ctx.size,ctx.level,selClue,selGenre)+' の10問'
+    ? 'クロスワード・'+comboLabel(ctx.size,ctx.level,selClue,selGenre)+' 第'+ctx.start+'問から'+Math.min(10,stockCount(ctx.size,ctx.level,selClue,selGenre))+'問'
     : 'クロスワード・'+comboLabel(selSize,selLevel,selClue,selGenre)+'　'+(qIndex+1)+'問目／'+setSize()+'問中（第'+curNo+'問）';
   by('printDlg').hidden=false;
 }
@@ -506,10 +565,12 @@ by('dlgGo').addEventListener('click',async()=>{
   const ans=by('dlgAnswer').checked;
   const ctx=dlgCtx; closeDlg();
   if(ctx){
-    const problems=await loadStock(ctx.size,ctx.level,selClue,selGenre);
+    let problems;
+    try{problems=await loadStock(ctx.size,ctx.level,selClue,selGenre)}
+    catch(e){by('setNote').textContent='印刷する問題を読み込めませんでした。通信を確認して、もう一度お試しください。';return}
     const n=problems.length; if(!n) return;
     const items=[];
-    const start=1;
+    const start=ctx.start;
     for(let i=0;i<Math.min(10,n);i++){ const no=((start-1+i)%n)+1; items.push({p:problems[no-1],no,size:ctx.size,level:ctx.level}); }
     printItems(items,paper,per,ans);
   }else{
@@ -570,34 +631,20 @@ function printItems(items,paper,per,ans){
   try{
     await loadManifest();
     refreshPickers();
-    setStart=1;
-    await playQuestion(0);
+    by('setStart').value='1';
+    by('setNote').textContent='番号を指定すると、選んだ条件のその番号から遊んだり印刷したりできます。';
+    by('batchLine').textContent='全'+Object.values(manifest).reduce((a,b)=>a+b,0).toLocaleString('ja-JP')+'問（同じ盤面でヒントが異なる問題を含みます）';
+    const small=by('small-crossword');
+    if(small&&stockCount(0,0,0,'all')){
+      small.disabled=false;
+      small.onclick=()=>{selSize=0;selLevel=0;selClue=0;selGenre='all';refreshPickers();tileBtns[0][0].click()};
+    }
     setInterval(tick,250);
   }catch(e){
-    by('nowline').textContent='問題の読み込みに失敗しました。ページを再読み込みしてください。';
+    by('batchLine').textContent='問題の読み込みに失敗しました。ページを再読み込みしてください。';
   }
 })();
 </script>
 
-<script>
-'use strict';
-/* 3,060問と同じ作り：タイトル画面と遊ぶ画面の切り替え、問題総数の表示 */
-(function(){
-  const link=document.getElementById('top-link');
-  const vt=document.getElementById('view-title'), vp=document.getElementById('view-play');
-  function showPlay(){ vt.style.display='none'; vp.style.display='block'; link.textContent='‹ クロスワードのトップへ戻る'; }
-  function showTitle(){ vp.style.display='none'; vt.style.display=''; link.textContent='‹ パレあそびへ戻る'; window.scrollTo(0,0); }
-  document.addEventListener('click',e=>{
-    if(e.target.closest&&e.target.closest('.tile')&&!e.target.closest('.tile').disabled) showPlay();
-  },true);
-  link.addEventListener('click',e=>{
-    if(vp.style.display!=='none'){ e.preventDefault(); showTitle(); }
-  });
-  fetch('stock/index.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{
-    const total=Object.values(m).reduce((a,b)=>a+b,0);
-    document.getElementById('batchLine').textContent='問題は全'+total.toLocaleString('ja-JP')+'問です';
-  }).catch(()=>{});
-})();
-</script>
 </body>
 </html>

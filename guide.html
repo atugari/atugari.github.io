@@ -66,7 +66,7 @@
     <div class="info-title">最初の一手に迷ったら</div>
     <div class="info-desc">
       <p><a href="/2048/">2048</a>では大きい数字を隅に集め、そこから順に小さい数字を並べます。合体できても、大きい数字が隅から離れる手はいったん保留しましょう。</p>
-      <p><a href="/slitherlink/guide.html">スリザーリンク</a>なら、まず「0」の四辺に×を付けます。隣の「3」は残りの三辺に線が引けます。隅にある「0」から試すと、線を引けない辺が続けて見つかります。</p>
+      <p><a href="/slitherlink/guide.html">スリザーリンク</a>なら、まず「0」の四辺に×を付けます。「0」と辺を共有する「3」があれば、残りの三辺に線を引けます。隅にある「0」から試すと、線を引けない辺が続けて見つかります。</p>
       <p><a href="/tile-atelier/guide/#monsters">タイルアトリエ</a>では、村の道の脇にマモノを1体置いて試遊してみましょう。道をふさがずに置けば、戦うか通り過ぎるかをプレイヤーが選べます。</p>
     </div>
   </div>
@@ -108,7 +108,7 @@
     <div class="step-num">5</div>
     <div class="step-body">
       <div class="step-title"><a href="/puzzles/wado/">和同開珎で遊ぶ</a></div>
-      <div class="step-desc">四つの熟語に共通する漢字を考えるパズル。四つの熟語のそれぞれに同じ漢字を当てはめます。たとえば「□校・□生・大□・見□」なら、答えは「学」です。学校・学生・大学・見学の4語ができます。画面で解くときは中央の漢字を入力して「答える」を押します。紙で解くときは<a id="wado-print-guide-link" href="/nanpure/releases/2026.12.07.118/notebook/wado.html">和同開珎の印刷用ページ</a>を開きます。問題を用意したら「問題を選ぶ」で選択し、「用紙を確認」から「印刷・PDF保存」に進みます。</div>
+      <div class="step-desc">四つの熟語に共通する漢字を考えるパズル。四つの熟語のそれぞれに同じ漢字を当てはめます。たとえば「□校・□生・大□・見□」なら、答えは「学」です。学校・学生・大学・見学の4語ができます。画面で解くときは中央の漢字を入力して「答える」を押します。紙で解くときは、<a href="/puzzles/wado/">和同開珎の問題一覧</a>で難易度の横の「10問を印刷」を押します。今解いている1問だけなら「この問題を印刷」を選びます。用紙の大きさと1ページに並べる問題数を選び、「印刷する」を押してください。</div>
     </div>
   </div>
 
@@ -360,18 +360,6 @@
   </footer>
 
 </main>
-<script>
-(() => {
-  const link = document.getElementById('wado-print-guide-link');
-  fetch('/nanpure/version.json', {cache:'no-cache'})
-    .then(response => response.ok ? response.json() : null)
-    .then(data => {
-      if (typeof data?.version === 'string' && /^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(data.version)) {
-        link.href = '/nanpure/releases/' + data.version + '/notebook/wado.html';
-      }
-    })
-    .catch(() => {}); // Keep the verified print-page link if the version cannot load.
-})();
-</script>
+
 </body>
 </html>

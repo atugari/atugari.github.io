@@ -68,7 +68,7 @@ footer a{padding-block:8px}
 <p><a class="backlink" href="https://pareasobi.com/">‹ パレあそびへ戻る</a></p>
 <h1 id="title">今日のパズル帳</h1>
 <p class="dateline" id="dateline"></p>
-<p class="lead">作品名を押すと、ルールや遊び方が読めます。「開く」のある作品は、大きさと難易度を選んで今日の問題に挑戦できます。1組は最大10問です。「開く」のない作品は、用意された問題をそのまま遊べます。紙で解くときは、難易度の下にある印刷ボタンで問題数を確認してから押してください。</p>
+<p class="lead">作品名を押すと、ルールや遊び方を読めます。「開く」がある作品は、大きさの横の「開く」を押し、難易度を選んで始めます。「遊ぶ」がある作品は、移動先で問題を選べます。紙で解くときは、難易度の下の「○問を印刷」を押してください。問題数は組み合わせによって異なります。</p>
 <details class="lead">
   <summary>どのパズルから始める？　最初の一手を試す</summary>
   <p><a href="kakuro/">カックロ</a>で白マスが2つ、合計が3なら、使う数字は1と2です。交差する列で1が使えない方に2を入れると、もう片方も決まります。</p>
@@ -197,7 +197,7 @@ var now=new Date();
 document.getElementById('dateline').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日（'+WD[now.getDay()]+'）の出題分';
 var total=0;
 DATA.forEach(function(c){c.works.forEach(function(w){(w.sizes||[]).forEach(function(s){s.tiles.forEach(function(t){total+=t.set;});});});});
-document.getElementById('dateline').textContent+='（計'+total.toLocaleString('ja-JP')+'問）';
+document.getElementById('dateline').textContent+='（一覧で大きさを選べる作品の合計 '+total.toLocaleString('ja-JP')+'問）';
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function toggle(btn,target){var open=target.hidden;target.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'閉じる':'開く';}
 var host=document.getElementById('shelves');
@@ -215,16 +215,18 @@ DATA.forEach(function(cat,categoryIndex){
     if(w.link)return;
     var sizes=el('div','sizes');sizes.hidden=true;
     w.sizes.forEach(function(s){
+      var available=s.tiles.filter(function(t){return t.set>0;});
+      if(!available.length)return;
       var sdiv=el('div','size');
       var shead=el('div','size-head');
-      var multi=s.tiles.length>1&&new Set(s.tiles.map(function(t){return t.fmt;})).size>1;
+      var multi=available.length>1&&new Set(available.map(function(t){return t.fmt;})).size>1;
       shead.appendChild(el('span','size-name',s.dims));
       shead.appendChild(el('span','size-count','全'+s.tiles.reduce(function(a,t){return a+t.count;},0)+'問'));
       var sb=el('button','openbtn','開く');sb.type='button';sb.setAttribute('aria-expanded','false');
       sb.setAttribute('aria-label',w.name+' '+s.dims+'の難易度を選ぶ');
       shead.appendChild(sb);sdiv.appendChild(shead);
       var tiles=el('div','tiles');tiles.hidden=true;
-      s.tiles.forEach(function(t){
+      available.forEach(function(t){
         var wrap=el('div','tilewrap');
         var tile=el('button','tile');tile.type='button';tile.style.background=t.tint;
         tile.appendChild(el('span','lv',t.levelName));
@@ -233,6 +235,9 @@ DATA.forEach(function(cat,categoryIndex){
         var qs='l='+encodeURIComponent(t.level)+'&s='+encodeURIComponent(s.dims)+'&f='+encodeURIComponent(t.fmt);
         tile.addEventListener('click',function(){location.href=w.slug+'/index.html#'+qs;});
         var pb=el('button','print10',t.set+'問を印刷');pb.type='button';
+        var label=w.name+' '+s.dims+' '+t.levelName+' '+t.fmt+' '+t.set+'問';
+        tile.setAttribute('aria-label',label+'から遊ぶ');
+        pb.setAttribute('aria-label',label+'を印刷');
         pb.addEventListener('click',function(){openPrintSheet(w.slug,qs);});
         wrap.appendChild(tile);wrap.appendChild(pb);tiles.appendChild(wrap);
       });
@@ -240,6 +245,9 @@ DATA.forEach(function(cat,categoryIndex){
       sb.addEventListener('click',function(){toggle(sb,tiles);});
       sizes.appendChild(sdiv);
     });
+    if(!sizes.childElementCount){
+      ob.disabled=true; ob.textContent='本日は出題なし'; ob.setAttribute('aria-label',w.name+'は本日の出題がありません');return;
+    }
     ob.addEventListener('click',function(){toggle(ob,sizes);});
     card.appendChild(sizes);
   });
@@ -278,22 +286,32 @@ DATA.forEach(function(cat,categoryIndex){
 })();
 </script>
 
-<div id="pbOverlay" hidden><div class="pbov-back"></div><iframe id="pbFrame" title="印刷の窓"></iframe></div>
+<div id="pbOverlay" role="dialog" aria-modal="true" aria-label="問題の印刷" hidden><button type="button" id="pbClose">印刷を閉じる</button><div class="pbov-back"></div><iframe id="pbFrame" title="印刷の窓"></iframe></div>
 <div id="pbPrintSheet" aria-hidden="true"></div>
 <style id="pbPageSize"></style>
 <style>
 #pbOverlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
 #pbOverlay[hidden]{display:none}
 .pbov-back{position:absolute;inset:0;background:rgba(20,40,30,.45)}
-#pbFrame{position:relative;width:min(700px,96vw);height:94dvh;border:0;border-radius:16px;background:transparent}
+#pbClose{position:absolute;top:max(6px,env(safe-area-inset-top));right:max(8px,calc((100% - 700px)/2));z-index:1;border:1px solid #17644f;color:#17644f;background:white;border-radius:10px;padding:8px 14px;font:inherit;min-height:42px;cursor:pointer}
+#pbFrame{position:relative;margin-top:calc(52px + env(safe-area-inset-top));width:min(700px,96vw);height:calc(100dvh - 64px - env(safe-area-inset-top));border:0;border-radius:16px;background:transparent}
 @media screen{#pbPrintSheet{display:none}}
 @media print{main{display:none!important}#pbOverlay{display:none!important}#pbPrintSheet{display:block}#pbPrintSheet svg{display:block;width:100%;page-break-after:always;break-after:page}#pbPrintSheet svg:last-child{page-break-after:auto;break-after:auto}*{print-color-adjust:exact}}
 </style>
 <script>
-function openPrintSheet(slug,qs){var ov=document.getElementById('pbOverlay'),fr=document.getElementById('pbFrame');fr.src=slug+'/index.html#'+qs+'&p=ten&x=embed';ov.hidden=false;document.body.style.overflow='hidden';}
-function closePrintSheet(){var ov=document.getElementById('pbOverlay'),fr=document.getElementById('pbFrame');if(ov.hidden)return;ov.hidden=true;fr.removeAttribute('src');document.body.style.overflow='';}
+var lastPrintFocus;
+document.getElementById('pbClose').onclick=closePrintSheet;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePrintSheet();});
+function openPrintSheet(slug,qs){
+  lastPrintFocus=document.activeElement;
+  document.querySelector('main').inert=true;
+  var ov=document.getElementById('pbOverlay'),fr=document.getElementById('pbFrame');fr.src=slug+'/index.html#'+qs+'&p=ten&x=embed';ov.hidden=false;document.body.style.overflow='hidden';document.getElementById('pbClose').focus();}
+function closePrintSheet(){var ov=document.getElementById('pbOverlay'),fr=document.getElementById('pbFrame');if(ov.hidden)return;ov.hidden=true;fr.removeAttribute('src');document.body.style.overflow='';
+  document.querySelector('main').inert=false;
+  if(lastPrintFocus)lastPrintFocus.focus({preventScroll:true});
+}
 document.querySelector('#pbOverlay .pbov-back').addEventListener('click',closePrintSheet);
-window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;if(e.data.pbPrint==='close'){closePrintSheet();}else if(e.data.pbPrint==='sheet'){var sh=document.getElementById('pbPrintSheet');sh.innerHTML=e.data.html;document.getElementById('pbPageSize').textContent=e.data.css;setTimeout(function(){window.print();closePrintSheet();},60);}});
+window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e.source!==document.getElementById('pbFrame').contentWindow||document.getElementById('pbOverlay').hidden)return;if(e.data.pbPrint==='close'){closePrintSheet();}else if(e.data.pbPrint==='sheet'){var sh=document.getElementById('pbPrintSheet');sh.innerHTML=e.data.html;document.getElementById('pbPageSize').textContent=e.data.css;setTimeout(function(){window.print();closePrintSheet();},60);}});
 </script>
 </body>
 </html>

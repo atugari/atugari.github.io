@@ -102,17 +102,6 @@ def landing(html, path):
     elif path == 'puzzles/crossword/index.html' and 'id="small-crossword"' not in html:
         html = re.sub(r'<p class="subtitle">[^<]+</p>', """<p class="subtitle">タテとヨコの言葉が交わるマスには同じ文字が入ります。まずは小さめの7×7で、身近な言葉を具体的なヒントから当ててみましょう。</p>
 <button id="small-crossword" type="button" class="btn btn-main" style="display:flex;margin:12px auto;padding:10px 16px;min-height:46px" disabled>7×7のやさしい問題を解く →</button>""", html, count=1)
-        html = html.replace('await playQuestion(0);\n    setInterval(tick,250);', """await playQuestion(0);
-    const small = by('small-crossword');
-    if (small && stockCount(0,0,0,'all')) {
-      small.disabled=false;
-      small.onclick=()=>{
-        selSize=0; selLevel=0; selClue=0; selGenre='all';
-        refreshPickers();
-        tileBtns[0][0].click();
-      };
-    }
-    setInterval(tick,250);""", 1)
     elif path == 'slitherlink/index.html' and 'href="guide.html#lesson"' not in html:
         html = re.sub(r'<p class="intro">[^<]+</p>', """<p class="intro">初めてなら「4×4」を開いて「やさしい」を選びましょう。途中の線はこの端末に残ります。</p>
 <a class="guide-link" href="guide.html#lesson">簡単な3×3の例題で線の引き方を試す →</a>""", html, count=1)
@@ -124,7 +113,28 @@ def landing(html, path):
     return html
 
 
+def available_levels(html):
+    """Remove empty play/print pairs from the day's generated difficulty list."""
+    def present(m):
+        if re.search(r'class="lv-print"[^>]*>0問を印刷</button>', m[0]):
+            return ''
+        return m[0]
+    html = re.sub(r'<div class="lv-cell">.*?</div>', present, html, flags=re.S)
+    html = re.sub(r'<details class="size-fold"[^>]*>.*?</details>',
+                  lambda m: m[0] if 'class="lv-btn"' in m[0] else '', html, flags=re.S)
+    return html
+
+
 def edit(html, path, exercises):
+    if path == 'game-quiz/library.html' and 'id="quiz-search-count"' not in html:
+        return html.replace('<nav class="jump"', """<div class="quiz-search" hidden>
+<label for="searchBox">問題・答え・解説から探す</label>
+<div><input id="searchBox" type="search" placeholder="例　ファミコン 1983" autocomplete="off">
+<button type="button" id="quiz-reset">全問を表示</button></div>
+<span id="quiz-search-count" role="status"></span></div>
+<script defer src="./library-search.js"></script><nav class="jump" """.rstrip(), 1)
+    if path.startswith('puzzles/') and 'class="lv-cell"' in html:
+        html = available_levels(html)
     html = landing(html, path)
     if path == 'maze-books/index.html':
         return maze_catalog(html, exercises)
@@ -164,6 +174,11 @@ def edit(html, path, exercises):
     else:
         if family == 'puzzles':
             html = puzzle_help(html, tip)
+            html = html.replace('用意された問題です。大きさと難易度を選ぶと、その組み合わせの問題から1問が出ます。解いている途中の入力は、この端末に残ります。',
+                                '大きさを開き、難易度を選んで始めます。途中の入力はこのブラウザに保存されます。')
+            html = re.sub(r'問題は今日の(\d+)問です', r'今日の問題は全\1問です', html)
+            html = re.sub(r'今日の問題は全(\d+)問（[^＜<]*?組み合わせ）です。', r'今日の問題は全\1問です。出題のある組み合わせだけを表示しています。', html)
+
             description = f'{name}は、{goal}パズルです。{question}　例題と解き方のコツを読んで、日替わりの問題をブラウザで遊べます。'
             html = re.sub(r'<meta name="description" content="[^"]+">', f'<meta name="description" content="{description}">', html, count=1)
         else:

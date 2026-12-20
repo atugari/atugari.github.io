@@ -1048,6 +1048,9 @@
       border: 2px solid #E1C781; background: #fff; color: #3d2f2b;
       font-size: 26px; font-weight: 700; cursor: pointer; touch-action: manipulation;
     }
+    .daily-cell:focus-visible { outline: 3px solid #104f85; outline-offset: -3px; }
+    .daily-sel.daily-wrong { box-shadow: inset 0 0 0 3px #a52828; }
+    .daily-btn:disabled { opacity: .55; cursor: default; }
     .daily-padbtn:active { background: #BDDCF5; }
     .daily-padbtn-erase { border-color: #d8cfc4; font-size: 16px; }
     /* ルール別の盤面 */
@@ -1244,7 +1247,7 @@
     <a class="game-card nanpure-bg card-yellow" href="/nanpure/" id="card-13" data-published="2026-10-20" data-title="ナンプレ帳">
       <div class="card-body">
         <div class="card-head"><div class="card-title">ナンプレ帳</div></div>
-        <div class="card-desc panel">9×9のナンプレや6×6の小さなものに加え、20種類以上のルールや100×100の超巨大なナンプレも遊べます。また、自作のマルチナンプレや9×9のナンプレも作れます。</div>
+        <div class="card-desc panel">小さな6×6から定番の9×9、最大100×100まで。20種類以上のルールで遊べます。盤面を重ねてマルチナンプレを作ったり、数字を置く位置を自分で決めたりすることもできます。</div>
       </div>
     </a>
 
@@ -1258,7 +1261,7 @@
     <a class="game-card nanpure-bg card-mint" href="/slitherlink/" id="card-52" data-published="2026-12-09" data-title="スリザーリンク">
       <div class="card-body">
         <div class="card-head"><div class="card-title">スリザーリンク</div></div>
-        <div class="card-desc">数字の数だけ線を引いて、ひとつの輪を完成させるパズルです。盤の大きさと難易度を選んで遊べて、三角形や六角形の変形盤もあります。全3,348問。</div>
+        <div class="card-desc">数字のまわりに、その数だけ辺を引き、全体で一つの輪を作ります。盤の大きさと難易度を選んで遊べて、三角形や六角形の変形盤もあります。全3,348問。</div>
       </div>
     </a>
 
@@ -1313,7 +1316,7 @@
     <a class="game-card reversi-bg card-pink" href="/reversi/" id="card-23" data-published="2026-11-16" data-title="オセロ">
       <div class="card-body">
         <div class="card-head"><div class="card-title">オセロ</div></div>
-        <div class="card-desc">自分の色で相手の色を挟み、自分の色の石を増やす。CPUとの対戦の他に近くや遠くの2人で遊ぶ機能に加え、オンラインでの対戦も可能！盤面も正方形の盤だけでなくハートやドーナツ形など飽きずにプレイ出来ます。</div>
+        <div class="card-desc">相手の石を自分の石で挟んでひっくり返し、最後に石が多いほうが勝ち。CPU対戦、2人プレイ、オンライン対戦ができます。ハート形やドーナツ形の盤にも挑戦できます。</div>
       </div>
     </a>
 
@@ -1328,7 +1331,7 @@
     <a class="game-card mahjong-bg card-mint" href="/mahjong/" id="card-25" data-published="2026-11-21" data-title="麻雀">
       <div class="card-body">
         <div class="card-head"><div class="card-title">麻雀</div></div>
-        <div class="card-desc">4人で牌を集めて役を完成させる定番の麻雀。3人打ちやルールの変更にも対応し、CPUとの対戦の他にオンラインで遠くの人とも遊べます。</div>
+        <div class="card-desc">牌を引いては捨て、役を作ってあがりを目指します。4人打ちと3人打ちに対応。CPUと練習したり、オンラインで対戦したりできます。</div>
       </div>
     </a>
 
@@ -1407,7 +1410,7 @@
   <details class="about about-fold">
     <summary class="about-summary"><h2>今日の問題の楽しみ方</h2><span class="about-chip" aria-hidden="true"></span></summary>
     <div class="about-body">
-      <p>このページの「今日の問題」は、毎日替わる9×9のナンプレです。空欄が一つの列を探し、1から9のうち足りない数字を入れてみましょう。候補が二つ残ったら、交差する行や3×3の枠で片方が使われていないかを確かめます。</p>
+      <p>このページの「今日の問題」は、毎日替わる9×9のナンプレです。空いたマスを選び、盤面の下の数字を押します。キーボードなら矢印キーで移動し、1〜9で入力、BackspaceかDeleteで消せます。空欄が一つの列を探し、1から9のうち足りない数字を入れてみましょう。候補が二つ残ったら、交差する行や3×3の枠で片方が使われていないかを確かめます。</p>
       <p>違う種類にも挑戦したい日は<a href="/four/">今日の4問</a>へ。紙に書き込んでじっくり考えたいときは、<a href="/nanpure/print/">用紙と解答の印刷ガイド</a>が役立ちます。</p>
     </div>
   </details>
@@ -1814,7 +1817,21 @@
           if (r % 3 === 2 && r < 8) b.classList.add('daily-b3b');
         }
         if (givens[idx]) { b.classList.add('daily-given'); b.textContent = givens[idx]; }
-        b.setAttribute('aria-label', (r + 1) + '行' + (c + 1) + '列');
+        b.tabIndex = -1;
+        b.addEventListener('focus', function () { select(idx); });
+        b.addEventListener('keydown', function (e) {
+          if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return;
+          var to = idx;
+          if (e.key === 'ArrowRight') to += c < 8 ? 1 : 0;
+          else if (e.key === 'ArrowLeft') to -= c > 0 ? 1 : 0;
+          else if (e.key === 'ArrowUp') to -= r > 0 ? 9 : 0;
+          else if (e.key === 'ArrowDown') to += r < 8 ? 9 : 0;
+          else if (/^[1-9]$/.test(e.key)) enter(Number(e.key));
+          else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') enter(0);
+          else return;
+          e.preventDefault();
+          if (to !== idx) cells[to].focus();
+        });
         b.addEventListener('click', function () { select(idx); });
         cells.push(b);
         grid.appendChild(b);
@@ -1870,8 +1887,25 @@
     er.addEventListener('click', function () { enter(0); });
     pad.appendChild(er);
     playEl.appendChild(pad);
-    msgEl.textContent = 'まずは空いているマスを押してみよう';
+    msgEl.textContent = '空いているマスを選び、数字を押してください。';
+    function syncControls() {
+      undoBtn.disabled = cleared || !history.length;
+      checkBtn.disabled = cleared;
+      resetBtn.disabled = !state.some(function (v, j) { return v !== givens[j]; });
+      var tab = sel < 0 ? givens.indexOf(0) : sel;
+      cells.forEach(function (el, i) {
+        el.tabIndex = i === tab ? 0 : -1;
+        el.setAttribute('aria-label', (Math.floor(i / 9) + 1) + '行' + (i % 9 + 1) + '列、' +
+          (state[i] || '空欄') + (givens[i] ? '、問題の数字' : '') +
+          (el.classList.contains('daily-wrong') ? '、間違い' : ''));
+      });
+    }
     function select(idx) {
+      if (sel === idx) return;
+      if (sel >= 0) cells[sel].tabIndex = -1;
+      else cells[givens.indexOf(0)].tabIndex = -1;
+      cells[idx].tabIndex = 0;
+      if (!cleared) msgEl.textContent = givens[idx] ? '問題の数字は変更できません。空いているマスを選んでください。' : '数字を選んでください。';
       sel = idx;
       cells.forEach(function (cellEl, j) {
         cellEl.classList.toggle('daily-sel', j === idx);
@@ -1879,7 +1913,12 @@
       });
     }
     function enter(num) {
-      if (cleared || sel < 0 || givens[sel]) return;
+      if (cleared) return;
+      if (sel < 0 || givens[sel]) {
+        msgEl.textContent = '先に、数字を入れる空きマスを選んでください。';
+        return;
+      }
+      if (state[sel] === num) return;
       history.push([sel, state[sel]]);
       if (history.length > 200) history.shift();
       state[sel] = num;
@@ -1890,10 +1929,12 @@
       if (state.every(function (v, j) { return v === sol[j]; })) doClear();
     }
     function saveState() {
+      syncControls();
       store('pareDailyState', JSON.stringify({ d: dateStr, g: pz.givens, s: state.join(''), h: history }));
     }
     function doClear() {
       cleared = true;
+      syncControls();
       msgEl.textContent = 'クリア！';
       msgEl.classList.add('daily-msg-clear');
       stampEl.hidden = false;
@@ -1908,9 +1949,10 @@
         if (bad) wrong++;
         if (v === 0) empty++;
       });
+      syncControls();
       if (!wrong && !empty) { doClear(); return; }
       msgEl.classList.remove('daily-msg-clear');
-      msgEl.textContent = wrong ? '赤いマスが間違っているよ' : 'まだ空いているマスがあるよ';
+      msgEl.textContent = wrong ? '間違いが' + wrong + 'マスあります。赤いマスを確認してください。' : 'あと' + empty + 'マスです。入力した数字は合っています。';
     };
     undoBtn.onclick = function () {
       if (cleared || !history.length) return;
@@ -1962,9 +2004,10 @@
           });
         }
         if (state.every(function (v, j) { return v === sol[j]; })) doClear();
-        else msgEl.textContent = '';
+        else msgEl.textContent = history.length ? '途中から再開しました。' : '空いているマスを選んでください。';
       }
     } catch (e) {}
+    syncControls();
     builtDateStr = dateStr;
   }
 
