@@ -129,6 +129,48 @@
       body.prepend(intro,fold);
       for(const d of body.querySelectorAll(':scope > details')){d.open=false;d.name='mj-topic'}
     }
+    // Keep the existing setting controls and their saved values, in smaller groups.
+    if(document.documentElement.matches(':lang(ja)')){
+      const setup=$('#scr-settings'),[gameBox,audio]=setup.querySelectorAll(':scope > .setbox');
+      const row=id=>$('#'+id).closest('.setrow');
+      const more=document.createElement('div');
+      more.className='mj-options';
+      $('#btnRules2').textContent='ルールを読む';
+      function group(name,items,key){
+        const d=sheet(name);
+        d.classList.add('mj-options-sheet');
+        d.append(...items);
+        const b=button(name,()=>open(d));
+        b.setAttribute('aria-haspopup','dialog');
+        // Language changes take effect without a page reload.
+        const bar=d.firstElementChild;
+        const syncLanguage=()=>{
+          const ja=document.documentElement.matches(':lang(ja)');
+          const label=ja?name:d.querySelector('[data-i="'+key+'"]').textContent;
+          b.textContent=bar.querySelector('strong').textContent=label;
+          d.setAttribute('aria-label',label);
+          bar.querySelector('button').textContent=ja?'閉じる':'Close';
+        };
+        new MutationObserver(syncLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+        more.append(b);
+        return d;
+      }
+      group('対戦ルール',[row('segRules2'),$('#rsDesc2'),row('segAka2'),row('segKuitan2')],'ruleset');
+      group('牌の色・色弱対応',[row('segTile2'),row('segCb2'),gameBox.querySelector('.tile-preview'),gameBox.querySelector('[data-i="tileNote"]')],'tileColor');
+      const language=group('言語・ふりがな',[row('langSel2')],'lang');
+      group('音量・効果音',[audio],'soundTitle');
+      $('#btnToSettings').addEventListener('click',()=>open(language));
+      gameBox.after(more);
+      setup.classList.add('mj-compact');
+      const menu=$('#menuPop .menu-settings');
+      const fold=document.createElement('details'),summary=document.createElement('summary');
+      fold.className='mj-options-fold';summary.textContent='牌の色・音の設定';
+      menu.before(fold);fold.append(summary,menu);
+      new MutationObserver(()=>{
+        summary.textContent=document.documentElement.matches(':lang(ja)')?'牌の色・音の設定':$('#scr-settings h1').textContent;
+      }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+      $('#mjCloseMenu').addEventListener('click',()=>fold.open=false);
+    }
     const hand=$('#hand'),msg=$('#msg');
     // The tile analysis replaces the original two-tap instruction.
     const remind=()=>{

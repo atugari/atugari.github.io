@@ -353,7 +353,7 @@ $('demoStep').onclick=()=>{
   if(($('input').value||$('key').value||$('image').files.length||r)&&!confirm('「開く」の入力と結果を消して、練習を続けますか？'))return
   const key=$('secret').value,code=$('out').value
   wipe();$('receive').click();$('input').value=code;$('key').value=key;$('input').oninput()
-  $('check').focus({preventScroll:true});$('check').scrollIntoView({block:'center'})
+  $('check').focus({preventScroll:true});$('check').scrollIntoView({block:'nearest'})
   msg('練習用の入力は完了。「復元して確認」を押してください。')
 }
 setInterval(()=>{
