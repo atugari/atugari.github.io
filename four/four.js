@@ -48,7 +48,17 @@
   }).catch(fallback);
  }
  function render(data){
-  if(dateLabel)dateLabel.textContent=data.date?('（'+data.date+'）'):'';
+  if(dateLabel){
+   dateLabel.replaceChildren();
+   const stamp=/^(\d{4}-\d{2}-\d{2})@(\d{2}):(\d{2})$/.exec(data.publicationId||'');
+   dateLabel.textContent=data.date?('（'+data.date+(stamp?' '+stamp[2]+':'+stamp[3]:'')+'）'):'';
+   if(stamp&&!requested){
+    const link=document.createElement('a');
+    link.href='?date='+stamp[1]+'&time='+stamp[2]+stamp[3];
+    link.textContent='この回を固定する';
+    dateLabel.append(' ',link);
+   }
+  }
   status.textContent='';
   list.innerHTML='';
   for(const q of data.questions){
@@ -114,12 +124,6 @@
   for(const f of document.querySelectorAll('iframe.pb-frame'))
    if(f.contentWindow===e.source)f.style.height=Math.ceil(e.data.pbPlayHeight)+'px';
  });
- const requested=new URLSearchParams(location.search).get('date');
- if(/^\d{4}-\d{2}-\d{2}$/.test(requested||'')){
-  fetch('data/'+requested+'.json').then(r=>r.ok?r.json():Promise.reject(Error('load'))).then(render)
-   .catch(()=>{status.textContent='今日の問題を読み込めませんでした。時間をおいて開き直してください。';});
-  return;
- }
  /* Schedule-driven selection: schedule.json maps 'YYYY-MM-DD' to
     {'HHMM': 'data/<file>.json'}. The current set is chosen in the visitor's
     browser from the Asia/Tokyo clock, so the page switches at the slot
@@ -182,6 +186,32 @@
     currentKey=key;render(data);armTimer(schedule);
    }).catch(()=>{if(!isRollover&&!currentKey)showFallback();armTimer(schedule);});
   }).catch(()=>{if(!currentKey)showFallback();else armTimer(null);});
+ }
+ // Old links only have a date. Select the latest published set on
+ // that date and still support dated files from before the schedule.
+ const params=new URLSearchParams(location.search);
+ const requested=params.get('date'),time=params.get('time');
+ if(/^\d{4}-\d{2}-\d{2}$/.test(requested||'')){
+  (async()=>{
+   const now=jstNow(Date.now());
+   const latest=requested===now.date?now.time:'2359';
+   if(requested>now.date||time&&(!/^\d{4}$/.test(time)||time>latest))throw Error('not published');
+   const plan=await fetch('schedule.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+   const slots=plan[requested]||{};
+   // The first date-only link was shared before the 21:00 schedule began.
+   const legacy=!time&&requested==='2026-12-01';
+   const slot=time||Object.keys(slots).filter(k=>k<=latest).sort().pop();
+   if(!slot&&Object.keys(slots).length)throw Error('not published');
+   const res=await fetch(!legacy&&slots[slot]||'data/'+requested+'.json');
+   if(!res.ok)throw Error('missing');
+   const data=await res.json();
+   if(time&&data.publicationId!==requested+'@'+time.slice(0,2)+':'+time.slice(2))throw Error('missing');
+   render(data);
+  })().catch(()=>{
+   const link=document.createElement('a');link.href='/four/';link.textContent='最新の4問を開く';
+   status.replaceChildren('指定した回を開けませんでした。',link);
+  });
+  return;
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true);});
  load(false);

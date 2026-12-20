@@ -47,17 +47,38 @@ header{padding-bottom:8px}
 var params=new URLSearchParams(location.search);
 var slug=params.get('slug')||'',pid=params.get('id')||'';
 var statusEl=document.getElementById('embed-status');
-function fail(msg){statusEl.textContent=msg;statusEl.hidden=false;document.getElementById('embed-recovery').hidden=false;}
+function fail(msg){document.documentElement.classList.remove("pb-embed");statusEl.textContent=msg;statusEl.hidden=false;document.getElementById('embed-recovery').hidden=false;}
 if(!/^[a-z0-9][a-z0-9-]*$/.test(slug)||!pid){fail('問題の指定が正しくありません。');return;}
 // Work scripts also load their answer sheet relative to the document.
 var workBase=document.createElement('base');
 workBase.href='/puzzle-books/'+slug+'/';document.head.prepend(workBase);
 var css=document.createElement('link');css.rel='stylesheet';css.href='style.css';document.head.appendChild(css);
+// Load only the assigned board. The daily book rotates even when a link
+// to a previously published set is still in use.
+var pinnedAnswer=null;
+async function pickAssigned(){
+ if(typeof STOCK==='undefined'||!Array.isArray(STOCK.items))throw Error('stock');
+ var item=STOCK.items.find(function(t){return t.p&&t.p.id===pid;});
+ if(!item){
+  var response=await fetch('/four/book-questions.json');
+  if(!response.ok)throw Error('archive');
+  var saved=(await response.json())[pid];
+  if(!saved||saved.slug!==slug||!saved.item||saved.item.p.id!==pid)throw Error('missing');
+  item=saved.item;
+  pinnedAnswer=saved.answer;
+ }
+ STOCK.items=[item];
+}
 var files=['stock.js','engine.js','ui-common.js','game.js','font.js','pdf-vector.js','addon.js','print.js'];
 function load(i){
  if(i>=files.length){start();return;}
  var s=document.createElement('script');s.src=files[i];
- s.onload=function(){load(i+1);};
+ s.onload=function(){
+  if(i!==0){load(i+1);return;}
+  pickAssigned().then(function(){load(1);}).catch(function(){
+   fail('この回の問題を読み込めませんでした。パズル帳で今日の問題を選べます。');
+  });
+ };
  s.onerror=function(){fail('問題を読み込めませんでした。');};
  document.body.appendChild(s);
 }
@@ -90,14 +111,38 @@ function start(){
    if(dirty)draw();
   }
  };
- document.getElementById('start').click();
+ // Only the catalogue uses the print-only overlay. The daily player is
+ // an interactive frame and owns its own print preview and print sheet.
+ document.documentElement.classList.remove('pb-embed');
+ // This frame has one assigned puzzle, including when opened from the archive.
+ document.getElementById('paperTarget').value='current';
+ document.getElementById('paperPer').value='1';
+ document.getElementById('paperPick').hidden=true;
+ document.querySelectorAll('[data-for="paperTarget"],[data-for="paperPer"]').forEach(function(group){
+  group.hidden=true;
+  if(group.previousElementSibling&&group.previousElementSibling.classList.contains('pd-label'))group.previousElementSibling.hidden=true;
+ });
+ document.getElementById('pdf').textContent='この問題を印刷・PDF保存';
+ if(pinnedAnswer)printAnswers={[pid]:pinnedAnswer};
+ if(window.self!==window.top){
+  document.getElementById('systemPrint').onclick=function(){
+   try{
+    var model=printModel64();
+    document.getElementById('paper').replaceChildren(...model.pages.map(ops=>opsSvg(model,ops)));
+    document.getElementById('pagesize').textContent='@page { size:'+model.W/72*25.4+'mm '+model.H/72*25.4+'mm; margin:0 }';
+    document.getElementById('printdialog').close();
+    window.print();
+   }catch(e){document.getElementById('paperInfo').textContent=e.message;}
+  };
+ }
+ openGame();
  document.getElementById('embed-print').hidden=false;
  reportHeight();
 }
 /* Tell the /four/ page how tall the embed really is so it can size the
    iframe without inner scrolling. */
 function reportHeight(){
- try{parent.postMessage({pbPlayHeight:document.documentElement.scrollHeight},'*');}catch(e){}
+ try{parent.postMessage({pbPlayHeight:Math.ceil(document.body.getBoundingClientRect().height)+2},location.origin);}catch(e){}
 }
 if(window.ResizeObserver)new ResizeObserver(function(){reportHeight();}).observe(document.body);
 window.addEventListener('load',function(){setTimeout(reportHeight,300);setTimeout(reportHeight,1200);});
