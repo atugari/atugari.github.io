@@ -394,6 +394,13 @@ def update_page(html, path, slot=None, *, active_release=None):
                 resources.append(f'<link rel="stylesheet" href="{LINK_CSS}">')
             if LINK_JS not in markup.scripts:
                 resources.append(f'<script defer src="{LINK_JS}"></script>')
+        if path.as_posix() in {"gomoku-osego/index.html", "mahjong/index.html", "morris/index.html"}:
+            if "/assets/pare-tables.css" not in markup.styles:
+                resources.append('<link rel="stylesheet" href="/assets/pare-tables.css">')
+            if "/assets/pare-tables.js" not in markup.scripts:
+                resources.append('<script defer src="/assets/pare-tables.js"></script>')
+        if game_navigation(path) and 'data-ux-game="' in html and "/kuuki/compact.css" not in markup.styles:
+            resources.append('<link rel="stylesheet" href="/kuuki/compact.css">')
         if keep_quiz_style and UI_CSS not in markup.styles:
             resources.append(
                 f'<link rel="stylesheet" href="{UI_CSS}" media="screen" data-pare-ui="{kind}">'

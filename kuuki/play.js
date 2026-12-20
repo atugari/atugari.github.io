@@ -20,7 +20,9 @@
    if(goal){
      let back=link('kuuki','‹ ゲーム集');
      back.style.cssText='display:inline-block;color:inherit;font-weight:800;padding:5px 7px 5px 0;line-height:1.3;text-underline-offset:3px';
-     goal.prepend(back);
+     const head=document.querySelector('main>header');
+     back.className='k-hall';back.textContent='‹ 一覧';back.setAttribute('aria-label','空気ゲーム集に戻る');
+     (head||goal).prepend(back);
    }
    const rail=document.createElement('nav'),fav=button('☆ お気に入り',''),next=link('kuuki','今日の3本'),mark=document.createElement('span');
    rail.setAttribute('aria-label','空気ゲーム集');rail.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin:16px auto 0;max-width:540px;color:#16463d';
@@ -28,6 +30,8 @@
    for(let b of [fav,home,next])b.style.cssText='font:700 14px/1.4 system-ui,sans-serif;padding:10px 11px;min-height:42px;text-decoration:none;border:1px solid #afd3cb;background:white;color:#12564c;border-radius:12px;cursor:pointer';
    mark.style.cssText='width:100%;font-size:13px;text-align:center';
    rail.append(mark,fav,home,next);by('rankBox').before(rail);
+   const portal=document.querySelector('main>.pare-pair');
+   if(portal)rail.after(portal);
    function show(){
      const flag=setOf('favorite').includes(root);
      fav.textContent=flag?'★ 登録済み':'☆ お気に入り';fav.setAttribute('aria-pressed',String(flag));
@@ -50,7 +54,10 @@
  const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s/g,'');
  const cards=Array.from(document.querySelectorAll('a.card')),box=by('searchBox'),map=new Map();
  const groups=Array.from(document.querySelectorAll('h2.genre'));
- let group='all',recent=setOf('recent');
+ let group='home',recent=setOf('recent');
+ const today=button('今日','');today.dataset.set='home';by('k-filters').prepend(today);
+ const list=button('18本から選ぶ　›','browse');list.onclick=()=>{group='all';filter();by('k-filters').querySelector('[data-set=all]').focus({preventScroll:true})};
+ by('k-recent').after(list);
  const visible=()=>cards.filter(c=>!c.parentElement.hidden);
  cards.forEach(c=>{
    const id=c.pathname.split('/')[1],sec=c.closest('.grid').previousElementSibling.id.slice(6);
@@ -63,8 +70,11 @@
    map.set(id,{id,c,name,sec,star,record,hay:norm(name+(c.dataset.search||'')+c.querySelector('.desc').textContent)});
  });
  function filter(){
+   const home=group==='home'&&!norm(box.value);
+   list.hidden=!home;
+   document.querySelector('main').classList.toggle('featured',home);
    const words=box.value.trim().split(/\s+/).map(norm),fav=setOf('favorite');
-   map.forEach(({id,c,sec,hay})=>c.parentElement.hidden=!((group==='all'||group===sec||group==='stars'&&fav.includes(id))&&words.every(v=>hay.includes(v))));
+   map.forEach(({id,c,sec,hay})=>c.parentElement.hidden=!((group==='all'||group==='home'||group===sec||group==='stars'&&fav.includes(id))&&words.every(v=>hay.includes(v))));
    groups.forEach(g=>{g.hidden=g.nextElementSibling.hidden=!g.nextElementSibling.querySelector('.gamebox:not([hidden])')});
    by('k-filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===group)));
    const n=visible().length;
@@ -72,8 +82,8 @@
    by('k-choose').disabled=!n;
    by('noHit').style.display=n?'none':'block';
    by('k-empty').textContent=group==='stars'&&!fav.length?'星を押すと、ここに集められます。':'条件に合うゲームがありません。';
-   by('k-recent').hidden=group!=='all'||!!norm(box.value)||!recent.length;
-   by('k-day').hidden=group!=='all'||!!norm(box.value);
+   by('k-recent').hidden=!home||!recent.length;
+   by('k-day').hidden=!home;
    by('k-clear').hidden=!box.value;
  }
  function refresh(){
@@ -89,10 +99,10 @@
    by('k-tally').textContent=n===3?'3 / 3　達成！':n+' / 3';
    filter();
  }
- box.oninput=filter;
+ box.oninput=()=>{if(group==='home'&&box.value)group='all';filter()};
  by('k-clear').onclick=()=>{box.value='';filter();box.focus()};
  by('resetSearch').onclick=()=>{box.value='';group='all';filter();box.focus()};
- by('k-filters').onclick=e=>{if(!e.target.dataset.set)return;group=e.target.dataset.set;filter()};
+ by('k-filters').onclick=e=>{if(!e.target.dataset.set)return;group=e.target.dataset.set;if(group==='home')box.value='';filter()};
  by('k-choose').onclick=()=>{let arr=visible(),fresh=arr.filter(c=>!recent.includes(c.pathname.slice(1,-1)));if(fresh.length)arr=fresh;if(arr.length)arr[Math.floor(Math.random()*arr.length)].click()};
  box.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&visible().length===1)visible()[0].click()};
  refresh();listen(refresh);

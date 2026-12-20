@@ -119,7 +119,7 @@
   }
   if(root==='kuuki'){
     if(sub)mount($('h1'),'after');
-    else mount($('.wrap'),'prepend');
+    else mount($('.wrap>footer'),'before');
     return;
   }
   if(root==='puzzle-books'&&!sub){
@@ -154,7 +154,7 @@
   mount($('main'),'prepend');
   // Add the same destinations to pause cards without moving touch controls.
   const overlay=$('#overlay');
-  if(overlay && $('#pause')){
+  if(overlay && $('#pause') && !document.body.dataset.uxGame){
     watch(overlay,()=>{
       const content=overlay.querySelector('#resume, #start, button')?.parentElement;
       const old=overlay.querySelector('.pare-pair');
