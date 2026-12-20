@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>クロスワード｜無料で遊べる言葉のパズル｜パレあそび</title>
-<meta name="description" content="ヒントを読んでマスを埋める無料クロスワードパズル。大きさ・言葉の難しさ・ヒントの具体性・ジャンルを選んで、10問セットですぐに遊べます。印刷にも対応。スマホ・PCで遊べます。">
+<meta name="description" content="ヒントを読んでマスを埋める無料クロスワードパズル。大きさ・言葉の難しさ・ヒントの具体性・ジャンルを選んで、10問セットですぐに遊べます。印刷にも対応。スマホ・PCで遊べます。毎月1日に新しい問題を追加します。">
 <link rel="canonical" href="https://pareasobi.com/puzzles/crossword/">
 <style>
 :root{color-scheme:light;--ink:#302c26;--muted:#655e52;--paper:#fffdf7;--line:#e6decc;--accent:#226c60;--accent-d:#18574e;--warn:#b33555;
@@ -14,7 +14,9 @@ body{margin:0;background:#f6f4ea}
 main.sheet{max-width:860px;margin:0 auto;padding:10px 12px 40px}
 a.back{color:var(--accent);font-weight:700;text-decoration:none;font-size:.9rem}
 article.paper{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 18px 24px;margin-top:8px;box-shadow:0 1px 4px rgba(60,50,20,.06)}
-h1.game-title{font-size:1.55rem;margin:.35rem 0 .2rem}
+.cross-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:.35rem 0 .2rem}
+h1.game-title{font-size:1.55rem;margin:0}
+.monthly{font-size:.9rem;line-height:1.5;margin:0;color:var(--accent-d);font-weight:750}
 .subtitle{color:var(--muted);margin:0;line-height:1.6}
 button{font:inherit;border:1px solid #cfc6ae;background:#fffdf4;border-radius:10px;min-height:40px;padding:.35rem .8rem;cursor:pointer;color:var(--ink)}
 button:hover{background:#f3ecd9}
@@ -171,7 +173,7 @@ a.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;b
 <main class="sheet">
 <article class="paper">
 <section id="view-title">
-<h1 class="game-title">クロスワード</h1>
+<div class="cross-heading"><h1 class="game-title">クロスワード</h1><p class="monthly">毎月1日に新しい問題を追加</p></div>
 <p class="batch-line" id="batchLine">問題数を読み込んでいます…</p>
 <p class="subtitle">タテ・ヨコのヒントから言葉を考え、交差するマスを埋めていく定番パズル。用意された問題から、大きさ・言葉の難しさ・ヒントの具体性・ジャンルを選んで10問セットですぐに遊べます。</p>
 <details class="kind-fold" open><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">クロスワード</span><span class="kind-chip"></span></summary>
