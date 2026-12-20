@@ -19,6 +19,26 @@
  }
  const api=window.PareAnalytics={screen:(name)=>send('screen_view',name),start:()=>send('game_start',document.body?.dataset?.screen||'play'),complete:()=>send('game_complete',document.body?.dataset?.screen||'result'),adImpression:(slot,screen)=>send('ad_impression',screen||slot||'unknown'),adClick:(slot,screen)=>send('ad_click',screen||slot||'unknown'),event:send};
  send('page_view',document.body?.dataset?.screen||'entry');
+ if(game==='hanabi-fever'){
+  // This game has no Start button. Its daily checkpoint also commits the start
+  // atomically. Don't count generic UI text or auxiliary clicks as play.
+  api.hanabiPost=hanabi=>{
+   try{
+    const d=day();
+    if(hanabi.day===d&&(visitor.day!==d||session.day!==d)){
+     visitor=read(localStorage,'pare-analytics-visitor',d)||{day:d,id:random()};
+     session=read(sessionStorage,'pare-analytics-session',d)||{day:d,id:random()};
+     localStorage.setItem('pare-analytics-visitor',JSON.stringify(visitor));
+     sessionStorage.setItem('pare-analytics-session',JSON.stringify(session));
+    }
+    if(hanabi.day!==visitor.day)return;
+    const body=JSON.stringify({visitor:visitor.id,session:session.id,game,screen:'play',event:'game_start',hanabi});
+    fetch(endpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+     headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
+   }catch{}
+  };
+  return;
+ }
 
  document.addEventListener('pare-game-start',()=>api.start());
  document.addEventListener('click',e=>{const target=e.target.closest?.('[data-action="start"],[data-start-game],#btn-start,#btn-murige,#start-btn,.launch,[onclick*="startGame"],[onclick*="startChallenge"]');if(target)api.start();else{const button=e.target.closest?.('button,a');if(button&&/(遊ぶ|スタート|開始する|挑戦する|プレイする)/.test((button.textContent||'').trim()))api.start();}if(e.target.closest?.('[data-action="complete"],[data-game-complete]'))api.complete();},true);

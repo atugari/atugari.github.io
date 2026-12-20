@@ -639,7 +639,8 @@ nav.keep #returnStreak{flex:0 0 100%;text-align:center}
 <meta name="twitter:image:alt" content="夜空に上がる花火と湖、富士山、五重塔">
 <link rel="icon" href="/pare-icon.svg">
 <style>.hf-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 4px}.hf-links a{color:#ffdaa4;font-weight:bold;padding:6px 0}</style>
-<script defer src="/assets/pare-analytics.js?v=1"></script></head>
+<script defer src="/assets/pare-analytics.js?v=hf2"></script>
+<script defer src="play-stats.js?v=1"></script></head>
 <body data-game="hanabi-fever">
 <main id="game">
 <section id="sky" aria-label="夜空。タップまたは長押しで花火を打ち上げます">
@@ -705,6 +706,12 @@ nav.keep #returnStreak{flex:0 0 100%;text-align:center}
 const $=id=>document.getElementById(id),$$=q=>[...document.querySelectorAll(q)],PI=Math.PI,T=PI*2,{sin,cos,pow,sqrt,max,min,floor,ceil,random,abs,round}=Math,rand=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)],clamp=(x,a,b)=>max(a,min(x,b)),each=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 
 let adPaused=false;
+// Only signal successful player actions, never loading, passive income or autoplay.
+let hfStarted=false,hfListener=null;
+function hfPlay(){
+ hfStarted=true;
+ if(hfListener)try{hfListener(S.tree.length,S.reb>0?1:0)}catch{}
+}
 const paths={
 gift:'M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6Q8 -1 5 3T12 6M12 6Q16 -1 19 3T12 6',
 focus:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 1v6M12 17v6M1 12h6M17 12h6M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -1037,8 +1044,8 @@ function price(i,n=1){let lv=S.lv[i];if(n<=0||lv+n>900)return Infinity;return ce
 function bundle(i,q){if(!q)return 1;if(q===1)return min(10,900-S.lv[i]);let lo=1,hi=901-S.lv[i];while(hi-lo>1){let n=(hi+lo)>>1;if(price(i,n)<=S.bank)lo=n;else hi=n}return lo}
 function buy(i,n){let cost=price(i,n);if(!unlocked(i)||!Number.isInteger(n)||n<1||cost>S.bank)return false;S.bank=max(0,S.bank-cost);S.lv[i]+=n;compile();return true}
 function add(v){v=clamp(v,0,MAX);S.bank=min(MAX,S.bank+v);S.total=min(MAX,S.total+v);S.night=min(MAX,S.night+v)}
-function getSkill(id){if(!Number.isInteger(id)||!flat[id]||!available(id))return false; remember();S.tree.push(id);compile();remember();return true}
-function ascend(){let n=awarded();if(n<1)return false;S.stars+=n;S.reb++;S.tour.closed=false;S.craft.flair=0;S.craft.token=0;S.lv=initial().lv;S.bank=S.night=S.heat=S.hot=combo=comboAge=returnGrace=0;quiet=10;compile();return true}
+function getSkill(id){if(!Number.isInteger(id)||!flat[id]||!available(id))return false; remember();S.tree.push(id);compile();remember();hfPlay();return true}
+function ascend(){let n=awarded();if(n<1)return false;S.stars+=n;S.reb++;hfPlay();S.tour.closed=false;S.craft.flair=0;S.craft.token=0;S.lv=initial().lv;S.bank=S.night=S.heat=S.hot=combo=comboAge=returnGrace=0;quiet=10;compile();return true}
 function fmt(x){
 if(!isFinite(x))return 'MAX';if(x<1e4)return floor(x+1e-7).toLocaleString('en-US');
 let j=floor(Math.log10(x)/4);if(j>0&&x<Number('1e'+4*j))j--;let units=['','万','億','兆','京','垓','秭','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'];if(j>=units.length)return x.toExponential(2).replace('+','');
@@ -3383,7 +3390,7 @@ $$('#qty button').forEach((b,i)=>b.onclick=()=>{qty=i;$$('#qty button').forEach(
 let rows=workshop.map(([name],i)=>{
 let box=document.createElement('div');box.className='shop';box.innerHTML='<div class="art"></div><div class="detail"><h3><span class="itemName"></span><span class="level"></span></h3><small></small></div><button class="buy">'+gem+'<span></span></button><span class="lockicon">'+ico('lock')+'</span>';
 $('shops').append(box);let button=box.querySelector('button');button.onclick=()=>{
-let n=bundle(i,qty),pre=S.lv[i];if(!buy(i,n))return;festivalSound.unlock();
+let n=bundle(i,qty),pre=S.lv[i];if(!buy(i,n))return;hfPlay();festivalSound.unlock();
 if(!pre)notice(name+' が夜空に加わった！');else if(floor(pre/10)<floor(S.lv[i]/10))notice(name+'　Lv.'+S.lv[i]+'　威力 ×'+fmt(pow(2,floor(S.lv[i]/10)-floor(pre/10))));
 if(!pre||floor(pre/10)<floor(S.lv[i]/10))shopShow(i);else launch(rand(.27,.73),rand(.28,.46),.135,i%8);
 refresh();save()
@@ -3652,7 +3659,7 @@ $('learn').onclick=()=>{
  if(S.tree.length===flat.length){tab(0);skyPortrait('tree');notice('全121スキル習得！',4)}
 };
 $('sendTree').onclick=()=>{if(!S.tree.length)return;tab(0);skyPortrait('tree')};
-$('respec').onclick=()=>confirmDialog('スキルを振り直す','習得したスキルをすべて取り消し、使った '+(level()-points())+' SP を戻します。もう一度、中央の一輪から始められます。','振り直す',()=>{S.tree=[];S.legacy=[];S.hot=min(12,S.hot);compile();resetMap();refresh();save()});
+$('respec').onclick=()=>confirmDialog('スキルを振り直す','習得したスキルをすべて取り消し、使った '+(level()-points())+' SP を戻します。もう一度、中央の一輪から始められます。','振り直す',()=>{hfPlay();S.tree=[];S.legacy=[];S.hot=min(12,S.hot);compile();resetMap();refresh();save()});
 $('mapInfo').onclick=()=>popup('スキルマップの遊び方','<h3>中央から6方向に成長</h3><p>最初の一輪は無料です。花火師レベルが上がるごとに1 SPを獲得します。SPが足りないときは強化タブで花火を打ち上げましょう。</p><h3>線が合流したら</h3><p>手前のスキルをすべて習得し、必要なSPがそろうと「？」が開きます。習得できるスキルの名前と効果がわかります。一度わかった内容は、SPを使ったあとも確認できます。隣の系統とつながる場所もあります。</p><h3>夜空を見渡す</h3><p>ドラッグで移動し、ピンチやホイールで拡大縮小できます。「中央」で最初の一輪に戻り、「全体」で見つけた範囲が画面に収まります。スキルの詳細にあるアイコンや、条件欄のスキル名を押すと、その場所へ移動します。</p><p>何度でも無料で振り直せます。'+(rebVisible()?'転生時には習得済みのスキルを引き継ぎます。':'')+'</p>');
 function metric(k,v){return '<div class="between"><span>'+k+'</span><b>'+v+'</b></div>'}
 function renderRebirth(){
@@ -3702,7 +3709,7 @@ function stopTrace(){
 function startTrace(i){
  stopPortrait();
  if(page||solo||adPaused||S.craft.token||!scores[i])return;
- stop();route={id:i,n:0,leftSec:12,practice:S.craft.cool>0};
+ hfPlay();stop();route={id:i,n:0,leftSec:12,practice:S.craft.cool>0};
  $('sky').classList.add('tracing');$('starmap').hidden=false;traceSky();refresh()
 }
 function tickTrace(dt){
@@ -3766,10 +3773,10 @@ function tourPanel(){
  if(won&&t.round<100)action='<p>勲章を一つ選ぶと、次の大会が始まります。これまでの強化はすべて残ります。各公演の目標は初回の18%ずつ上がります。次回の転生に必要なかけらも増えます。</p>'+prizes.map(([name,d],i)=>'<button class="block" data-prize="'+i+'">'+name+'　'+d+'</button>').join('');
  popup('花火巡業　第'+(t.round+1)+'回　'+popcount(t.mask)+' / 6','<h3>'+head+'</h3>'+action+opts+'<div class="placeList">'+list+'</div><p>一夜につき1公演。会場ごとの特典は挑戦中だけ有効です。公演印1個で獲得量が永久に＋10%。今までに'+p+'個集めました。1個で自動強化、3個で逃した工房ボーナスの40%を回収、6個で自動強化が毎秒になります。6会場を制覇すると、永久に残る勲章を選べます。</p><p>日輪 '+t.prizes[0]+'　月輪 '+t.prizes[1]+'　星輪 '+t.prizes[2]+'</p>');
  if(p)$('autoBuy').onchange=e=>{t.auto=+e.target.value;save()};
- $$('[data-place]').forEach(e=>e.onclick=()=>{if(startTour(+e.dataset.place)){save();close();tab(0);toast(venues[t.active][0]+' で公演を開始！')}});
+ $$('[data-place]').forEach(e=>e.onclick=()=>{if(startTour(+e.dataset.place)){hfPlay();save();close();tab(0);toast(venues[t.active][0]+' で公演を開始！')}});
  $$('[data-prize]').forEach(e=>e.onclick=()=>confirmDialog('次の大会へ',prizes[+e.dataset.prize].join('　')+' を永久に獲得します。勲章は選び直せません。','勲章を選ぶ',()=>{if(nextCircuit(+e.dataset.prize)){save();tourPanel()}}));
  if(k>=0){
-  $('claimVenue').onclick=()=>{if(claimTour()){save();refresh();tourPanel()}};
+  $('claimVenue').onclick=()=>{if(claimTour()){hfPlay();save();refresh();tourPanel()}};
   $('quitVenue').onclick=()=>confirmDialog('会場を選び直す','今の会場の進み具合だけがリセットされます。','選び直す',()=>{t.active=-1;t.count=0;compile();save();tourPanel()})
  }
 }
@@ -4185,7 +4192,7 @@ function startFever(){
 }
 function shootNow(instant=true){
 if(instant){festivalSound.unlock();openSky()}
-let {v,crit,start}=hit();if(start)startFever();
+let {v,crit,start}=hit();if(!hfStarted)hfPlay();if(start)startFever();
 queueCombo(combo);
 const marked=!route&&(instant||clock>=nextMark);
 if(marked)nextMark=clock+.275;
