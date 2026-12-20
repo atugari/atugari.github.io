@@ -89,7 +89,7 @@ window.PareTable = (() => {
     const solved=g=>read('days-'+g,[]);
     function refresh(){
       const days=solved(game),done=days.includes(day());
-      btn.textContent=done?'今日の一手　✓':'今日の一手';
+      (btn.querySelector('[data-day-label]')||btn).textContent=done?'今日の一手　✓':'今日の一手';
       btn.classList.toggle('pt-done',done);
     }
     refresh();window.addEventListener('pageshow',refresh);
@@ -100,7 +100,7 @@ window.PareTable = (() => {
       const root=node('div',''),msg=node('p','pt-msg'),row=node('div','pt-tools'),days=solved(game);
       const note=node('p','pt-note'),win=question.answers.findIndex(a=>a?.ok);
       const replay=button('pt-nav','もう一度',reset),hint=button('pt-nav','ヒント',()=>msg.textContent=question.hint);
-      const next=button('pt-main',game==='morris'?'戻る':'対局に戻る',()=>el.close());
+      const next=button('pt-main',opts.backLabel||(game==='morris'?'戻る':'対局に戻る'),()=>el.close());
       msg.setAttribute('aria-live','polite');
       function progress(){
         const count=Object.keys(titles).filter(g=>g===game?days.includes(d):solved(g).includes(d)).length;

@@ -275,6 +275,7 @@
     if(path==='nanpure/play/')return find('#board .npc[tabindex="0"]')||find('#kind-list .kind-summary')||find('#about-fold summary');
     if(path==='puzzles/wado/')return find('#answer-input,#hint-toggle,.lv-main:not(:disabled)');
     if(path.endsWith('/notebook/wado-play.html'))return find('#play-start,#play-resume,#play-hint,#play-reveal,#play-next');
+    if(game==='reversi'&&find('#home'))return find('#resume')||find('#start');
     if(turnBoard)return find('#again,#resultAgainBtn')||find('#board button[tabindex="0"]')||find('#board .bt-open,#board button.cell');
     if(lee)return find('#board .cell');
     if(game==='slitherlink')return find('#board .hit')||find('.lv-btn[data-kind="std"][data-w="5"][data-level="easy"]')||find('.lv-btn');
@@ -833,7 +834,7 @@
     }else releaseKeys();
     if(dedicated()&&!hand)return;
     if(edge(1)){back();return}
-    if(turnBoard&&!hand&&!modal()){
+    if(turnBoard&&!hand&&!modal()&&!(game==='reversi'&&find('#home'))){
       const playable=preferred();
       if(!playable)return;
       if(!visible(mark)||!inside(mark,'#board,#outcome,#resultOverlay')){
