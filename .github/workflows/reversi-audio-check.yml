@@ -14,54 +14,38 @@ jobs:
         shell: bash
         run: |
           node <<'EOF'
-          const {chromium}=require('playwright'),crypto=require('node:crypto');
+          const {chromium} = require('playwright');
           (async()=>{
-            const browser=await chromium.launch({channel:'chrome'});
-            try{
-              const page=await browser.newPage({locale:'ja-JP',hasTouch:true,viewport:{width:360,height:740}});
-              page.on('response',async r=>{
-                if(!r.url().startsWith('https://osero.puzzle-hub-4826.workers.dev/'))return;
-                if(!['script','document'].includes(r.request().resourceType()))return;
-                const s=await r.text().catch(()=>'');
-                if(!s.includes('se-win.mp3'))return;
-                const labels=s.split('\n').filter(l=>/playLose|loseSe|seLose|previewLose|playFlip|playWin|previewFlip|se-win\.mp3|se-flip\.mp3|preview.*lose|lose.*preview/i.test(l));
-                console.log('Result sounds',labels.map(line=>line.trim().slice(0,150)).slice(0,20));
-              });
-              const nav=await page.goto('https://osero.puzzle-hub-4826.workers.dev/');
-              if(!nav.ok())throw Error('Game unavailable');
-              await page.getByRole('button',{name:/設定/}).first().tap();
-              await page.getByRole('button',{name:/負け/}).first().tap();
-              const files=['yume','mizu','todai','kiri','moody','hanabi','happy','hiyoko'].map(x=>'bgm-'+x)
-                 .concat(['goisi','ishi','click','lowbon','piko','pon','chirin','gurokken'].map(x=>'se-place-'+x),'se-flip','se-win');
-              const stats = await page.evaluate(async keys=>{
-                const ac = new AudioContext();
-                const out={};
-                for (const k of keys){
-                  const r=await fetch('./assets/'+k+'.mp3');
-                  if(!r.ok)throw Error(k+' '+r.status);
-                  const data=await r.arrayBuffer();
-                  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
-                  const decoded=await ac.decodeAudioData(data);
-                  out[k]=[hash,Math.round(decoded.duration*1000),decoded.numberOfChannels]
+           const browser=await chromium.launch({channel:'chrome'});
+           try{
+           const p=await browser.newPage({locale:'ja-JP',hasTouch:true,viewport:{width:390,height:780}});
+           p.setDefaultTimeout(5500);
+           p.on('response',async r=>{
+              if(!r.url().startsWith("https://osero.puzzle-hub-4826.workers.dev/")||!['document','script'].includes(r.request().resourceType()))return;
+              const s=await r.text().catch(()=>'');
+              if(s.includes("se-win.mp3")){
+                const lines=s.split('\n');
+                for(let i=0;i<lines.length;i++){
+                  if(/SE_FIXED|se_lose|playResult|playEndSe|playEndSound|loseSound|defeatSe|defeatSound|lose.*preview|preview.*los|lose.*Se|lose.*Sound|試聴.*負け|負けたときの音|bgmStarted|bgmWanted/i.test(lines[i]))console.log("cue",lines[i].trim().slice(0,178));
                 }
-                await ac.close();return out;
-              },files);
-              for(const [k,a] of Object.entries(stats))console.log('Decoded',k,...a);
-              await page.goto('https://pareasobi.com/reversi/');
-              const options=await page.evaluate(async files=>{
-                const result=[];
-                for(const key of files){
-                  let sound=new Audio('https://osero.puzzle-hub-4826.workers.dev/assets/'+key+'.mp3');
-                  const status=await new Promise(resolve=>{
-                    sound.oncanplay=()=>resolve('canplay');
-                    sound.onerror=()=>resolve('error');
-                    setTimeout(()=>resolve('timeout'),6000);
-                  });
-                  result.push([key,status,Math.round(1000*sound.duration)]);sound.pause();sound.removeAttribute('src');sound.load()
-                }
-                return result;
-              },files);
-              console.log(options);if(options.some(x=>x[1]!=='canplay'))throw Error("direct play missing");
-            }finally{await browser.close()}
+              }
+           });
+           await p.addInitScript(()=>{
+             const record=(prototype,method)=>{
+              const orig=prototype[method];
+              prototype[method]=function(...args){console.log("audio action",method,this instanceof HTMLMediaElement?this.src.split('/').pop().slice(-45):this?.buffer?.duration??this.constructor.name);return orig.apply(this,args)}
+             };
+             record(HTMLMediaElement.prototype,"play");record(AudioBufferSourceNode.prototype,"start");record(OscillatorNode.prototype,"start")
+           });
+           p.on('console',m=>{if(m.text().startsWith('audio action'))console.log(m.text())});
+           await p.goto("https://osero.puzzle-hub-4826.workers.dev/");
+           await p.getByRole('button',{name:/設定/}).first().tap();
+           for(const name of [/負け/,/勝った/,/裏返る/]){
+            const btn=p.getByRole('button',{name}).first();
+            console.log('test',name,await btn.getAttribute('id'),await btn.isEnabled());
+            if(await btn.isEnabled())await btn.tap();
+            await p.waitForTimeout(1400);
+           }
+           }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
           EOF
