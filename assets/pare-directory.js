@@ -41,7 +41,8 @@
       } else {
         if (sameRow || (direction==='Up' ? t.top>=r.top : t.top<=r.top)) continue;
         const gap = direction==='Up' ? r.top-t.bottom : t.top-r.bottom;
-        score = Math.max(0,gap)*4 + Math.abs(dx);
+        const fullRow = a.matches('.find-games a') || from.matches('.find-games a');
+        score = Math.max(0,gap)*4 + (fullRow ? 0 : Math.abs(dx));
       }
       if (score < best) { best=score; target=a; }
     }

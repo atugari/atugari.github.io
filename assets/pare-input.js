@@ -16,6 +16,7 @@
   const notebook=path.includes('/notebook/');
   const nativeGame=()=>atelier&&!!$('#game')&&!!$('#pad')&&!modal();
   const home = !!$('a.game-card') && !path.includes('nanpure/');
+  const homeLinks = '.game-card,.strategy-entry,.find-games a';
   const fire = path === 'hanabi-fever/game.html', quiz = game === 'game-quiz';
   const maze = root==='maze-books' && !game;
   const morris = game==='morris', pale = game==='paledrop', atelier = game==='tile-atelier';
@@ -225,7 +226,9 @@
       if(game==='mahjong'&&e.matches('.t.off')||game==='mahjong-solitaire'&&e.matches('.tile.blocked'))continue;
       const b=aimAt(e), along=(b.x-a.x)*dx+(b.y-a.y)*dy;
       if(along<=2)continue;
-      const off=Math.abs((b.x-a.x)*dy+(b.y-a.y)*dx);
+      // The directory link occupies its own row, even when right-aligned.
+      const fullRow=home && dy && (e.matches('.find-games a') || from.matches('.find-games a'));
+      const off=fullRow?0:Math.abs((b.x-a.x)*dy+(b.y-a.y)*dx);
       const gap=Math.max(0,off-(dx?a.h+b.h:a.w+b.w)/2+3);
       const score=along+off*.65+gap*3.1;
       if(score<best){target=e;best=score}
@@ -239,7 +242,7 @@
     if(!visible(e)||inside(e,blocked)&&!localFrame(e))return;
     clear();mark=e;
     e.setAttribute('data-pare-focus','');
-    if(home&&e.matches('.game-card,.strategy-entry'))e.classList.add('gp-focus');
+    if(home&&e.matches(homeLinks))e.classList.add('gp-focus');
     if(!e.matches('iframe,textarea,input[type=text],input[type=email],input[type=search],input:not([type])')){
       if(e.tabIndex<0&&!e.hasAttribute('tabindex')&&!e.matches('a,button,select,input,textarea,summary'))e.setAttribute('tabindex','-1');
       e.focus?.({preventScroll:true});
@@ -335,7 +338,7 @@
     let dest;
     const local=group(from);
     if(local&&scope.contains(local))dest=near(controls(local),from,dx,dy);
-    if(!dest && home && from.matches('.game-card,.strategy-entry'))dest=near([...doc.querySelectorAll('.game-card,.strategy-entry')].filter(visible),from,dx,dy);
+    if(!dest && home && from.matches(homeLinks))dest=near([...doc.querySelectorAll(homeLinks)].filter(visible),from,dx,dy);
     if(!dest&&local&&local.matches('#board,#grid,.grid,.bt-board,.daily-board,.daily-sudoku,.pd-grid')&&controls(local).length>1)return true;
     if(!dest&&game==='mahjong'&&inside(from,'#hand')&&dx)return true;
     if(!dest&&!keyboard)dest=near(controls(scope),from,dx,dy);
