@@ -1,0 +1,44 @@
+name: Check Reversi audio compatibility
+on:
+  push:
+    branches: [check/reversi-original-audio-20261221]
+permissions: {}
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check original sound choices and MP3 files
+        shell: python
+        run: |
+          from urllib.request import urlopen
+          import re, hashlib
+          from concurrent.futures import ThreadPoolExecutor
+          
+          game = 'https://osero.puzzle-hub-4826.workers.dev/'
+          def load(path):
+              with urlopen(game+path,timeout=20) as r:
+                  assert r.geturl().startswith(game)
+                  return r.read(12000000), r.headers
+          
+          def verify(x):
+              data,headers=load(x)
+              print("MP3",x,len(data),hashlib.sha256(data).hexdigest(),headers.get("Content-Type"),headers.get("Cross-Origin-Resource-Policy"),headers.get("Access-Control-Allow-Origin"))
+          
+          html=load('')[0].decode()
+          scripts=re.findall(r'<script\b[^>]*\bsrc=["\'](?:\./|/)?([a-zA-Z0-9_/.-]+\.js)(?:\?[^"\']*)?["\']',html)
+          docs=[html]+[load(src)[0].decode() for src in scripts if '..' not in src and not src.startswith('/')]
+          sources=set()
+          for content in docs:
+              matches=re.findall(r'["\'](?:\./|/)?([a-zA-Z0-9_./-]+\.(?:mp3|wav|ogg|m4a))["\']',content)
+              sources.update(x for x in matches if '..' not in x and not x.startswith('/'))
+              for match in re.finditer(r'\b(?:yume|mizu|todai|kiri|moody|hanabi|happy|hiyoko|goisi|ishi|click|lowbon|piko|pon|chirin|gurokken|flip|win|lose)\b[^{};\n]{0,110}\.(?:mp3|ogg|wav|m4a)',content):
+                  print('Sound',match[0][:128])
+              if 'yume' in content or 'gurokken' in content:
+                  print('audio references',len(matches),'inline',content.count('data:audio'))
+                  if not matches:
+                      print('audio labels',re.findall(r'.{0,18}(?:yume|gurokken|\.mp3).{0,65}',content)[:10])
+          print("Total files",len(sources))
+          assert 0<len(sources)<=30
+          with ThreadPoolExecutor(4) as pool:
+              list(pool.map(verify,sorted(sources)))
