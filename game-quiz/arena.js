@@ -71,6 +71,30 @@ function showPreview(){
  $("start").disabled=!pool.length||!SQ;
  $("start").lastChild.textContent=" クイズスタート！";
 }
+function showSources(question){
+ const area=$("quiz-sources");
+ area.replaceChildren();
+ if(!question?.source)return;
+ [question.source,...(question.additionalSources||[])].forEach((ref,index)=>{
+  const box=only("div",undefined,"cit");
+  const label=index?"補足資料":"出典";
+  const link=only(ref.paused?"strong":"a",ref.title);
+  if(!index)link.id="source";
+  if(!ref.paused){
+   link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";
+  }
+  const locator=only("span","確認する箇所："+ref.locator);
+  if(!index)locator.id="locator";
+  box.append(only("b",label+"："),link,locator);
+  if(ref.linkInfo)box.append(only("span",ref.linkInfo,"link-info"));
+  const report=only("a","リンク切れを報告","report-source");
+  report.href="/contact.html#quiz="+encodeURIComponent(question.id)+"&ref="+(index+1);
+  report.setAttribute("aria-label",label+"のリンク切れを報告（別タブ）");
+  report.target="_blank";report.rel="noopener noreferrer";
+  box.append(report);
+  area.append(box);
+ });
+}
 function cap(s,force=false){
  const phase=s.phase, question=s.question,q=qmap.get(question.id);
  const key=phase+":"+s.roundNumber;
@@ -99,9 +123,7 @@ function cap(s,force=false){
   $("verdict").textContent=ans.timeout?"時間切れ。正解："+question.choices[rev.correctIndex]
    :ans.correct?"正解！":"不正解。正解："+question.choices[rev.correctIndex];
   $("why").textContent=q?.explanation??rev.explanation;
-  const source=$("source"), citation=q?.source;source.closest(".cit").hidden=!citation;
-  source.textContent=citation?.title??"";if(citation)source.href=citation.url;else source.removeAttribute("href");
-  $("locator").textContent=q?.source?.locator?"確認する箇所："+q.source.locator:"";
+  showSources(q);
   $("opponent-feedback").textContent="あなた："+(ans.timeout?"時間切れ":ans.correct?"正解":"不正解")+"（"+ans.points+"点）";
   $("next").textContent=s.roundNumber===s.roundCount?"結果を見る":"次の問題";
   records[s.roundIndex]={id:question.id,options:question.choices,reveal:rev};

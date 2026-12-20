@@ -665,6 +665,7 @@ def main(root):
     # Keep attribution available even when a versioned notebook release is retired.
     shutil.copyfile(Path(__file__).parent / "client-overrides/public/notebook/wado-licenses.txt",
                     root / "puzzles/wado/wado-licenses.txt")
+    runpy.run_path(str(Path(__file__).with_name("quiz-sources.py")))["publish"](root)
     FIELD_NOTES["publish"](root)
     pending_practice = {p + "index.html" for p in FIELD_NOTES["games"]} | {"nanpure/play/index.html"}
     changed = ads = enabled = 0

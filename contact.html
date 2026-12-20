@@ -208,6 +208,17 @@
   }
   const screenName=new URLSearchParams(location.search).get('game')?.trim().slice(0,50);
   if(screenName&&!reportedName)bodyField.value='「'+screenName+'」について\n';
+  // Only public question IDs are accepted. The user reviews the text before sending.
+  const quizRef=new URLSearchParams(location.hash.slice(1));
+  const quizId=quizRef.get('quiz'),sourceNumber=quizRef.get('ref');
+  if(!reportedName&&!screenName&&/^[a-z0-9_-]{1,80}$/.test(quizId||'')&&/^[1-9]$/.test(sourceNumber||'')){
+    const source=sourceNumber==='1'?'出典':'補足資料'+(Number(sourceNumber)-1);
+    typeField.value='bug';
+    bodyField.value='ゲームクイズの'+source+'が開けません。\n問題ID：'+quizId+
+      '\nhttps://pareasobi.com/game-quiz/library.html#'+quizId+'\n補足（任意）：';
+    byId('contact-type').closest('.card').querySelector('.notice').textContent=
+      '問題IDと該当ページを入力しました。状況を追記できます。内容を確認してから「送信する」を押してください。パスワードや確認コードは書かないでください。';
+  }
   let key,previous,requestId;
   function deviceKey(){
     if(key)return key;

@@ -16,3 +16,12 @@
 @media screen{.qrow{content-visibility:auto;contain-intrinsic-size:auto 275px}}
 @media(max-width:600px){.qrow{contain-intrinsic-size:auto 425px}}
 @media print{.quiz-search{display:none}}
+
+.qrow .cite+.cite{margin-top:8px}
+.qrow .cite .link-info{margin-top:4px;line-height:1.6}
+.qrow:target{box-shadow:inset 4px 0 #526cdc;padding-inline:12px;background:#f9fbff;scroll-margin-top:8px}
+.qrow .report-source{color:#324885}
+
+a.report-source{display:inline-flex;align-items:center;margin-top:6px;min-height:42px;padding:5px 12px;border-radius:9px;border:1px solid #becbe3;background:white;font-size:.86rem;font-weight:650;text-decoration:none}
+a.report-source:hover,a.report-source:focus-visible{background:#edf1fe;text-decoration:underline}
+@media print{a.report-source{display:none}}

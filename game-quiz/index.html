@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="家庭用・携帯・スマホゲームから全1,000問。1問10秒の四択クイズを一人で10問ずつ遊べます。全問の解説と出典も読めます。">
 <link rel="canonical" href="https://pareasobi.com/game-quiz/">
-<title>ゲームクイズ | パレあそび</title><link rel="icon" href="./art/cat.png"><link rel="stylesheet" href="./arena.css?v=4">
-<script defer src="./questions.js"></script><script defer src="./solo.js"></script><script defer src="./quiz-audio.js?v=4"></script><script defer src="./arena.js?v=7"></script></head>
+<title>ゲームクイズ | パレあそび</title><link rel="icon" href="./art/cat.png"><link rel="stylesheet" href="./arena.css?v=5">
+<script defer src="./questions.js"></script><script defer src="./solo.js"></script><script defer src="./quiz-audio.js?v=4"></script><script defer src="./arena.js?v=8"></script></head>
 <body data-game="game-quiz">
 <a href="#quiz" class="skip">クイズへ</a>
 <header class="site-head" id="home"><div class="wrap mast">
@@ -26,8 +26,8 @@
    <div id="answer-options" class="choices" aria-label="選択肢"></div>
    <section id="feedback" class="feedback" hidden aria-labelledby="verdict">
     <h3 id="verdict" tabindex="-1"></h3><p id="why"></p>
-    <p class="cit"><b>出典：</b><a id="source" target="_blank" rel="noopener noreferrer"></a><span id="locator"></span></p>
     <p id="opponent-feedback"></p><button id="next" class="action" type="button">次の問題</button> <button type="button" class="quit" id="recap-quit" aria-haspopup="dialog">やめる</button>
+    <div id="quiz-sources" aria-label="この問題の出典" role="group"></div>
    </section>
   </div>
   <section id="results" class="results" hidden><p class="pill">クイズ結果</p><h2 id="result-title" tabindex="-1"></h2><p class="result-scores" id="result-scores"></p><p id="result-totals"></p><details id="review"><summary>全問の解説・出典を見る</summary><ol id="recap-list"></ol></details>
@@ -55,6 +55,6 @@
  <button class="quit" type="button" id="return-menu">クイズのメニューへ</button>
  <a href="/" class="quit">パレあそびへ</a>
 </dialog>
-<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。</li><li>クイズスタートで、一人で10問のクイズが始まります。結果画面で得点と全10問の解説を確認できます。</li><li>解答後に出典と公式ページ内の確認箇所が見られます。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。ブラウザーが自動再生を止めているときは、画面を一度タップすると音が始まります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
+<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。</li><li>クイズスタートで、一人で10問のクイズが始まります。結果画面で得点と全10問の解説を確認できます。</li><li>解答後に、正解の理由、出典、資料のどこを読めばよいかが分かります。開けない出典は「リンク切れを報告」からお知らせください。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。ブラウザーが自動再生を止めているときは、画面を一度タップすると音が始まります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
 <script defer src="/assets/pare-analytics.js"></script>
 </body></html>

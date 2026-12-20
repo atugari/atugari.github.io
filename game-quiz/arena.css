@@ -41,3 +41,11 @@ dialog{max-width:min(92vw,510px);max-height:82svh;padding:16px;border:1px solid 
 #quit-dialog p{font-size:.9rem;margin:10px 0 18px}
 #quit-dialog :is(button,a){width:100%;min-height:46px;margin:4px 0;font-size:16px}
 @media(max-width:420px){#quit{padding-inline:8px;margin:0}.question-line>span{font-size:.74rem}}
+
+#quiz-sources .cit{margin-top:14px;padding-top:12px;border-top:1px solid #d5c8ee;font-size:.94rem}
+#quiz-sources .cit span{font-size:.88rem;line-height:1.6;overflow-wrap:anywhere;margin-top:4px}
+#quiz-sources .report-source{color:#433180}
+
+a.report-source{display:inline-flex;align-items:center;margin-top:6px;min-height:42px;padding:5px 12px;border-radius:9px;border:1px solid #becbe3;background:white;font-size:.86rem;font-weight:650;text-decoration:none}
+a.report-source:hover,a.report-source:focus-visible{background:#edf1fe;text-decoration:underline}
+@media print{a.report-source{display:none}}
