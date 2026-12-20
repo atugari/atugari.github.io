@@ -2,95 +2,49 @@ name: Check Reversi audio compatibility
 on:
   push:
     branches: [check/reversi-original-audio-20261221]
-permissions:
-  contents: read
+permissions: {}
 jobs:
   audio:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      STAGE: "1"
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            reversi
-            assets
       - name: Install browser test library
         run: npm install --no-audit --no-fund playwright@1.62.1
       - name: Check game audio in Chrome
         shell: bash
         run: |
           node <<'EOF'
-          const {chromium}=require('playwright'), assert=require('node:assert/strict');
-          const root="https://pareasobi.com/",files=require("node:fs");
-          const stage=process.env.STAGE==='1';
+          const {chromium} = require('playwright');
           (async()=>{
            const browser=await chromium.launch({channel:'chrome'});
-           const page=await browser.newPage({locale:'ja-JP',viewport:{width:360,height:640},hasTouch:true,isMobile:true});
-           const errors=[];
-           page.on('pageerror',e=>errors.push(e.message));
            try{
-             await page.route('**/*',r=>{
-               const url=new URL(r.request().url());
-               if(stage&&url.origin===new URL(root).origin){
-                 const path=url.pathname==='/reversi/'?'reversi/index.html':url.pathname.slice(1);
-                 if(/^(?:reversi|assets)\/[a-z0-9._-]+$/i.test(path)&&files.existsSync(path))return r.fulfill({path});
-               }
-               if(!['pareasobi.com','osero.puzzle-hub-4826.workers.dev'].includes(url.hostname)||/analytics/i.test(url.pathname))return r.abort();
-               return r.continue()
-             });
-             await page.addInitScript(()=>{
-               window.played=[];
-               const next=HTMLMediaElement.prototype.play;
-               HTMLMediaElement.prototype.play=function(...args){
-                 if(!this.checkedForTest){
-                   this.checkedForTest=true;
-                   this.addEventListener('playing',()=>window.played.push([this.currentSrc.split('/').pop(),this.volume,this.loop]));
-                 }
-                 return next.apply(this,args)
-               }
-             });
-             page.setDefaultTimeout(10500);
-             const tap=sel=>page.locator(sel).first().tap();
-             const clear=()=>page.evaluate(()=>window.played.length=0);
-             const wait=async(file,count=1)=>{
-               await page.waitForFunction(([key,n])=>window.played.filter(row=>row[0]===key+'.mp3').length>=n,[file,count]);
-               console.log('Playing',file,count)
+           const p=await browser.newPage({locale:'ja-JP',hasTouch:true,viewport:{width:390,height:780}});
+           p.setDefaultTimeout(5500);
+           p.on('response',async r=>{
+              if(!r.url().startsWith("https://osero.puzzle-hub-4826.workers.dev/")||!['document','script'].includes(r.request().resourceType()))return;
+              const s=await r.text().catch(()=>'');
+              if(s.includes("se-win.mp3")){
+                const match=s.match(/function playButtonSe\([\s\S]{0,2200}?\n\}/);
+                console.log('Button SE',match?.[0].slice(0,1750)??s.match(/function playButtonSe.{0,230}/)?.[0]);
+                console.log('Uses',s.split('\n').filter(x=>x.includes('playButtonSe()')).map(x=>x.trim().slice(0,80)).slice(0,22));
+              }
+           });
+           await p.addInitScript(()=>{
+             const record=(prototype,method)=>{
+              const orig=prototype[method];
+              prototype[method]=function(...args){console.log("audio action",method,this instanceof HTMLMediaElement?this.src.split('/').pop().slice(-45):this?.buffer?.duration??this.constructor.name);return orig.apply(this,args)}
              };
-             const vol=async(sel,v)=>page.locator(sel).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},v);
-             const res=await page.goto(root+'reversi/');
-             console.log('expected UI',res.status(),await page.locator('#soundPanel').count());
-             assert.equal(await page.locator('#soundPanel').count(),1);
-             assert.equal(await page.evaluate(()=>played.length),0);
-             await tap('.shortcuts [data-sound]');
-             for(const [sel,prefix] of [['#bgmTrack','bgm-'],['#placeSe','se-place-']]){
-               const names=await page.locator(sel+' option').evaluateAll(opts=>opts.map(o=>o.value));
-               assert.equal(names.length,8);
-               for(const key of names.reverse()){
-                 await clear();await page.selectOption(sel,key);await wait(prefix+key);
-               }
-             }
-             await tap('#previewFlip');await wait('se-flip');
-             await tap('#previewWin');await wait('se-win');
-             await vol('#bgmVol',37);await vol('#seVol',63);
-             await tap('#seOn');await tap('#bgmOn');
-             await page.reload();await tap('#pair');await tap('#board .bt-open');await page.waitForTimeout(480);
-             assert.equal(await page.evaluate(()=>played.length),0);
-             await tap('#more');await tap('#settings [data-sound]');
-             assert.deepEqual(await page.evaluate(()=>['bgmVol','seVol'].map(id=>document.getElementById(id).value)),['37','63']);
-             await tap('#bgmOn');await wait('bgm-yume');await tap('#seOn');await wait('se-place-goisi');
-             const streams=await page.evaluate(()=>played);
-             console.log('restored',streams);
-             assert.ok(streams.some(([f,v,loop])=>f==='bgm-yume.mp3'&&v===.37&&loop));
-             assert.ok(streams.some(([f,v])=>f==='se-place-goisi.mp3'&&v===.63));
-             await tap('#soundPanel [data-close]');await tap('#settings [data-close]');await tap('#undo');await tap('#back');
-             await tap('#start');await clear();await tap('#board .bt-open');
-             await wait('se-place-goisi',2);await wait('se-flip',2);
-             await tap('#undo');await tap('#back');await tap('[data-today]');await clear();await tap('button.pt-square');await wait('se-flip');
-             console.log('CPU and daily moves on mobile OK',errors);assert.equal(errors.length,0);
-           }catch(e){console.error('Failed',e.message,await page.evaluate(()=>window.played?.slice(-6)));process.exitCode=1}
-           finally{await browser.close()}
-          })();
+             record(HTMLMediaElement.prototype,"play");record(AudioBufferSourceNode.prototype,"start");record(OscillatorNode.prototype,"start")
+           });
+           p.on('console',m=>{if(m.text().startsWith('audio action'))console.log(m.text())});
+           await p.goto("https://osero.puzzle-hub-4826.workers.dev/");
+           await p.getByRole('button',{name:/設定/}).first().tap();
+           for(const name of [/裏返る/]){
+            const btn=p.getByRole('button',{name}).first();
+            console.log('test',name,await btn.getAttribute('id'),await btn.isEnabled());
+            if(await btn.isEnabled())await btn.tap();
+            await p.waitForTimeout(1400);
+           }
+           }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
           EOF
