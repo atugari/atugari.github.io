@@ -138,7 +138,7 @@ button[data-today].pt-done{background:#e1f6e9;color:#095c43;border-color:#81bfa7
 }
 @media(min-width:761px){
   html .bt-page .bt-outer>.pare-pair{position:absolute!important;top:4px;right:0;width:43%!important;padding:0!important;margin:0!important}
-  .bt-page .bt-title{width:54%;padding:10px 0 0;margin-top:0}
+  .bt-page .bt-title{width:54%;padding:10px 0 0;margin:0 auto 14px 0}
   .bt-page .bt-title .bt-link{display:none}
   .bt-table .bt-status{min-height:38px}
 }
@@ -162,4 +162,12 @@ button[data-today].pt-done{background:#e1f6e9;color:#095c43;border-color:#81bfa7
  .bt-page .bt-outer .bt-table{margin-bottom:10px}
  .bt-page .bt-outer>.footer,.bt-page .bt-outer>.site-footer{order:2}
  .bt-page .bt-table .bt-seat{min-height:42px;padding:4px 8px}
+}
+/* Give the two longer labels enough space on a narrow phone. */
+.bt-table .bt-tools #passBtn{flex:.85}
+.bt-table .bt-tools #undoBtn{flex:1.1}
+.bt-table .bt-tools :is(#reviewGame,#resetBtn){flex:1.38}
+@media (orientation:landscape) and (min-width:560px) and (max-width:620px) and (max-height:540px){
+ .bt-table .bt-tools{gap:4px}
+ .bt-page .bt-table .bt-tools .bt-btn{font-size:12px;padding-inline:1px}
 }
