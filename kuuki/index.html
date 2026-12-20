@@ -110,6 +110,16 @@ main.featured footer{font-size:13px}
  .wrap.featured #k-day{padding:10px}
  .wrap.featured #k-list a{font-size:12px;line-break:strict}
 }
+@media(orientation:landscape) and (max-height:510px) and (min-width:540px){
+ .wrap.featured .browse{grid-row:4;align-self:stretch;padding-block:5px;min-height:40px}
+ .wrap.featured .k-opening{grid-template-rows:auto auto auto auto auto;gap:5px 12px}
+ .wrap.featured .k-opening #k-day{margin:0;display:flex;flex-direction:column;justify-content:center}
+ .wrap.featured .k-opening #k-recent{margin:0}
+ .wrap.featured #k-recent h2{font-size:14px}
+ .wrap.featured #k-last{margin-top:3px}
+ .wrap.featured .k-opening #k-list a{min-height:75px}
+ .wrap.featured #k-list .k-art{width:40px}
+}
 </style></head>
 <body data-game="kuuki">
 <main class="wrap">

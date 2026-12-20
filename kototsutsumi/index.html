@@ -81,6 +81,31 @@ input[type=password]{font-family:monospace}
  .private{padding:10px}
  .private p{font-size:13px}
 }
+@media(orientation:landscape) and (min-width:540px) and (max-height:520px){
+ main{max-width:840px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;grid-template-rows:auto auto auto 1fr;gap:8px 14px;padding:8px 10px 22px}
+ main>*{grid-column:1/-1;min-width:0}
+ main>header,main>h1,main>.k-sub{grid-column:1;margin:0}
+ main>header{margin-top:12px;flex-wrap:wrap;gap:6px}
+ main>h1{font-size:17px}
+ main>.k-sub{font-size:13px}
+ main>article{grid-area:1/2/5/3;padding:8px 10px;min-height:0}
+ main>article nav{margin-bottom:6px}
+ main>article nav button{font-size:14px;min-height:38px;padding-block:6px}
+ #drop input[type=file]{margin:2px 0;padding:4px}
+ #modeHint{font-size:12px;line-height:1.4;margin:2px 0}
+ #opts{padding:7px 10px;margin:3px 0}
+ #training{padding:9px;margin:6px 0}
+ #training p{margin:3px 0;font-size:13px}
+ #demo,#wipe{padding:6px 3px;min-height:38px;margin:0}
+ main>article section{margin-top:4px}
+ main>article #wipe{font-size:13px}
+ main>article #key{padding:8px}
+ #to textarea{height:48px}
+ main>article #check{margin:0}
+ main>article #input,main>article #key{margin-block:3px}
+ #to #keyCount,#to #typeNote{margin-block:0;font-size:12px}
+ main>article #msg{font-size:13px;position:static;margin:2px 0}
+}
 </style><body data-game="kototsutsumi">
 <script defer src="/assets/pare-analytics.js"></script>
 <main><header><span><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#126054"/><path d="M6 15L20 7l14 8v12l-14 7-14-7Z" fill="#fff1ce"/><path d="M6 15l14 7 14-7M20 22v12" fill="none" stroke="#126054" stroke-width="2"/><path d="M13 11l14 7v13m0-20-14 7v13" stroke="#cc7344" stroke-width="3" fill="none"/></svg>ことづつみ</span><small>β版　端末内で暗号化</small></header>
