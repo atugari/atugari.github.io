@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FFF8E7">
   <title>無料オセロ（リバーシ）｜オンライン・CPU・2人対戦</title>
-  <meta name="description" content="相手の石を挟んで返すオセロ（リバーシ）を登録不要で遊べます。離れた相手とのオンライン対戦、5段階のCPU戦、同じ端末での2人対戦に対応。ルールと石を置くコツを確認してから、スマホやPCで好きなモードを選べます。">
+  <meta name="description" content="相手の石を挟んで返すオセロ（リバーシ）を登録不要で遊べます。CPU戦、同じ端末での2人対戦、日替わりの「今日の一手」に対応。対戦ロビーではオンライン対戦もできます。ルールと石を置くコツを確認してから、スマホやPCで好きなモードを選べます。">
   <meta name="keywords" content="オセロ, リバーシ, 無料オセロ, オセロ オンライン, オンラインボードゲーム, 無料ブラウザゲーム, パレあそび">
   <meta name="robots" content="index, follow">
   <meta name="google-adsense-account" content="ca-pub-5560584474086870">
@@ -112,13 +112,13 @@
   <link rel="alternate" hreflang="zu" href="https://pareasobi.com/zu/reversi/">
   <link rel="alternate" hreflang="x-default" href="https://pareasobi.com/reversi/">
   <meta property="og:title" content="オセロ（リバーシ） | 無料オンラインボードゲーム - パレあそび">
-  <meta property="og:description" content="ブラウザで無料で遊べるオセロ。世界中の人とのオンライン対戦、5段階のコンピューター対戦、同じ端末での2人対戦ができます。">
+  <meta property="og:description" content="ブラウザで無料で遊べるオセロ。CPU戦、2人対戦、日替わりの「今日の一手」を遊べます。対戦ロビーではオンライン対戦もできます。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pareasobi.com/reversi/">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="オセロ（リバーシ） | 無料オンラインボードゲーム - パレあそび">
-  <meta name="twitter:description" content="ブラウザで無料で遊べるオセロ。世界中の人とのオンライン対戦、5段階のコンピューター対戦、同じ端末での2人対戦ができます。">
+  <meta name="twitter:description" content="ブラウザで無料で遊べるオセロ。CPU戦、2人対戦、日替わりの「今日の一手」を遊べます。対戦ロビーではオンライン対戦もできます。">
 
   <script type="application/ld+json">
   {
@@ -129,158 +129,16 @@
     ]
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Serif+JP:wght@400;700;900&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      background: #FFF8E7;
-      color: #1a1a1a;
-      font-family: 'Noto Serif JP', serif;
-      min-height: 100dvh;
-    }
-
-    /* Confetti dots: small bright candy-colored dots scattered over the background */
-    body {
-      background-image:
-        radial-gradient(circle at 6% 10%, rgba(255, 90, 118, 0.35) 0 5px, transparent 6px),
-        radial-gradient(circle at 94% 6%, rgba(255, 201, 60, 0.45) 0 6px, transparent 7px),
-        radial-gradient(circle at 12% 42%, rgba(77, 163, 255, 0.30) 0 4px, transparent 5px),
-        radial-gradient(circle at 88% 38%, rgba(46, 196, 166, 0.35) 0 5px, transparent 6px),
-        radial-gradient(circle at 50% 72%, rgba(255, 90, 118, 0.25) 0 4px, transparent 5px),
-        radial-gradient(circle at 4% 84%, rgba(255, 201, 60, 0.35) 0 6px, transparent 7px),
-        radial-gradient(circle at 96% 86%, rgba(77, 163, 255, 0.30) 0 6px, transparent 7px),
-        radial-gradient(circle at 30% 95%, rgba(46, 196, 166, 0.30) 0 4px, transparent 5px),
-        radial-gradient(circle at 70% 96%, rgba(255, 138, 61, 0.30) 0 5px, transparent 6px);
-      background-attachment: fixed;
-    }
-
-    .app { max-width: 1060px; margin: 0 auto; padding: 20px 16px 64px; }
-    @media (min-width: 720px) {
-      .app { padding: 28px 28px 72px; }
-    }
-
-    /* Logo bar: mint-green rounded band */
-    .site-header {
-      text-align: center;
-      margin: 0 0 18px;
-      padding: 26px 12px 22px;
-      background: linear-gradient(135deg, #A9EDCB 0%, #C2F2DE 55%, #BEE9D2 100%);
-      border-radius: 28px;
-      box-shadow: 0 8px 24px rgba(255, 150, 120, 0.18);
-    }
-    .site-title {
-      font-family: 'M PLUS Rounded 1c', 'Noto Serif JP', serif;
-      font-size: clamp(44px, 11vw, 76px);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      line-height: 1.15;
-      background: linear-gradient(90deg, #FF5A76 0%, #FF8A3D 28%, #FFC93C 52%, #2EC4A6 76%, #4DA3FF 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 6px 14px rgba(255, 120, 120, 0.25));
-    }
-    .site-title a { color: inherit; text-decoration: none; }
-
-    /* Hero: sky-blue band with confetti */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-      padding: 34px 18px 30px;
-      margin-bottom: 26px;
-      border-radius: 28px;
-      background:
-        radial-gradient(circle at 8% 20%, rgba(255, 90, 118, 0.55) 0 6px, transparent 7px),
-        radial-gradient(circle at 92% 14%, rgba(255, 201, 60, 0.6) 0 7px, transparent 8px),
-        radial-gradient(circle at 16% 82%, rgba(46, 196, 166, 0.55) 0 5px, transparent 6px),
-        radial-gradient(circle at 84% 78%, rgba(255, 138, 61, 0.55) 0 6px, transparent 7px),
-        radial-gradient(circle at 50% 8%, rgba(77, 163, 255, 0.45) 0 5px, transparent 6px),
-        linear-gradient(180deg, #BFE6FF 0%, #D6F0FF 60%, #CDEBFF 100%);
-      box-shadow: 0 8px 24px rgba(77, 163, 255, 0.22);
-    }
-    .hero-title {
-      font-family: 'M PLUS Rounded 1c', 'Noto Serif JP', serif;
-      font-size: clamp(26px, 6vw, 44px);
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      line-height: 1.35;
-      color: #FF4D6D;
-      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
-    }
-    .hero-sub {
-      margin-top: 12px;
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.9;
-      color: #234;
-    }
-    .hero-cta {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 13px 34px;
-      border-radius: 999px;
-      background: #FFC93C;
-      border: 2px solid #FF9F1C;
-      color: #B34700;
-      font-family: 'M PLUS Rounded 1c', 'Noto Serif JP', serif;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-      box-shadow: 0 4px 0 #FF9F1C, 0 8px 18px rgba(255, 159, 28, 0.35);
-    }
-    .hero-cta:active { transform: translateY(2px); box-shadow: 0 2px 0 #FF9F1C; }
-
-    /* Game screenshot slideshow */
-    .play-card {
-      background: #FF9FB2;
-      border: 2px solid #FF7D99;
-      border-radius: 28px;
-      overflow: hidden;
-      margin-bottom: 26px;
-      box-shadow: 0 8px 24px rgba(255, 150, 120, 0.14);
-    }
-    .card-slides {
-      position: relative;
-      aspect-ratio: 16 / 10;
-      overflow: hidden;
-      background: #fff;
-      border-bottom: 3px solid rgba(255, 255, 255, 0.55);
-    }
-    .card-slides .card-shot {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-    }
-    .card-slides .card-shot.is-active { opacity: 1; }
-    .card-dots {
-      position: absolute;
-      left: 50%;
-      bottom: 8px;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      z-index: 2;
-      pointer-events: none;
-    }
-    .card-dots span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.55);
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
-    }
-    .card-dots span.is-active { background: #fff; }
-
-    /* Text sections */
+    .site-header{height:0}
+    .bt-check{font-size:14px;display:flex;gap:7px;align-items:center;font-weight:700;min-height:36px}
+    .bt-check input{accent-color:#116c57;width:19px;height:19px}
+    .bt-panel #matchStats{font-size:13px;color:#376659;border-top:1px solid #d9e2d7;padding-top:9px}
+    .bt-online .hero-cta{color:#fff;background:#183f44;border-radius:12px;display:block;text-decoration:none;text-align:center;font-weight:700;padding:12px}
+    .bt-online .game-languages{margin:0;padding:0;font-size:14px}
+    .bt-outer .about,.bt-outer .footer{font-family:inherit}
     .about {
       margin-top: 26px;
       padding: 24px 22px;
@@ -318,31 +176,67 @@
     }
   </style>
   <meta property="og:site_name" content="パレあそび">
+<link rel="stylesheet" href="/assets/board-table.css">
 </head>
-<body data-game="pareasobi">
+<body class="bt-page" data-game="reversi">
 
-<div class="app">
+<div class="app bt-outer">
 
-  <header class="site-header">
-    <div class="site-title"><a href="https://pareasobi.com/">パレあそび</a></div>
-  </header>
-
-  <section class="hero" aria-label="オセロ（リバーシ）で遊ぶ">
-    <h1 class="hero-title">オセロ（リバーシ）</h1>
-    <p class="hero-sub">石を挟んで、盤面をひっくり返そう。<br>ブラウザで無料、登録不要・アプリ不要です。</p>
-    <a class="hero-cta" href="https://osero.puzzle-hub-4826.workers.dev">今すぐオセロで遊ぶ →</a>
-  </section>
-
-  <div class="play-card">
-    <div class="card-slides"><img class="card-shot is-active" src="/assets/game-shots/othello-1.jpg" alt="パレあそびのオセロ（リバーシ）の画面" width="960" height="600" loading="lazy"><img class="card-shot" src="/assets/game-shots/othello-2.jpg" alt="" width="960" height="600" loading="lazy"><img class="card-shot" src="/assets/game-shots/othello-3.jpg" alt="" width="960" height="600" loading="lazy"><div class="card-dots" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div></div>
-  </div>
-
+  <header class="site-header"></header>
+  <main>
+    <div class="bt-title">
+      <div><div class="bt-kicker">REVERSI　/　8 × 8</div><h1>オセロ</h1></div>
+      <div class="bt-entry"><a class="bt-link" href="https://osero.puzzle-hub-4826.workers.dev">オンライン ↗</a><button type="button" data-today>今日の一手</button></div>
+    </div>
+    <section class="bt-table" aria-label="オセロの対局">
+      <div class="bt-play">
+        <div class="bt-seats">
+          <div class="bt-seat" id="seat1"><i class="pt-stone pt-b"></i><span>黒<small></small></span><strong>2</strong></div>
+          <div class="bt-seat" id="seat2"><i class="pt-stone pt-w"></i><span>白<small></small></span><strong>2</strong></div>
+        </div>
+        <div id="board" class="bt-board" role="group" aria-label="オセロ盤。矢印で移動、Enterで決定"></div>
+        <div class="bt-status" id="message" role="status"></div>
+        <div class="bt-result" id="outcome" hidden>
+          <div><strong></strong><span></span></div>
+          <button class="bt-btn" id="again">もう一局</button>
+        </div>
+        <div class="bt-row bt-tools">
+          <button class="bt-btn" id="undo">待った</button>
+          <button class="bt-btn" id="hint">ヒント</button>
+          <button class="bt-btn" id="review">振り返る</button>
+          <button class="bt-btn" id="reset">最初から</button>
+        </div>
+      </div>
+      <div class="bt-side">
+        <div class="bt-panel">
+          <div class="bt-row" role="group" aria-label="対戦相手">
+            <button class="bt-btn" data-vs="cpu">CPUと対戦</button>
+            <button class="bt-btn" data-vs="pair">2人で対戦</button>
+          </div>
+          <div class="bt-row" id="levels" role="group" aria-label="CPUの強さ">
+            <button class="bt-btn" data-level="1">やさしい</button>
+            <button class="bt-btn" data-level="2">ふつう</button>
+            <button class="bt-btn" data-level="3">つよい</button>
+          </div>
+          <label class="bt-check"><input type="checkbox" id="confirmMove"> 置く前に返る石を確認する</label>
+          <p id="guideLine"></p>
+          <p id="matchStats"></p>
+        </div>
+        <div class="bt-panel bt-online">
+          <h2>オンライン対戦・観戦</h2>
+          <p>友達との部屋対戦やレート戦、ハート形などの変則盤は、別ページで楽しめます。</p>
+          <a class="hero-cta" href="https://osero.puzzle-hub-4826.workers.dev">対戦ロビーを開く　↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript>この盤で遊ぶにはJavaScriptを有効にしてください。</noscript>
   <section class="about" aria-label="オセロ（リバーシ）について">
     <h2>オセロ（リバーシ）とは</h2>
     <p>オセロは、リバーシとも呼ばれる、2人で対戦する定番のボードゲームです。1人が黒石、もう1人が白石を持ち、1つの盤面を共有します。ルールは1分ほどで覚えられますが、たった1手で対局全体がひっくり返ることがあるのが、オセロの奥深さです。</p>
     <p>盤面は8×8のマスで、最初は真ん中に黒石と白石が2つずつ斜めに置かれています。そこから順番に石を置いていき、挟んだ相手の石が自分の色にひっくり返ります。盤面が全部埋まるか、両者とも置ける場所が無くなったら対局終了で、盤面の石が多い方の勝ちです。</p>
     <p>オセロは1970年代に日本で生まれて、世界に広まったゲームです。「覚えるのに1分、極めるのに一生」と言われるほど、ルールは簡単でも読み合いは深く、世界大会も開かれています。序盤は石の数よりも置ける場所の多さが大事で、終盤は残りのマスを数えて打つなど、対局の進み方に合わせて考え方が変わっていきます。</p>
-    <p>パレあそびのオセロは、スマホでもPCでも、ブラウザで無料で遊べます。ダウンロードもアカウント登録も不要で、ページを開けばすぐに対戦を始められます。盤面は深い紺と金色の落ち着いた色合いで、スマホでも石の色が見分けやすくなっています。世界中の人とのオンライン対戦、5段階のコンピューター対戦、同じ端末での2人対戦に加えて、他の人の対戦を見る観戦もできます。</p>
+    <p>このページの盤では、3段階のCPU戦と同じ端末での2人対戦ができます。途中の盤面とCPU戦の戦績は、このブラウザに保存します。保存が使えない環境でも対局できます。「今日の一手」は、残り2マスから黒が勝てる手を探す日替わりの練習です。</p>
   </section>
 
   <section class="about" aria-label="オセロ（リバーシ）の遊び方">
@@ -359,10 +253,11 @@
   </section>
 
   <section class="about" aria-label="オセロ（リバーシ）の遊び方の種類">
-    <h2>遊び方の種類</h2>
+    <h2>対戦ロビーでできること</h2>
+    <p><a href="https://osero.puzzle-hub-4826.workers.dev">対戦ロビー</a>はパレあそびが運営する別ページです。ロビーの記録や設定は、このページの対局とは別です。</p>
     <p><strong>世界中の人とオンライン対戦。</strong>クイックマッチで対戦相手を探せます。相手が見つかるまで時間がかかることがあります。レート戦では、対戦の強さを表すレートが1000から始まり、勝つと上がって負けると下がります。実力に合わせて7段階のランクと称号があり、ランキングは今週・月間・全体の3種類があります。他の人の対戦を観戦することもできます。通常の対戦は1手20秒で、時間が過ぎると自動で1手打たれるので、対戦が止まることはありません。もっと速い早打ちモードもあります。</p>
     <p><strong>ゆっくり対戦と部屋での対戦。</strong>ゆっくり対戦は1手60秒で、レートが付かないので、気軽にじっくり考えて遊べます。部屋を作って番号を伝えれば、決まった相手と対戦することもできます。対戦の途中で回線が切れても90秒の猶予があり、その間は対戦の時計が止まって、つなぎ直すと続きから再開できます。</p>
-    <p><strong>コンピューター対戦。</strong>強さは5段階あります。やさしい段階でルールを覚えて、一段ずつ上げていくと、一番強い段階では本気の勝負になります。オンライン対戦の前に練習したいときにも向いています。</p>
+    <p><strong>コンピューター対戦。</strong>このページの盤では3段階、ロビーでは5段階から選べます。やさしい段階でルールを覚えて、一段ずつ上げていくと、一番強い段階では本気の勝負になります。オンライン対戦の前に練習したいときにも向いています。</p>
     <p><strong>同じ端末で2人対戦。</strong>スマホや画面を友達と共有して、本物の盤面のように交代で石を置いて遊べます。</p>
     <p><strong>変わった形の盤面も選べます。</strong>コンピューター対戦と2人対戦では、通常の8×8のほかに、横長（6×10）、ハート、ドーナツ、ひし形、十字の形の盤面を選べます。形が変わると、序盤の進み方も対局の流れも変わります。形の違う盤面の対戦は、レートに影響しません。</p>
     <p><strong>速さも選べます。</strong>通常の対戦は1手20秒でテンポよく進みます。じっくり考えたいときは、ゆっくり対戦（1手60秒）もあります。ゲーム内では、画面上部の「言語」から日本語を含む20言語を選べます。対戦中は設定から切り替えられます。</p>
@@ -383,6 +278,8 @@
     <h2>よくある質問</h2>
     <p><strong>オセロは無料ですか？</strong>はい。パレあそびのオセロは完全無料で、登録もアプリのインストールも要りません。</p>
     <p><strong>スマホでも遊べますか？</strong>はい。スマホ、タブレット、PCのブラウザでそのまま遊べます。</p>
+    <p><strong>途中で閉じても続けられますか？</strong>このページのCPU戦と2人対戦は、同じ端末の同じブラウザで開くと続きから始まります。ブラウザでサイトのデータを消したり、保存を制限したりすると、対局や戦績は残りません。</p>
+    <p><strong>「今日の一手」はどんな問題ですか？</strong>残り2マスの盤で、最後に黒の石が多くなる手を選びます。問題は日本時間の午前0時に替わります。対局中に開いても、元の盤に戻って続きを遊べます。</p>
     <p><strong>オンライン対戦にアカウントは要りますか？</strong>要りません。アカウントを作らなくても、クイックマッチで対戦相手を探せます。</p>
     <p><strong>友達とだけ対戦できますか？</strong>できます。部屋を作って番号を相手に伝えれば、決まった相手と対戦できます。</p>
     <p><strong>対戦の途中で回線が切れたらどうなりますか？</strong>90秒の猶予があり、その間に自動でつなぎ直します。切れている間、対戦の時計は止まります。</p>
@@ -403,48 +300,8 @@
 
 </div>
 
-<script>
-/* Game screenshot slideshow: switches automatically every 4 seconds. No outside library.
-   The first shot still shows if JavaScript is off. Broken images are skipped. */
-(function () {
-  var boxes = document.querySelectorAll('.card-slides');
-  if (!boxes.length) return;
-  boxes.forEach(function (box) {
-    var imgs = Array.prototype.slice.call(box.querySelectorAll('.card-shot'));
-    var dots = Array.prototype.slice.call(box.querySelectorAll('.card-dots span'));
-    var cur = 0, timer = null, visible = true;
-    function alive() { return imgs.filter(function (im) { return !im.dataset.broken; }); }
-    function show(n) {
-      var list = alive();
-      if (!list.length) return;
-      if (list.length === 1) {
-        imgs.forEach(function (im) { im.classList.toggle('is-active', list[0] === im); });
-        dots.forEach(function (d, i) { d.classList.toggle('is-active', list[0] === imgs[i]); d.style.display = imgs[i].dataset.broken ? 'none' : ''; });
-        return;
-      }
-      cur = ((n % list.length) + list.length) % list.length;
-      imgs.forEach(function (im) { im.classList.toggle('is-active', list[cur] === im); });
-      dots.forEach(function (d, i) { d.classList.toggle('is-active', list[cur] === imgs[i]); d.style.display = imgs[i].dataset.broken ? 'none' : ''; });
-    }
-    function start() { if (timer === null && visible) timer = setInterval(function () { show(cur + 1); }, 4000); }
-    function stop() { if (timer !== null) { clearInterval(timer); timer = null; } }
-    imgs.forEach(function (im) {
-      if (im.complete && im.naturalWidth === 0) im.dataset.broken = '1';
-      im.addEventListener('error', function () { im.dataset.broken = '1'; if (alive().length < 2) stop(); show(cur); });
-    });
-    show(0);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { visible = en.isIntersecting; if (visible) start(); else stop(); });
-      }, { rootMargin: '100px' });
-      io.observe(box);
-    } else {
-      start();
-    }
-  });
-})();
-</script>
+<script src="/assets/board-days.js"></script>
+<script src="table.js"></script>
 <script defer src="/assets/pare-analytics.js"></script>
 </body>
 </html>
