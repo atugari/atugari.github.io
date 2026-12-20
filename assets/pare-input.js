@@ -74,6 +74,7 @@
     if(parentPuzzle||game==='four')return '枠で囲まれた問題は、下のボタンで中に入って操作します。問題から抜けるには右のボタン、シルプレではホーム画面で右のボタンを押してください。';
     if(fire)return '打ち上げボタンを選び、決定を長押しして連続で打ち上げます。ツリーの移動や星をたどるときはポインターを使えます。';
     if(maze)return '迷路を選んだら十字キーか矢印で進みます。L・R で盤面とほかの操作を切り替えられます。';
+    if(path==='nanpure/play/')return '矢印か十字キーでマスを選び、Enter か下ボタンで数字の一覧へ。数字を選んで決定すると盤面に戻ります。1〜9 は直接入力もできます。Delete か左ボタンで消し、Esc か右ボタンで数字を選ばずに戻ります。';
     if(path==='puzzles/wado/')return '十字キーで難易度を選び、下のボタンで開始。ヒントや解答例もコントローラーで開けます。答えの漢字は変換が必要なので、文字欄を選んで端末のキーボードで入力してください。';
     if(lee)return '十字キーか矢印でマスを選び、決定で×印をオン・オフ。左ボタンか Shift＋Enter で動物を置いたり外したりできます。';
     if(path==='slitherlink/')return '辺を選んで決定で線を引きます。左ボタンか Shift＋Enter で×印を入力できます。';
@@ -271,6 +272,7 @@
     if(game==='tube-sort')return find('button.tube')||find('#again');
     if(game==='samegame')return find('#board button,button[id^="t0"],#again');
     if(game==='psi-clock')return find('#solo')||find('#commit')||find('button.card:not(:disabled)')||find('#board [data-choice]');
+    if(path==='nanpure/play/')return find('#board .npc[tabindex="0"]')||find('#kind-list .kind-summary')||find('#about-fold summary');
     if(path==='puzzles/wado/')return find('#answer-input,#hint-toggle,.lv-main:not(:disabled)');
     if(path.endsWith('/notebook/wado-play.html'))return find('#play-start,#play-resume,#play-hint,#play-reveal,#play-next');
     if(turnBoard)return find('#again,#resultAgainBtn')||find('#board button[tabindex="0"]')||find('#board .bt-open,#board button.cell');
@@ -416,6 +418,9 @@
         if(d.requestClose)d.requestClose();else if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();
       }else send('Escape',true);
       return;
+    }
+    if(path==='nanpure/play/'&&inside(current(),'#pad')){
+      hand=false;highlight(preferred());return;
     }
     if(playing()){releaseKeys();find('#pause')?.click();aim.hidden=true;highlight(preferred());return}
     if(hand){hand=false;clear();if(morris&&find('#screen-game.active')){doc.activeElement?.blur?.();return}if(slide)toast(tr('十字キーで移動','D-pad · move'));else highlight(preferred());return}
@@ -884,7 +889,7 @@
     'samegame':'#board','psi-clock':'#clicks','mahjong':'#hand','slitherlink':'#board',
     'four':'main','nanpure':'main'
   };
-  const puzzles=path==='puzzles/wado/'||path==='puzzles/crossword/'||path.endsWith('/notebook/wado-play.html');
+  const puzzles=path==='nanpure/play/'||path==='puzzles/wado/'||path==='puzzles/crossword/'||path.endsWith('/notebook/wado-play.html');
   if(turnBoard||watch[game]||puzzles){
     const target=turnBoard?$('#board'):puzzles?$('main')||body:$(watch[game])||body;
     if(target){
@@ -896,6 +901,8 @@
           pending=false;
           if(hand||cursor||helper||lastInput!=='pad'||modal())return;
           const focus=preferred();
+          if(path==='nanpure/play/'&&inside(current(),'#pad'))return;
+          if(path==='nanpure/play/'&&focus&&mark?.closest('#about-fold')&&focus.closest('#kind-list')){highlight(focus);return}
           if(game==='simon'&&focus?.matches('.pad')&&mark?.id==='pause'){highlight(focus);return}
           if(!visible(mark)||game==='slitherlink'&&mark?.id==='help'||game==='four'&&mark?.matches('.pare-link')||game==='mahjong'&&mark?.matches('.t.off'))highlight(focus);
         });

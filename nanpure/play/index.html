@@ -769,7 +769,7 @@ function renderBoard(){
    if(!below)cls+=c.y===H-1?' nb':' bb';
    else if(regionOf(below)!==regionOf(c))cls+=' bb';
   }
-  html+=`<div class="${cls}" data-gi="${c.gi}" data-panel="${c.panel}" style="left:${bx[c.x]}px;top:${by[c.y]}px;width:${bx[c.x+1]-bx[c.x]}px;height:${by[c.y+1]-by[c.y]}px"><span class="d"></span></div>`;
+  html+=`<div class="${cls}" role="button" tabindex="-1" data-row="${c.y+1}" data-col="${c.x+1}" data-gi="${c.gi}" data-panel="${c.panel}" style="left:${bx[c.x]}px;top:${by[c.y]}px;width:${bx[c.x+1]-bx[c.x]}px;height:${by[c.y+1]-by[c.y]}px"><span class="d"></span></div>`;
  }
  html+=`<svg class="npb-deco" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${decoSvg(rec,layout)}</svg>`;
  boardEl.innerHTML=html;
@@ -780,9 +780,12 @@ function renderBoard(){
 function paint(){
  if(!cur)return;
  const{rec,grid}=cur;
+ const active=cur.selGi<0?cur.cellEls.findIndex(e=>!rec.puzzle[+e.dataset.gi]):cur.cellEls.findIndex(e=>+e.dataset.gi===cur.selGi&&+e.dataset.panel===cur.selPanel);
  cur.cellEls.forEach((el,ix)=>{
   const gi=+el.dataset.gi;
   cur.spans[ix].textContent=grid[gi]||'';
+  el.tabIndex=ix===Math.max(0,active)?0:-1;
+  el.setAttribute('aria-label',el.dataset.row+'行'+el.dataset.col+'列、'+(rec.puzzle[gi]?'問題の数字 '+grid[gi]:grid[gi]||'空き'));
   el.classList.toggle('given',!!rec.puzzle[gi]);
   el.classList.toggle('sel',gi===cur.selGi);
   el.classList.toggle('peer',gi!==cur.selGi&&cur.peers.has(gi));
@@ -794,9 +797,39 @@ function selectCell(gi,panel){
  cur.peers=peersOf(cur.rec,cur.layout,gi,panel);
  paint();
 }
+function returnToCell(){
+ const cell=boardEl.querySelector('.npc[tabindex="0"]');
+ if(!cell)return;
+ cell.focus({preventScroll:true});cell.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+}
+boardEl.addEventListener('focusin',e=>{
+ const el=e.target.closest('.npc');
+ if(el&&cur)selectCell(+el.dataset.gi,+el.dataset.panel);
+});
+function pickDigit(){
+ if(!cur||cur.cleared||cur.selGi<0||cur.rec.puzzle[cur.selGi])return;
+ const button=$('pad').children[Math.max(0,(cur.grid[cur.selGi]||1)-1)];
+ button?.focus();
+}
+boardEl.addEventListener('keydown',e=>{
+ if(!e.target.matches('.npc')||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return;
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)pickDigit()}
+});
+$('pad').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();returnToCell()}
+});
+$('pad').addEventListener('click',e=>{
+ if(e.detail===0&&e.target.closest('button')&&cur?.selGi>=0)returnToCell();
+});
+boardEl.addEventListener('contextmenu',e=>{
+ if(e.pointerType==='touch'||e.shiftKey)return;
+ const el=e.target.closest('.npc');if(!el||!cur||cur.cleared)return;
+ e.preventDefault();selectCell(+el.dataset.gi,+el.dataset.panel);inputDigit(0);
+});
 boardEl.addEventListener('click',e=>{
  const el=e.target.closest('.npc');if(!el||!cur)return;
  selectCell(+el.dataset.gi,+el.dataset.panel);
+ if(e.detail===0)pickDigit();
 });
 function inputDigit(d){
  if(!cur||cur.cleared||cur.selGi<0)return;
@@ -1151,7 +1184,7 @@ topLink.addEventListener('click',e=>{
 window.addEventListener('popstate',()=>{if(inPlay)backToTitle();});
 window.addEventListener('resize',()=>{if(inPlay)fitHead();});
 document.addEventListener('keydown',e=>{
- if(!inPlay||!cur||cur.cleared)return;
+ if(!inPlay||!cur||cur.cleared||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!$('print-chooser').hidden)return;
  if(e.key>='1'&&e.key<='9'){const d=+e.key;if(d<=cur.n)inputDigit(d);}
  else if(e.key==='Backspace'||e.key==='Delete'){inputDigit(0);e.preventDefault();}
 });
