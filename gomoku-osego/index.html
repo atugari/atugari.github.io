@@ -1377,7 +1377,7 @@
 
         <div class="rule-sec sec-place">
           <h3>置きかた</h3>
-          <p>空いているマスなら、<strong>どこでも</strong>置けます。オセロと違って、挟める場所でなくても大丈夫です。</p>
+          <p>石を置くには、空いているマスをタップまたはクリックします。<strong>相手の石を挟めなくても置けます。</strong>ただし、自滅する手と以前の盤面を繰り返す手は選べません。パソコンでは、Tabキーで盤に移り、矢印キーで置けるマスを選んで、Enterキーかスペースキーで置けます。</p>
         </div>
 
         <div class="rule-sec sec-steps">
@@ -1459,8 +1459,8 @@
         <ul>
           <li><strong>音のオンオフ（♫）</strong>：石を置く音や勝ったときの音を出すかどうかを切り替えます。</li>
           <li><strong>パス</strong>：自分の番をパスします。置ける手がないときは自動でパスになります。</li>
-          <li><strong>待った</strong>：直前の手を取り消して打ち直せます。CPU対戦では自分の手とCPUの手を戻します。2人対戦では両方の手が対象です。</li>
-          <li><strong>最初から</strong>：盤を最初の形に戻して対戦をやり直します。</li>
+          <li><strong>待った</strong>：直前の手を取り消して打ち直せます。2人対戦では1回につき直前の1手を戻します。CPU対戦では、直前に自分が打つ前の状態まで戻します。</li>
+          <li><strong>最初から</strong>：盤を最初の形に戻します。対戦中に相手やCPUの強さを変えるときも、確認してから新しい対戦を始めます。</li>
         </ul>
 
         <h3>勝ちタイムとランキング</h3>
@@ -1491,7 +1491,7 @@
 
         <details class="faq-item">
           <summary>オセロと何が違うのですか？</summary>
-          <p>始め方（中央に4つの石）と「挟んだら裏返る」はオセロと同じです。違いは3つあります。空きマスならどこでも置けること。囲碁のように囲んで取れることと自滅手が置けないこと。5つ並べたらその時点で勝ちになることです。</p>
+          <p>始め方（中央に4つの石）と「挟んだら裏返る」はオセロと同じです。相手の石を挟めない場所にも置けて、囲んだ石を取れます。自滅する手と、以前の盤面を繰り返す手は打てません。自分の石を5つ並べれば、その時点で勝ちです。</p>
         </details>
 
         <details class="faq-item">
@@ -1521,7 +1521,7 @@
 
         <details class="faq-item">
           <summary>「待った」は何をするボタンですか？</summary>
-          <p>直前の手を取り消して打ち直すボタンです。CPU対戦では自分の手とCPUの手を戻します。2人対戦では両方の手が対象です。CPU対戦で待ったを使って勝つと、その記録はランキングで待った無しの記録より下に並びます。</p>
+          <p>直前の手を取り消して打ち直すボタンです。2人対戦では1回につき直前の1手を戻します。CPU対戦では、直前に自分が打つ前の状態まで戻します。CPU対戦で待ったを使って勝つと、その記録はランキングで待った無しの記録より下に並びます。</p>
         </details>
 
         <details class="faq-item">
@@ -1536,7 +1536,7 @@
 
         <details class="faq-item">
           <summary>料金はかかりますか？対戦データは送信されますか？</summary>
-          <p>無料で遊べます。対戦そのものはブラウザの中で処理されます。CPU対戦で勝って結果画面で登録したときだけ、名前（未入力なら「名無し」）・強さ・タイム・待ったの回数に加えて、対局の手順がランキング用に送信され、正しい対局だったかサーバーで確認されます。登録しなければ、対局の手順が送られることはありません。</p>
+          <p>無料で遊べます。対戦そのものはブラウザの中で処理されます。CPU戦を始めるときは、ランキングの確認用に選んだ強さをサーバーに送ります。勝った後に「登録する」を押すと、名前（未入力なら「名無し」）・強さ・タイム・待ったの回数に加えて、対局の手順がランキング用に送信され、正しい対局だったかサーバーで確認されます。登録しなければ、対局の手順が送られることはありません。</p>
         </details>
         </div>
       </details>
@@ -1554,7 +1554,7 @@
         <p>ご意見・不具合の報告は、パレあそびの<a href="https://pareasobi.com/contact.html">お問い合わせページ</a>からお願いします。ページ下のフッターにも、お問い合わせへのリンクがあります。</p>
 
         <h3 id="privacy">プライバシーポリシー</h3>
-        <p><strong>対戦データとランキングについて。</strong>CPU対戦で勝って結果画面で登録したときだけ、名前・強さ・タイム・待ったの回数に加えて、対局の手順がランキングサーバーへ送信され、正しい対局だったか確認されます。登録しなければ、対局の手順が送られることはありません。名前を入れなければ「名無し」になります。送信された記録はランキング一覧に表示され、誰でも見られます。ランキングの登録以外で、個人情報を入力する欄はありません。</p>
+        <p><strong>対戦データとランキングについて。</strong>CPU戦を始めるときは、ランキングの確認用に選んだ強さをサーバーに送ります。勝った後に「登録する」を押すと、名前・強さ・タイム・待ったの回数に加えて、対局の手順がランキングサーバーへ送信され、正しい対局だったか確認されます。登録しなければ、対局の手順が送られることはありません。名前を入れなければ「名無し」になります。登録した名前や勝ちタイムはランキングに表示され、誰でも見られます。ランキングの登録以外で、個人情報を入力する欄はありません。</p>
         <p><strong>広告について。</strong>当サイトでは、第三者配信の広告サービス（Google AdSense）を利用する場合があります。広告配信事業者は、利用者の興味に応じた広告を表示するためにCookieを使用することがあります。Cookieを無効にする方法や、パーソナライズ広告についての詳しい説明は、Googleの<a href="https://policies.google.com/technologies/ads?hl=ja">広告に関するポリシー</a>をご覧ください。パーソナライズ広告は、Googleの<a href="https://adssettings.google.com/">広告設定</a>から無効にできます。</p>
         <p><strong>改定について。</strong>本ポリシーは、広告や解析の利用状況が変わったときに、内容を見直して更新します。</p>
         </div>
@@ -3345,6 +3345,8 @@
         }
 
         function reset() {
+          keyboardMove = false;
+          boardCursor = 0;
           clearTimers();
           board = new Array(SIZE * SIZE).fill(EMPTY);
           // Othello opening: four stones in the center.
@@ -3557,6 +3559,7 @@
           passMsg = null;
           moveFx = null;
           render();
+          afterTurn();
         }
 
         /* ---------- rendering ---------- */
@@ -3577,8 +3580,42 @@
           }
         }
 
+        // Keep a single Tab stop on the playable squares. Do not steal focus
+        // back from the controls if the player moved on during a CPU turn.
+        var boardCursor = 0, keyboardMove = false;
+        function selectSquare(cell) {
+          var current = boardEl.children[boardCursor];
+          if (current) current.tabIndex = -1;
+          boardCursor = idx(+cell.dataset.r, +cell.dataset.c);
+          cell.tabIndex = 0;
+        }
+        boardEl.addEventListener("focusin", function (e) {
+          if (e.target.classList.contains("cell")) selectSquare(e.target);
+        });
+        boardEl.addEventListener("keydown", function (e) {
+          if (e.altKey || e.ctrlKey || e.metaKey || !e.target.classList.contains("cell")) return;
+          if (e.repeat && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return; }
+          var step = {ArrowUp: -SIZE, ArrowDown: SIZE, ArrowLeft: -1, ArrowRight: 1}[e.key];
+          if (!step) return;
+          e.preventDefault();
+          var pos = boardCursor;
+          while (true) {
+            pos += step;
+            if (pos < 0 || pos >= board.length ||
+                (Math.abs(step) === 1 && Math.floor(pos / SIZE) !== Math.floor(boardCursor / SIZE))) return;
+            var target = boardEl.children[pos];
+            if (!target.disabled) { target.focus(); return; }
+          }
+        });
+        document.addEventListener("pointerdown", function () { keyboardMove = false; }, true);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Tab") keyboardMove = false;
+        }, true);
+
         function onCellClick(e) {
           if (mode === "cpu" && turn === WHITE && !gameOver) return; // CPU thinking
+          keyboardMove = e.detail === 0 && document.activeElement === e.currentTarget;
+          selectSquare(e.currentTarget);
           var r = parseInt(e.currentTarget.dataset.r, 10);
           var c = parseInt(e.currentTarget.dataset.c, 10);
           doMove(r, c);
@@ -3717,6 +3754,8 @@
             cell.classList.toggle("last", i === lastMove && !gameOver);
             cell.classList.toggle("win-cell", winCells.indexOf(i) >= 0);
             cell.disabled = gameOver || v !== EMPTY || !legal[i] || cpuTurn;
+            cell.tabIndex = -1;
+            cell.setAttribute("aria-label", (Math.floor(i / SIZE) + 1) + "行" + (i % SIZE + 1) + "列 空き");
             if (v !== EMPTY) {
               var d = document.createElement("span");
               d.className = "disc " + (v === BLACK ? "b" : "w");
@@ -3743,7 +3782,8 @@
                   cell.appendChild(h);
                 }
                 cell.setAttribute("aria-label",
-                  (Math.floor(i / SIZE) + 1) + "行" + (i % SIZE + 1) + "列 空き");
+                  (Math.floor(i / SIZE) + 1) + "行" + (i % SIZE + 1) + "列 空き" +
+                  (cell.querySelector(".win-hint") ? " この手で勝ち" : cell.querySelector(".hint") ? " 取るか返せる手" : ""));
               }
             }
           }
@@ -3751,6 +3791,23 @@
           flippedSet = {};
           capturedGhost = {};
 
+          var nextSquare = cells[boardCursor];
+          if (nextSquare.disabled) {
+            var bestDistance = Infinity;
+            nextSquare = null;
+            for (var k = 0; k < cells.length; k++) {
+              if (cells[k].disabled) continue;
+              var distance = Math.abs(k % SIZE - boardCursor % SIZE) +
+                Math.abs(Math.floor(k / SIZE) - Math.floor(boardCursor / SIZE));
+              if (distance < bestDistance) { bestDistance = distance; nextSquare = cells[k]; }
+            }
+          }
+          if (nextSquare) selectSquare(nextSquare);
+          if (keyboardMove && (nextSquare || gameOver)) {
+            keyboardMove = false;
+            if (document.activeElement === document.body || boardEl.contains(document.activeElement))
+              (gameOver ? resultAgainBtn : nextSquare).focus({preventScroll:true});
+          }
           undoBtn.disabled = history.length === 0 || (cpuTurn && !gameOver);
           passBtn.disabled = gameOver || cpuTurn;
           diffGroup.style.display = mode === "cpu" ? "" : "none";
@@ -3763,12 +3820,14 @@
 
         /* ---------- controls wiring ---------- */
         modeCpuBtn.addEventListener("click", function () {
+          if (mode === "cpu" || !allowRestart()) return;
           mode = "cpu";
           modeCpuBtn.setAttribute("aria-pressed", "true");
           mode2pBtn.setAttribute("aria-pressed", "false");
           reset();
         });
         mode2pBtn.addEventListener("click", function () {
+          if (mode === "2p" || !allowRestart()) return;
           mode = "2p";
           modeCpuBtn.setAttribute("aria-pressed", "false");
           mode2pBtn.setAttribute("aria-pressed", "true");
@@ -3776,12 +3835,16 @@
         });
         diffBtns.forEach(function (btn) {
           btn.addEventListener("click", function () {
+            if (difficulty === btn.dataset.diff || !allowRestart()) return;
             difficulty = btn.dataset.diff;
             diffBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
             reset();
           });
         });
-        resetBtn.addEventListener("click", reset);
+        function allowRestart() {
+          return gameOver || !history.length || window.confirm("今の対戦を終了して、最初から始めますか？");
+        }
+        resetBtn.addEventListener("click", function () { if (allowRestart()) reset(); });
         resultAgainBtn.addEventListener("click", function () { soundClick(); reset(); });
         registerBtn.addEventListener("click", function () {
           if (rankingSubmitted || registerClosed || registerBusy) return;
