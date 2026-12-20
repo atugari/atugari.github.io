@@ -104,7 +104,7 @@ window.ReversiAudio=(()=>{
     $('bgmTrack').value=prefs.bgmTrack;
     $('placeSe').value=prefs.placeSe;
     $('previewMusic').disabled=!enabled('bgm');
-    for(const id of ['previewPlace','previewFlip','previewWin'])$(id).disabled=!enabled('se');
+    $('previewLevel').hidden=enabled('se');
     showPreview();
   }
   function update(){
@@ -133,7 +133,12 @@ window.ReversiAudio=(()=>{
   $('placeSe').onchange=e=>{prefs.placeSe=e.target.value;update();effect('place')};
   $('previewMusic').onclick=()=>{status.textContent='';preview=sounds.get('bgm')?.paused!==false;music()};
   for(const id of ['Place','Flip','Win'])$('preview'+id).onclick=()=>{
-    status.textContent='';clearEffects();effect(id.toLowerCase());
+    status.textContent='';clearEffects();
+    // As in the lobby, only an explicit preview overrides mute.
+    const a=track(id.toLowerCase());
+    if(!enabled('se'))a.volume=.8;
+    if(a.currentTime)a.currentTime=0;
+    play(a);
   };
   for(const b of document.querySelectorAll('[data-sound]'))b.onclick=()=>{
     preview=inGame;status.textContent='';render();
@@ -141,7 +146,7 @@ window.ReversiAudio=(()=>{
   };
   panel.addEventListener('close',()=>{
     preview=false;
-    if(!inGame)clearEffects();
+    if(!inGame||!enabled('se'))clearEffects();
     music();
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearEffects();music()});

@@ -1,4 +1,4 @@
-name: Check Reversi audio compatibility
+name: Check live game audio and settings
 on:
   push:
     branches: [check/reversi-original-audio-20261221]
@@ -14,37 +14,125 @@ jobs:
         shell: bash
         run: |
           node <<'EOF'
-          const {chromium} = require('playwright');
+          const {chromium}=require('playwright'), assert=require('node:assert/strict');
+          const root="https://pareasobi.com/";
+          
           (async()=>{
            const browser=await chromium.launch({channel:'chrome'});
+           const page=await browser.newPage({locale:'ja-JP',viewport:{width:360,height:640},hasTouch:true,isMobile:true});
+           const errors=[];
+           page.on('pageerror',e=>errors.push(e.message));
            try{
-           const p=await browser.newPage({locale:'ja-JP',hasTouch:true,viewport:{width:390,height:780}});
-           p.setDefaultTimeout(5500);
-           p.on('response',async r=>{
-              if(!r.url().startsWith("https://osero.puzzle-hub-4826.workers.dev/")||!['document','script'].includes(r.request().resourceType()))return;
-              const s=await r.text().catch(()=>'');
-              if(s.includes("se-win.mp3")){
-                const match=s.match(/function playButtonSe\([\s\S]{0,2200}?\n\}/);
-                console.log('Button SE',match?.[0].slice(0,1750)??s.match(/function playButtonSe.{0,230}/)?.[0]);
-                console.log('Uses',s.split('\n').filter(x=>x.includes('playButtonSe()')).map(x=>x.trim().slice(0,80)).slice(0,22));
-              }
-           });
-           await p.addInitScript(()=>{
-             const record=(prototype,method)=>{
-              const orig=prototype[method];
-              prototype[method]=function(...args){console.log("audio action",method,this instanceof HTMLMediaElement?this.src.split('/').pop().slice(-45):this?.buffer?.duration??this.constructor.name);return orig.apply(this,args)}
+             await page.route('**/*',r=>{
+               const url=new URL(r.request().url());
+               if(!['pareasobi.com','osero.puzzle-hub-4826.workers.dev'].includes(url.hostname)||/analytics/i.test(url.pathname))return r.abort();
+               return r.continue()
+             });
+             await page.addInitScript(()=>{
+               window.played=[];
+               const next=HTMLMediaElement.prototype.play;
+               HTMLMediaElement.prototype.play=function(...args){
+                 if(!this.checkedForTest){
+                   this.checkedForTest=true;
+                   this.addEventListener('playing',()=>window.played.push([this.currentSrc.split('/').pop(),this.volume,this.loop]));
+                 }
+                 return next.apply(this,args)
+               }
+             });
+             page.setDefaultTimeout(10500);
+             const tap=sel=>page.locator(sel).first().tap();
+             const clear=()=>page.evaluate(()=>window.played.length=0);
+             const wait=async(file,count=1)=>{
+               await page.waitForFunction(([key,n])=>window.played.filter(row=>row[0]===key+'.mp3').length>=n,[file,count]);
+               console.log('Playing',file,count)
              };
-             record(HTMLMediaElement.prototype,"play");record(AudioBufferSourceNode.prototype,"start");record(OscillatorNode.prototype,"start")
-           });
-           p.on('console',m=>{if(m.text().startsWith('audio action'))console.log(m.text())});
-           await p.goto("https://osero.puzzle-hub-4826.workers.dev/");
-           await p.getByRole('button',{name:/設定/}).first().tap();
-           for(const name of [/裏返る/]){
-            const btn=p.getByRole('button',{name}).first();
-            console.log('test',name,await btn.getAttribute('id'),await btn.isEnabled());
-            if(await btn.isEnabled())await btn.tap();
-            await p.waitForTimeout(1400);
-           }
-           }finally{await browser.close()}
-          })().catch(e=>{console.error(e);process.exitCode=1});
+             const vol=async(sel,v)=>page.locator(sel).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},v);
+             const res=await page.goto(root+'reversi/');
+             console.log('expected UI',res.status(),await page.locator('#soundPanel').count());
+             assert.equal(await page.locator('#soundPanel').count(),1);
+             assert.equal(await page.evaluate(()=>played.length),0);
+             await tap('.shortcuts [data-sound]');
+             for(const [sel,prefix] of [['#bgmTrack','bgm-'],['#placeSe','se-place-']]){
+               const names=await page.locator(sel+' option').evaluateAll(opts=>opts.map(o=>o.value));
+               assert.equal(names.length,8);
+               for(const key of names.reverse()){
+                 await clear();await page.selectOption(sel,key);await wait(prefix+key);
+               }
+             }
+             await tap('#previewFlip');await wait('se-flip');
+             await tap('#previewWin');await wait('se-win');
+             await vol('#bgmVol',37);await vol('#seVol',63);
+             await tap('#seOn');await tap('#bgmOn');
+             await page.reload();await tap('#pair');await tap('#board .bt-open');await page.waitForTimeout(480);
+             assert.equal(await page.evaluate(()=>played.length),0);
+             await tap('#more');await tap('#settings [data-sound]');
+             assert.deepEqual(await page.evaluate(()=>['bgmVol','seVol'].map(id=>document.getElementById(id).value)),['37','63']);
+             await tap('#bgmOn');await wait('bgm-yume');await tap('#seOn');await wait('se-place-goisi');
+             const streams=await page.evaluate(()=>played);
+             console.log('restored',streams);
+             assert.ok(streams.some(([f,v,loop])=>f==='bgm-yume.mp3'&&v===.37&&loop));
+             assert.ok(streams.some(([f,v])=>f==='se-place-goisi.mp3'&&v===.63));
+             await tap('#soundPanel [data-close]');await tap('#settings [data-close]');await tap('#undo');await tap('#back');
+             await tap('#start');await clear();await tap('#board .bt-open');
+             await wait('se-place-goisi',2);await wait('se-flip',2);
+             await tap('#undo');await tap('#back');await tap('[data-today]');await clear();await tap('button.pt-square');await wait('se-flip');
+             console.log('CPU and daily moves on mobile OK',errors);assert.equal(errors.length,0);
+             await tap('.pt-close');
+             const game=async name=>{
+                const view=await page.goto(root+name+'/');
+                assert.ok(view.ok(),name+' '+view.status());
+             };
+             await game('gomoku-osego');
+             await page.evaluate(()=>{
+                window.tones=[];
+                const start=OscillatorNode.prototype.start;
+                OscillatorNode.prototype.start=function(...a){tones.push(this.type);return start.apply(this,a)};
+             });
+             await tap('#mode2p');
+             const put=async n=>page.locator('#board .cell').nth(n).tap();
+             for(const n of [0,1,2])await put(n);
+             assert.deepEqual(await page.evaluate(()=>tones.splice(0)),['sine']);
+             await tap('#undoBtn');
+             assert.deepEqual(await page.evaluate(()=>tones.splice(0)),['sine']);
+             page.on('dialog',d=>d.accept());
+             await tap('#goOptions');await tap('#resetBtn');
+             for(const n of [1,0,8])await put(n);
+             assert.deepEqual(await page.evaluate(()=>tones.splice(0)),['square']);
+             await tap('#goOptions');await tap('#soundBtn');await tap('dialog[open] button');await tap('#undoBtn');await put(8);
+             assert.deepEqual(await page.evaluate(()=>tones.splice(0)),[]);
+             await tap('#goOptions');await tap('#soundBtn');await tap('#resetBtn');await tap('#back');await tap('#modeCpu');
+             for(let i=0;i<14;i++){
+               await tap('#passBtn');
+               await page.waitForSelector('#resultAgainBtn:visible,#passBtn:enabled');
+               if(await page.locator('#resultAgainBtn').isVisible())break;
+             }
+             assert.deepEqual(await page.evaluate(()=>tones.slice(-3)),['triangle','triangle','triangle']);
+             console.log('PASS gomoku: flip, capture, undo, mute and CPU defeat');
+             await game('morris');
+             async function menu(){await tap('#doorStart');await tap('#menuSettings')}
+             await menu();await tap('[data-bgm="mizu"]');await tap('#bgmOffBtn');await page.reload();await menu();
+             assert.equal(await page.getAttribute('[data-bgm="mizu"]','aria-pressed'),'true');
+             assert.equal(await page.getAttribute('#bgmOffBtn','aria-pressed'),'true');
+             await tap('#bgmOnBtn');await page.reload();await tap('#fastPlay');
+             await page.waitForFunction(()=>{const a=document.querySelector('#bgmEl');return a?.currentTime>0&&!a.paused&&a.dataset.track==='mizu'});
+             console.log('PASS morris: selection, mute, reload and real playback');
+             await game('mahjong');
+             await tap('#btnDoorStart');await page.getByRole('button',{name:/ルール設定へ/}).tap();
+             await page.getByRole('button',{name:/音量・効果音/}).tap();
+             for(const [sel,v] of [['#volBgm2',26],['#volSe2',66],['#volVoice2',80]])await vol(sel,v);
+             await page.reload();await tap('#btnDoorStart');await page.getByRole('button',{name:/ルール設定へ/}).tap();
+             await page.getByRole('button',{name:/音量・効果音/}).tap();
+             assert.deepEqual(await page.evaluate(()=>['volBgm2','volSe2','volVoice2'].map(id=>document.getElementById(id).value)),['26','66','80']);
+             console.log('PASS Mahjong: BGM, SE and voice volumes');
+             await game('kuuki');await tap('.browse');assert.equal(await page.locator('.gamebox a.card').count(),18);
+             await page.fill('#searchBox','スネーク');assert.equal(await page.locator('.gamebox a.card:visible').count(),1);
+             await tap('.gamebox a.card:visible');await tap('.k-open');const sound=page.locator('#sound');const initText=await sound.innerText();
+             await sound.tap();assert.notEqual(await sound.innerText(),initText);await sound.tap();
+             console.log('PASS Kuuki: search, open, sound toggle');
+             await game('kototsutsumi');
+             assert.ok(await page.locator('#demo').isVisible()&&await page.locator('#receive').isVisible());
+             console.log('PASS Kototsutsumi: demo and receiver present');
+           }catch(e){console.error('Failed',e.message,await page.evaluate(()=>window.played?.slice(-6)));process.exitCode=1}
+           finally{await browser.close()}
+          })();
           EOF
