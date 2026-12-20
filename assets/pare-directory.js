@@ -1,7 +1,7 @@
 // Arrow navigation is scoped to the directory. The daily puzzle has its own keys.
 (() => {
   'use strict';
-  const selector = 'a.strategy-entry[href], a.game-card[href]';
+  const selector = 'a.strategy-entry[href], .find-games a[href], a.game-card[href]';
   const cards = () => [...document.querySelectorAll(selector)].filter(a => !a.hidden && a.getClientRects().length);
   let current = null, padIndex = null, scheduled = false;
   let held = '', nextStep = 0, acceptHeld = false, backHeld = false;

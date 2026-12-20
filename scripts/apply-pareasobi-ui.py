@@ -493,8 +493,50 @@ MINI_GAMES = {
 }
 
 
+def preview_metadata(html, loc):
+    """Use the final published title/description, including localized copy."""
+    # Some small games omit both optional head tags and start the body directly.
+    boundary = re.search(r'</head\s*>', html, re.I) or re.search(r'<body\b', html, re.I)
+    if not boundary:
+        return html
+    head, body = html[:boundary.start()], html[boundary.start():]
+    title = re.search(r"<title>([^<]+)</title>", head, re.I)
+    if not title:
+        return html
+    # Meta tags may be multiline, in either attribute order, or self-closing.
+    tags = {}
+    for tag in re.finditer(r'<meta\b[^>]*>', head, re.I):
+        key = re.search(r'\b(?:name|property)\s*=\s*["\x27]([^"\x27]+)["\x27]', tag[0], re.I)
+        value = re.search(r'\bcontent\s*=\s*(["\x27])(.*?)\1', tag[0], re.S | re.I)
+        if key and value:
+            tags[key[1].lower()] = (tag.start()+value.start(2), tag.start()+value.end(2), unescape(value[2]))
+    if 'description' not in tags:
+        return html
+    name = unescape(title[1]).strip()
+    description = tags['description'][2].strip()
+    values = {'og:title': name, 'og:description': description, 'og:url': loc,
+              'twitter:title': name, 'twitter:description': description}
+    if 'og:type' not in tags:
+        values['og:type'] = 'article' if '/strategy/' in loc and not loc.endswith('/strategy/') else 'website'
+    if 'og:site_name' not in tags:
+        values['og:site_name'] = 'パレあそび' if re.search(r'<html\b[^>]*lang="ja(?:-JP)?"', head, re.I) else 'Pare Asobi'
+    extras, edits = [], []
+    for key, text in values.items():
+        encoded = escape(text, quote=True)
+        if key in tags:
+            a, b, current = tags[key]
+            if current != text:
+                edits.append((a,b,encoded))
+        else:
+            attr = 'name' if key.startswith('twitter:') else 'property'
+            extras.append(f'<meta {attr}="{key}" content="{encoded}">')
+    for a, b, value in sorted(edits, reverse=True):
+        head = head[:a] + value + head[b:]
+    return head + ''.join(extras) + body
+
+
 def search_metadata(root, navigation):
-    """Describe actual Japanese navigation paths, without touching game UI."""
+    """Describe navigation paths and match link previews to published content."""
     base = "https://pareasobi.com/"
     parents = {"puzzle-books/": "パズル帳", "maze-books/": "迷路帳",
                "kuuki/": "空気ゲーム集", "paledrop/": "パレドロップ",
@@ -503,12 +545,13 @@ def search_metadata(root, navigation):
     changed = 0
     for loc in navigation:
         path = loc.removeprefix(base)
-        if not path or (loc not in navigation[base] and not any(
-                loc in navigation.get(base + group, ()) for group in parents)):
-            continue
-        file = root / (path + "index.html" if path.endswith("/") else path)
+        file = root / (path + "index.html" if not path or path.endswith("/") else path)
         html = file.read_text(encoding="utf-8")
-        if not re.search(r'<html\b[^>]*\slang=["\x27]ja(?:-JP)?["\x27]', html, re.I):
+        if not path or not re.search(r'<html\b[^>]*\slang=["\x27]ja(?:-JP)?["\x27]', html, re.I):
+            preview = preview_metadata(html, loc)
+            if preview != html:
+                file.write_text(preview, encoding="utf-8")
+                changed += 1
             continue
         title = re.search(r"<title>([^<]+)</title>", html, re.I)
         if not title:
@@ -540,10 +583,11 @@ def search_metadata(root, navigation):
             payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
             tag = f'<script type="application/ld+json">{payload}</script>'
             html = html[:title.start()] + tag + html[title.start():]
+        html = preview_metadata(html, loc)
         if old != html:
             file.write_text(html, encoding="utf-8")
             changed += 1
-    print(f"Updated search metadata on {changed} linked Japanese pages.")
+    print(f"Updated search and sharing metadata on {changed} linked pages.")
 
 
 def mark_revisions(xml):

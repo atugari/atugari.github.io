@@ -95,6 +95,13 @@ def home(s, lang, labels):
                    modes + '</p><p><a href="/gomoku-osego/">Gomoku Osego</a> · <bdi>8×8</bdi> ' + jp +
                    '<br><a href="/puzzles/lee-frage/">Lee Frage</a> · ' + parts[-1] + ' ' + jp)
         detail = '<a href="/puzzles/wado/">Wado Kaichin</a> · ' + kanji + '<br>' + example
+    if lang == 'en':
+        catalog += ('</p><p>In <a href="/hanabi-fever/" hreflang="ja">Hanabi Fever</a>, click or hold to launch fireworks, '
+                    'then upgrade the workshop to collect more stars while idle. '
+                    '<a href="/games/" hreflang="ja">Browse all games by genre</a>. Both pages are in Japanese.')
+    else:
+        catalog += ('</p><p><a href="/hanabi-fever/" hreflang="ja"><bdi lang="en">Hanabi Fever</bdi></a> '
+                    '· <a lang="ja" href="/games/" hreflang="ja">ゲーム一覧（日本語）</a>')
     catalog += '<br><a href="/" hreflang="ja" lang="ja">パレあそび（日本語）</a>'
     s = once(s, '<p>'+old_catalog+'</p>', '<p>'+catalog+'</p>')
     s = once(s, '<p>'+old_puzzles+'</p>', '<p>'+detail+'</p>')
@@ -109,6 +116,9 @@ def home(s, lang, labels):
 
 
 def guide(s, lang, kind):
+    if lang == 'bs':
+        name = 'Reversi (Othello)' if kind == 'reversi' else "Mlin (Nine Men's Morris)"
+        s = re.sub(r'<title>[^<]*</title>', '<title>' + name + ' | Igrajte besplatno u pregledniku - Pare Asobi</title>', s, count=1)
     link = 'https://pareasobi.com/'+lang+'/'
     # Replace the obsolete nine-game footer with the translated home link.
     last = re.search(r'<p>[^\n]*?(<a href="'+re.escape(link)+r'">.*?</a>).*?</p>', s)

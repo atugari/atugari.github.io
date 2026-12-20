@@ -159,7 +159,7 @@ dialog p{font-size:16px}
 <main id="home">
 <div class="introArt"></div>
 <div class="mode-area">
-<h1 id="word" aria-label="PSI CLOCK"></h1><div class="subtitle">サイ・クロック</div>
+<h1 id="word" aria-label="PSI CLOCK">PSI CLOCK</h1><div class="subtitle">サイ・クロック</div>
 <div id="modeMenu">
 <button type="button" class="modeBtn wide" data-icon="globe" id="random">オンライン対戦</button>
 <button type="button" class="modeBtn wide" data-icon="key" id="private">合言葉対戦</button>
@@ -644,7 +644,7 @@ function initHome(){
  mark.querySelector('g').remove();
  mark.innerHTML=mark.innerHTML.replaceAll('logoGrad','wordGrad');
  mark.querySelector('g:last-child').setAttribute('stroke','#fff');
- $('#word').appendChild(mark);
+ $('#word').replaceChildren(mark);
  $('#settings').onclick=settingsPanel;
  $('#random').onclick=()=>onlinePanel(false);
  $('#private').onclick=()=>onlinePanel(true);

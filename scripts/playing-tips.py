@@ -19,6 +19,12 @@ def read_notes():
 
 
 NOTES = read_notes()
+RELATED = {}
+for line in Path(__file__).with_name('related-games.txt').read_text(encoding='utf-8').splitlines():
+    slug, theme, href, label = line.split('|')
+    if slug in RELATED or not href.startswith(('/puzzles/', '/maze-books/', '/puzzle-books/')):
+        raise ValueError(line)
+    RELATED[slug] = f'<p data-related-game>{escape(theme)}なら、<a href="{escape(href)}">{escape(label)}</a>も遊べます。</p>'
 
 
 def puzzle_help(html, note):
@@ -127,6 +133,8 @@ def available_levels(html):
 
 def edit(html, path, exercises):
     if path == 'game-quiz/library.html' and 'id="quiz-search-count"' not in html:
+        html = html.replace('<title>全問と解説 | ゲームクイズ | パレあそび</title>',
+                            '<title>ゲームクイズの答えと解説｜作品名で全1,000問を検索｜パレあそび</title>')
         return html.replace('<nav class="jump"', """<div class="quiz-search" hidden>
 <label for="searchBox">問題・答え・解説から探す</label>
 <div><input id="searchBox" type="search" placeholder="例　ファミコン 1983" autocomplete="off">
@@ -159,6 +167,9 @@ def edit(html, path, exercises):
     level = 'h2' if 'id="about-fold"' in html else 'h3'
     tip = f'<{level} data-playing-tip>{question}</{level}><p>{answer}</p>'
     if family == 'puzzle-books':
+        lead = 'お絵かきロジック（イラストロジック）' if path == 'puzzle-books/nonogram/index.html' else name
+        description = f'{lead}の無料問題。{goal}パズルです。{question}　解き方の例を読んでブラウザで遊べます。1問ずつの印刷やまとめて印刷にも対応。'
+        html = re.sub(r'<meta name="description" content="[^"]+">', f'<meta name="description" content="{description}">', html, count=1)
         html = html.replace('組み合わせのボタンを押すと、すぐに遊べます。', goal + 'パズルです。', 1)
         html = html.replace('<summary>この問題帳について</summary><p>用意された問題から難易度と大きさを選んで遊べます。途中の入力はこのブラウザに保存します。</p>',
                             '<summary>解き方のヒント・難易度・印刷</summary>' + tip, 1)
@@ -182,12 +193,21 @@ def edit(html, path, exercises):
             description = f'{name}は、{goal}パズルです。{question}　例題と解き方のコツを読んで、日替わりの問題をブラウザで遊べます。'
             html = re.sub(r'<meta name="description" content="[^"]+">', f'<meta name="description" content="{description}">', html, count=1)
         else:
+            route = goal + ('進む' if goal.endswith('へ') else '')
+            if path == 'maze-books/timed/index.html':
+                route = '最初の一歩から時間を計り、出口を目指す'
+            description = f'{name}は、{route}迷路ゲームです。{question}　進み方を例で確認し、大きさと難易度を選んで日替わりの問題に挑戦できます。'
+            html = re.sub(r'<meta name="description" content="[^"]+">', f'<meta name="description" content="{description}">', html, count=1)
             html = re.sub(r'<h2>楽しみ方</h2><p>[^<]+</p>', tip, html, count=1)
             # Keep the live control instructions on the board.
             html = html.replace('<p>なぞる・スワイプ・隣のマスを押す・矢印キーで操作。斜めの候補は Shift＋矢印で切り替えられます。</p>',
                                 '<p>指で道をなぞるか、隣のマスを押して進みます。キーボードでは矢印キーを使い、斜めの候補が複数ある場合はShiftを押しながら矢印キーで切り替えます。</p>')
         html = html.replace('<p>最初は小さい盤面で遊び方に慣れて、慣れてきたら大きな盤面に挑戦するのがおすすめです。</p>', '')
         html = re.sub(r'<h2>楽しみ方</h2><p>今日の問題を[^<]+</p>', '', html)
+    related = RELATED.get(path.split('/')[1])
+    if related and 'data-related-game' not in html:
+        end = html.index('</p>', html.index('data-playing-tip')) + len('</p>')
+        html = html[:end] + related + html[end:]
     if html.count('data-playing-tip') != 1:
         raise ValueError('Unexpected help section in '+path)
     return html

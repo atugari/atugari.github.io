@@ -2,10 +2,16 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d25">
-<title>花火フィーバー｜無料の放置ゲーム・遊び方とスキルの開き方｜パレあそび</title>
-<meta name="description" content="夜空を長押しして花火を打ち上げる無料の放置ゲーム。最初の工房の強化、初めてのスキルの選び方、連打のつなぎ方、放置報酬やセーブの引き継ぎを紹介します。">
-<meta property="og:description" content="夜空を長押しして花火を打ち上げる無料の放置ゲーム。最初の工房の強化、初めてのスキルの選び方、連打のつなぎ方、放置報酬やセーブの引き継ぎを紹介します。">
+<title>花火フィーバー｜無料のインクリメンタルゲーム・クリックゲーム</title>
+<meta name="description" content="夜空をクリックして花火を打ち上げ、星のかけらで工房を育てるインクリメンタルゲーム。スマホはタップや長押しで遊べます。自動点火で放置中もかけらが貯まります。序盤の強化やスキルの選び方、放置報酬の目安も紹介します。">
+<meta property="og:description" content="夜空をクリックして花火を打ち上げ、星のかけらで工房を育てるインクリメンタルゲーム。スマホはタップや長押しで遊べます。自動点火で放置中もかけらが貯まります。序盤の強化やスキルの選び方、放置報酬の目安も紹介します。">
 <meta property="og:type" content="website">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="540">
+<meta property="og:image:alt" content="花火フィーバーの夜空を彩る打ち上げ花火">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pareasobi.com/hanabi-fever/card.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"花火フィーバー","url":"https://pareasobi.com/hanabi-fever/","image":"https://pareasobi.com/hanabi-fever/card.webp","description":"花火を打ち上げ、星のかけらで工房を育てる無料のブラウザゲーム。長押しで連射でき、自動点火で放置中もかけらが貯まります。","inLanguage":"ja","gamePlatform":"Web browser","genre":["インクリメンタルゲーム","クリックゲーム","放置ゲーム"],"playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0e24;color:#f3f3ff;font:16px/1.85 'Yu Gothic Medium',Meiryo,sans-serif}header{min-height:480px;isolation:isolate;position:relative;text-align:center;overflow:hidden;background:linear-gradient(#060a25,#253574 66%,#b069a6 83%,#292653 84%,#0a0e24);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:46px 14px 65px}header:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse closest-side,#0b0d2ecf,#0b0d2e50 80%,transparent 120%),linear-gradient(0deg,#0a0e24,transparent 26%)}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}#emblem svg{width:89px;height:89px}header p,h1{margin:0;text-shadow:0 2px 12px #02031b,0 0 15px #07092c}h1{font:bold clamp(34px,6.3vw,85px)/1.35 'Yu Mincho','Noto Serif CJK JP',serif;color:#fff0c8;letter-spacing:.07em}header p{font-size:clamp(14px,1.65vw,21px);font-weight:700;letter-spacing:.05em;margin:10px 0 28px}
 a{display:inline-flex;align-items:center;justify-content:center;gap:25px;padding:10px 44px;min-height:60px;font-size:19px;letter-spacing:.08em;font-weight:bold;text-decoration:none;color:white;background:linear-gradient(#ff9f84,#fc5977,#df345b);border:1px solid #ffe2b0;border-radius:36px;box-shadow:inset 0 0 0 4px #e95d727a,inset 0 0 0 5px #ffe2b080,0 5px #761f49,0 5px 36px #ed497078;text-shadow:0 2px 3px #b4335c}
@@ -16,7 +22,7 @@ main{max-width:900px;margin:0 auto;padding:16px 24px 48px}section{padding:22px 0
 </style>
 <link rel="icon" href="/pare-icon.svg">
 <link rel="canonical" href="https://pareasobi.com/hanabi-fever/">
-<meta property="og:title" content="花火フィーバー｜パレあそび">
+<meta property="og:title" content="花火フィーバー｜無料のインクリメンタルゲーム・クリックゲーム">
 <meta property="og:image" content="https://pareasobi.com/hanabi-fever/card.webp">
 <meta property="og:url" content="https://pareasobi.com/hanabi-fever/">
 <style>
@@ -42,15 +48,27 @@ a:focus-visible,summary:focus-visible{outline:3px solid #ffe3a5;outline-offset:3
 summary{cursor:pointer;color:#ffe3a5;padding:12px 0;font-weight:700}
 details{border-block:1px solid #333855;margin-bottom:16px}
 @media(max-width:600px){.shortcuts{display:grid;grid-template-columns:1fr 1fr}.shortcuts a{font-size:14px;padding:4px}.steps{font-size:15px}.feature{font-size:16px;padding:12px 15px}header{min-height:298px}}
+.about-fireworks strong{color:#ffe4ab}
+.reward{margin:18px 0 28px;padding:clamp(14px,4vw,24px);border-radius:18px;background:linear-gradient(120deg,#191d40,#2d2249);border:1px solid #655780}
+.reward-options{display:flex;gap:14px;flex-wrap:wrap}
+.reward label{flex:1 1 170px;color:#dddaf8;font-size:15px}
+.reward select{display:block;width:100%;min-height:46px;border:1px solid #79749c;background:#12152c;color:#fff;font:inherit;border-radius:10px;padding:6px 10px;margin:4px 0;cursor:pointer}
+.reward output{display:block;margin-top:14px;font-weight:700;color:#ffdf9c;font-size:clamp(17px,3vw,22px);font-variant-numeric:tabular-nums}
+.reward select:focus-visible{outline:3px solid #ffdb88;outline-offset:3px}
 </style></head>
-<body><header><canvas aria-hidden="true" id="art"></canvas><div id="emblem"></div><h1>花火フィーバー</h1><p>最初の一発から、空を埋め尽くす大輪へ。</p><a href="game.html">ゲームを始める</a></header>
+<body><header><canvas aria-hidden="true" id="art"></canvas><div id="emblem"></div><h1>花火フィーバー</h1><p>クリックと放置で夜空を育てる<br>無料のインクリメンタルゲーム</p><a href="game.html">ゲームを始める</a></header>
 <main>
 <nav class="shortcuts" aria-label="花火フィーバーの遊び方">
 <a href="#workshop">最初の強化</a><a href="#skills">スキルとSP</a><a href="#combo">連打</a><a href="#save">セーブ</a>
 </nav>
+<section class="about-fireworks">
+<h2>一発ずつ打ち上げる？　花火を眺めて育てる？</h2>
+<p>花火フィーバーは、クリックするたびに星のかけらを集める<strong>クリックゲーム</strong>です。集めたかけらを花火工房で使うと、同じ一発で手に入る量が増えます。その分、次の強化に早く手が届くようになります。こうして稼ぐ力を少しずつ伸ばす遊びを「インクリメンタルゲーム」と呼びます。</p>
+<p>連打が苦手でも大丈夫。夜空を長押しすれば花火が続けて上がります。「自動点火」を育てると手を離している間もかけらが貯まり、放置ゲームとしても楽しめます。スマホでもPCでも登録やインストールは不要です。</p>
+</section>
 <section id="workshop">
 <h2>最初の50個をどう使う？</h2>
-<p>夜空をタップすると、その場所に花火が咲き、星のかけらが貯まります。長押しやスペースキーで連射できます。自分で打ち上げた花火の目印は、金色の尾と星形の光です。</p>
+<p>PCでは夜空をクリック、スマホではタップすると、その場所に花火が咲きます。マウスや指で長押しするか、スペースキーを押し続けると連射できます。自分で打ち上げた花火の目印は、金色の尾と星形の光です。</p>
 <div class="tips">
 <div><h3>長押しで打ち上げるなら</h3><p>かけらが<strong>28個</strong>になったら、花火工房の「火薬玉」の右にある金額を押しましょう。1発あたりの獲得量が増えます。連打を続けるほど、この差も大きくなります。</p></div>
 <div><h3>花火を眺めるなら</h3><p>最初から「自動点火」が毎秒1個ずつ集めてくれます。<strong>50個</strong>貯めてLv.2にすれば、基本の獲得量は毎秒2個に。「花火工房」が「受取」に変わったら、時間内に押すとかけらとXPを受け取れます。</p></div>
@@ -76,13 +94,35 @@ details{border-block:1px solid #333855;margin-bottom:16px}
 <p>花火に数字が重なるのが気になるときは、歯車から「夜空の獲得数」で「表示しない」を選びましょう。表示を消しても、星のかけらは同じだけ貯まります。</p></section>
 <section id="save"><h2>放置報酬とセーブデータ</h2>
 <p>ゲームを閉じてしばらく経つと、最初は通常の自動獲得量の50%で、最大8時間分の放置報酬が入ります。たとえば毎秒10個の状態で1時間離れると、10 × 3,600 × 0.5 で18,000個です。放置中のXPは次のレベルに届くまでです。</p>
+<div class="reward" id="reward" hidden>
+<h3>放置報酬はどれくらい？</h3>
+<p>スキルで放置報酬を増やす前の目安です。ゲームの記録は変わりません。</p>
+<div class="reward-options">
+<label>自動で貯まるかけら<select id="rate"><option value="1">毎秒1個</option><option value="2">毎秒2個</option><option value="5">毎秒5個</option><option value="10" selected>毎秒10個</option><option value="50">毎秒50個</option><option value="100">毎秒100個</option></select></label>
+<label>ゲームを閉じる時間<select id="away"><option value="10">10分</option><option value="30">30分</option><option value="60" selected>1時間</option><option value="180">3時間</option><option value="480">8時間</option><option value="720">12時間</option></select></label>
+</div>
+<output for="rate away" id="estimate" aria-live="polite"></output>
+</div>
+<script>
+(()=>{
+ const rate=document.getElementById('rate'),away=document.getElementById('away');
+ function update(){
+  const minutes=Math.min(480,Number(away.value));
+  const total=Number(rate.value)*minutes*60*0.5;
+  document.getElementById('estimate').textContent='星のかけら '+total.toLocaleString('ja-JP')+'個'+(Number(away.value)>480?'（上限の8時間分）':'');
+ }
+ for(const field of [rate,away])field.addEventListener('change',update);
+ update();document.getElementById('reward').hidden=false;
+})();
+</script>
+<h3>ブラウザや端末を替えるときは</h3>
 <p>進行は今使っているブラウザに自動保存されます。端末やブラウザを替えるときは、歯車から「書き出し」を選び、保存したファイルを移動先で「読み込み」ます。移動先の記録は上書きされるので、必要なら先に書き出してください。</p>
 <p>読み込む前に、確認画面の累計獲得量を見てください。移したい記録と違っていたら、いったんキャンセルしてファイルを選び直しましょう。</p>
 <p>光が強く感じられるときは、歯車から「光と演出を控えめにする」をオンにできます。</p>
 </section>
 </main>
 <footer><a href="game.html">花火を打ち上げる</a>
-<nav class="links" aria-label="関連ページ"><a href="/#action-games">ゲーム一覧</a><a href="/strategy/">攻略・解説</a><a href="/faq.html#hanabi-fever">よくある質問</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html#hanabi-fever">セーブデータの扱い</a><a href="/privacy.html">プライバシーポリシー</a></nav>
+<nav class="links" aria-label="関連ページ"><a href="/games/">ジャンル別ゲーム一覧</a><a href="/#action-games">パレあそびに戻る</a><a href="/strategy/">攻略・解説</a><a href="/faq.html#hanabi-fever">よくある質問</a><a href="/about.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html#hanabi-fever">セーブデータの扱い</a><a href="/privacy.html">プライバシーポリシー</a></nav>
 花火フィーバー　｜　効果音　Gamemaster Audio</footer>
 <script>
 const each=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
