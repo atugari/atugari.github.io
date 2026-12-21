@@ -1,0 +1,20 @@
+#game .pare-board-view-controls {
+  display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin:.5rem 0;
+}
+#game .pare-board-view-controls button {
+  min-height:44px; padding:6px 9px; font-size:15px; font-weight:700;
+  background:#f1f8f7; color:#16514c; border:1px solid #48847b; border-radius:10px;
+}
+#game .pare-board-view-controls button[hidden] { display:none }
+#game .pare-board-view-controls button[aria-pressed=true] {background:#07575a;color:white}
+#game .pare-stroke-tip { line-height:1.5; margin:.4rem 0; font-size:15px }
+#game .pare-board-viewport { min-width:0; max-width:100% }
+#game .pare-board-viewport.pare-board-zoomed {
+  overflow:auto; max-height:65vh; max-height:min(65dvh,44rem);
+  overscroll-behavior:contain; scrollbar-color:#49766f #eff9fb;
+}
+#game .pare-board-zoomed > .pare-board-content { width:var(--pare-board-width) }
+#game .pare-board-zoomed #board { max-width:none; max-height:none; width:100%; height:auto }
+#game .pare-board-panning { touch-action:pan-x pan-y pinch-zoom; background:#e4f7f5; outline:3px solid #07575a }
+#game .pare-board-panning > .pare-board-content { pointer-events:none }
+#game .pare-board-viewport #board [role=button]:focus-visible { outline:3px solid #07575a }

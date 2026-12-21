@@ -407,6 +407,8 @@ def update_page(html, path, slot=None, *, active_release=None):
             )
         if keep_quiz_style and GAME_CSS not in markup.styles:
             resources.append(f'<link rel="stylesheet" href="{GAME_CSS}" media="screen">')
+        if kind == "puzzle-book" and "/assets/pare-board-view.css" not in markup.styles:
+            resources.append('<link rel="stylesheet" href="/assets/pare-board-view.css" media="screen">')
         if GAME_JS not in markup.scripts and kind in {"puzzle-book", "pencil-and-maze"}:
             resources.append(f'<script defer src="{GAME_JS}"></script>')
         if slot:
@@ -599,7 +601,13 @@ def mark_revisions(xml):
     changed.update(p.removesuffix("index.html") for p in GUIDE_EXAMPLES["TARGETS"])
     changed.update(f"strategy/{key}/" for key in FIELD_NOTES["chapters"])
 
+    revised = {"about.html", "faq.html", "games/", "game-quiz/library.html",
+               "puzzles/honey-islands/", "puzzles/slovak-sums/", "puzzles/soulmates/", "puzzles/shugaku/"}
+    revised.update(p for p in changed if p.startswith("puzzle-books/") and p != "puzzle-books/")
+
     def stamp(match):
+        if match[2] in revised and (not match[3] or match[3] < "2026-12-22"):
+            return match[1] + "<lastmod>2026-12-22</lastmod>"
         if match[2] not in changed or (match[3] and match[3] >= "2026-12-18"):
             return match[0]
         return match[1] + "<lastmod>2026-12-18</lastmod>"
@@ -703,6 +711,8 @@ def check_crawl_files(root):
     print(f"Audited {len(internal_targets)} distinct internal paths, {len(missing)} missing static targets.")
     for source, path in missing[:30]:
         print(f"Review internal link from {source} to {path!r}")
+    if missing:
+        raise ValueError(f"Found {len(missing)} unresolved internal links.")
     search_metadata(root, navigation)
     sitemap.write_text(xml, encoding="utf-8")
     print(f"Validated the publisher verification and {len(checked)} crawlable sitemap paths.")

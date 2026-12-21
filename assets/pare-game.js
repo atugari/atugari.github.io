@@ -2,9 +2,31 @@
   'use strict';
 
   const bookBoard = document.querySelector('#game svg#board');
-  const bookPage = document.querySelector('link[data-pare-ui="puzzle-book"]');
+  const bookPage = location.pathname.startsWith('/puzzle-books/');
   if (bookPage && bookBoard instanceof SVGSVGElement) {
     addZoom(bookBoard);
+    const prompts = {
+      'kakuro': '白いマスを埋めてから、縦と横の合計と数字の重複を確認しましょう。',
+      'skyscrapers': '各列の空きマスを埋め、外側の数字と見えるビルの数を比べましょう。',
+      'ripple-effect': '空きマスを埋めて、同じ数字の間に十分な間隔があるか見てみましょう。',
+      'kropki': '各行と各列の空きマスを埋めたら、隣り合う数字と点を見比べましょう。',
+      'masyu': '白丸は直進、黒丸は直角です。線が途中で途切れていないか確かめましょう。',
+      'mid-loop': '黒い点の両側に同じ長さだけ線を延ばし、ひとつの輪につなげましょう。',
+      'moon-or-sun': '部屋を移るたびに月と太陽を交互に通る輪を作りましょう。',
+      'slalom': '線をひとつの輪につなぎ、通っていないゲートがないか探してみましょう。',
+      'fillomino': '空きマスに数字を入れ、同じ数字がつながるマスの数を確認しましょう。'
+    };
+    const check = document.getElementById('check');
+    const status = document.getElementById('status');
+    check?.addEventListener('click', () => {
+      if (!status) return;
+      if (status.textContent.includes('解答形式')) {
+        const slug = location.pathname.split('/')[2];
+        status.textContent = prompts[slug] || 'まだ完成していません。入力の抜けがないか確かめましょう。';
+      } else if (status.textContent.includes('境界線が両側で一致')) {
+        status.textContent = '隣り合うマスの境界線が片側だけにあります。線を直すときは、マスの中心から隣のマスまでなぞってください。';
+      }
+    });
   }
 
   // The stock puzzle and button-grid renderers replace their cells on every
@@ -41,6 +63,13 @@
   }
 
   function addZoom(board) {
+    const hint = document.getElementById('action')?.textContent;
+    if (hint?.includes('なぞ')) {
+      const tip = document.createElement('p');
+      tip.className = 'pare-stroke-tip';
+      tip.textContent = hint;
+      board.before(tip);
+    }
     const viewport = document.createElement('div');
     viewport.className = 'pare-board-viewport';
     board.before(viewport);
@@ -55,15 +84,28 @@
     zoom.type = 'button';
     const pan = document.createElement('button');
     pan.type = 'button';
-    pan.textContent = '表示位置を移動';
-    const levels = [100, 150, 200];
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', '盤面の表示');
+    const levels = [100, 150, 200, 300];
     let level = 0;
     let panning = false;
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.textContent = '原寸に戻す';
+    reset.addEventListener('click', () => {
+      level = 0;
+      panning = false;
+      viewport.scrollTo(0, 0);
+      update();
+      zoom.focus({preventScroll:true});
+    });
 
     const update = () => {
       const scale = levels[level];
-      zoom.textContent = `盤面 ${scale}%`;
+      zoom.textContent = level ? `倍率 ${scale}%` : '盤面を拡大';
+      pan.textContent = panning ? '入力に戻る' : '表示位置を移動';
       zoom.setAttribute('aria-label', `盤面の倍率 ${scale}%（押すと切り替え）`);
+      reset.hidden = level === 0;
       viewport.style.setProperty('--pare-board-width', `${scale}%`);
       viewport.classList.toggle('pare-board-zoomed', level !== 0);
       viewport.classList.toggle('pare-board-panning', panning);
@@ -87,6 +129,20 @@
       update();
     });
     const home = document.getElementById('game');
+    viewport.addEventListener('keydown', event => {
+      if (panning && event.key === 'Escape') {
+        panning = false;
+        update();
+        pan.focus({preventScroll:true});
+      }
+    });
+    for (const id of ['prevq','nextq']) {
+      document.getElementById(id)?.addEventListener('click', () => {
+        panning = false;
+        viewport.scrollTo(0, 0);
+        update();
+      });
+    }
     new MutationObserver(() => {
       if (home.hidden && (level || panning)) {
         level = 0;
@@ -95,7 +151,7 @@
         update();
       }
     }).observe(home, { attributeFilter: ['hidden'] });
-    bar.append(zoom, pan);
+    bar.append(zoom, pan, reset);
     viewport.before(bar);
     update();
   }

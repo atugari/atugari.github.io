@@ -114,14 +114,27 @@
     // build has left an empty shell or lost the policy link.
     const style = getComputedStyle(block);
     if (style.position !== "static" || !(parseFloat(style.marginTop) >= 150)) return false;
-    if (!document.querySelector('a[href*="privacy.html"], a[href*="ads-policy.html"]')) return false;
+    const visible = el => el.getClientRects().length &&
+      getComputedStyle(el).visibility === "visible" && el.innerText.trim();
+    const disclosure = Array.from(document.querySelectorAll('a[href*="privacy.html"], a[href*="ads-policy.html"]')).some(a => {
+      if (a.closest('[hidden], [inert], [aria-hidden="true"]') || !visible(a)) return false;
+      try {
+        const url = new URL(a.href);
+        return url.origin === location.origin &&
+          ["/privacy.html", "/game-quiz/privacy.html", "/game-quiz/ads-policy.html"].includes(url.pathname);
+      } catch { return false; }
+    });
+    if (!disclosure) return false;
     const main = document.querySelector("main");
     if (!main || block.querySelector(".pare-ad-label")?.textContent.trim() !== "広告") return false;
     // The ad label is itself a paragraph. Footer links are not article content.
+    // Exclude single-message screens even if their footer and ad slot are intact.
+    let first;
     for (const node of main.querySelectorAll("p, summary, article, li, .card")) {
-      if (node.closest("aside, footer, nav, header, [hidden], [role=status], [role=alert], #noHit, #emptyResults")) continue;
-      if (node.getClientRects().length && getComputedStyle(node).visibility === "visible" &&
-          node.innerText.trim()) return true;
+      if (node.closest("aside, footer, nav, header, [hidden], [inert], [aria-hidden=true], [role=status], [role=alert], #noHit, #emptyResults")) continue;
+      if (!visible(node)) continue;
+      if (first && !first.contains(node)) return true;
+      first = node;
     }
     return false;
   }

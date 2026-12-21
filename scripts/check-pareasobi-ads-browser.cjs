@@ -44,6 +44,9 @@ async function render(browser, routePath, width, scenario = 'standard') {
     if (route.request().resourceType() === 'document' && fixtures[url.pathname]) {
       let body = fixtures[url.pathname];
       if (scenario === "empty") body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, "$1");
+      if (scenario === 'singleNotice') body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, '$1<p>ただいま準備中です。</p><p hidden>説明</p><p role="alert">再試行</p>');
+      if (scenario === 'wrongPolicy') body = body.replaceAll('privacy.html', 'expired-privacy.html');
+      if (scenario === 'foreignPolicy') body = body.replaceAll('href="privacy.html', 'href="https://example.invalid/privacy.html');
       if (scenario === 'noPolicy') body = body.replaceAll('privacy.html', 'unrelated.html');
       if (scenario === 'noLabel') body = body.replace('>広告</p>', '></p>');
       if (scenario === 'noindex') body = body.replace('</head>', '<meta name="googlebot" content="none"></head>');
@@ -65,6 +68,8 @@ async function render(browser, routePath, width, scenario = 'standard') {
     await page.addScriptTag({url:origin+'/assets/pare-advertising.js'});
     if (scenario === 'search' && routePath === '/game-quiz/library.html') {
       await page.fill('#searchBox','ふぁみこん １９８３');
+      assert.equal(await page.locator('#history-famicom').isVisible(),true);
+      await page.fill('#searchBox','会社の沿革 ふぁみこん');
       assert.equal(await page.locator('#history-famicom').isVisible(),true);
       await page.fill('#searchBox','リンク切れを報告');
       assert.equal(await page.locator('.qrow:not([hidden])').count(),0);
@@ -136,7 +141,8 @@ async function render(browser, routePath, width, scenario = 'standard') {
   const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
   try {
     const tests = Object.keys(fixtures).flatMap(name => [360,1280].map(width=>[name,width]));
-    tests.push(['/guide.html',360,'empty'],['/guide.html',360,'missingCSS'],['/guide.html',360,'noPolicy'],['/guide.html',360,'noLabel'],['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
+    tests.push(['/guide.html',360,'singleNotice'],['/guide.html',360,'wrongPolicy'],['/guide.html',360,'foreignPolicy'],
+      ['/guide.html',360,'empty'],['/guide.html',360,'missingCSS'],['/guide.html',360,'noPolicy'],['/guide.html',360,'noLabel'],['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
       ['/about.html',390,'print'],['/faq.html',390,'dnt'],['/first-move/',390,'noindex'],
       ['/first-move/',390,'canonical'],['/puzzle-books/',390,'search'],['/puzzle-books/',390,'sizes'],
       ['/kuuki/',390,'favorites'],['/game-quiz/library.html',390,'search'],['/kuuki/',390,'search'],['/kuuki/',390,'reset'],['/puzzle-books/',390,'reset'],['/puzzle-books/',390,'overlay']);
