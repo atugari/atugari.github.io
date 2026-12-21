@@ -9,7 +9,10 @@ function decodeInput(p,a,mode){if(mode==='vertex'){const geom=BOARD_CORE.grid(p.
  return {cells:labels};}
 function formatLabel(p){if(p.extensionProfile){if(p.frameShape==='diamond')return 'ひし形の有効範囲';if(p.type==='statue-park'&&p.fleet?.length===4)return 'L・I・T・Sの4枚';if(p.type==='honey-islands')return `六角盤・${p.islandSize}マスの島${p.islandCount}個`;if(p.type==='kropki'&&p.rooms)return '小ブロックあり';if(p.type==='star-battle')return `各${p.stars}個の星`;return p.width===p.height?'正方形（追加サイズ）':'長方形';}
  if(p.type==='honey-islands')return `六角盤・${p.islandSize}マスの島${p.islandCount}個`;if(p.type==='star-battle')return `各${p.stars}個の星`;if(p.type==='soulmates')return p.distanceMode==='empty-cells'?'距離＝間の空白数':'距離＝辺の数';if(p.type==='polyominous')return p.variant==='area'?'面積の数字版':'ペントミノ';return p.width===p.height?'正方形':'長方形';}
-function fixedCells(p,mode){const m=new Map();if(mode==='number'&&p.type==='shugaku')for(const c of p.pillars||[])m.set(c.cell,9);
+function fixedCells(p,mode){const m=new Map();
+ // Black clue cells are outside the white regions. This also repairs saved games from the old board.
+ if(p.type==='shakashaka')for(const {cell} of p.blocks)m.set(cell,-1);
+ if(mode==='number'&&p.type==='shugaku')for(const c of p.pillars||[])m.set(c.cell,9);
  if(mode==='binary')for(const c of p.givens||[])if(c.value===0||c.value===1)m.set(c.cell,c.value);
  if(mode==='number'||mode==='ice')for(const key of ['givens','clues'])for(const c of p[key]||[]){if(c.cell!==undefined&&c.direction===undefined&&c.count!==undefined&&typeof c.count==='number'&&!['kakuro','slovak-sums'].includes(p.type))m.set(c.cell,c.count);}
  if(p.type==='slovak-sums')for(const c of p.clues||[])m.set(c.cell,0);
