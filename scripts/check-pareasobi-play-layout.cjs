@@ -155,5 +155,21 @@ module.exports = async function checkPlayLayout(browser, root) {
       await page.tap('#undo');
     });
   }
+  await play('puzzles/curve-data',360,780,async page=>{
+    await page.locator('.lv-btn:visible:enabled').first().tap();
+    await page.locator('#board [data-shape]').first().waitFor({state:'visible'});
+    assert.ok(await page.evaluate(()=>{
+      const figures=[...document.querySelectorAll('#board [data-shape]')];
+      return figures.length===p.clues.length && figures.every(el=>{
+        const box=el.getBBox();
+        return el.querySelector('line') && box.width<.5 && box.height<.5;
+      });
+    }),'example must fit in its own corner');
+    await page.locator('#tools button').nth(6).tap();
+    await page.locator('#board [role="button"]').first().tap();
+    assert.equal(await page.locator('#board [data-path] line').count(),2);
+    await page.tap('#undo');
+    assert.equal(await page.locator('#board [data-path]').count(),0);
+  });
   console.log('Checked game boards, moves, zoom and locked difficulty labels offline.');
 };

@@ -1,25 +1,26 @@
 'use strict';
-const $=id=>document.getElementById(id),{name,type,mode,rule,items}=STOCK,L={easy:'やさしい',normal:'ふつう',hard:'難しい',expert:'上級',master:'最上級'},ns='http://www.w3.org/2000/svg',dir=['↑','→','↓','←'],lines=['','╵','╶','└','╷','│','┌','├','╴','┘','─','┴','┐','┤','┬','┼'];
+const $=id=>document.getElementById(id),{name,type,mode,rule,items}=STOCK,L={easy:'やさしい',normal:'ふつう',hard:'難しい',expert:'上級',master:'最上級'},ns='http://www.w3.org/2000/svg';
 const dims=i=>i.p.width+'×'+i.p.height;
 let g,p,w,h,answer,input,pen,history,marks,key,active;
 let comboItems=[],curIdx=0;
 function svg(tag,attrs,parent=$('board'),content){let e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(content!=null)e.textContent=content;parent.append(e);return e}
-function text(x,y,val,size=.37){svg('text',{x,y:y+.12,'font-size':size,'text-anchor':'middle',fill:'#193e35',stroke:'#fff','stroke-width':.036,'paint-order':'stroke'},undefined,val)}
 function save(){try{localStorage.setItem(key,JSON.stringify(input))}catch{}}
 function edit(i){if(!active[i])return;history.push(input.slice());input[i]=input[i]===pen?0:pen;save();draw();$('status').textContent='';$('status').classList.remove('clear')}
-function symbol(v){if(!v)return '·';if(mode==='line'||mode==='vertex')return lines[v]||'·';if(type==='shakashaka')return ['·','◤','◥','◢','◣'][v];if(mode==='binary')return type==='star-battle'?'★':'■';if(mode==='region')return '□';if(type==='shugaku')return v===9?'柱':v<=4?'枕'+dir[v-1]:'足'+dir[v-5];if(type==='icebarn')return lines[(v>>4)|(v&15)]+' '+dir[Math.log2(v&15)];return String(v)}
-function buildTools(){let palette=mode==='binary'?[1,0]:mode==='bridge'?[1,2,0]:mode==='region'||mode==='line'||mode==='vertex'?[...Array(16).keys()]:g.palette;pen=palette.find(v=>v>0)??0;$('tools').replaceChildren();for(const v of palette){let b=document.createElement('button');b.type='button';b.className='padbtn'+(v===0?' erase':'');b.textContent=v===0?'消す':symbol(v);if(mode==='region'&&v>0){b.style.borderWidth=[1,2,4,8].map(bit=>v&bit?'4px':'1px').join(' ');b.style.borderColor=[1,2,4,8].map(bit=>v&bit?'#a94e24':'#ddd').join(' ')}b.title=v===0?'消す':b.textContent;b.setAttribute('aria-pressed',v===pen);b.onclick=()=>{pen=v;for(const z of $('tools').children)z.setAttribute('aria-pressed',z===b)};$('tools').append(b)}}
+function buildTools(){
+  pen=1;
+  const tools=$('tools');tools.replaceChildren();
+  for(let v=0;v<16;v++){
+    const b=document.createElement('button');
+    b.type='button';b.className='padbtn'+(v===0?' erase':'');
+    PareLineBoard.tool(svg,b,v);
+    b.setAttribute('aria-pressed',String(v===pen));
+    b.onclick=()=>{pen=v;for(const z of tools.children)z.setAttribute('aria-pressed',String(z===b))};
+    tools.append(b);
+  }
+}
 function setProblem(item){g=item;p=g.p;w=p.width;h=p.height;answer=g.a;active=answer.map((v,i)=>v>=0&&!p.blocked?.includes(i));key='pare64:'+type+':'+p.id;input=answer.map(()=>0);try{let a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a)&&a.length===input.length)input=a.map((v,i)=>active[i]?v:0)}catch{}history=[];buildTools();draw();updateHead();$('status').textContent='';$('status').classList.remove('clear')}
 function updateHead(){$('play-title').textContent=name+' '+dims(g)+' '+L[g.level];$('play-count').textContent=(curIdx+1)+'問目／'+comboItems.length+'問中';$('prev').style.display=curIdx>0?'':'none';$('next').style.display=curIdx<comboItems.length-1?'':'none'}
-function draw(){const b=$('board');b.replaceChildren();let margin=p.rows?2:1;b.setAttribute('viewBox',[-margin,-margin,w+2*margin,h+2*margin].join(' '));let id=(x,y)=>y*w+x;let group=(x,y,i,ww=1)=>{let a=svg('g',{role:'button',tabindex:0,'aria-label':(i+1)+'番'});svg('rect',{x,y,width:ww,height:ww,fill:'transparent'},a);a.onclick=()=>edit(i);a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();edit(i)}};return a};
-for(let i=0;i<w*h;i++){let x=i%w,y=i/w|0,blocked=p.blocked?.includes(i)||p.blocks?.some(o=>o.cell===i);let v=input[i];svg('rect',{x,y,width:1,height:1,fill:blocked?'#66766e':p.colors?.[i]?'#dac4a2':p.ice?.includes(i)||p.water?.includes(i)?'#c6ebf2':mode==='binary'&&v?'#82b7a0':'#fffdf6',stroke:'#bdc7bd','stroke-width':.025});if(!['bridge','vertex'].includes(mode)&&active[i]&&v){if(mode==='region'){for(let d=0;d<4;d++)if(v&(1<<d))edge(x,y,d,'#be632f',.10)}else text(x+.5,y+.53,symbol(v),.65)}}
-function edge(x,y,d,color,width){const ends=[[0,0,1,0],[1,0,1,1],[0,1,1,1],[0,0,0,1]][d];svg('line',{x1:x+ends[0],y1:y+ends[1],x2:x+ends[2],y2:y+ends[3],stroke:color,'stroke-width':width})}
-for(const r of p.rooms||[]){let s=new Set(r.cells);for(const i of s){let x=i%w,y=i/w|0;[i-w,x===w-1?-1:i+1,i+w,x===0?-1:i-1].forEach((j,d)=>{if(!s.has(j))edge(x,y,d,'#354f44',.072)})}if(r.count!=null)text(r.cells[0]%w+.22,(r.cells[0]/w|0)+.19,r.count,.28)}
-const arrow=d=>typeof d==='string'?({U:'↑',D:'↓',L:'←',R:'→'}[d]||''):dir[d]||'';
-for(const k of ['numbers','clues','givens','pearls','circles','gates','blocks','dots','arrows','endpoints','tips','balls','holes','pillars','triangles','sums'])for(const [j,o] of (p[k]||[]).entries()){if(o==null)continue;let i=o.cell??(k==='numbers'?j:Number.isInteger(o)?o:null),label=o.values?.join('·')??o.count??o.value??o.letter??o.area??o.depth??({white:'○',black:'●',gray:'◇',sun:'☀',moon:'☾'}[o.color])??({holes:'⚑',triangles:'△',circles:'○',pearls:'○'}[k]||'');if(k==='pillars')label='▣'+label;if(k==='clues'&&p.type==='cross-wall')label=(o.area??'–')+'/'+(o.depth??'–');if(k==='numbers'&&typeof o==='number')label=o;if(o.direction!=null)label=arrow(o.direction)+label;if(o.shape)label=o.shape.cells.map((v,n)=>(n&&n%o.shape.width===0?' / ':'')+(lines[v]||'·')).join('');if(o.dots!=null)label+='·'+o.dots;if(k==='clues'&&o.color==='gray')label='◇'+label;if(o.cells){o.cells.forEach((c,n)=>{const delta=o.cells[n+1]-c;text(c%w+.5,(c/w|0)+.35,k==='gates'?(o.order??'┄'):({1:'→','-1':'←',[w]:'↓',[-w]:'↑'}[delta]||'•'),.3)});continue}let x,y;if(o.x!=null){x=o.x/2;y=o.y/2;label=label||'●'}else if(o.a!=null){x=((o.a%w)+(o.b%w)+1)/2;y=((o.a/w|0)+(o.b/w|0)+1)/2}else if(i!=null){x=i%w+.5;y=(i/w|0)+.27}else continue;text(x,y,label,.32)}
-for(const [k,label] of [['start','S'],['goal','G'],['star','★']])if(p[k]!=null){const i=p[k].cell??p[k];text(i%w+.5,(i/w|0)+.28,label,.32)}
-for(const [j,a] of (p.rows||[]).entries())text(-.9,j+.5,a.map(v=>v??'?').join(' '),.27);for(const [j,a] of (p.columns||[]).entries())a.forEach((v,k)=>text(j+.5,-.25-(a.length-1-k)*.23,v??'?',.24));
-if(p.fleet)text(w/2,h+.42,p.fleet.map(f=>f.name).join(' · '),.34);if(mode==='bridge'){g.edges.forEach(([a,z],i)=>{const x=(a%w+z%w)/2+.5,y=((a/w|0)+(z/w|0))/2+.5;text(x,y,input[i]||'＋');group(x-.34,y-.34,i,.68)})}else if(mode==='vertex'){input.forEach((v,i)=>{let x=i%(w+1),y=i/(w+1)|0;text(x,y,lines[v]||'·',.7);group(x-.4,y-.4,i,.8)})}else input.forEach((_,i)=>{if(active[i])group(i%w,i/w|0,i)})}
+function draw(){PareLineBoard.draw(svg,$('board'),p,active,input,edit)}
 function showPlay(){$('view-title').style.display='none';$('view-play').style.display='block';const t=$('top-link');t.textContent='‹ '+name+'のトップへ戻る';t.setAttribute('href','#');window.scrollTo(0,0)}
 function showTitle(){$('view-play').style.display='none';$('view-title').style.display='';const t=$('top-link');t.textContent='‹ パレあそびへ戻る';t.setAttribute('href','https://pareasobi.com/');window.scrollTo(0,0)}
 function startCombo(level,size){comboItems=items.filter(i=>i.level===level&&dims(i)===size);if(!comboItems.length)return;curIdx=0;showPlay();setProblem(comboItems[0]);if(location.hash!=='#play')location.hash='play'}
