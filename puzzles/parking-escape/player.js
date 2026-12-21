@@ -23,7 +23,8 @@ function click(i){
  }else if(g.game==='parking'){
  const car=p.cars.findIndex(([a,d,l],j)=>Array.from({length:l},(_,k)=>state[j]+k*d).includes(i));
  if(car>=0)selected=car;
- else if(selected!==null){const j=selected,[,d,l]=p.cars[j],a=state[j];let end=d===1?(a/n|0)*n+i%n:a%n+(i/n|0)*n;if(d===1&&(i/n|0)!==(a/n|0))return;
+ else if(selected!==null){const j=selected,[,d,l]=p.cars[j],a=state[j];let end=d===1?(a/n|0)*n+i%n:a%n+(i/n|0)*n;if(d===1?(i/n|0)!==(a/n|0):i%n!==a%n)return;
+ if(end>a)end-=(l-1)*d;
  const occupied=new Set(p.cars.flatMap(([,step,length],k)=>k===j?[]:Array.from({length},(_,z)=>state[k]+z*step)));
  let valid=end>=0&&end+(l-1)*d<n*n&&(d!==1||(end/n|0)===((end+l-1)/n|0));
  for(let v=Math.min(a,end);v<=Math.max(a,end)&&valid;v+=d)for(let k=0;k<l;k++)if(occupied.has(v+k*d))valid=false;
@@ -54,6 +55,7 @@ function pipeLinks(){
  return seen;
 }
 function draw(){
+ $('status').textContent='';
  const board=$('board');board.replaceChildren();const cells=Array(n*n).fill(''),shades=Array(n*n).fill(''),line=['','╴','╷','┐','╶','─','┌','┬','╵','┘','│','┤','└','┴','├','┼'];
  if(g.game==='word'){p.board.forEach((v,i)=>cells[i]=v);for(const a of found)for(const i of a.path)shades[i]='green';$('extra').textContent=p.words.map(w=>(found.some(a=>a.word===w)?'✓ ':'')+w).join('　')}
  if(['tents','ships'].includes(g.game)){state.forEach((v,i)=>{cells[i]=v===1?(g.game==='tents'?'⛺':'■'):v===2?'×':''});p.trees.forEach(i=>cells[i]='🌳');p.water.forEach(i=>cells[i]='≈');
@@ -64,6 +66,11 @@ function draw(){
  const links=g.game==='pipes'?pipeLinks():null;
  const mkBtn=i=>{const v=cells[i];let b=document.createElement('button');b.textContent=v;b.className=shades[i]+((g.game==='parking'?selected!==null&&p.cars[selected]&&Array.from({length:p.cars[selected][2]},(_,k)=>state[selected]+k*p.cars[selected][1]).includes(i):i===selected)?' selected':'');b.setAttribute('aria-label',(i/n+1|0)+'行'+(i%n+1)+'列 '+v);b.onclick=()=>click(i);
   if(g.game==='pipes')b.innerHTML=pipeSVG(state[i],links.has(i));
+  const car=p.cars.findIndex(([,step,len],j)=>Array.from({length:len},(_,z)=>state[j]+z*step).includes(i));
+  b.textContent='';
+  b.className='space';
+  b.setAttribute('aria-label',(1+Math.floor(i/n))+'行'+(1+i%n)+'列 '+(car<0?'空きマス':(car===0?'赤い':'')+(car+1)+'番の車 '+(p.cars[car][1]===1?'左右':'上下')));
+  if(car>=0)b.setAttribute('aria-pressed',String(selected===car));
   return b};
  if(['tents','ships'].includes(g.game)){
   board.style.gridTemplateColumns='repeat('+n+',1fr) 1.5em';board.style.gridTemplateRows='1.5em repeat('+n+',1fr)';
@@ -75,11 +82,32 @@ function draw(){
   cells.forEach((v,i)=>board.append(mkBtn(i)));
  }
  if(g.game==='parking'){
+  board.dataset.pieces='cars';
+  p.cars.forEach(([,step,len],j)=>{
+   const car=document.createElement('span'),horizontal=step===1,at=state[j];
+   car.className='vehicle '+(horizontal?'across':'along')+(selected===j?' chosen':'');
+   car.setAttribute('aria-hidden','true');
+   car.style.cssText='left:'+100*(at%n)/n+'%;top:'+100*Math.floor(at/n)/n+'%;width:'+100*(horizontal?len:1)/n+'%;height:'+100*(horizontal?1:len)/n+'%';
+   car.style.setProperty('--paint',j===0?'#bd3529':['#347299','#946124','#29766a','#755b97'][j%4]);
+   const number=document.createElement('b');number.textContent=j+1;car.append(number);board.append(car);
+  });
+  const gate=document.createElement('span');gate.className='exit-mark';
+  gate.setAttribute('aria-hidden','true');gate.style.top=(100*Math.floor(p.exit/n)/n)+'%';gate.style.height=(100/n)+'%';
+  board.append(gate);
+  $('extra').textContent='赤い1番の車を右端の出口へ。';
   if(!movePad.isConnected)board.after(movePad);
   movePad.replaceChildren();
-  if(selected===null){const s=document.createElement('span');s.textContent='車をタップして選ぶと、1マスずつ動かすボタンがここに出ます';movePad.append(s)}
-  else{const j=selected,[,d]=p.cars[j];const label=document.createElement('span');label.textContent=(j===0?'🚗':(j+1)+'番の車')+'を動かす';
-   const mk=(t,s)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>moveCar(j,s);return b};
+  if(selected===null){const s=document.createElement('span');s.textContent='動かす車を選んでください。';movePad.append(s)}
+  else{const j=selected,[,d]=p.cars[j];const label=document.createElement('span');label.textContent=(j===0?'赤い1番':(j+1)+'番の車')+'を動かす';
+   const mk=(t,s)=>{
+    const b=document.createElement('button');b.textContent=t;
+    const edge=state[j]+(s===1?p.cars[j][2]:-1)*d;
+    b.disabled=edge<0||edge>=n*n||(d===1&&Math.floor(edge/n)!==Math.floor(state[j]/n))||
+       p.cars.some(([,step,len],k)=>k!==j&&Array.from({length:len},(_,z)=>state[k]+z*step).includes(edge));
+    b.onclick=()=>{const focused=b===document.activeElement;moveCar(j,s);
+     if(focused)([...movePad.querySelectorAll('button')].find(x=>!x.disabled&&x.textContent===t)||movePad.querySelector('button:not(:disabled)'))?.focus({preventScroll:true})};
+    return b
+   };
    movePad.append(label,d===1?mk('◀ 左へ',-1):mk('▲ 上へ',-1),d===1?mk('右へ ▶',1):mk('下へ ▼',1))}
  }else if(movePad.isConnected)movePad.remove();
  $('caption').textContent=names[g.game]+'　'+labels[g.level-1]+'　'+n+'×'+n;
@@ -100,7 +128,7 @@ $('print').onclick=()=>{
  else state=Array.from({length:n*n},(_,i)=>solution&&g.solution.includes(i)?1:0);
  draw();let page=document.createElement('article'),title=document.createElement('h2');title.textContent=$('caption').textContent+(solution?' 解答':' 問題');let extra=$('extra').cloneNode(true);extra.removeAttribute('id');let grid=$('board').cloneNode(true);grid.removeAttribute('id');grid.className='grid';page.append(title,extra,grid);
  if(solution&&g.game==='peg'){let steps=document.createElement('p');steps.style.whiteSpace='pre-line';steps.textContent='手順（'+g.solution.length+'手）\n'+g.solution.map(([a,m,b],k)=>(k+1)+'手目：'+rc(a)+'の駒 → '+rc(b)+'へ（'+rc(m)+'の駒を取る）').join('\n');page.append(steps)}
- if(solution&&g.game==='parking'){let steps=document.createElement('p');steps.style.whiteSpace='pre-line';steps.textContent='解答の盤面での各車の先頭位置\n'+g.solution.map(([j,pos])=>(j===0?'🚗':(j+1)+'番の車')+'：'+rc(pos)).join('\n');page.append(steps)}
+ if(solution&&g.game==='parking'){let steps=document.createElement('p');steps.style.whiteSpace='pre-line';steps.textContent='移動後の位置（横向きの車は左端、縦向きの車は上端）\n'+g.solution.map(([j,pos])=>(j===0?'赤い1番':(j+1)+'番の車')+'：'+rc(pos)).join('\n');page.append(steps)}
  paper.append(page)}
  if(keep){g=keep.g;p=g.puzzle;n=p.size;state=keep.state;found=keep.found;selected=null;draw()}else{g=null}
  $('pagesize').textContent='@page{size:'+($('format').value==='A3'?'A3':'A4')+' portrait;margin:12mm}';window.print()

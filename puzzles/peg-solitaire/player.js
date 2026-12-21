@@ -18,7 +18,7 @@ function click(i){
  const a=selected;selected=null;let dx=i%n-a%n,dy=(i/n|0)-(a/n|0),len=Math.max(Math.abs(dx),Math.abs(dy));
  if(len&&(!dx||!dy||Math.abs(dx)===Math.abs(dy))){const path=Array.from({length:len+1},(_,j)=>a+j*(Math.sign(dx)+n*Math.sign(dy))),w=path.map(i=>p.board[i]).join('');const word=p.words.find(v=>v===w||v===[...w].reverse().join(''));if(word&&!found.some(a=>a.word===word)){remember();found.push({word,path});save()}}
  }else if(g.game==='peg'){
- if(state[i])selected=i;
+ if(state[i])selected=selected===i?null:i;
  else if(selected!==null){const a=selected,dx=i%n-a%n,dy=(i/n|0)-(a/n|0),mid=(a+i)/2;if((Math.abs(dx)===2&&!dy||Math.abs(dy)===2&&!dx)&&state[mid]){remember();state[a]=state[mid]=0;state[i]=1;save()}selected=null}
  }else if(g.game==='parking'){
  const car=p.cars.findIndex(([a,d,l],j)=>Array.from({length:l},(_,k)=>state[j]+k*d).includes(i));
@@ -54,6 +54,7 @@ function pipeLinks(){
  return seen;
 }
 function draw(){
+ $('status').textContent='';
  const board=$('board');board.replaceChildren();const cells=Array(n*n).fill(''),shades=Array(n*n).fill(''),line=['','╴','╷','┐','╶','─','┌','┬','╵','┘','│','┤','└','┴','├','┼'];
  if(g.game==='word'){p.board.forEach((v,i)=>cells[i]=v);for(const a of found)for(const i of a.path)shades[i]='green';$('extra').textContent=p.words.map(w=>(found.some(a=>a.word===w)?'✓ ':'')+w).join('　')}
  if(['tents','ships'].includes(g.game)){state.forEach((v,i)=>{cells[i]=v===1?(g.game==='tents'?'⛺':'■'):v===2?'×':''});p.trees.forEach(i=>cells[i]='🌳');p.water.forEach(i=>cells[i]='≈');
@@ -64,6 +65,13 @@ function draw(){
  const links=g.game==='pipes'?pipeLinks():null;
  const mkBtn=i=>{const v=cells[i];let b=document.createElement('button');b.textContent=v;b.className=shades[i]+((g.game==='parking'?selected!==null&&p.cars[selected]&&Array.from({length:p.cars[selected][2]},(_,k)=>state[selected]+k*p.cars[selected][1]).includes(i):i===selected)?' selected':'');b.setAttribute('aria-label',(i/n+1|0)+'行'+(i%n+1)+'列 '+v);b.onclick=()=>click(i);
   if(g.game==='pipes')b.innerHTML=pipeSVG(state[i],links.has(i));
+  b.textContent='';b.className='socket';
+  const goal=p.goal===i,dx=selected===null?0:i%n-selected%n,dy=selected===null?0:Math.floor(i/n)-Math.floor(selected/n);
+  const landing=!state[i]&&((Math.abs(dx)===2&&!dy)||(Math.abs(dy)===2&&!dx))&&state[(i+selected)/2];
+  b.classList.toggle('marble',!!state[i]);b.classList.toggle('ring',goal);
+  b.classList.toggle('landing',!!landing);b.classList.toggle('picked',selected===i);
+  b.setAttribute('aria-label',(Math.floor(i/n)+1)+'行'+(i%n+1)+'列 '+(goal?'目標 ':'')+(state[i]?'駒':landing?'移動できる空きマス':'空きマス'));
+  if(state[i])b.setAttribute('aria-pressed',String(selected===i));
   return b};
  if(['tents','ships'].includes(g.game)){
   board.style.gridTemplateColumns='repeat('+n+',1fr) 1.5em';board.style.gridTemplateRows='1.5em repeat('+n+',1fr)';
@@ -74,6 +82,8 @@ function draw(){
   board.style.gridTemplateColumns='repeat('+n+',1fr)';board.style.gridTemplateRows='';
   cells.forEach((v,i)=>board.append(mkBtn(i)));
  }
+ board.dataset.pieces='pegs';
+ $('extra').textContent='残り'+state.filter(Boolean).length+'個。最後の駒を◎の位置に残そう。';
  if(g.game==='parking'){
   if(!movePad.isConnected)board.after(movePad);
   movePad.replaceChildren();

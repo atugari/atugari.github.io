@@ -218,3 +218,63 @@ body[data-ux-game=sokoban] main.k-table .pad{margin-block:1px}
  body[data-ux-game=merge-catch] main.k-table #arena{height:calc(100dvh - 62px)}
  body[data-ux-game="15puzzle"] main.k-table #board,body[data-ux-game=lightsout] main.k-table #board,body[data-ux-game=simon] main.k-table .panel:first-of-type .board{width:min(100%,100dvh - 48px);justify-self:center}
 }
+
+/* Leave room for native select labels and keep the selected option readable. */
+body[data-ux-game] main.k-table select{
+  padding-block:2px; line-height:1.4; min-height:44px; font-weight:650;
+  color:#193f36; text-overflow:ellipsis;
+}
+body[data-ux-game="15puzzle"] main.k-table nav button[aria-pressed=true] small{color:inherit;opacity:1}
+body[data-ux-game] main.k-table button[data-dir],
+body[data-ux-game=ochimono] main.k-table button:is([data-act=left],[data-act=right]){
+  display:grid; place-items:center; padding:0; font-size:0!important; line-height:0!important; touch-action:manipulation;
+}
+body[data-ux-game] main.k-table button[data-dir]::before,
+body[data-ux-game=ochimono] main.k-table button:is([data-act=left],[data-act=right])::before{
+  content:""; display:block; width:23px; height:23px; background:currentColor;
+  clip-path:polygon(0 50%,45% 5%,57% 17%,32% 42%,100% 42%,100% 58%,32% 58%,57% 83%,45% 95%);
+}
+body[data-ux-game] main.k-table button:is([data-dir=R],[data-dir=right],[data-act=right])::before{transform:rotate(180deg)}
+body[data-ux-game] main.k-table button:is([data-dir=U],[data-dir=up])::before{transform:rotate(90deg)}
+body[data-ux-game] main.k-table button:is([data-dir=D],[data-dir=down])::before{transform:rotate(-90deg)}
+body[data-ux-game=sokoban] main.k-table .pad button{min-height:0;height:100%;border-radius:13px}
+body[data-ux-game=sokoban] main.k-table .pad{row-gap:7px}
+body[data-ux-game=sokoban] main.k-table .tools{margin-bottom:8px}
+body[data-ux-game=sokoban] main.k-table #board{margin-bottom:9px}
+@media(orientation:landscape) and (max-height:520px) and (min-width:540px){
+  body[data-ux-game=sokoban] main.k-table .pad{grid-template-rows:repeat(2,44px);row-gap:7px}
+  body[data-ux-game=sokoban] main.k-table #board{margin-block:0}
+  body[data-ux-game=sokoban] main.k-table .tools{margin-bottom:4px}
+}
+@media(forced-colors:active){
+  body[data-ux-game] main.k-table button[data-dir]::before,
+  body[data-ux-game=ochimono] main.k-table button[data-act]::before{forced-color-adjust:none;background:ButtonText}
+}
+@media(orientation:portrait) and (max-height:640px){
+  body[data-ux-game=sokoban] main.k-table .stats{padding-block:0;margin-block:2px}
+  body[data-ux-game=sokoban] main.k-table .stats>div{display:flex;align-items:center;justify-content:center;gap:4px}
+  body[data-ux-game=sokoban] main.k-table .stats b{font-size:15px}
+  body[data-ux-game=sokoban] main.k-table #status{padding-block:0}
+  body[data-ux-game=sokoban] main.k-table .pad{grid-template-rows:repeat(2,44px)}
+  body[data-ux-game=snake] main.k-table #overlay{padding:5px}
+  body[data-ux-game=snake] main.k-table #card{padding:2px}
+  body[data-ux-game=snake] main.k-table #card select{margin-block:4px}
+  body[data-ux-game=snake] main.k-table #card p{font-size:13px}
+  body[data-ux-game=snake] main.k-table #card :is(h2,label){margin-block:3px;font-size:15px;line-height:1.3}
+  body[data-ux-game=snake] main.k-table #card .badge{display:none}
+  body[data-ux-game=snake] main.k-table #card #start{margin-top:6px}
+}
+body[data-ux-game=solitaire] main.k-table .tools select{white-space:nowrap;font-size:13px;padding-inline:3px}
+@media(orientation:portrait) and (max-width:399px){
+  body[data-ux-game=solitaire] main.k-table .tools{grid-template-columns:repeat(6,1fr);gap:4px}
+  body[data-ux-game=solitaire] main.k-table .tools>:is(#level,#new){grid-column:span 3}
+  body[data-ux-game=solitaire] main.k-table .tools>button{grid-column:span 2}
+  body[data-ux-game=solitaire] main.k-table #columns{min-height:clamp(165px,100dvh - 418px,380px)}
+  body[data-ux-game=solitaire] main.k-table .tools select{font-size:12px}
+  body[data-ux-game=solitaire] main.k-table .tools button{padding-inline:0;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:540px){
+  body[data-ux-game=tube-sort] main.k-table #board{column-gap:8px;padding-inline:4px}
+  body[data-ux-game=tube-sort] main.k-table #board .tube .glass{max-width:90%}
+  body[data-ux-game=tube-sort] main.k-table #board .tube .glass::before{width:94%;left:3%}
+}
