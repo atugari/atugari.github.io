@@ -1,6 +1,12 @@
 /* The article and help live outside the embedded board. */
 body[data-game="shirupure"] iframe#game{
-  display:block;min-height:360px;height:100vh;height:100dvh;
+  display:block;min-height:min(360px,100vh);height:100vh;height:100dvh;
+}
+/* The parent has already sized this iframe to one viewport. Its offset on
+   the page changes while scrolling, but must never shrink the board again. */
+html[data-pare-shiru-embedded] body:is([data-screen=tutorial],[data-screen=game]){
+  --shiru-viewport:100vh;--shiru-viewport:100dvh;
+  height:100%;
 }
 /* On short screens put coaching and actions alongside the board. */
 @media (min-width:520px) and (max-height:585px){

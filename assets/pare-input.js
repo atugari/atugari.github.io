@@ -134,6 +134,7 @@
   if(!embeddedShiru){
     if(footer && !footer.closest('[role="dialog"]'))footer.after(ui);else body.append(ui);
   }else{
+    doc.documentElement.dataset.pareShiruEmbedded="";
     const fit=()=>{
       if(!['tutorial','game'].includes(body.dataset.screen))return;
       const frame=window.frameElement, r=frame.getBoundingClientRect();

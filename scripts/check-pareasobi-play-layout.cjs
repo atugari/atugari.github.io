@@ -64,7 +64,18 @@ module.exports = async function checkPlayLayout(browser, root) {
     await board.waitFor({state:'visible'});
     await game.locator('[data-edge="1-2"]').tap();
     assert.equal(await board.locator('.cell').count(),12);
-    assert.ok((await board.boundingBox()).width>180,'small practice board');
+    // Measure after the first move has redrawn the board. Scrolling the
+    // outer document should move the frame, not rescale the puzzle.
+    const width = async()=>board.evaluate(async el=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return document.querySelector('.board').getBoundingClientRect().width;
+    });
+    const initial=await width();
+    assert.ok(initial>180,'small practice board '+initial);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await game.locator('body').evaluate(()=>window.NPShiruFit.refresh());
+    const scrolled=await width();
+    assert.ok(scrolled>180 && Math.abs(initial-scrolled)<12,'board changed with page scroll '+initial+' to '+scrolled);
     assert.equal(await page.locator('pare-controls').count(),1);
     assert.equal(await game.locator('pare-controls').count(),0);
   });
