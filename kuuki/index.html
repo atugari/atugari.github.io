@@ -54,6 +54,11 @@ button:disabled{opacity:.45;cursor:default}
 .go{display:none}
 .star{position:absolute;top:0;right:2px;width:44px;height:44px;border:none;background:none;font-size:25px;color:#5c7788}
 .star[aria-pressed=true]{color:#ba5904}
+.first-try{margin:20px 0 12px;padding:16px;background:#fff;border:1px solid #bbd1df;border-radius:16px;color:#183853;line-height:1.75}
+.first-try h2{font-size:18px;margin:0 0 8px}
+.first-try p{margin:8px 0 0}
+.first-try strong{color:#075574}
+main:has(#searchBox:not(:placeholder-shown),#k-filters [aria-pressed=true]:not([data-set=home],[data-set=all])) .first-try{display:none}
 #noHit{display:none;padding:16px;text-align:center;line-height:2}
 .starter,footer,.practice-link{font-size:14px;line-height:1.8;margin:18px 0}
 .starter summary{font-weight:bold;cursor:pointer}
@@ -169,6 +174,11 @@ main.featured footer{font-size:13px}
 
   <div id="noHit" role="status"><span id="k-empty">該当するゲームがありません。</span><br><button type="button" id="resetSearch" class="chip">全18本を表示</button></div>
 
+  <section class="first-try">
+    <h2>最初の一手で迷ったら</h2>
+    <p><strong>倉庫番の第1面</strong>　下の荷物と左の目標は同じ高さにあります。まずは荷物の右側まで回り込みましょう。そこから左に2回押せば目標に届きます。押しすぎたら「もどす」で一手前に戻れます。</p>
+    <p><strong>サイモン</strong>　光った順番を色で覚えにくいときは、ボタンの形に注目。青、緑、青と光ったら「三角、四角、三角」と声に出してみましょう。キーボードなら同じ順番を「2、4、2」で押せます。</p>
+  </section>
   <details class="starter">
     <summary>遊び方のヒント・記録について</summary>
     <div>

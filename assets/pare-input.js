@@ -127,7 +127,22 @@
   layer.append(notice,aim,panel);
   // The help link is in the document flow. Never cover a game or a banner.
   const footer=[...doc.querySelectorAll('footer')].find(e=>!e.closest('dialog,template,[hidden],article,aside') && visible(e));
-  if(footer && !footer.closest('[role="dialog"]'))footer.after(ui);else body.append(ui);
+  // The page wrapping Shirupure already provides the help button.
+  // Keep keyboard shortcuts and gamepad handling active in the child.
+  const embeddedShiru=childPuzzle && path.endsWith('/notebook/shirupure.html') &&
+    window.parent.document.body?.dataset.game==='shirupure';
+  if(!embeddedShiru){
+    if(footer && !footer.closest('[role="dialog"]'))footer.after(ui);else body.append(ui);
+  }else{
+    const fit=()=>{
+      if(!['tutorial','game'].includes(body.dataset.screen))return;
+      const frame=window.frameElement, r=frame.getBoundingClientRect();
+      if(r.top<0 || r.bottom>parent.innerHeight+1)frame.scrollIntoView({block:'start',behavior:'instant'});
+      window.NPShiruFit?.refresh();
+    };
+    new MutationObserver(()=>requestAnimationFrame(fit)).observe(body,{attributes:true,attributeFilter:['data-screen']});
+    requestAnimationFrame(fit);
+  }
   body.append(pop);
   let timer;
   function toast(text,ms=3100){

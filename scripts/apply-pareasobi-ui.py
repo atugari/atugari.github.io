@@ -389,6 +389,11 @@ def update_page(html, path, slot=None, *, active_release=None):
         live = path.parts[:2] != ("nanpure", "releases") or path.parts[2] == active_release
         if live and INPUT_JS not in markup.scripts:
             resources.append(f'<script defer src="{INPUT_JS}"></script>')
+        if live and (path.as_posix() == "puzzles/shirupure/index.html"
+                     or path.parts[-2:] == ("notebook", "shirupure.html")):
+            layout = "/assets/pare-shirupure.css"
+            if layout not in markup.styles:
+                resources.append(f'<link rel="stylesheet" href="{layout}" media="screen">')
         if game_navigation(path):
             if LINK_CSS not in markup.styles:
                 resources.append(f'<link rel="stylesheet" href="{LINK_CSS}">')

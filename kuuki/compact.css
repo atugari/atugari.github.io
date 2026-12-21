@@ -222,7 +222,27 @@ body[data-ux-game=sokoban] main.k-table .pad{margin-block:1px}
 /* Leave room for native select labels and keep the selected option readable. */
 body[data-ux-game] main.k-table select{
   padding-block:2px; line-height:1.4; min-height:44px; font-weight:650;
-  color:#193f36; text-overflow:ellipsis;
+  color:#193f36; text-overflow:ellipsis; white-space:nowrap;
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;
+}
+/* Chromium can crop the selected value after the timer locks the level.
+   A locked choice stays legible, with no arrow suggesting it can change. */
+body[data-ux-game] main.k-table select:disabled{
+  appearance:none; -webkit-appearance:none; opacity:1;
+  background:#edf3ee; color:#31594c; -webkit-text-fill-color:currentColor;
+  border-color:#bccdc3; cursor:default;
+}
+body[data-ux-game=mole] main.k-table .controls{
+  display:grid; grid-template-columns:minmax(122px,1.55fr) repeat(2,minmax(0,1fr)); gap:5px;
+}
+body[data-ux-game=mole] main.k-table .controls :is(button,select){
+  min-width:0;width:100%;padding-inline:3px;font-size:clamp(12px,3.8vw,14px)
+}
+body[data-ux-game=simon] main.k-table .settings{height:auto;min-height:44px;margin-bottom:6px}
+body[data-ux-game=breakout] main.k-table #hint{margin-top:9px;line-height:1.5}
+body[data-ux-game=merge-catch] main.k-table .hold-head{gap:6px}
+body[data-ux-game=merge-catch] main.k-table #elapsed{
+  color:#31594c; font-size:14px; font-variant-numeric:tabular-nums; margin-left:auto; white-space:nowrap
 }
 body[data-ux-game="15puzzle"] main.k-table nav button[aria-pressed=true] small{color:inherit;opacity:1}
 body[data-ux-game] main.k-table button[data-dir],

@@ -114,8 +114,21 @@
     // build has left an empty shell or lost the policy link.
     const style = getComputedStyle(block);
     if (style.position !== "static" || !(parseFloat(style.marginTop) >= 150)) return false;
-    const visible = el => el.getClientRects().length &&
-      getComputedStyle(el).visibility === "visible" && el.innerText.trim();
+    // A hidden ancestor, a zero-size box, or fully transparent copy does
+    // not count as a readable disclosure or article. The slot is still hidden.
+    const visible = el => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || !el.innerText.trim()) return false;
+      // A wrapped inline link can have zero line-box height with fallback fonts.
+      if (r.height < 1 && getComputedStyle(el).display !== "inline") return false;
+      for (let current = el; current; current = current.parentElement) {
+        const css = getComputedStyle(current);
+        if (css.visibility !== "visible" || css.opacity === "0" ||
+            css.contentVisibility === "hidden" ||
+            current.matches('[hidden], [inert], [aria-hidden="true"]')) return false;
+      }
+      return true;
+    };
     const disclosure = Array.from(document.querySelectorAll('a[href*="privacy.html"], a[href*="ads-policy.html"]')).some(a => {
       if (a.closest('[hidden], [inert], [aria-hidden="true"]') || !visible(a)) return false;
       try {
@@ -126,13 +139,27 @@
     });
     if (!disclosure) return false;
     const main = document.querySelector("main");
-    if (!main || block.querySelector(".pare-ad-label")?.textContent.trim() !== "広告") return false;
+    const label = block.querySelector(".pare-ad-label");
+    if (!main || !label || label.textContent.trim() !== "広告" ||
+        label.closest('[inert], [aria-hidden="true"]') || label.hidden ||
+        label.getClientRects().length && !visible(label)) return false;
+    const labelStyle = getComputedStyle(label);
+    if (labelStyle.display === "none" || labelStyle.opacity === "0" ||
+        labelStyle.visibility !== "visible" || style.opacity === "0") return false;
     // The ad label is itself a paragraph. Footer links are not article content.
     // Exclude single-message screens even if their footer and ad slot are intact.
     let first;
     for (const node of main.querySelectorAll("p, summary, article, li, .card")) {
       if (node.closest("aside, footer, nav, header, [hidden], [inert], [aria-hidden=true], [role=status], [role=alert], #noHit, #emptyResults")) continue;
       if (!visible(node)) continue;
+      // A stack of links can be a navigation menu with no editorial text.
+      if (node.matches('a,button') || node.closest('a,button')) continue;
+      if (node.querySelector('a,button')) {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('nav,button,a,[hidden],script,style').forEach(el => el.remove());
+        if (!copy.textContent.trim()) continue;
+      }
+      // Count sibling paragraphs inside an article, never the parent and its own text twice.
       if (first && !first.contains(node)) return true;
       first = node;
     }

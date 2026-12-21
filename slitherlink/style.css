@@ -176,3 +176,10 @@ footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:13px;color:#5
 footer a{color:inherit;margin-right:14px}
 footer a.to-top-site{color:#1d6b41;font-weight:800}
 footer>span{font-weight:700}
+@media screen {
+  .board-wrap:not(.zoomed){max-width:100%;grid-template-columns:minmax(0,1fr)}
+  .btns .btn{white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+}
+@media screen and (max-width:460px) {
+  .btns:has(#reset){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

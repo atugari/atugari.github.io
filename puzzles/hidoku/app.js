@@ -22,7 +22,7 @@ function load(){
  $('numberpad').hidden=p.game!=='hidoku';$('number').max=p.w*p.h;say(restored?'途中から再開しました。':'好きなマスから、どうぞ。');render();
 }
 function render(){
- if(!p)return;const b=$('board');b.style.minWidth=zoomed?(p.w*44)+'px':'';b.style.gridTemplateColumns=`repeat(${p.w},1fr)`;b.style.setProperty('--ratio',p.w+'/'+p.h);b.replaceChildren();
+ if(!p)return;const b=$('board');b.style.minWidth=zoomed?'max(140%, '+(p.w*44)+'px)':'';b.style.gridTemplateColumns=`repeat(${p.w},1fr)`;b.style.setProperty('--ratio',p.w+'/'+p.h);b.replaceChildren();
  a.forEach((v,i)=>{let t=document.createElement('button');t.className='cell'+(fixed(i)?' fixed':'')+(p.game==='creek'?(v===1?' black':v===0?' white':''):'')+(selected===i?' selected':'');t.textContent=p.game==='creek'?(v===1?'■':v===0?'・':''):v===empty?'':v;t.setAttribute('aria-label',`${Math.floor(i/p.w)+1}行${i%p.w+1}列 ${fixed(i)?'ヒント ':''}${p.game==='creek'?(v===1?'黒':v===0?'白':'未入力'):v===empty?'空欄':v}`);t.dataset.cell=i;t.onclick=()=>{if(fixed(i)){selected=-1;render();say('問題の数字は変更できません。空いているマスを選んでください。');return}selected=i;if(p.game==='hidoku'){render();$('number').focus();return}change(i,p.game==='creek'?(a[i]===-1?1:a[i]===1?0:-1):(a[i]===-1?0:a[i]===0?1:-1))};b.append(t)});
  if(p.game==='creek')for(const [r,c,v] of p.clues){let s=document.createElement('span');s.className='vertex';s.textContent=v;s.style.top=(r/p.h*100)+'%';s.style.left=(c/p.w*100)+'%';s.setAttribute('aria-label',`${r}行境界${c}列境界 黒${v}マス`);b.append(s)}
  $('meta').textContent=`${p.w}×${p.h} · ${levels[p.level-1]} · ${p.id} · ${a.filter(v=>v!==empty).length}/${a.length}マス`;$('undo').disabled=!history.length;

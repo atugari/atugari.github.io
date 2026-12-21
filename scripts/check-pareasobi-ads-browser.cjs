@@ -48,6 +48,10 @@ async function render(browser, routePath, width, scenario = 'standard') {
       if (scenario === 'wrongPolicy') body = body.replaceAll('privacy.html', 'expired-privacy.html');
       if (scenario === 'foreignPolicy') body = body.replaceAll('href="privacy.html', 'href="https://example.invalid/privacy.html');
       if (scenario === 'noPolicy') body = body.replaceAll('privacy.html', 'unrelated.html');
+      if (scenario === 'transparentArticle') body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, '$1<div style="opacity:0"><p>説明</p><p>例題</p></div>');
+      if (scenario === 'linksOnly') body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, '$1<ul><li><p><a href="/guide.html">使い方</a></p></li><li><p><a href="/privacy.html">プライバシー</a></p></li></ul>');
+      if (scenario === 'transparentPolicy') body = body.replace('</head>', '<style>a[href*="privacy.html"]{opacity:0!important}</style></head>');
+      if (scenario === 'hiddenLabel') body = body.replace('</head>', '<style>.pare-ad-label{display:none!important}</style></head>');
       if (scenario === 'noLabel') body = body.replace('>広告</p>', '></p>');
       if (scenario === 'noindex') body = body.replace('</head>', '<meta name="googlebot" content="none"></head>');
       if (scenario === 'canonical') body = body.replace('href="'+origin+url.pathname+'"','href="'+origin+'/other/"');
@@ -77,7 +81,10 @@ async function render(browser, routePath, width, scenario = 'standard') {
       await page.click('#quiz-reset');
       assert.equal(await page.locator('.qrow[hidden]').count(),0);
     }
-    if (scenario === 'search' || scenario === 'reset') await page.fill('#searchBox','no results here');
+    if (scenario === 'search' || scenario === 'reset') {
+      await page.fill('#searchBox','no results here');
+      assert.equal(await page.inputValue('#searchBox'), 'no results here');
+    }
     if (scenario === 'favorites') {
       await page.click('#k-filters [data-set="stars"]');
       assert.equal(await page.locator('.gamebox:visible').count(),0);
@@ -141,6 +148,9 @@ async function render(browser, routePath, width, scenario = 'standard') {
   const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
   try {
     const tests = Object.keys(fixtures).flatMap(name => [360,1280].map(width=>[name,width]));
+    for (const scenario of ['transparentArticle','linksOnly','transparentPolicy','hiddenLabel']) {
+      tests.push(['/guide.html',360,scenario]);
+    }
     tests.push(['/guide.html',360,'singleNotice'],['/guide.html',360,'wrongPolicy'],['/guide.html',360,'foreignPolicy'],
       ['/guide.html',360,'empty'],['/guide.html',360,'missingCSS'],['/guide.html',360,'noPolicy'],['/guide.html',360,'noLabel'],['/faq.html',390,'gpc'],['/guide.html',390,'blocked'],['/guide.html?private=1',390,'query'],
       ['/about.html',390,'print'],['/faq.html',390,'dnt'],['/first-move/',390,'noindex'],
@@ -150,6 +160,7 @@ async function render(browser, routePath, width, scenario = 'standard') {
       while(tests.length) await render(browser,...tests.shift());
     }));
     for (const result of results) if(result.status==='rejected') throw result.reason;
+    await require('./check-pareasobi-play-layout.cjs')(browser,root);
     console.log('Checked '+Object.keys(fixtures).length+' manual banner placements on mobile and desktop, plus exclusion cases.');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1});

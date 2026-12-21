@@ -2,3 +2,8 @@
 [hidden]{display:none!important}
 
 .zoomtools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.boardwrap{scrollbar-gutter:stable}
+/* Fit the initial grid inside its padded panel. Zoom still sets min-width. */
+@media screen {
+  .boardwrap { padding-inline: 16px; scrollbar-gutter: auto; }
+  .boardwrap > #board { width: 100%; box-sizing: border-box; }
+}
