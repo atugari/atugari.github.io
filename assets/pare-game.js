@@ -31,7 +31,7 @@
 
   // The stock puzzle and button-grid renderers replace their cells on every
   // accepted input. Restore keyboard focus to the same target after a redraw.
-  const hitSelector = 'svg#board g[role="button"][tabindex], #board button[data-cell]';
+  const hitSelector = 'svg#board g[role="button"][tabindex], svg#board[aria-label="問題盤"] rect[role="button"][tabindex="0"], #board button[data-cell]';
   let flash;
   document.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') afterActivation(event, true);

@@ -58,14 +58,17 @@ function draw(){
  }
  const w=p.width||p.size,h=p.height||p.size;b.setAttribute('viewBox',[-1.3,-1,w+2.8,h+2.3].join(' '));
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  let i=y*w+x,fill=kind==='kakurasu'&&state.values[i]===1?'#85b69b':'#fffdf6';
+  let i=y*w+x,fill=fixed().has(i)?'#e2ebe5':'#fffdf6';
   svg('rect',{x,y,width:1,height:1,fill,stroke:'#c6cfc2','stroke-width':.025});
   let label='';
   if(kind==='dominosa')label=p.numbers[i];
   if(['futoshiki','crossmath'].includes(kind))label=fixed().get(i)||state.values[i]||'';
   if(kind==='magnets'){let k=p.tiles.findIndex(a=>a.includes(i)),at=p.tiles[k].indexOf(i),v=state.values[k];label=v===null?'':v===2?'×':(v===0?at===0:at===1)?'+':'−'}
   if(kind==='kakurasu'&&state.values[i]===2)label='×';
-  if(label!=='')text(x+.5,y+.5,label,.46);
+  if(label!==''){
+   text(x+.5,y+.5,label,.46);
+   if(!fixed().has(i))b.lastElementChild.setAttribute('fill','#00689c');
+  }
   if(i===first)svg('rect',{x:x+.05,y:y+.05,width:.9,height:.9,fill:'none',stroke:'#ce8b2e','stroke-width':.09});
  }
  if(kind==='magnets'){
@@ -76,7 +79,12 @@ function draw(){
  if(kind==='crossmath'){p.rows.forEach(([op,v],y)=>text(w+.65,y+.5,(op==='*'?'×':'+')+v,.22));p.columns.forEach(([op,v],x)=>text(x+.5,-.45,(op==='*'?'×':'+')+v,.21))}
  if(kind==='futoshiki')p.less.forEach(([a,z])=>{let horizontal=(a/w|0)===(z/w|0);text((a%w+z%w+1)/2,((a/w|0)+(z/w|0)+1)/2,horizontal?a<z?'＜':'＞':a<z?'∧':'∨',.36)});
  if(kind==='dominosa')state.pairs.forEach(([a,z])=>{let x=Math.min(a%w,z%w),y=Math.min(a/w|0,z/w|0),horizontal=(a/w|0)===(z/w|0);svg('rect',{x:x+.07,y:y+.07,width:(horizontal?2:1)-.14,height:(horizontal?1:2)-.14,rx:.1,fill:'none',stroke:'#c48429','stroke-width':.08})});
- for(let i=0;i<w*h;i++){let e=svg('rect',{x:i%w,y:i/w|0,width:1,height:1,fill:'transparent',tabindex:0,role:'button','aria-label':(i/w+1|0)+'行'+(i%w+1)+'列'});e.onclick=()=>cell(i);e.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cell(i)}}}
+ for(let i=0;i<w*h;i++){let e=svg('rect',{x:i%w,y:i/w|0,width:1,height:1,fill:'transparent',tabindex:0,role:'button','aria-label':(i/w+1|0)+'行'+(i%w+1)+'列'});if(fixed().has(i)){
+    e.setAttribute('aria-label',e.getAttribute('aria-label')+' ヒント '+fixed().get(i));
+    e.setAttribute('aria-disabled','true');e.setAttribute('tabindex','-1');
+    e.style.cursor='default';continue;
+  }
+  e.onclick=()=>cell(i);e.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cell(i)}}}
 }
 function cell(i){
  if(kind==='dominosa'){

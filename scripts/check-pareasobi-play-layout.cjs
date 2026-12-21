@@ -125,5 +125,35 @@ module.exports = async function checkPlayLayout(browser, root) {
     });
     assert.ok(separated,'horizontal and vertical clues must be readable separately');
   });
+  await play('puzzles/crossword',360,780,async page=>{
+    await page.tap('#small-crossword');
+    const cell=page.locator('table.cw input').first();
+    await cell.tap();
+    await page.keyboard.insertText('あ');
+    assert.equal(await cell.inputValue(),'ア');
+  });
+  for (const slug of ['futoshiki','honey-islands','ringring']) {
+    await play('puzzles/'+slug,360,780,async page=>{
+      await page.locator('.lv-btn:visible:enabled').first().tap();
+      const cell=page.locator('#board [role="button"][tabindex="0"]').first();
+      await cell.waitFor({state:'visible'});
+      if (slug==='ringring') {
+        assert.ok(await page.evaluate(()=>p.blocked.length>0 && p.blocked.every(i=>!active[i])
+          && document.querySelectorAll('#board [role="button"]').length===p.width*p.height-p.blocked.length),
+          'black squares must not accept line input');
+      }
+      await cell.focus();
+      const label=await cell.getAttribute('aria-label');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(label=>document.activeElement?.getAttribute('aria-label')===label,label);
+      assert.ok(await cell.evaluate(el=>{
+        const shape=el.querySelector('rect,polygon')||el;
+        const style=getComputedStyle(shape);
+        return getComputedStyle(el).outlineStyle==='none' &&
+          style.vectorEffect==='non-scaling-stroke' && parseFloat(style.strokeWidth)<=3;
+      }),'focus should frame just the selected cell');
+      await page.tap('#undo');
+    });
+  }
   console.log('Checked game boards, moves, zoom and locked difficulty labels offline.');
 };
