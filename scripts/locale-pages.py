@@ -48,6 +48,70 @@ def crosswords(desc, lang):
     return clue + ' ' + notice[0], notice[0]
 
 
+# Keep board-game terminology distinct from postal mail and from rank.
+COPY = {
+    "fr": {
+        "Avec classement, classements et mode spectateur": "Consultez le classement ou regardez une partie",
+        "avec classement, rangs, classements et titres": "avec des points, des rangs et des titres",
+        "Les parties classées utilisent le classement, les rangs, les classements et les titres, pour que vous puissiez voir votre classement monter à mesure que vous gagnez.":
+            "En partie classée, suivez vos points, votre rang et les titres que vous obtenez.",
+        "Le jeu en ligne propose un classement, des classements et un mode spectateur, et trois vitesses":
+            "Vous pouvez consulter le classement, regarder une partie ou jouer à trois cadences",
+    },
+    "de": {"Auch online und per Brief": "Online spielen, auch mit 24 Stunden pro Zug",
+           "und Brief (24 Stunden pro Zug)": "und Fernpartie (24 Stunden pro Zug)",
+           "Mit Wertung, Ranglisten und Zuschauen": "Mit Rangliste und Zuschauermodus"},
+    "es": {"También en línea y por correo": "En línea, con hasta 24 horas por jugada",
+           "y por correo (24 horas por jugada)": "y por correspondencia (24 horas por jugada)"},
+    "ko": {"온라인 대결과 우편 대결도 가능합니다": "온라인에서는 한 수에 최대 24시간까지 쓸 수 있어요",
+           "우편(한 수 24시간)": "장기 대국(한 수 24시간)"},
+    "nl": {"Ook online en per post": "Ook online, met maximaal 24 uur per zet",
+           "en per post (24 uur per zet)": "en correspondentiespel (24 uur per zet)"},
+    "id": {"lewat surat (24 jam per langkah)": "korespondensi (24 jam per langkah)"},
+    "yo": {"ìṣẹ́jú mẹ́tàlélọ́gbọ̀n fún ìgbésẹ̀ kan": "ìṣẹ́jú àáyá 30 fún ìgbésẹ̀ kan"},
+}
+
+
+def shortcuts(s, labels):
+    # Use the translated card names and destinations to avoid separate link lists.
+    buttons = []
+    for num in ("13", "23", "24"):
+        card = re.search(r'<a class="game-card[^"]*" href="([^"]+)" id="card-'+num+r'".*?<div class="card-title">([^<]+)</div>', s, re.S)
+        if not card:
+            raise ValueError("No matching game card: " + num)
+        buttons.append(f'<a href="{card[1]}">{card[2]}</a>')
+    language = labels["lang"].split(" / ")[0]
+    buttons.append(f'<a href="/#languages" hreflang="ja">🌐 {language}</a>')
+    nav = '<nav class="quick-games">' + ''.join(buttons) + '</nav>'
+    return once(s, '<section class="hero"', nav + '\n  <section class="hero"')
+
+
+def defer_slides(s):
+    # Retain a normal first image without scripting. Leave it visible while
+    # the next image loads, including over a slow or interrupted connection.
+    if 'class="card-shot" src=' not in s:
+        return s
+    s = s.replace('class="card-shot" src=', 'class="card-shot" data-src=')
+    s = once(s, 'if (!boxes.length) return;',
+             "if (!boxes.length || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;")
+    s = once(s, 'if (!list.length) return;', """if (!list.length) return;
+      var ix = ((n % list.length) + list.length) % list.length;
+      var next = list[ix];
+      if (next.dataset.src) {
+        if (!next.hasAttribute('src')) {
+          next.addEventListener('load', function () {
+            delete next.dataset.src;
+            if (visible && !document.hidden) show(alive().indexOf(next));
+          }, {once:true});
+          next.src = next.dataset.src;
+        }
+        return;
+      }""")
+    s = once(s, "if (im.complete && im.naturalWidth === 0)", "if (!im.dataset.src && im.complete && im.naturalWidth === 0)")
+    s = once(s, 'timer === null && visible', 'timer === null && visible && !document.hidden && alive().length > 1')
+    return s
+
+
 def home(s, lang, labels):
     cards = {m[1]: m[2] for m in re.finditer(
         r'id="card-(\d+)"[^>]*>.*?<div class="card-desc">(.*?)</div>', s, re.S)}
@@ -112,7 +176,7 @@ def home(s, lang, labels):
     start = s.index("  // ===== コントローラー操作")
     end = s.index("</script>", start)
     s = s[:start] + '</script>\n<script defer src="/assets/pare-directory.js">' + s[end:]
-    return s
+    return shortcuts(s, labels)
 
 
 def guide(s, lang, kind):
@@ -139,10 +203,11 @@ def guide(s, lang, kind):
     s = once(s, online, title + '</strong> ' + body + '</p>')
     if kind == "morris":
         note = re.search(r'<section class="note".*?</section>', s, re.S)[0]
-        first = re.search(r'<p>.*?</p>', note)[0]
-        invitation = ("<p>Create a room and share its code or invitation link to play with a friend.</p>"
-                      if lang == "en" else "")
-        s = once(s, note, note.replace(first, invitation))
+        # The play section already describes all three time controls.
+        s = once(s, note, '')
+        if lang == "en":
+            s = once(s, 'You may have to wait for another player.',
+                     'You may have to wait for another player. To play with a friend, create a room and share its code or invitation link.')
     if kind == 'reversi':
         s = game_languages(s, lang)
     else:
@@ -163,6 +228,8 @@ def edit(s, path):
     elif lang in LABELS and parts[1:] in (('index.html',), ('reversi','index.html'), ('morris','index.html')):
         labels = {k: escape(v, quote=False) for k,v in LABELS[lang].items()}
         s = home(s, lang, labels) if len(parts) == 2 else guide(s, lang, parts[1])
+        for old, new in COPY.get(lang, {}).items():
+            s = s.replace(old, new)
         s = share_description(s)
     else:
         return s
@@ -171,10 +238,22 @@ def edit(s, path):
     .game-languages summary{cursor:pointer;padding:10px}
     .game-languages div{padding:6px 12px 12px}
     .game-languages bdi{display:inline-block}
-    .about a,.game-card .card-desc{overflow-wrap:anywhere}
+    .about,.about a,.game-card .card-desc,.quick-games a{overflow-wrap:anywhere}
+    .quick-games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+    .quick-games a{display:grid;place-items:center;min-height:46px;padding:7px;color:#133955;background:#fff;
+      border:1px solid #97ced7;border-radius:14px;box-shadow:0 3px #b3ded9;font:700 1rem/1.35 system-ui,sans-serif;
+      text-decoration:none;text-align:center}
+    .quick-games a:is(:focus-visible,:hover){background:#e5f7ff;outline:3px solid #1c678d}
+    @media(max-width:650px){
+      .quick-games{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .quick-games + .hero{padding:16px 14px;margin-bottom:14px;background:#d6f0ff}
+      .quick-games + .hero .hero-deco{display:none}
+      .quick-games + .hero .hero-title{font-size:1.2rem;letter-spacing:normal;color:#963455;text-shadow:none}
+      .quick-games + .hero .hero-sub{font-size:1rem;line-height:1.5;margin-top:7px}
+    }
     @media(prefers-reduced-motion:reduce){.card-shot,.game-card{animation:none!important;transition:none!important}}
     </style>"""
-    s = s.replace('if (!boxes.length) return;', "if (!boxes.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;")
+    s = defer_slides(s)
     return once(s, '</head>', css+'\n</head>')
 
 

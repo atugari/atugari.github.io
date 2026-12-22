@@ -136,7 +136,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const support = ja ? 'お問い合わせ・感想・要望' : mahjong ? 'お問い合わせ (日本語)' : t('contact')+' (日本語)';
       for (const [link,text] of [[top,label],[contact,support]]) {
         link.setAttribute('aria-label',text);
-        link.querySelector('span').textContent = text;
+        const caption = link.querySelector('span');
+        if (ja) {
+          // Preserve the natural line break when switching back to Japanese.
+          const parts = link === top ? ['パレあそび','へ戻る'] : ['お問い合わせ・','感想・要望'];
+          caption.replaceChildren(...parts.map(part => {
+            const word = document.createElement('span');
+            word.textContent = part;
+            return word;
+          }));
+        } else caption.textContent = text;
       }
       contact.lang = mahjong ? 'ja' : lang;
     }

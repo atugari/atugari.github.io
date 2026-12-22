@@ -104,6 +104,7 @@ class PageMarkup(HTMLParser):
         self.page_title = self.heading = self.description = self.language = False
         self.privacy_link = False
         self.links = set()
+        self.images = set()
         self.publishers = []
         self.canonicals = []
         self.redirect = False
@@ -135,6 +136,8 @@ class PageMarkup(HTMLParser):
             self.links.add(href)
             if "privacy" in href:
                 self.privacy_link = True
+        if tag == "img":
+            self.images.update(attrs[key] for key in ("src", "data-src") if attrs.get(key))
         if tag == "body" and self.body_start is None:
             self.body_start = offset
         if tag == "footer" and self.footer_start is None:
@@ -379,6 +382,20 @@ def lesson_shelf(html, path):
 
 
 def update_page(html, path, slot=None, *, active_release=None):
+    # Guides can outlive the version of the notebook they originally linked to.
+    if active_release and path.parts[0] == "nanpure" and path.as_posix() in GAME_GUIDES:
+        html = re.sub(r'(/nanpure/releases/)\d{4}\.\d{2}\.\d{2}\.\d+(/(?:site-theme\.js|favicon\.svg))',
+                      lambda m: m[1] + active_release + m[2], html)
+    # PSI CLOCK hides nav text on narrow phones. Give the directory link its
+    # own back arrow so it stays distinct from the in-game house button.
+    if path.as_posix() == "psi-clock/index.html" and "data-pare-clock-back" not in html:
+        html = html.replace(
+            '<a class="btn plain" href="/#card-100" style="text-decoration:none">',
+            '<a class="btn plain" href="/#card-100" data-pare-clock-back '
+            'aria-label="パレあそびへ戻る" title="パレあそびへ戻る" style="text-decoration:none">'
+            '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M21 12H3m7-7-7 7 7 7"/></svg>', 1)
     html = LOCALE_PAGES["edit"](html, path)
     html = reading_link(html, path)
     html = maze_tip(html, path)
@@ -634,6 +651,9 @@ def mark_revisions(xml):
 
     revised = {"about.html", "faq.html", "games/", "game-quiz/library.html",
                "puzzles/honey-islands/", "puzzles/slovak-sums/", "puzzles/soulmates/", "puzzles/shugaku/"}
+    revised.update(("privacy.html", "nanpure/large-sudoku/"))
+    for language in LOCALE_PAGES["LABELS"]:
+        revised.update((language + "/", language + "/morris/"))
     revised.update(p for p in changed if p.startswith("puzzle-books/") and p != "puzzle-books/")
 
     def stamp(match):
@@ -677,6 +697,7 @@ def check_crawl_files(root):
     checked = set()
     navigation = {}
     internal_targets = {}
+    images = set()
     for entry in site.findall(f"{{{SITEMAP_NS}}}url"):
         loc = entry.findtext(f"{{{SITEMAP_NS}}}loc")
         if not loc or loc in checked:
@@ -703,6 +724,14 @@ def check_crawl_files(root):
             if page.canonicals != [loc]:
                 raise ValueError(f"Missing or conflicting canonical URL: {loc}")
             navigation[loc] = set()
+            for src in page.images:
+                image_url = urlsplit(urljoin(loc, src))
+                if image_url.hostname != "pareasobi.com" or image_url.path in images:
+                    continue
+                asset = root / unquote(image_url.path.lstrip("/"))
+                if ".." in asset.parts or not asset.is_file() or not asset.stat().st_size:
+                    raise ValueError(f"Missing image in {loc}: {image_url.path}")
+                images.add(image_url.path)
             for href in page.links:
                 linked = urlsplit(urljoin(loc, href))
                 if linked.hostname == "pareasobi.com" and linked.scheme in ("http", "https"):
@@ -739,6 +768,7 @@ def check_crawl_files(root):
             destination /= "index.html"
         if not destination.is_file() and not (root / (str(relative) + ".html")).is_file():
             missing.append((source, path))
+    print(f"Checked {len(images)} local image files including deferred slides.")
     print(f"Audited {len(internal_targets)} distinct internal paths, {len(missing)} missing static targets.")
     for source, path in missing[:30]:
         print(f"Review internal link from {source} to {path!r}")
