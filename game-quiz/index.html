@@ -3,14 +3,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="家庭用・携帯・スマホゲームの四択クイズ。1問10秒で10問ずつ挑戦できます。全問に解説と出典付き。毎月1日に1,000問を追加します。">
 <link rel="canonical" href="https://pareasobi.com/game-quiz/">
-<title>ゲームクイズ全1,000問｜無料で遊べるゲームの四択クイズ｜パレあそび</title><link rel="icon" href="./art/cat.png"><link rel="stylesheet" href="./arena.css?v=5">
+<title>ゲームクイズ全1,000問｜無料で遊べるゲームの四択クイズ｜パレあそび</title><link rel="icon" href="./art/cat.png"><link rel="stylesheet" href="./arena.css?v=6">
 <style>
 .online .monthly{font-size:.92rem;line-height:1.5;font-weight:800;margin:8px 0;color:#fff1a4;text-wrap:balance}
 .online:has(#portal-link[hidden]) .monthly{display:none}
 @media(max-width:750px){.online .monthly{color:#6327a5;margin:0 0 2px}}
 </style>
-<script defer src="./questions.js"></script><script defer src="./solo.js"></script><script defer src="./quiz-audio.js?v=4"></script><script defer src="./arena.js?v=8"></script></head>
-<body data-game="game-quiz">
+<script defer src="./questions.js"></script><script defer src="./solo.js"></script><script defer src="./quiz-audio.js?v=4"></script><script defer src="./arena.js?v=9"></script></head>
+<body data-game="game-quiz" data-quiz-stage="menu">
 <a href="#quiz" class="skip">クイズへ</a>
 <header class="site-head" id="home"><div class="wrap mast">
 <a class="brand" href="/" data-portal><img src="./art/cat.png" width="54" height="54" alt=""><span><small>パレあそび</small><strong>ゲームクイズ</strong></span></a>
@@ -44,11 +44,12 @@
    <h2><span class="signal" aria-hidden="true">✦</span> クイズ</h2>
    <div class="desktop-status"><p class="person-count"><strong id="desktop-count">0</strong> 人</p><p id="desk-status-note">この端末では遊んでいません</p></div>
    <p id="mobile-count" class="mobile-status">待機中</p>
-   <p class="local-note">一人で挑戦・1問10秒の四択10問</p>
-   <button class="start" id="start" type="button"><span aria-hidden="true">✦</span> クイズスタート！</button>
+   <p class="local-note">ひとりで挑戦　全10問・1問10秒</p>
+   <button class="start" id="start" type="button" disabled><span aria-hidden="true">✦</span> 読み込み中…</button>
    <div class="sound-switches" role="group" aria-label="音の設定"><button type="button" class="sound-toggle" id="bgm-toggle" aria-pressed="true" aria-label="BGM">BGM <span>入り</span></button><button type="button" class="sound-toggle" id="se-toggle" aria-pressed="true" aria-label="効果音">効果音 <span>入り</span></button></div>
    <p class="monthly">毎月1日に1,000問を追加</p><a href="/" id="portal-link">パレあそびへ</a>
-   <p class="available" id="available"></p>
+   <p class="available" id="available" role="status"></p>
+   <div id="quiz-recovery"><a href="./">再読み込み</a><a href="./library.html">解説を読む</a></div>
  </aside>
 </div>
 </main>
@@ -60,6 +61,6 @@
  <button class="quit" type="button" id="return-menu">クイズのメニューへ</button>
  <a href="/" class="quit">パレあそびへ</a>
 </dialog>
-<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。</li><li>クイズスタートで、一人で10問のクイズが始まります。結果画面で得点と全10問の解説を確認できます。</li><li>解答後に、正解の理由、出典、資料のどこを読めばよいかが分かります。開けない出典は「リンク切れを報告」からお知らせください。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。ブラウザーが自動再生を止めているときは、画面を一度タップすると音が始まります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
+<dialog id="help-dialog"><div class="dialog-head"><h2>遊び方</h2><form method="dialog"><button class="close">閉じる</button></form></div><ul><li>各問10秒。時間切れは不正解です。ヘルプを開いている間は残り時間が止まります。</li><li>PCでは、A〜Dまたは数字1〜4のキーでも答えられます。</li><li>正解は1問100点に、残り時間0.1秒ごとに1点のボーナス。</li><li>クイズスタートで、一人で10問のクイズが始まります。結果画面で得点と全10問の解説を確認できます。</li><li>解答後に正解の理由と出典を確認できます。開けない出典は「リンク切れを報告」からお知らせください。</li><li>BGMと効果音は別々に設定できます。初回は両方「入り」です。ブラウザーが自動再生を止めているときは、画面を一度タップすると音が始まります。音を使わなくても、残り時間や正誤を画面で確認できます。音源の出典は「出典の方針」に載せています。</li></ul></dialog>
 <script defer src="/assets/pare-analytics.js"></script>
 </body></html>

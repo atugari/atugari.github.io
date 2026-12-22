@@ -62,21 +62,36 @@
     .top-link {
       display: inline-block;
       margin-top: 10px;
-      padding: 13px 34px;
+      padding: 12px 20px;
       border-radius: 999px;
       background: #FFC93C;
       border: 2px solid #FF9F1C;
-      color: #B34700;
-      font-size: 20px;
+      color: #633100;
+      font-size: clamp(16px, 4.2vw, 20px);
       font-weight: 800;
       letter-spacing: 0.04em;
       text-decoration: none;
       box-shadow: 0 4px 0 #FF9F1C, 0 8px 18px rgba(255, 159, 28, 0.35);
     }
-    .game-links { margin-top: 26px; font-size: 18px; line-height: 2.1; }
-    .game-links a { color: #FF5A76; text-underline-offset: 0.2em; }
-    .footer { margin-top: 34px; font-size: 16px; color: #8a7a72; line-height: 1.9; }
-    .footer a { color: #FF5A76; text-underline-offset: 0.2em; }
+    .panel a:not(.top-link), .footer a {display:inline-block; color: #8b274c; text-underline-offset: .2em }
+    .game-links { margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px }
+    .panel .game-links a { display: grid; place-items: center; padding: 9px 4px; background: #fff;
+      border: 1px solid #ecc1cd; border-radius: 12px; font-size: 16px; font-weight: 700;
+      min-height: 48px; line-height: 1.45; text-decoration: none; text-wrap: balance }
+    .game-links a:hover, .game-links a:focus-visible { background: #ffe0e9 }
+    a:focus-visible { outline: 3px solid #394999; outline-offset: 2px }
+    @media(max-width:520px){
+      .app { padding: 12px 10px 24px }
+      .site-header { padding: 12px; margin-bottom: 14px }
+      .panel { padding: 16px 12px; font-size: 16px; line-height: 1.65 }
+      .panel h1 { font-size: clamp(18px, 6vw, 22px); text-wrap: balance }
+      .app .footer a { display: block; padding: 8px 4px }
+      .footer br { display:none }
+    }
+
+    .footer a { padding: 6px }
+    .footer { margin-top: 24px; font-size: 16px; color: #8a7a72; line-height: 1.9; }
+
   </style>
 </head>
 <body>
@@ -88,26 +103,27 @@
   </header>
 
   <section class="panel">
-    <h1>ページが見つかりませんでした</h1>
+    <h1>ページが見つかりません</h1>
     <p>お探しのページは、移動したか、削除された可能性があります。アドレスを打ち間違えている場合もあります。</p>
     <p>ゲームの名前を覚えているときは、<a href="https://pareasobi.com/games/">ゲーム一覧</a>で「花火」「数独」などと入力すると絞り込めます。</p>
     <a class="top-link" href="https://pareasobi.com/">パレあそびのトップへ →</a>
-    <p class="game-links">
-      <a href="https://pareasobi.com/nanpure/">ナンプレ帳</a> ・
-      <a href="https://pareasobi.com/reversi/">オセロ</a> ・
-      <a href="https://pareasobi.com/morris/">ナイン・メンズ・モリス</a> ・
-      <a href="https://pareasobi.com/mahjong/">麻雀</a><br>
-      <a href="https://pareasobi.com/puzzles/">言葉のパズル</a> ・
-      <a href="https://pareasobi.com/puzzle-books/">パズル帳</a> ・
-      <a href="https://pareasobi.com/hanabi-fever/">花火フィーバー</a><br>
-      <a href="https://pareasobi.com/game-quiz/library.html">ゲームクイズの問題と解説</a> ・
+    <nav class="game-links" aria-label="主なゲームと解説">
+      <a href="https://pareasobi.com/nanpure/">ナンプレ帳</a>
+      <a href="https://pareasobi.com/reversi/">オセロ</a>
+      <a href="https://pareasobi.com/morris/">モリス</a>
+      <a href="https://pareasobi.com/mahjong/">麻雀</a>
+      <a href="https://pareasobi.com/games/#word">言葉遊び</a>
+      <a href="https://pareasobi.com/puzzle-books/">パズル帳</a>
+      <a href="https://pareasobi.com/hanabi-fever/">花火フィーバー</a>
+      <a href="https://pareasobi.com/game-quiz/library.html">クイズの解説</a>
+      <a href="https://pareasobi.com/maze-books/">迷路帳</a>
       <a href="https://pareasobi.com/strategy/">攻略と例題</a>
-    </p>
+    </nav>
   </section>
 
   <footer class="footer">
-    <a href="https://pareasobi.com/privacy.html">広告とプライバシーポリシー</a> ・
-    <a href="https://pareasobi.com/contact.html">お問い合わせ</a> ・
+    <a href="https://pareasobi.com/privacy.html">広告とプライバシーポリシー</a>
+    <a href="https://pareasobi.com/contact.html">お問い合わせ</a>
     <a href="https://pareasobi.com/about.html">パレあそびについて</a><br>
     パレあそび
   </footer>

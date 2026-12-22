@@ -20,6 +20,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%23114338'/%3E%3Ccircle cx='40' cy='23' r='14' fill='%23ff6143'/%3E%3Cpath d='M12 35Q40 65 68 35M17 54Q40 75 63 54' stroke='%23fff1c9' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./weko.css?v=title1">
+<style>
+  .weko-back{display:none}
+  body[data-game="weko"].at-title .weko-back{
+    display:grid;place-items:center;flex:none;width:42px;height:42px;
+    background:#0a392ff2;border:1px solid #ffebba70;border-radius:50%;color:var(--cream)
+  }
+  .weko-back:is(:hover,:focus-visible){outline:2px solid #ffe09d;outline-offset:2px}
+  @media(max-width:360px),(max-height:585px) and (orientation:landscape){
+    body[data-game="weko"].at-title .weko-back{height:37px;width:37px}
+  }
+</style>
 </head>
 <body data-game="weko" class="at-title">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -63,6 +74,7 @@
    <button data-mode="net" aria-pressed="false"><svg><use href="#i-globe"/></svg>オンライン</button>
   </nav>
   <div class="tools">
+   <a class="weko-back" href="/#card-99" aria-label="パレあそびへ戻る" title="パレあそびへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m7-7-7 7 7 7"/></svg></a>
    <button id="save" title="ゲーム本体を保存" aria-label="ゲーム本体を保存" hidden><svg><use href="#i-save"/></svg><span>保存</span></button>
    <button id="audioBtn" class="roundBtn" title="音を消す" aria-label="音を消す" aria-pressed="true"><svg><use href="#i-on"/></svg></button>
    <button id="how" aria-label="遊び方"><svg><use href="#i-book"/></svg>遊び方</button>

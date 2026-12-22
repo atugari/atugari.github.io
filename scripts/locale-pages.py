@@ -51,6 +51,8 @@ def crosswords(desc, lang):
 # Keep board-game terminology distinct from postal mail and from rank.
 COPY = {
     "fr": {
+        "Aussi en ligne et par correspondance": "Jouez en ligne avec jusqu’à 24 heures par coup",
+        "un côté noirs, l'autre blancs": "neuf noirs pour l’un, neuf blancs pour l’autre",
         "Avec classement, classements et mode spectateur": "Consultez le classement ou regardez une partie",
         "avec classement, rangs, classements et titres": "avec des points, des rangs et des titres",
         "Les parties classées utilisent le classement, les rangs, les classements et les titres, pour que vous puissiez voir votre classement monter à mesure que vous gagnez.":
@@ -67,7 +69,35 @@ COPY = {
            "우편(한 수 24시간)": "장기 대국(한 수 24시간)"},
     "nl": {"Ook online en per post": "Ook online, met maximaal 24 uur per zet",
            "en per post (24 uur per zet)": "en correspondentiespel (24 uur per zet)"},
-    "id": {"lewat surat (24 jam per langkah)": "korespondensi (24 jam per langkah)"},
+    "id": {"Juga online dan lewat surat": "Main online dengan waktu hingga 24 jam untuk setiap langkah",
+           "lewat surat (24 jam per langkah)": "korespondensi (24 jam per langkah)"},
+    "en": {"Online and correspondence play too": "Play online with up to 24 hours per move",
+           "Rated games use ratings, ranks, rankings, and titles, so you can watch your rating climb as you win.":
+               "In rated games, track your rating and rank, earn titles and see where you stand on the leaderboard."},
+    "zh-hans": {"也可在线对战和慢棋对战": "支持在线对战，每步最长可用 24 小时",
+                "和慢棋对战（每步 24 小时）": "和通信对弈（每步 24 小时）"},
+    "zh-hant": {
+        "也可線上對戰和慢棋對戰": "支援線上對戰，每步最多可用 24 小時",
+        "和慢棋對戰（每步 24 小時）": "和通信對弈（每步 24 小時）",
+        "无需": "無須", "无棋": "無棋", "无幾": "無幾", "无法": "無法", "无子": "無子",
+        "注冊": "註冊", "關于": "關於", "限于": "限於", "聯系我們": "聯絡我們",
+        "輕松": "輕鬆", "屏幕": "螢幕", "安裝應用": "安裝應用程式", "支持多語言": "支援多種語言",
+        "支持 100 種語言": "支援 100 種語言", "支持 20 種語言": "支援 20 種語言",
+    },
+    "vi": {"Cũng trực tuyến và qua thư": "Chơi trực tuyến với tối đa 24 giờ cho mỗi nước đi",
+           "qua thư (24 giờ mỗi nước đi)": "chơi theo lượt (24 giờ mỗi nước đi)"},
+    "sv": {"Också online och per post": "Spela online med upp till 24 timmar per drag",
+           "per post (24 timmar per drag)": "korrespondensspel (24 timmar per drag)"},
+    "tr": {"Çevrimiçi ve mektupla oyun da var": "Çevrimiçi oyunda hamle başına 24 saate kadar süre",
+           "mektupla (hamle başına 24 saat)": "sıra tabanlı (hamle başına 24 saat)"},
+    "ms": {"Permainan dalam talian dan surat juga": "Main dalam talian sehingga 24 jam setiap giliran",
+           "surat (24 jam setiap gerakan)": "ikut giliran (24 jam setiap gerakan)"},
+    "sw": {"Mchezo wa mtandaoni na wa barua pia": "Cheza mtandaoni kwa hadi saa 24 kwa kila hatua",
+           "barua (saa 24 kwa hatua)": "kwa zamu (saa 24 kwa hatua)"},
+    "fil": {"Online at sulat na paglalaro din": "Maglaro online nang may hanggang 24 na oras bawat galaw",
+            "sulat (24 oras bawat galaw)": "salitan (24 oras bawat galaw)"},
+    "hi": {"ऑनलाइन और पत्राचार से भी खेलें": "ऑनलाइन खेलें, हर चाल के लिए 24 घंटे तक का समय पाएँ",
+           "पत्राचार (प्रति चाल 24 घंटे)": "बारी-बारी से खेलना (प्रति चाल 24 घंटे)"},
     "yo": {"ìṣẹ́jú mẹ́tàlélọ́gbọ̀n fún ìgbésẹ̀ kan": "ìṣẹ́jú àáyá 30 fún ìgbésẹ̀ kan"},
 }
 

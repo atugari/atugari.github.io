@@ -7,14 +7,18 @@ let engine=null,poll=0,records=[],lastPaint="",warningKey="";
 const quitDialog=$("quit-dialog");
 let pausedAt=null, pausedTime=0;
 const quizTime=()=> (pausedAt ?? performance.now())-pausedTime;
-function askToQuit(){
- if(!engine||quitDialog.open||engine.state.phase==="finished")return;
+function pauseClock(){
+ if(pausedAt!==null||!engine||engine.state.phase!=="playing")return;
  pausedAt=performance.now();
  cap(engine.tick());
+}
+function askToQuit(){
+ if(!engine||quitDialog.open||engine.state.phase==="finished")return;
+ pauseClock();
  quitDialog.showModal();
 }
 function resumeClock(){
- if(pausedAt===null)return;
+ if(pausedAt===null||document.querySelector("dialog[open]"))return;
  pausedTime+=performance.now()-pausedAt;
  pausedAt=null;
 }
@@ -58,17 +62,21 @@ function btnChoices(q,preview=false){
  });
 }
 function showPreview(){
+ document.body.dataset.quizStage="menu";
  $("quit").hidden=true;
  $("portal-link").hidden=false;
  sound.setScene("home");
  $("results").hidden=true;$("round-view").hidden=false;
  $("feedback").hidden=true;
  const pool=selectQ(),q=pool[0];
- $("question").textContent=q?"Q. "+q.question:"この機種には出題できる問題がありません。";
+ const ready=!!SQ&&pool.length>=ROUND_COUNT;
+ $("question").textContent=ready?"Q. "+q.question:"クイズを読み込めませんでした。";
+ $("quiz-recovery").hidden=ready;
  $("round-label").textContent="問題の見本";
  btnChoices(q,true);clock(SQ?.LIMIT_MS??10000);displayPeople(0);
- $("available").textContent=pool.length?"全"+pool.length+"問から出題":"出題できる問題がありません";
- $("start").disabled=!pool.length||!SQ;
+ $("available").textContent=ready?"全"+pool.length.toLocaleString("ja-JP")+"問から出題":"通信状態を確認して再読み込みしてください。";
+ $("start").disabled=!ready;
+ $("start").hidden=!ready;
  $("start").lastChild.textContent=" クイズスタート！";
 }
 function showSources(question){
@@ -105,6 +113,7 @@ function cap(s,force=false){
  if(phase==="playing")clock(s.remainingMs);
  else if(phase==="recap")clock(s.limitMs-s.reveal.answers[0].elapsedMs);
  if(!phaseChanged)return;
+ document.body.dataset.quizStage=phase;
  if(phase==="finished"){finish(s);return;}
  displayPeople(1);
  $("question").textContent="Q. "+question.text;
@@ -128,6 +137,10 @@ function cap(s,force=false){
   $("next").textContent=s.roundNumber===s.roundCount?"結果を見る":"次の問題";
   records[s.roundIndex]={id:question.id,options:question.choices,reveal:rev};
   $("verdict").focus({preventScroll:true});
+  const nextRect=$("next").getBoundingClientRect();
+  if(nextRect.bottom>innerHeight||$("verdict").getBoundingClientRect().top<0){
+   $("feedback").scrollIntoView({block:"start",behavior:"instant"});
+  }
  }else if(phase==="playing")$("question").focus({preventScroll:true});
 }
 function respond(index){
@@ -146,19 +159,25 @@ function begin(){
  records=[];lastPaint="";warningKey="";
  $("results").hidden=true;$("round-view").hidden=false;
  $("start").disabled=true;$("start").lastChild.textContent=" クイズ中";
- $("round-view").scrollIntoView({block:"start",behavior:"instant"});
  cap(engine.startRound(),true);
+ alignRound();
  clearInterval(poll);poll=setInterval(()=>{if(engine&&pausedAt===null)cap(engine.tick());},45);
+}
+function alignRound(){
+ // The common site navigation can change height when a round opens.
+ requestAnimationFrame(()=>{
+  if(engine?.state.phase==="playing")$("round-view").scrollIntoView({block:"start",behavior:"instant"});
+ });
 }
 function next(){
  if(!engine||engine.state.phase!=="recap")return;
  let s=engine.next();
  if(s.phase==="ready"){
-  $("round-view").scrollIntoView({block:"start",behavior:"instant"});
   s=engine.startRound();
   sound.play("ready");
  }
  cap(s,true);
+ if(s.phase==="playing")alignRound();
 }
 function finish(s){
  sound.setScene("result");sound.play("win");
@@ -176,6 +195,7 @@ function finish(s){
  }
  $("start").disabled=false;$("start").lastChild.textContent=" もう一度クイズ！";
  $("result-title").focus({preventScroll:true});
+ $("results").scrollIntoView({block:"start",behavior:"instant"});
 }
 function reset(){
  clearInterval(poll);poll=0;engine=null;records=[];
@@ -187,13 +207,19 @@ function reset(){
 $("start").addEventListener("click",()=>{if(engine?.state.phase==="finished")reset();begin();});
 $("next").addEventListener("click",next);$("back-home").addEventListener("click",reset);
 for(const button of document.querySelectorAll("[data-dialog]")){
- button.addEventListener("click",()=>$(button.dataset.dialog).showModal());
+ button.addEventListener("click",()=>{
+  const dialog=$(button.dataset.dialog);
+  if(!dialog||dialog.open)return;
+  dialog.showModal();
+  pauseClock();
+ });
 }
+$("help-dialog").addEventListener("close",resumeClock);
 document.addEventListener("keydown",e=>{
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!engine||document.querySelector("dialog[open]")||engine.state.phase!=="playing")return;
  const i="abcd".indexOf(e.key.toLowerCase()),n=/^[1-4]$/.test(e.key)?Number(e.key)-1:-1;
  if(e.key.length===1&&(i>=0||n>=0)){e.preventDefault();respond(i>=0?i:n);}
 });
 showPreview();
-if(!SQ)$("available").textContent="クイズを読み込めませんでした。";
+
 })();
