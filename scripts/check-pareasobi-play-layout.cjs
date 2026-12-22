@@ -182,6 +182,32 @@ module.exports = async function checkPlayLayout(browser, root) {
     await page.tap('#undo');
     assert.equal(await page.locator('#board [data-path]').count(),0);
   });
+  // Width alone cannot tell whether a short screen shows both the game and
+  // the direction buttons without moving the page between inputs.
+  await play('tile-atelier',667,375,async page=>{
+    await page.locator('button:has-text("見本を遊ぶ")').first().tap();
+    await page.locator('#game').waitFor({state:'visible'});
+    for (const [width,height] of [[667,375],[320,568],[568,320]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>window.scrollTo(0,0));
+      const fits = await page.evaluate(()=>{
+        const canvas=document.querySelector('#game').getBoundingClientRect();
+        const keys=[...document.querySelectorAll('.playbox [data-input]')];
+        const inside=r=>r.top>=0 && r.left>=0 && r.bottom<=innerHeight+1 && r.right<=innerWidth+1;
+        return inside(canvas) && canvas.width>=235 && canvas.height>=150 &&
+          keys.length===6 && keys.every(key=>{
+            const r=key.getBoundingClientRect();
+            return inside(r) && r.width>=43 && r.height>=43 &&
+              (r.top>=canvas.bottom || r.left>=canvas.right);
+          });
+      });
+      assert.ok(fits,'preview and buttons at '+width+'x'+height);
+    }
+    await page.tap('[data-input="b"]');
+    assert.match(await page.innerText('#caption'),/^持ち物/);
+    await page.tap('[data-play-back]');
+    await page.locator('button:has-text("見本を遊ぶ")').first().waitFor({state:'visible'});
+  });
   // Width of the document alone misses both overflow:hidden and transform:scale().
   for (const slug of ['puzzles/slant','puzzles/cross-wall','puzzles/polyominous',
                       'maze-books/timed','maze-books/number','maze-books/dots']) {

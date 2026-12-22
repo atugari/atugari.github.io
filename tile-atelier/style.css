@@ -1055,3 +1055,37 @@ details{background:linear-gradient(115deg,#eaf4fa,#e9f7f4)}
 .shelf-grid canvas{width:48px;image-rendering:pixelated}
 .shelf-grid small{font-size:12px;color:#12615a}
 @media(max-width:960px){.center>.pick-art{display:flex}}
+
+/* Only the preview changes position. The editor and project list keep their
+   navigation at the top, and the preview always has its own return button. */
+@media (max-height: 960px) {
+  #main:has(> .play-shell) { order: -1; }
+  .play-shell { margin: 6px auto 16px; }
+  .play-shell .header2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .play-shell .header2 h1 { overflow-wrap: anywhere; text-wrap: balance; font-size: clamp(17px, 5vw, 23px); }
+  .play-shell .playbox { margin-top: 6px; padding: 10px; }
+  .play-shell .controls button { min-width: 44px; }
+  .play-shell .controls { margin: 10px auto; }
+  .play-shell .play-caption { padding: 8px; font-size: 16px; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 750px) {
+  .play-shell { width: min(calc(100% - 16px), 900px); }
+  .play-shell .playbox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(250px, 35vw, 285px);
+    grid-template-rows: auto auto auto;
+    gap: 4px 10px;
+    padding: 8px;
+  }
+  .play-shell .viewport {
+    grid-area: 1 / 1 / 4 / 2;
+    width: min(100%, max(216px, 150svh - 150px));
+    margin: 0 auto;
+  }
+  .play-shell .controls { margin: 0; gap: 6px; }
+  .play-shell .controls button { min-height: 44px; }
+  .play-shell .actionpad { gap: 6px; }
+  .play-shell .actionpad button { width: clamp(45px, 6vw, 54px); height: clamp(45px, 6vw, 54px); }
+  .play-shell .banner { align-self: center; padding: 2px 0; }
+  .play-shell .play-caption { align-self: start; padding: 6px 8px; }
+}
