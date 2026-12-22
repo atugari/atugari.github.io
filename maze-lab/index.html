@@ -22,7 +22,13 @@ button:active,button[aria-pressed=true]{color:white;background:#116454}
 #rule,#status{font-size:15px;line-height:1.5;min-height:3em;margin:9px auto;max-width:26em}
 #status{font-weight:bold}#pad{display:grid;grid-template-columns:repeat(3,1fr);max-width:236px;margin:8px auto;gap:5px}
 #pad button{font-size:23px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
-.actions button{padding:6px 12px}summary{cursor:pointer;font-weight:bold;color:#075d64;padding:9px 0}
+.actions{flex-wrap:wrap}
+.actions button{padding:6px 9px;font-size:15px}
+.actions button:disabled{opacity:.56;cursor:default}
+#suggest{color:#fff;background:#126255;border-color:#075246}
+#direction{font-weight:650;line-height:1.55;margin:10px auto 0;padding:9px 12px;border-left:4px solid #147462;background:#edf7f2;border-radius:4px;max-width:26em}
+@media(max-width:360px){.actions button{font-size:14px;padding-inline:5px}}
+summary{cursor:pointer;font-weight:bold;color:#075d64;padding:9px 0}
 details{border-top:1px dashed #bad0c3}article:target{border-color:#087465}
 @media(min-width:630px){.play{display:grid;grid-template-columns:1fr 1fr;align-items:center}#board{width:100%}}
 @media(max-width:380px){section{padding:10px}#board{max-width:230px}}
@@ -47,10 +53,11 @@ details{border-top:1px dashed #bad0c3}article:target{border-color:#087465}
 <p id="rule"></p>
 <div id="pad"><button aria-label="上">↑</button><button aria-label="左">←</button><button aria-label="下">↓</button><button aria-label="右">→</button></div>
 <p id="status" role="status"></p>
-<div class="actions"><button id="undo">一手戻す</button><button id="reset">最初から</button></div>
+<div class="actions"><button id="undo">一手戻す</button><button id="reset">最初から</button><button id="suggest" aria-controls="direction">次の一手</button></div>
+<p id="direction" role="status" hidden></p>
 </div></div>
 <noscript>盤面を動かすにはJavaScriptを有効にしてください。下の解説はそのまま読めます。</noscript>
-<p>赤い輪が現在地、濃い緑が壁。上から行、左から列を数えます。<a id="hint" href="#square">ヒントを見る</a></p>
+<p>赤い輪が現在地で濃い緑が壁です。行は上から、列は左から数えます。「次の一手」を押すと今いる場所から最短で進める方向が一つ分かります。<a id="hint" href="#square">この迷路の解説を読む</a></p>
 </section>
 <article id="square"><h2>01　四角迷路 ｜ 距離を数える</h2>
 <p>上下左右へ1マスずつ進みます。右と下のどちらも空いていますが、下に進むと、あとで同じ回数だけ上に戻る必要があります。</p>

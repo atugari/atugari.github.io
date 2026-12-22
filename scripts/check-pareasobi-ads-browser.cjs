@@ -49,6 +49,9 @@ async function render(browser, routePath, width, scenario = 'standard') {
       if (scenario === 'foreignPolicy') body = body.replaceAll('href="privacy.html', 'href="https://example.invalid/privacy.html');
       if (scenario === 'noPolicy') body = body.replaceAll('privacy.html', 'unrelated.html');
       if (scenario === 'transparentArticle') body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, '$1<div style="opacity:0"><p>説明</p><p>例題</p></div>');
+      if (scenario === 'clippedArticle') body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, '$1<div style="height:0;overflow:hidden"><p>説明</p><p>例題</p></div>');
+      if (scenario === 'hiddenTextMenu') body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, '$1<ul><li><a href="/">トップ</a><span style="display:none">説明</span></li><li><a href="/faq.html">質問</a><span style="opacity:0">例題</span></li></ul>');
+      if (scenario === 'clippedPolicy') body = body.replace('</head>', '<style>a[href*="privacy.html"]{display:block!important;height:0!important;overflow:hidden!important}</style></head>');
       if (scenario === 'linksOnly') body = body.replace(/(<main[^>]*>)[\s\S]*?(?=<aside class="pare-advertising")/, '$1<ul><li><p><a href="/guide.html">使い方</a></p></li><li><p><a href="/privacy.html">プライバシー</a></p></li></ul>');
       if (scenario === 'transparentPolicy') body = body.replace('</head>', '<style>a[href*="privacy.html"]{opacity:0!important}</style></head>');
       if (scenario === 'hiddenLabel') body = body.replace('</head>', '<style>.pare-ad-label{display:none!important}</style></head>');
@@ -148,7 +151,7 @@ async function render(browser, routePath, width, scenario = 'standard') {
   const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
   try {
     const tests = Object.keys(fixtures).flatMap(name => [360,1280].map(width=>[name,width]));
-    for (const scenario of ['transparentArticle','linksOnly','transparentPolicy','hiddenLabel']) {
+    for (const scenario of ['clippedArticle','hiddenTextMenu','clippedPolicy','transparentArticle','linksOnly','transparentPolicy','hiddenLabel']) {
       tests.push(['/guide.html',360,scenario]);
     }
     tests.push(['/guide.html',360,'singleNotice'],['/guide.html',360,'wrongPolicy'],['/guide.html',360,'foreignPolicy'],

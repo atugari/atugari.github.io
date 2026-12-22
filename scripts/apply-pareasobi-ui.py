@@ -268,6 +268,29 @@ def maze_tip(html, path):
     kind = path.parts[1]
     if kind not in MAZE_TIPS:
         return html
+    # The picker always opens problem 1. Teach the actual controls and avoid
+    # repeating the first sentence of the rules above the difficulty buttons.
+    html = re.sub(r'<p class="kind-desc">[^<]+</p>(?=<p class="kind-desc">[^<]+</p><p class="kind-desc">)',
+                  '', html, count=1)
+    html = html.replace("その日に新しく公開された問題です。", "").replace(
+        "その組み合わせの100問から1問が出ます。", "1問目が開きます。問題番号を選ぶと100問の中から好きな問題に移れます。")
+    html = html.replace('<label>表示<select id="zoom"', '<label>倍率<select id="zoom"')
+    if kind in {"number", "dots"}:
+        # Keep both numbers legible even on the largest boards. Always read the
+        # current node on redraw, including after undo, restart and print.
+        html = html.replace("by('state').textContent=desc;",
+                            "by('state').textContent=outcome ? desc : "
+                            "'今は'+p.nodes[s.at].num+'。次は'+(p.nodes[s.at].num+1)+'へ。';")
+        html = html.replace('<option value="4">拡大 4倍</option></select>',
+                            '<option value="4">拡大 4倍</option><option value="6">拡大 6倍</option></select>')
+    if kind == "amidakuji":
+        start = "最初は全体を見て入口を選びます。拡大したまま別の入口を探すには左右の矢印キーを使います。"
+    elif kind in {"number", "dots"}:
+        start = "数字が小さいときは「倍率」で拡大します。今いる場所と次に探す数字は盤面の上でも確認できます。"
+    else:
+        start = "道が細くて進みにくいときは「倍率」で拡大します。出口の場所を見直すときは「全体」に戻します。"
+    html = html.replace("<h2>遊び方</h2><p>タイトル画面で大きさと難易度を選んでください。問題の画面に移ります。</p>",
+                        "<h2>遊び方</h2><p>" + start + "</p>")
     duplicate = re.search(r'<h2>「[^<]+」について</h2><p>([^<]+)</p><p>([^<]+)</p>(?=<h2>遊び方)', html)
     if not duplicate or not all(t in html[:duplicate.start()] for t in duplicate.groups()):
         return html
@@ -414,6 +437,9 @@ def update_page(html, path, slot=None, *, active_release=None):
             resources.append(f'<link rel="stylesheet" href="{GAME_CSS}" media="screen">')
         if kind == "puzzle-book" and "/assets/pare-board-view.css" not in markup.styles:
             resources.append('<link rel="stylesheet" href="/assets/pare-board-view.css" media="screen">')
+        if (kind == "pencil-and-maze" and 'class="play-head-in"' in html
+                and "/assets/pare-play.css" not in markup.styles):
+            resources.append('<link rel="stylesheet" href="/assets/pare-play.css" media="screen">')
         if GAME_JS not in markup.scripts and kind in {"puzzle-book", "pencil-and-maze"}:
             resources.append(f'<script defer src="{GAME_JS}"></script>')
         if slot:

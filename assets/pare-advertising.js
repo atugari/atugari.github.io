@@ -116,21 +116,54 @@
     if (style.position !== "static" || !(parseFloat(style.marginTop) >= 150)) return false;
     // A hidden ancestor, a zero-size box, or fully transparent copy does
     // not count as a readable disclosure or article. The slot is still hidden.
+    // Ignore text that is entirely outside a clipping container. The article
+    // and footer can be below the fold, so do not intersect with the viewport.
+    const readable = (el, rect, line = false) => {
+      let {top, bottom, left, right} = rect;
+      for (let current = el; current; current = current.parentElement) {
+        const css = getComputedStyle(current);
+        if (css.visibility !== "visible" || css.opacity === "0" ||
+            css.display === "none" || css.contentVisibility === "hidden" ||
+            current.matches('[hidden], [inert], [aria-hidden="true"]')) return false;
+        if (css.overflowX !== "visible" || css.overflowY !== "visible") {
+          const box = current.getBoundingClientRect();
+          if (css.overflowX !== "visible") {
+            left = Math.max(left, box.left);
+            right = Math.min(right, box.right);
+          }
+          if (css.overflowY !== "visible") {
+            top = Math.max(top, box.top);
+            bottom = Math.min(bottom, box.bottom);
+          }
+          if (right <= left || bottom <= top) return false;
+        }
+      }
+      // A link can have visible padding while its text is clipped.
+      return !line || (bottom - top >= rect.height * .75 && right - left >= rect.width * .75);
+    };
     const visible = el => {
       const r = el.getBoundingClientRect();
       if (r.width < 1 || !el.innerText.trim()) return false;
       // A wrapped inline link can have zero line-box height with fallback fonts.
       if (r.height < 1 && getComputedStyle(el).display !== "inline") return false;
-      for (let current = el; current; current = current.parentElement) {
-        const css = getComputedStyle(current);
-        if (css.visibility !== "visible" || css.opacity === "0" ||
-            css.contentVisibility === "hidden" ||
-            current.matches('[hidden], [inert], [aria-hidden="true"]')) return false;
+      return readable(el, r);
+    };
+    const hasCopy = (node, policyLink = false) => {
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        const parent = text.parentElement;
+        if (!text.data.trim() || parent.closest("script,style")) continue;
+        if (!policyLink && parent.closest("a,button,nav,aside,footer,header,[role=status],[role=alert]")) continue;
+        range.selectNodeContents(text);
+        for (const rect of range.getClientRects()) {
+          if (rect.width >= 1 && rect.height >= 1 && readable(parent, rect, true)) return true;
+        }
       }
-      return true;
+      return false;
     };
     const disclosure = Array.from(document.querySelectorAll('a[href*="privacy.html"], a[href*="ads-policy.html"]')).some(a => {
-      if (a.closest('[hidden], [inert], [aria-hidden="true"]') || !visible(a)) return false;
+      if (a.closest('[hidden], [inert], [aria-hidden="true"]') || !visible(a) || !hasCopy(a, true)) return false;
       try {
         const url = new URL(a.href);
         return url.origin === location.origin &&
@@ -151,14 +184,9 @@
     let first;
     for (const node of main.querySelectorAll("p, summary, article, li, .card")) {
       if (node.closest("aside, footer, nav, header, [hidden], [inert], [aria-hidden=true], [role=status], [role=alert], #noHit, #emptyResults")) continue;
-      if (!visible(node)) continue;
-      // A stack of links can be a navigation menu with no editorial text.
-      if (node.matches('a,button') || node.closest('a,button')) continue;
-      if (node.querySelector('a,button')) {
-        const copy = node.cloneNode(true);
-        copy.querySelectorAll('nav,button,a,[hidden],script,style').forEach(el => el.remove());
-        if (!copy.textContent.trim()) continue;
-      }
+      // Work with the rendered page. Detached textContent also includes
+      // hidden menu captions and labels that do not appear on the screen.
+      if (!visible(node) || !hasCopy(node)) continue;
       // Count sibling paragraphs inside an article, never the parent and its own text twice.
       if (first && !first.contains(node)) return true;
       first = node;

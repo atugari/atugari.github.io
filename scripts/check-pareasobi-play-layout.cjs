@@ -182,5 +182,74 @@ module.exports = async function checkPlayLayout(browser, root) {
     await page.tap('#undo');
     assert.equal(await page.locator('#board [data-path]').count(),0);
   });
+  // Width of the document alone misses both overflow:hidden and transform:scale().
+  for (const slug of ['puzzles/slant','puzzles/cross-wall','puzzles/polyominous',
+                      'maze-books/timed','maze-books/number','maze-books/dots']) {
+    await play(slug,320,568,async page=>{
+      const maze=slug.startsWith('maze-books/');
+      await page.locator('.lv-btn:visible:enabled').last().tap();
+      await page.locator('#play-title').waitFor({state:'visible'});
+      if(maze) await page.selectOption('#qJump','99');
+      async function checkHeader() {
+        const fits=await page.evaluate(()=>{
+          const head=document.querySelector('#view-play .play-head').getBoundingClientRect();
+          return ['play-title','play-count'].every(id=>{
+            const el=document.getElementById(id), r=el.getBoundingClientRect();
+            return el.textContent.trim() && r.height>=15 && r.width>0 &&
+              r.left>=head.left-1 && r.right<=head.right+1 &&
+              r.top>=head.top-1 && r.bottom<=head.bottom+1 &&
+              el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1;
+          });
+        });
+        assert.ok(fits,'title or progress clipped');
+        if(maze) {
+          assert.match(await page.innerText('#play-count'),/^100問目/);
+          const picker=await page.locator('#qJump').boundingBox();
+          assert.ok(picker && picker.height>=43 && picker.width>=75,'scaled picker');
+          const board=await page.locator('#board').boundingBox();
+          assert.ok(board && board.height>180 && board.y>=0 &&
+            board.y+board.height<=page.viewportSize().height+1,'maze outside screen');
+        }
+      }
+      await checkHeader();
+      if(maze) {
+        if(slug!=='maze-books/timed'){
+          await page.selectOption('#zoom','6');
+          assert.match(await page.innerText('#state'),/今は1。次は2へ/);
+          const board=page.locator('#board'), start=await board.getAttribute('data-position');
+          for(const key of ['ArrowDown','ArrowRight','ArrowUp','ArrowLeft']){
+            await board.press(key);
+            if(await board.getAttribute('data-position')!==start)break;
+          }
+          assert.match(await page.innerText('#state'),/今は2。次は3へ/);
+          await page.tap('#undo');
+          assert.equal(await board.getAttribute('data-position'),start);
+          await page.selectOption('#zoom','1');
+        }
+        await page.setViewportSize({width:667,height:375});
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await checkHeader();
+      }
+      await page.tap('#top-link');
+      await page.locator('#view-title').waitFor({state:'visible'});
+      assert.equal(await page.locator('body > .pare-pair').count(),1);
+    });
+  }
+  await play('maze-lab',360,780,async page=>{
+    for(const [index,steps] of [2,4,2,14].entries()){
+      await page.locator('#choices button').nth(index).tap();
+      for(let left=steps;left>0;left--){
+        const before=await page.innerText('#status');
+        await page.tap('#suggest');
+        const text=await page.innerText('#direction');
+        assert.ok(text.includes('最短'+left+'手'),text);
+        assert.equal(await page.innerText('#status'),before,'hint moved the player');
+        await page.locator('#pad button[aria-label="'+text[0]+'"]').tap();
+        assert.ok(await page.isHidden('#direction'));
+      }
+      assert.match(await page.innerText('#status'),/クリア！最短です/);
+      assert.equal(await page.locator('#board .here.goal').count(),1);
+    }
+  });
   console.log('Checked game boards, moves, zoom and locked difficulty labels offline.');
 };

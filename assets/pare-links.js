@@ -141,7 +141,19 @@
   }
   const back=$('#top-link,#wado-top-link');
   if(back){
-    mount($('header'),'after');
+    const shortcuts=mount($('header'),'after');
+    const play=$('#view-play');
+    if(shortcuts && play?.querySelector('.play-head-in')){
+      // Leave the game's own back button in place. Keep the two site links
+      // reachable below the board while playing and above the picker otherwise.
+      const maze=root==='maze-books' && !!play.querySelector('#qJump');
+      watch(play,()=>{
+        const active=!play.hidden && play.style.display==='block';
+        if(maze)play.classList.toggle('pare-maze-open',active);
+        if(active)play.after(shortcuts);
+        else $('header').after(shortcuts);
+      },{attributes:true,attributeFilter:['style','hidden']});
+    }
     // Some pages rewrite this link when the user enters a board.
     watch(back,()=>{
       const returnsHome=/^‹?\s*パレあそび/.test(back.textContent.trim());

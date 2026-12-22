@@ -1,0 +1,91 @@
+/* Play headers share a template across the pencil puzzles and maze books.
+   Keep the natural font size, including when the daily template runs fitHead. */
+#view-play .play-head {
+  height:auto !important;
+  overflow:visible;
+  margin:4px 0 10px;
+}
+#view-play .play-head-in {
+  width:100%;
+  min-width:0;
+  transform:none !important;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:3px 10px;
+  line-height:1.45;
+}
+#view-play .play-title, #view-play .play-count {
+  white-space:normal;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  max-width:100%;
+  min-width:0;
+}
+#view-play .play-title {font-size:clamp(16px,4.5vw,18px); text-wrap:balance}
+#view-play .play-count {font-size:14px; font-variant-numeric:tabular-nums; text-wrap:balance}
+#view-play .play-head-in:has(#qJump) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:3px 8px;
+}
+#view-play .play-head-in:has(#qJump) .play-title {grid-column:1/-1}
+#view-play #qJump, #view-play .viewtools #zoom {
+  font-family:inherit;
+  font-size:16px;
+  font-weight:600;
+  line-height:1.3;
+  min-height:44px;
+  margin:0;
+  padding:4px 6px;
+  color:#214e3f;
+  background-color:#fff;
+  border:1px solid #729487;
+  border-radius:9px;
+}
+#view-play #qJump {min-width:6.4em}
+#view-play .boardHead {align-items:center;flex-wrap:wrap;gap:3px 10px}
+#view-play .boardHead .state {flex:1 1 10em; text-wrap:pretty}
+#view-play .boardHead .headRight {margin-left:auto;display:flex;gap:2px 10px;flex-wrap:wrap;justify-content:flex-end}
+#view-play .viewtools {flex-wrap:wrap;gap:4px;margin-bottom:5px}
+#view-play .viewtools label {margin-left:auto}
+#view-play #board-info {font-size:14px}
+#view-play.pare-maze-open {
+  display:flex !important;
+  flex-direction:column;
+}
+#view-play.pare-maze-open #setNote {order:1; margin:8px 0 0; text-align:center}
+#view-play.pare-maze-open .btns {width:100%}
+#view-play.pare-maze-open .btn {white-space:normal;line-height:1.35}
+#view-play.pare-maze-open .boardWrap {flex:none}
+#view-play.pare-maze-open .board {max-height:min(54svh,730px)}
+#view-play.pare-maze-open .boardWrap[data-zoom] .board {height:min(54svh,650px)}
+@media (max-width:480px) {
+  body[data-game^="maze-"]:has(.pare-maze-open) main {padding:4px 10px 12px}
+  #view-play.pare-maze-open .play-head {margin-bottom:3px}
+  #view-play.pare-maze-open .boardHead {margin:2px 0}
+  #view-play.pare-maze-open .boardHead .state {flex-basis:100%}
+  #view-play.pare-maze-open .boardHead .headRight {width:100%;justify-content:space-between}
+  #view-play.pare-maze-open .btn {font-size:15px}
+  /* A long shape name and a three-digit question can both wrap. */
+  #view-play.pare-maze-open .board {max-height:min(54svh,max(210px,100svh - 300px))}
+}
+@media (max-height:500px) and (min-width:540px) and (orientation:landscape) {
+  body[data-game^="maze-"]:has(.pare-maze-open) main {max-width:1000px;padding:4px 10px 10px}
+  #view-play.pare-maze-open {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) clamp(244px,43vw,360px);
+    gap:4px 12px;
+    align-items:start;
+  }
+  #view-play.pare-maze-open > * {grid-column:2;min-width:0;margin:0}
+  #view-play.pare-maze-open .boardWrap {grid-column:1;grid-row:1/8}
+  #view-play.pare-maze-open .boardWrap .board {
+    height:calc(100svh - 84px);
+    min-height:200px;
+    max-height:none;
+  }
+  #view-play.pare-maze-open .play-title {font-size:16px}
+  #view-play.pare-maze-open .headRight {justify-content:space-between;flex:1 1 100%}
+  #view-play.pare-maze-open .btn {font-size:14px;min-height:42px}
+  #view-play.pare-maze-open #guide, #view-play.pare-maze-open #setNote {grid-column:1/-1}
+}
