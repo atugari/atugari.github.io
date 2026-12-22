@@ -1001,6 +1001,17 @@
       border: 1.5px solid #93C09F; border-radius: 999px; padding: 2px 10px;
     }
     .daily-stamp[hidden] { display: none; }
+    .daily-date, .daily-diff { line-height: 1.6; }
+    .daily-date:empty::before, .daily-diff:empty::before { content:'　'; visibility:hidden; }
+    .daily-wait {
+      display: grid; place-items: center; width: min(340px, 100%); aspect-ratio: 1;
+      margin-inline: auto; border: 2px solid #b8cbc4; border-radius: 6px;
+      background: #f0f6f1; color: #245651; font-size: 1rem; font-weight: 700;
+    }
+    .daily-loading-keys { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:10px; }
+    .daily-loading-keys span { width:44px; height:44px; border-radius:10px; background:#f1ece2; }
+    #daily-retry { margin:10px auto 0; padding:0 20px; }
+    #daily-retry:focus-visible { outline:3px solid #104f85; outline-offset:3px; }
     .daily-type { margin: 8px 0 2px; font-size: 16px; font-weight: 700; color: #3d2f2b; }
     .daily-how { margin: 0 auto 12px; max-width: 520px; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: #5a4a42; }
     .daily-msg { min-height: 24px; margin: 12px 0 0; font-size: 15px; font-weight: 700; color: #3d2f2b; }
@@ -1222,12 +1233,19 @@
       <span class="daily-date" id="daily-date"></span>
       <span class="daily-stamp" id="daily-stamp" hidden>今日はクリア済み</span>
     </div>
-    <div class="daily-play" id="daily-play"></div>
-    <p class="daily-msg" id="daily-msg" role="status"></p>
+    <div class="daily-play" id="daily-play" aria-busy="true">
+      <div class="daily-wait">今日の問題を読み込んでいます…</div>
+      <div class="daily-loading-keys" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <p class="daily-msg" id="daily-msg" role="status">空きマスを選んで数字を押します。</p>
+    <button class="daily-btn" type="button" id="daily-retry" hidden>もう一度読み込む</button>
     <div class="daily-actions">
-      <button type="button" class="daily-btn" id="daily-undo">一つ戻す</button>
-      <button type="button" class="daily-btn daily-btn-main" id="daily-check">答え合わせ</button>
-      <button type="button" class="daily-btn" id="daily-reset">全てリセット</button>
+      <button type="button" class="daily-btn" id="daily-undo" disabled>一つ戻す</button>
+      <button type="button" class="daily-btn daily-btn-main" id="daily-check" disabled>答え合わせ</button>
+      <button type="button" class="daily-btn" id="daily-reset" disabled>全てリセット</button>
       <a class="daily-btn daily-btn-more" id="daily-more" href="/nanpure/">もっと遊ぶ</a>
     </div>
   </section>
@@ -1666,21 +1684,47 @@
 
   var stockCache = null;
   var builtDateStr = null;
-  fetch('assets/daily-sudoku-stock.json')
-    .then(function (r) { if (!r.ok) throw new Error('ng'); return r.json(); })
-    .then(function (stock) {
-      if (!stock || !stock.length) throw new Error('empty');
-      stock = stock.filter(function (pz) { return pz.rule === 'normal'; });
-      if (!stock.length) throw new Error('empty');
-      stockCache = stock;
-      start(stock);
-    })
-    .catch(function () {
-      msgEl.textContent = '今日の問題を読み込めませんでした。時間をおいて開き直してね';
-      checkBtn.hidden = true;
-      resetBtn.hidden = true;
-      undoBtn.hidden = true;
-    });
+  var retryBtn = document.getElementById('daily-retry');
+  var loadingContent = playEl.innerHTML;
+  function loadDaily() {
+    var retrying = !retryBtn.hidden;
+    if (retrying) {
+      retryBtn.hidden = true;
+      playEl.setAttribute('aria-busy', 'true');
+      playEl.innerHTML = loadingContent;
+      undoBtn.hidden = checkBtn.hidden = resetBtn.hidden = false;
+      undoBtn.disabled = checkBtn.disabled = resetBtn.disabled = true;
+      msgEl.textContent = '今日の問題を読み込んでいます…';
+    }
+    var options = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+      ? { signal: AbortSignal.timeout(15000) } : {};
+    return fetch('assets/daily-sudoku-stock.json', options)
+      .then(function (r) { if (!r.ok) throw new Error('ng'); return r.json(); })
+      .then(function (stock) {
+        if (!Array.isArray(stock)) throw new Error('empty');
+        stock = stock.filter(function (pz) { return pz.rule === 'normal'; });
+        if (!stock.length) throw new Error('empty');
+        playEl.textContent = '';
+        start(stock);
+        stockCache = stock;
+        rebuildIfStale();
+        playEl.setAttribute('aria-busy', 'false');
+        if (retrying) {
+          var first = playEl.querySelector('.daily-cell[tabindex="0"]');
+          if (first) first.focus();
+        }
+      })
+      .catch(function () {
+        playEl.textContent = '';
+        playEl.setAttribute('aria-busy', 'false');
+        msgEl.textContent = '今日の問題を読み込めませんでした。通信状態を確認してから再度お試しください。';
+        checkBtn.hidden = resetBtn.hidden = undoBtn.hidden = true;
+        retryBtn.hidden = false;
+        if (retrying) retryBtn.focus();
+      });
+  }
+  retryBtn.addEventListener('click', loadDaily);
+  loadDaily();
 
   function pickIndex(stock) {
     var n = stock.length;
@@ -1820,7 +1864,7 @@
     er.addEventListener('click', function () { enter(0); });
     pad.appendChild(er);
     playEl.appendChild(pad);
-    msgEl.textContent = '空いているマスを選び、数字を押してください。';
+    msgEl.textContent = '空きマスを選んで数字を押します。';
     function syncControls() {
       undoBtn.disabled = cleared || !history.length;
       checkBtn.disabled = cleared;
