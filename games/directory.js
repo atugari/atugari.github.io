@@ -35,6 +35,7 @@
   function reset(){
     field.value = '';
     filter();
+    remember();
     field.focus();
   }
   field.addEventListener('input',filter);
@@ -42,11 +43,29 @@
     if (e.key==='Escape'&&!e.isComposing&&field.value) {e.preventDefault();reset()}
   });
   for(const id of ['reset','again']) document.getElementById(id).addEventListener('click',reset);
-  window.addEventListener('pageshow',filter);
+  // Keep each search with its own history entry, including when the
+  // browser discards this document while the game is open.
+  function remember(){
+    try {
+      if ((history.state?.directoryQuery ?? '') === field.value) return;
+      history.replaceState({...history.state, directoryQuery:field.value}, '');
+    } catch { /* Filtering still works if history updates are unavailable. */ }
+  }
+  function restore(){
+    const query = history.state?.directoryQuery;
+    if (typeof query === 'string') field.value = query;
+    filter();
+  }
+  document.addEventListener('click', e=>{
+    if (e.target.closest('a[href]')) remember();
+  });
+  window.addEventListener('pagehide',remember);
+  window.addEventListener('pageshow',restore);
+  window.addEventListener('popstate',restore);
   window.addEventListener('hashchange',()=>{
     const target = document.getElementById(location.hash.slice(1));
     if (target?.matches('section[hidden]')) {field.value='';filter();target.scrollIntoView()}
   });
-  filter();
+  restore();
   document.getElementById('tools').hidden = false;
 })();
