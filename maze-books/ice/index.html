@@ -901,7 +901,12 @@ const seedLabel=s=>String(s).replace("mzapp1:","");
 let curSeeds=[], qIndex=0, curSeed="";
 function bindButton(id,fn){
   const b=by(id);let touchAt=-Infinity,down=null;
-  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')down={id:e.pointerId,x:e.clientX,y:e.clientY};});
+  b.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch')return;
+    // Keep the compatibility mouse event from taking focus back from the board.
+    if(id==='undo'||id==='retry')e.preventDefault();
+    down={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
   b.addEventListener('pointercancel',()=>{down=null;});
   b.addEventListener('pointerup',e=>{
     if(e.pointerType!=='touch'||e.pointerId!==down?.id)return;
