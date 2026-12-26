@@ -2193,16 +2193,24 @@ function clipSky(edge){
  const top=max(0,edge/540-4/max(1,near.height));
  near.style.clipPath=top&&W>=840?'inset('+(100*top)+'% 0 0 0)':''
 }
-function resize(){
+// Mobile browsers can discard 2D buffers and their transforms without resizing.
+// Coalesce restoration events and repaint once on the next visible frame.
+let skyDirty=false;
+function invalidateSky(){skyDirty=true}
+for(const layer of [land,near,canvas])layer.addEventListener('contextrestored',invalidateSky);
+window.addEventListener('pageshow',e=>{if(e.persisted)invalidateSky()});
+function resize(restoring=false){
 let rect=$('sky').getBoundingClientRect();
 if(!rect.width||!rect.height)return;
+skyDirty=false;
+const keepEffects=restoring&&W===round(rect.width)&&H===round(rect.height);
 W=round(rect.width);H=round(rect.height);short=H<550;
 D=worldScale(W,H);canvas.width=round(W*D);canvas.height=round(H*D);
 g.setTransform(D,0,0,D,0,0);
 land.width=near.width=W*D;land.height=near.height=H*D;
 const prebuilt=scenery.use();
 if(!prebuilt)clipSky(paintWorld());
-stream?.size(prebuilt);resetEffects();if(route)traceSky();
+stream?.size(prebuilt);if(!keepEffects)resetEffects();if(route)traceSky();
 scenery.schedule()
 }
 function paintWorld(){
@@ -3183,7 +3191,10 @@ clock+=dt;fast=!!stream?.begin();const tiled=fast&&stream.tiled;
 flightPlan(dt);tickShows(dt);
 autoTime-=dt;if(autoTime<=0&&!hush&&curtain<=0)automatic();
 for(let i=delays.length-1;i>=0;i--)if(clock>=delays[i].at)delays.splice(i,1)[0].fn();
-g.globalCompositeOperation='source-over';g.globalAlpha=1;if(!tiled)g.clearRect(0,0,W,H);
+g.globalCompositeOperation='source-over';g.globalAlpha=1;if(!tiled){
+ g.setTransform(D,0,0,D,0,0);
+ g.clearRect(0,0,canvas.width/D,canvas.height/D)
+}
 g.globalCompositeOperation='lighter';
 const nativeStars=stream?.tiled&&stream.twinkles?.(clock);
 for(let star of stardust){
@@ -4327,6 +4338,7 @@ function stepFrame(now){
  last=now;
  if(adPaused){drawAt=last;return}
  if(document.hidden||!W||!H)return;
+ if(skyDirty)resize(true);
  if(elapsed>1.2)idleIncome(elapsed);else tick(elapsed);
  const dt=(now-drawAt)/1000;
  if(page===1){clock+=min(dt,.25);drawAt=now;return}
@@ -4362,6 +4374,7 @@ function frame(timestamp){
 }
 
 document.addEventListener('visibilitychange',()=>{
+if(!document.hidden)invalidateSky();
 clearTimeout(backup);backup=0;recovering=false;stop();speedometer.reset();stream?.suspend?.(document.hidden||adPaused);if(adPaused){hiddenAt=0;return}if(document.hidden){scenery.release();hiddenAt=Date.now();save()}
 else{if(hiddenAt){let t=(Date.now()-hiddenAt)/1000;let v=idleIncome(t);if(t>15)toast('放置報酬　＋'+fmt(v),4);hiddenAt=0}last=drawAt=performance.now();dueAt=0;refresh();watch();scenery.schedule()}
 });
