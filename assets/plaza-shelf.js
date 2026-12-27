@@ -152,9 +152,14 @@
       const category=mode==='catalog'?true:mode==='all'?(!extraRow||terms.length):mode==='saved'?stars.has(href):
         (e.group===mode||mode==='puzzle'&&morePuzzle.includes(e.group));
       const show=category&&(!sub||sub===e.group)&&terms.every(t=>e.words.includes(t));
-      e.row.hidden=!show;if(show){n++;if(extraRow)additional++}
+      const hidden=!show;
+      if(e.row.hidden!==hidden)e.row.hidden=hidden;
+      if(show){n++;if(extraRow)additional++}
     }
-    for(const b of filter.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+    for(const b of filter.children){
+      const pressed=String(b.dataset.mode===mode);
+      if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
+    }
     const active=!!terms.length||mode!=='all';
     $('catalog').textContent=failed?'全作品の一覧へ':mode==='catalog'?'主な作品に戻る':'全作品を表示 ＋';
     $('catalog').setAttribute('aria-expanded',String(mode==='catalog'));
@@ -244,7 +249,16 @@
   $('lookupClear').onclick=()=>{change('all');field.focus()};
   $('showAll').onclick=()=>{change('all');filter.firstElementChild.focus()};
   $('puzzleType').onchange=()=>{render();remember()};
-  filter.onclick=e=>{const item=e.target.closest('[data-mode]');if(item)change(item.dataset.mode)};
+  filter.onclick=e=>{
+    const item=e.target.closest('[data-mode]');
+    if(!item)return;
+    const next=item.dataset.mode;
+    if(next===mode&&!failed&&!(next==='all'&&field.value))return;
+    // Keep the tapped button in place when the sections above the list return.
+    const top=next==='all'?item.getBoundingClientRect().top:null;
+    change(next);
+    if(top!==null)scrollBy({top:item.getBoundingClientRect().top-top,behavior:'instant'});
+  };
   $('clearHistory').onclick=()=>{
     const before=historyList.slice();historyList=[];save(recent,[]);showRecent();
     notice('最近の履歴を消しました',()=>{historyList=before;save(recent,before);showRecent()});

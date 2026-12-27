@@ -167,7 +167,7 @@ details[open] .about-summary:after{content:"−"}
  .game-card::after{left:51px;padding-inline:5px;font-size:11px}
 }
 @media(hover:hover){.hub-fav:hover::before{background:#fff1bd;border-color:#bf8532}.game-card:hover::after{background:#0e6252;color:white}}
-:is(.hub-day,.game-card,.hub-fav,.hub-brand nav a,#hub-filter button,.hub-heading a,#shortlist a,#clearHistory):active{filter:brightness(.93);transform:translateY(2px);box-shadow:none}
+:is(.hub-day,.game-card,.hub-fav,.hub-brand nav a,.hub-heading a,#shortlist a,#clearHistory):active{filter:brightness(.93);transform:translateY(2px);box-shadow:none}
 :where(.hub-item,.hub-heading,.hub-brand,#returning,#hub-filter,.hub-days) :is(a,button):focus-visible{outline:3px solid #0861bc;outline-offset:2px}
 #shelf-note{display:flex;align-items:center;gap:5px;justify-content:space-between;margin:-3px 0 9px;color:#44675b;font-size:13px;line-height:1.4}
 #shelf-note span{white-space:nowrap;font-weight:650}#shelf-note #hub-status{margin:0}
@@ -237,6 +237,9 @@ body{background:radial-gradient(#eddfc7 1px,transparent 1.2px) 0 0/17px 17px}
 #hub-filter button[data-mode=grow]{--c:#00735e;--t:#28c0a0}
 #hub-filter button[data-mode=saved]{--c:#874700;--t:#f1b313;background:#fff7c8}
 #hub-filter button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:white;box-shadow:0 3px color-mix(in srgb,var(--c) 65%,black)}
+/* Keep press feedback in the button paint while the results change. */
+#hub-filter button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+#hub-filter button:active{box-shadow:inset 0 0 0 3px var(--t)}
 #hub-filter svg{width:19px;height:19px;flex:none}
 #shelf-note{color:#5b6182;margin:0 0 10px;font-size:13px}
 #shelf-note span::first-letter{color:#f09009}
