@@ -244,13 +244,9 @@ body{background:radial-gradient(#eddfc7 1px,transparent 1.2px) 0 0/17px 17px}
 #hub-extra:not([hidden]){margin-top:21px}
 .hub-item{border:0;border-radius:21px;background:white;box-shadow:0 4px 0 #e4d8c7,0 0 0 1.5px #e7dcca,0 6px 14px #482e0712;transition:transform .16s}
 .game-card{display:flex;flex-direction:column;align-items:stretch;justify-content:start;padding:4px 4px 14px;gap:0;min-height:100%;border-radius:inherit;isolation:isolate;position:relative}
-.splash{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.8;width:100%;border-radius:17px 17px 9px 9px;background:radial-gradient(ellipse at 50% 56%,var(--shine),var(--tone) 91%)}
-.splash:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 9deg at 50% 62%,transparent 0deg 14deg,#ffffff29 14deg 26deg);z-index:-2}
-.splash:after{position:absolute;content:"";inset:0;z-index:-1;background:url(/assets/color/glint.svg) center center/cover no-repeat}
-.splash>svg,.splash>img{position:absolute;width:89%;height:98%;object-fit:contain;left:4%;top:1%;filter:drop-shadow(1px 5px 2px #21244b3a);transition:transform .22s}
-.splash>img.cover{object-fit:cover;inset:0;width:100%;height:100%;filter:none}
-.splash>img:not(.cover),.splash>svg:not(.scene){width:78%;height:96%;left:10%;top:3%}
-.splash>svg:not(.scene){width:57%;left:20%;top:8%;height:84%;transform:rotate(-8deg)}
+.splash{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.8;width:100%;border-radius:17px 17px 9px 9px;background:#f2f3f9;color:var(--tone);font-weight:800;text-align:center}
+.splash>img.cover{position:absolute;object-fit:cover;inset:0;width:100%;height:100%;transition:transform .22s}
+.splash:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #1e224222;pointer-events:none}
 .game-card strong{font-size:19px;line-height:1.36;letter-spacing:.005em;font-weight:900;margin:11px 35px 3px 10px;text-wrap:balance}
 .hub-brief{font-size:14px;margin:0 12px 0 10px;color:#525978;line-height:1.5;font-weight:550;text-wrap:pretty}
 .game-card::after{content:"";position:absolute;top:auto;bottom:auto;inset:auto 13px auto auto;margin-top:calc((100% - 8px)/1.8 + 12px);width:21px;height:21px;padding:0;background:var(--tone) url(/assets/color/arrow.svg) center/13px no-repeat;border-radius:50%;box-shadow:none}
