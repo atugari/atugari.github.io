@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f8f1">
+  <meta name="theme-color" content="#fffaf0">
   <title>パレあそび｜無料ブラウザゲーム・パズルをスマホとPCで</title>
   <meta name="description" content="スマホ・PCで無料のブラウザゲームとパズルを楽しめます。ナンプレやクロスワード、パズル帳の85作品を一人で解いたり、オセロや麻雀で対戦したり。紙に印刷して解ける問題や、初めての人向けの遊び方ガイドもあります。">
   <meta name="keywords" content="ゲーム,ブラウザゲーム,無料ゲーム,ミニゲーム,パズル,ナンプレ帳,シルプレ,和同開珎問題,クロスワード,オセロ,ナイン・メンズ・モリス,麻雀,五目オセ碁,リィフラーゲ">
@@ -272,15 +272,15 @@
     }
     .daily-killer .daily-cell { font-size: 17px; }
   </style>
-  <link rel="stylesheet" href="/assets/plaza-shelf.css">
-  <script defer src="/assets/plaza-shelf.js"></script>
+  <link rel="stylesheet" href="/assets/plaza-shelf.css?v=color1">
+  <script defer src="/assets/plaza-shelf.js?v=color1"></script>
   <noscript><style>.daily-sec,.hub-js,.hub-day[href="#sudoku"]{display:none!important}</style></noscript>
 </head>
 <body data-game="pareasobi">
 <div class="app">
   <header class="hub-brand">
-    <h1><img src="/pare-icon.svg" alt="" width="36" height="36">パレあそび<small>無料・登録不要</small></h1>
-    <nav aria-label="ご案内"><a href="/first-move/">図解で一手</a><a href="/strategy/">攻略</a><a href="#languages" aria-label="言語を選ぶ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12H21"/></svg></a></nav>
+    <h1><span class="wordmark" aria-label="パレあそび"><i>パ</i><i>レ</i><i>あ</i><i>そ</i><i>び</i></span><small>無料・登録不要</small></h1>
+    <nav aria-label="ご案内"><a href="/first-move/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17 14v7m-3-4h7"/></svg>図解で一手</a><a href="/strategy/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>攻略</a><a href="#languages" aria-label="言語を選ぶ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12H21"/></svg></a></nav>
   </header>
   <main>
   <div class="hub-search hub-js" role="search">
@@ -290,7 +290,7 @@
   </div>
   <section id="returning" class="hub-js" hidden aria-label="最近開いたゲーム"><strong>最近</strong><div id="shortlist"></div><button id="clearHistory" type="button">履歴を消す</button></section>
   <section id="hub-today" aria-labelledby="dayTitle">
-    <div class="hub-heading"><h2 id="dayTitle">今日のチャレンジ</h2><span id="hub-date"></span></div>
+    <div class="hub-heading"><h2 id="dayTitle"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#ed9118" stroke-width="2.7" stroke-linecap="round"><path d="M16 2v3M16 27v3M2 16h3M27 16h3M6 6l2 2M24 24l2 2M26 6l-2 2M8 24l-2 2"/><circle cx="16" cy="16" r="9" fill="#ffdb42"/></g><path d="M12 15v1m8-1v1m-6 3q2 2 4 0" fill="none" stroke="#7a4522" stroke-width="1.9" stroke-linecap="round"/></svg>今日のチャレンジ</h2><span id="hub-date"></span></div>
     <div class="hub-days">
       <a href="#sudoku" class="hub-day blue" id="numberDay"><img src="/assets/turn-number.svg" width="132" height="125" alt=""><span><strong>ナンプレ</strong><small>毎日1問</small><b>解いてみる</b></span></a>
       <a href="/reversi/#today" class="hub-day green" data-key="reversi"><img src="/assets/turn-reversi.svg" width="132" height="125" alt=""><span><strong>オセロ</strong><small>残り2マスで勝負</small><b>今日の一手</b></span></a>
@@ -325,9 +325,9 @@
 
   </div>
   <section id="games" aria-labelledby="games-title">
-    <div class="hub-heading"><h2 id="games-title">ゲームを選ぶ</h2><a id="catalog" href="/games/" aria-controls="hub-extra">全作品を表示 ＋</a></div>
+    <div class="hub-heading"><h2 id="games-title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6q-4 1-6 16-1 9 9 0h12q10 9 9 0Q29 7 25 6Z" fill="#6756ce" stroke="#363489" stroke-width="1.5"/><path d="M6 14h8m-4-4v8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="21" cy="16" r="2.2" fill="#ffcc42"/><circle cx="25" cy="12" r="2.2" fill="#ff8991"/></svg>ゲームを選ぶ</h2><a id="catalog" href="/games/" aria-controls="hub-extra">全作品を表示 ＋</a></div>
     <nav id="hub-filter" class="hub-js" aria-label="ゲームの絞り込み">
-      <button data-mode="all" aria-pressed="true">主な作品</button><button data-mode="board">対戦</button><button data-mode="puzzle">パズル</button><button data-mode="quick">ミニゲーム</button><button data-mode="word">言葉</button><button data-mode="grow">育成・創作</button><button data-mode="saved">★ お気に入り<span id="starCount"></span></button>
+      <button data-mode="all" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>主な作品</button><button data-mode="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l4 1 12 12-3 3L4 7zM15 20l5-5m-2 3 4 4M9 14l-5 5m0-4 5 5M14 9l5-5 2-1-1 4-4 4"/></svg>対戦</button><button data-mode="puzzle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 1 1 6 0h4v6a3 3 0 1 0 0 6v4h-6a3 3 0 1 0-6 0H4v-6a3 3 0 1 1 0-6z"/></svg>パズル</button><button data-mode="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10q4 0 5 10t-6 0H8q-7 7-6 0T7 6M5 11h5m-2.5-2.5v5M16 12h.5M18 10h.5"/></svg>ミニゲーム</button><button data-mode="word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v14H10l-5 4v-4H3zM7 9h10M7 13h7"/></svg>言葉</button><button data-mode="grow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12Q12 3 22 3q0 10-10 10Q2 14 2 6q10 0 10 8"/></svg>育成・創作</button><button data-mode="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg>お気に入り<span id="starCount"></span></button>
     </nav>
     <div id="hub-sub" hidden><label for="puzzleType">パズルの種類</label><select id="puzzleType">
       <option value="">すべて</option><option value="numbers">ナンプレ・数字</option><option value="mazes">迷路・脱出</option><option value="lines">線・道つなぎ</option><option value="shade">マスを塗る</option><option value="shape">図形・部屋分け</option><option value="place">配置・組み合わせ</option><option value="classic">定番・カード</option>
@@ -349,7 +349,7 @@
       <a class="game-card" href="/reversi/" id="card-23" data-published="2026-11-16" data-title="オセロ" title="6種類の盤でCPUや友達と対戦できます。オンライン対戦や観戦もできます。"><img src="/assets/turn-reversi.svg" alt="" width="48" height="48"><strong>オセロ</strong><span class="hub-brief">6つの盤・オンライン対戦</span></a>
     </article>
     <article class="hub-item" data-family="board">
-      <a class="game-card" href="/morris/" id="card-24" data-published="2026-11-16" data-title="ナイン・メンズ・モリス" title="黒い駒を3つ並べて相手の白を1つ取ります。CPU戦やオンライン対戦で遊べます。"><img src="/assets/turn-morris.svg" alt="" width="48" height="48"><strong>ナイン・メンズ・モリス</strong><span class="hub-brief">3つ並べて1つ取る</span></a>
+      <a class="game-card" href="/morris/" id="card-24" data-published="2026-11-16" data-title="ナイン・メンズ・モリス" title="黒い駒を3つ並べて相手の白を1つ取ります。CPU戦やオンライン対戦で遊べます。"><img src="/assets/turn-morris.svg" alt="" width="48" height="48"><strong><span>ナイン・</span><span>メンズ・</span><span>モリス</span></strong><span class="hub-brief">3つ並べて1つ取る</span></a>
     </article>
     <article class="hub-item" data-family="board">
       <a class="game-card" href="/mahjong/" id="card-25" data-published="2026-11-21" data-title="麻雀" title="3人打ち・4人打ちのCPU戦と、4人のオンライン対戦。どの牌を切ると待ちがいちばん多くなる？ 「今日の何切る」で腕試し。"><svg class="pare-emblem" aria-hidden="true" viewBox="0 0 56 56" width="48" height="48"><rect x="0" y="0" width="56" height="56" rx="14" fill="#095048"/><rect x="10" y="7" width="36" height="45" rx="6" fill="#d6b375"/><rect x="10" y="4" width="36" height="44" rx="6" fill="#fffbec"/><circle cx="19" cy="14" r="5" fill="#12628b"/><circle cx="19" cy="14" r="2" fill="#fffbec"/><circle cx="19" cy="38" r="5" fill="#12628b"/><circle cx="19" cy="38" r="2" fill="#fffbec"/><circle cx="37" cy="14" r="5" fill="#12628b"/><circle cx="37" cy="14" r="2" fill="#fffbec"/><circle cx="37" cy="38" r="5" fill="#12628b"/><circle cx="37" cy="38" r="2" fill="#fffbec"/><circle cx="28" cy="26" r="5" fill="#c3332a"/><circle cx="28" cy="26" r="2" fill="#fffbec"/></svg><strong>麻雀</strong><span class="hub-brief">3人打ち・4人打ち</span></a>
