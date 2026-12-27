@@ -275,6 +275,43 @@
   <link rel="stylesheet" href="/assets/plaza-shelf.css?v=color1">
   <script defer src="/assets/plaza-shelf.js?v=color1"></script>
   <noscript><style>.daily-sec,.hub-js,.hub-day[href="#sudoku"]{display:none!important}</style></noscript>
+<style>
+.parade-news{margin-top:15px;border-radius:16px;background:#fff;border:1.5px solid #f1ca8f;box-shadow:0 3px #f8e3c7;color:#25345f}
+.parade-news summary{display:flex;align-items:center;gap:12px;min-height:48px;list-style:none;padding:6px 14px 6px 8px;cursor:pointer;font-size:15px;font-weight:750;border-radius:inherit}
+.parade-news summary::-webkit-details-marker{display:none}
+.news-tag{display:inline-flex;align-items:center;gap:4px;background:#ffdf73;color:#61300b;min-height:30px;flex:none;border-radius:10px;padding:4px 11px;font-weight:900}
+.news-tag svg{width:19px;height:19px}
+.parade-news time{white-space:nowrap;color:#6d6071;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.news-arrow{margin-left:auto;flex:none;width:20px;height:20px;color:#a05413}
+.parade-news[open] .news-arrow{transform:rotate(180deg)}
+.parade-news[open] summary{background:#fffaeb;border-radius:16px 16px 0 0}
+.news-list{padding:0 18px}
+.news-list section{border-top:1px dashed #e4d8c7;padding:12px 0 14px;display:grid;gap:14px;grid-template-columns:auto 1fr}
+.news-list time{padding-top:3px}
+.news-list h3{font-weight:850;margin:0;font-size:16px;line-height:1.6}
+.news-list h3 a{display:inline-block;color:#284eac;text-underline-offset:4px;padding:3px 0 5px}
+.news-list h3 a:after{content:' ›';display:inline-block;margin-left:6px;text-decoration:none}
+.news-list p{line-height:1.65;color:#444d69;font-size:15px;margin:3px 0 0}
+.news-list p+h3{margin-top:10px}
+@media(max-width:695px){
+ .parade-news{margin-top:12px;border-radius:13px}
+ .parade-news summary{min-height:44px;padding:5px 8px 5px 5px;gap:6px;font-size:clamp(12px,3.3vw,15px);line-height:1.45}
+ .news-tag{padding:3px 6px;gap:2px;min-height:27px;font-size:12px;border-radius:8px}
+ .news-tag svg,.news-arrow{width:16px;height:16px}
+ .parade-news time{font-size:12px}
+ .news-list{padding:0 11px}
+ .news-list section{gap:9px;padding:11px 0}
+ .news-list h3{font-size:15px}
+ .news-list p{font-size:14px}
+ .news-head{text-wrap:balance}
+}
+@media(max-width:374px){
+ .parade-news summary{gap:4px;padding-inline:4px}
+ .news-tag svg{display:none}
+ .news-tag{padding-inline:5px}
+}
+.parade-news:has(~ #hub-today[hidden]){display:none}
+</style>
 </head>
 <body data-game="pareasobi">
 <div class="app">
@@ -288,6 +325,29 @@
     <input type="search" id="lookup" autocomplete="off" maxlength="80" aria-label="名前や遊び方からゲームを探す" placeholder="名前や遊び方で探す（例：放置）">
     <button type="button" id="lookupClear" hidden>消す</button>
   </div>
+  <details class="parade-news" id="updates">
+    <summary>
+      <span class="news-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5l9-5v15l-9-5H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2ZM9 9v5m-4 0 1 6h3l-1-6m13-5v4"/></svg>更新情報</span>
+      <time datetime="2026-12-28">12/28</time>
+      <span class="news-head">ゲームの絵が大きくなりました</span>
+      <svg class="news-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="news-list">
+      <section><time datetime="2026-12-28">12月28日</time>
+        <div><h3>パレあそびのホーム</h3><p>ゲームの絵を大きくしました。名前や遊び方で検索でき、☆を押すとお気に入りに追加できます。</p></div>
+      </section>
+      <section><time datetime="2026-12-27">12月27日</time>
+        <div><h3><a href="/puzzle-books/moon-or-sun/">月か太陽</a></h3><p>線を引いたり消したりしたときに、前の答え合わせの結果が残る不具合を直しました。</p></div>
+      </section>
+      <section><time datetime="2026-12-26">12月26日</time>
+        <div><h3><a href="/hanabi-fever/game.html">花火フィーバー</a></h3><p>しばらく離れてから再開すると、背景が消えたり流れ星の跡が残ったりする不具合を直しました。</p>
+        <h3><a href="/maze-books/ice/">氷の迷路</a></h3><p>「一手戻す」や「やり直し」を押した後も、矢印キーで続けて動かせます。</p></div>
+      </section>
+      <section><time datetime="2026-12-23">12月23日</time>
+        <div><h3><a href="/games/">ゲーム一覧</a></h3><p>ゲームを開いて一覧に戻ったときも、検索した言葉が残るようになりました。</p></div>
+      </section>
+    </div>
+  </details>
   <section id="returning" class="hub-js" hidden aria-label="最近開いたゲーム"><strong>最近</strong><div id="shortlist"></div><button id="clearHistory" type="button">履歴を消す</button></section>
   <section id="hub-today" aria-labelledby="dayTitle">
     <div class="hub-heading"><h2 id="dayTitle"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#ed9118" stroke-width="2.7" stroke-linecap="round"><path d="M16 2v3M16 27v3M2 16h3M27 16h3M6 6l2 2M24 24l2 2M26 6l-2 2M8 24l-2 2"/><circle cx="16" cy="16" r="9" fill="#ffdb42"/></g><path d="M12 15v1m8-1v1m-6 3q2 2 4 0" fill="none" stroke="#7a4522" stroke-width="1.9" stroke-linecap="round"/></svg>今日のチャレンジ</h2><span id="hub-date"></span></div>
