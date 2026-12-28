@@ -429,7 +429,7 @@ function draw(t){
 
 ;
 const pk='pare.pudding.2',stats=read(pk,{best:0,book:{},days:{},first:{},stages:{},count:0,bag:0,skin:0,nick:'プリン職人',modes:{}});
-let game,mode,dateKey,highlight=-1,wave=0,fx=[],then=0,acc=0,done=false,baseCode='',newKinds=0,lastPaint=0,stageNo=1,burst=0,chain=0,inherited=0,cutoff=0,firstTry=false,rankRequest=Promise.resolve(),timerValue=0;
+let lastGallery=null,game,mode,dateKey,highlight=-1,wave=0,fx=[],then=0,acc=0,done=false,baseCode='',newKinds=0,lastPaint=0,stageNo=1,burst=0,chain=0,inherited=0,cutoff=0,firstTry=false,rankRequest=Promise.resolve(),timerValue=0;
 const score=()=>Math.max(0,game.eat.length-inherited),codeOf=()=>Oven.code(game);
 function parseCode(v){
  const raw=v.trim().split('#p=').pop();
@@ -444,7 +444,7 @@ function remember(){
 }
 function stage(i){const l=levels[i-1];return Oven.tower(l.seed,l.shape,l.hard)}
 function start(m,g,base='',day=jday(),num=1,recoverFirst=false){
- if(dlg.open)dlg.close();hideLesson();mode=m;dateKey=day;stageNo=num;
+ if(dlg.open)dlg.close();hideLesson();if(m!=='challenge'||!g?.spec?.edit)lastGallery=null;mode=m;dateKey=day;stageNo=num;
  game=g||(m==='one'?oneBoard(day):m==='daily'?Oven.day(+day.replaceAll('-','')):m==='stage'?stage(num):Oven.tower(Math.random()*4294967296>>>0,Math.floor(Math.random()*8),1.4));
  baseCode=base||Oven.code(game);inherited=m==='challenge'?parseCode(baseCode)?.eat.length||0:0;
  firstTry=recoverFirst;cutoff=0;timerValue=0;done=false;highlight=-1;fx=[];wave=0;chain=0;burst=0;
@@ -462,7 +462,7 @@ function sync(){
  $('#bank').textContent=done?'もう一度遊ぶ':n?n+' 個で確保':'おやつを確保';
  $('#bank').disabled=!done&&(!n||!!run);$('#share').disabled=!!run;
  let goal=mode==='stage'?levels[stageNo-1].goal:0;
- const tips={daily:n?'もうひとつ、抜けるかな？':'おやつをタップ！ プリンを守ろう',stage:stageNo+'面　'+(n>=goal&&!leftHearts()?['','銅！ 銀まであと1個','銀！ 金まであと1個','金達成！ 確保しよう'][medal(stageNo,n)]:(leftHearts()?'♥ あと'+leftHearts()+'つ　':'')+'合計 '+n+' / '+goal+' 個'),free:Oven.names[game.spec?.shape]+'　好きなおやつを抜こう',time:cutoff?'残り '+Math.max(0,Math.ceil((cutoff-Date.now())/1000))+' 秒で自動確保':'15秒勝負！ 最初の一手で開始',one:'今日の一手　'+(oneIndex(dateKey)+1)+' 番　満点 '+contests[oneIndex(dateKey)].best+' 個',challenge:'引継ぎ '+inherited+' 個　自分で取った分だけ得点'};
+ const tips={daily:n?'もうひとつ、抜けるかな？':'おやつをタップ！ プリンを守ろう',stage:stageNo+'面　'+(n>=goal&&!leftHearts()?['','銅！ 銀まであと1個','銀！ 金まであと1個','金達成！ 確保しよう'][medal(stageNo,n)]:(leftHearts()?'♥ あと'+leftHearts()+'つ　':'')+'合計 '+n+' / '+goal+' 個'),free:Oven.names[game.spec?.shape]+'　好きなおやつを抜こう',time:cutoff?'残り '+Math.max(0,Math.ceil((cutoff-Date.now())/1000))+' 秒で自動確保':'15秒勝負！ 最初の一手で開始',one:'今日の一手　'+(oneIndex(dateKey)+1)+' 番　満点 '+contests[oneIndex(dateKey)].best+' 個',challenge:inherited?'受け取った '+inherited+' 個は別枠。追加分が得点':'おやつを抜いてプリンを守ろう！'};
  if(mode==='stage'&&!n&&!done&&!run&&!leftHearts())tips.stage=stageNo+'面　銅 '+goal+'　銀 '+(goal+1)+'　金 '+(goal+2)+' 個';
  
  if(mode==='stage'&&!done&&(n<goal||leftHearts()))$('#bank').textContent='途中で確保';
@@ -514,7 +514,7 @@ function results(){
  (passed&&stageNo<120?btn('further','次のステージ',true):'')+btn('again','同じ塔でもう一度',!passed)+
  '<div class="duobtn">'+btn('other','遊び方を選ぶ')+btn('invite',win?'続きを渡す':'直前の塔を渡す')+btn('replay','リプレイ')+btn('picture','結果画像')+'</div>'+btn('film','動画を保存・共有')+(mode==='daily'?btn('rankResult','今日のランキング'):''));
  bind('further',()=>start('stage',null,'',jday(),stageNo+1));bind('again',restart);bind('other',menu);bind('invite',invite);bind('rankResult',rankings);
- if(mode==='challenge'&&game.spec?.edit){ct.insertAdjacentHTML('beforeend',btn('backPlaza','作品広場を見る'));bind('backPlaza',()=>gallery())}bind('replay',()=>replay(false));bind('picture',picture);bind('film',()=>replay(true))
+ if(mode==='challenge'&&game.spec?.edit){ct.insertAdjacentHTML('beforeend',btn('backPlaza','作品広場を見る'));bind('backPlaza',()=>gallery(null,'',lastGallery))}bind('replay',()=>replay(false));bind('picture',picture);bind('film',()=>replay(true))
 }
 function restart(){start(mode,parseCode(baseCode),baseCode,dateKey,stageNo)}
 function switchTo(f){
@@ -528,7 +528,9 @@ function invite(){
  if(game.running)return;
  let code=codeOf();if(game.lost)code=code.slice(0,-1);
  let url=/^https?:$/.test(location.protocol)?location.href.split('#')[0]+'#p='+code:code;
- modal('挑戦状','<p>この塔の続きを相手に渡せます。'+(url===code?'自分で取った追加分が得点。同じゲームを開き、下の欄にコードを入れてね。':'リンクを開くと同じ場面から遊べます。')+'</p><input id="give" readonly aria-label="渡すコード"><button class="btn main" id="copy">コピーする</button><p>挑戦状を受け取ったら</p><input id="inCode" placeholder="コード・リンクを貼り付け" maxlength="500"><p class="note" id="err"></p><button class="btn" id="accept">この塔に挑戦</button>');
+ modal('挑戦状','<p>おやつを抜いた塔を友達に渡して、交代で遊べます。'+(url===code?'自分で取った追加分が得点。同じゲームを開き、下の欄にコードを入れてね。':'相手の得点はそこから取った分だけです。')+'</p><input id="give" readonly aria-label="渡すコード"><button class="btn main" id="copy">コピーする</button><p>挑戦状を受け取ったら</p><input id="inCode" aria-label="受け取った挑戦状のコードかリンク" placeholder="コード・リンクを貼り付け" maxlength="500"><p class="note" id="err"></p><button class="btn" id="accept">この塔に挑戦</button>'+(!cutoff?'<hr><p class="note">みんなが作った塔にも挑戦できます。</p>'+btn('visitPlaza','作品広場を見る'):''));
+ bind('visitPlaza',()=>gallery());
+ $('#inCode').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#accept').click()}};
  $('#give').value=url;
  if(navigator.share&&code!==url){
  const send=document.createElement('button');send.className='btn';send.textContent='挑戦状をシェア';
@@ -536,7 +538,7 @@ function invite(){
  $('#copy').after(send)
  }
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#copy').textContent='コピーしました'}catch{$('#give').select();$('#copy').textContent=document.execCommand('copy')?'コピーしました':'選択した文字をコピーしてね'}};
- $('#accept').onclick=()=>{let g=parseCode($('#inCode').value);if(g){dlg.close();switchTo(()=>start('challenge',g,Oven.code(g)))}else $('#err').textContent='コードを確かめてね。'};
+ $('#accept').onclick=()=>{let g=parseCode($('#inCode').value);if(g){receiveTower(g)}else $('#err').textContent='コードを確かめてね。'};
 }
 function medals(){
  let n=Object.keys(stats.book).length,b=stats.best,days=Object.keys(stats.days).length;
@@ -585,11 +587,29 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 
-let resume=stats.resume,fromHash=location.hash.startsWith('#p=')&&parseCode(location.hash),resumed=resume&&(resume.mode!=='daily'||resume.dateKey===jday())&&parseCode(resume.code);
-if(fromHash){start('challenge',fromHash,location.hash.slice(3));history.replaceState(null,'',location.href.split('#')[0])}
-else if(resumed)start(resume.mode,resumed,resume.baseCode,resume.dateKey,resume.stageNo,resume.firstTry);
+function receiveTower(g){
+ if(!g){toast('挑戦状を読み込めません。リンクを確認してね。',3200);return}
+ if(game.running||cutoff){toast('今の挑戦が終わってからリンクを開いてね。',3200);return}
+ const openTower=()=>start('challenge',g,Oven.code(g));
+ if(done||!score())return openTower();
+ modal('挑戦状が届きました','<p>今の塔にはまだ確保していないおやつが '+score()+' 個あります。</p>'+
+  btn('stayHere','今の塔を続ける',true)+btn('saveFirst','確保して挑戦状を開く')+btn('acceptNew','確保せずに挑戦状を開く'));
+ bind('stayHere',()=>dlg.close());
+ bind('saveFirst',()=>{finish(true);openTower()});
+ bind('acceptNew',openTower)
+}
+function readInvitation(){
+ if(!location.hash.startsWith('#p='))return;
+ const g=parseCode(location.hash);
+ // Consume the fragment once so reload can restore the recipient's own moves.
+ history.replaceState(history.state,'',location.href.split('#')[0]);
+ receiveTower(g)
+}
+let resume=stats.resume,resumed=resume&&(resume.mode!=='daily'||resume.dateKey===jday())&&parseCode(resume.code);
+if(resumed)start(resume.mode,resumed,resume.baseCode,resume.dateKey,resume.stageNo,resume.firstTry);
 else start('daily');
-addEventListener('hashchange',()=>{let g=parseCode(location.hash);if(g)start('challenge',g,location.hash.slice(3))});
+readInvitation();
+addEventListener('hashchange',readInvitation);
 requestAnimationFrame(frame);
 
 ;
@@ -728,7 +748,7 @@ function lesson(){
  }requestAnimationFrame(tick)
 }
 if(!read('pudding.lesson',false)&&mode==='daily'&&!game.moves.length&&!stats.count){
- const demoTip=document.createElement('button');demoTip.id='demoTip';demoTip.textContent='▶ お手本と練習';demoTip.onclick=lesson;$('#scene').append(demoTip)
+ const demoTip=document.createElement('button');demoTip.id='demoTip';demoTip.textContent='▶ おやつを抜く練習をする';demoTip.onclick=lesson;$('#scene').append(demoTip)
 }
 async function accessPlaza(a){
  try{return await requestGame('plaza',a)}
@@ -757,28 +777,42 @@ async function submitTower(code){
   gallery(res.items,'投稿しました！')
  })
 }
-async function gallery(entries=null,notice=''){
+async function gallery(entries=null,notice='',view=null){
  if(cutoff)return;
  modal('作品広場','<div id="postMode" class="note">読み込み中…</div><div class="searchBox"><input id="searchTower" type="search" placeholder="塔の名前・作者で検索" aria-label="塔の名前・作者で検索"><select id="sortTower" aria-label="並び順・絞り込み"><option value="new">新着</option><option value="top">人気</option><option value="heart">お気に入り</option><option value="mine">自分の塔</option><option value="multi">プリン複数</option></select></div><div class="duobtn">'+btn('editTower','塔を作る',true)+btn('reloadTower','更新')+'</div><div id="libCount" class="note"></div><div id="works"></div>');
- const root=$('#works'),msg=$('#postMode');bind('editTower',editor);bind('reloadTower',()=>gallery());
+ const root=$('#works'),msg=$('#postMode'),search=$('#searchTower'),sort=$('#sortTower');
+ let limit=view?.limit||10;
+ if(view){search.value=view.text;sort.value=view.sort}
+ const currentView=()=>({text:search.value,sort:sort.value,limit,y:dlg.scrollTop});
+ bind('editTower',editor);bind('reloadTower',()=>gallery(null,'',currentView()));
  if(!entries){let r=await accessPlaza({k:'list'});if(!root.isConnected)return;if(r.error){msg.textContent=r.error;return}entries=r.items}
- msg.textContent=notice+' みんなが作った塔。自分の作品は取り下げられます。';
- let limit=10;
+ msg.textContent=notice+' みんなが作った塔で遊ぼう。♡でお気に入りに追加できます。';
  function paint(){
   let text=Plaza.clean($('#searchTower').value,30).toLowerCase(),f=$('#sortTower').value;
   let rows=entries.filter(v=>(v.title+' '+v.author).toLowerCase().includes(text)&&(f==='mine'?v.own:f==='heart'?v.liked:f==='multi'?v.cakes>1:true));
   if(f==='top')rows.sort((a,b)=>b.stars-a.stars||b.id-a.id);
-  $('#libCount').textContent=rows.length?rows.length+' 作品':'作品がありません。塔を作って投稿してみよう！';root.innerHTML='';
+  const count=$('#libCount'),filtered=!!search.value.trim()||f!=='new';
+  count.textContent=rows.length?rows.length+' 作品':!entries.length?'作品がありません。塔を作って投稿してみよう！':text?'条件に合う作品がありません。':f==='heart'?'♡を押すとお気に入りに追加できます。':f==='mine'?'まだ投稿した作品がありません。':'条件に合う作品がありません。';
+  if(filtered){
+   count.insertAdjacentHTML('beforeend',' <button id="clearSearch">条件をクリア</button>');
+   bind('clearSearch',()=>{search.value='';sort.value='new';limit=10;paint();search.focus()})
+  }
+  root.innerHTML='';
   for(let v of rows.slice(0,limit)){
    const e=document.createElement('article');e.innerHTML='<canvas width="140" height="140"></canvas><div><b></b><small></small><div class="actions"><button class="playWork">遊ぶ</button><button class="vote"></button>'+(v.own?'<button class="removeWork">取下げ</button>':'')+'</div></div>';root.append(e);
    e.querySelector('b').textContent=v.title;e.querySelector('small').textContent=v.author+' ／ '+v.count+'個・プリン'+v.cakes;
    preview(e.querySelector('canvas'),v.code);let vote=e.querySelector('.vote');vote.textContent=(v.liked?'♥ ':'♡ ')+v.stars;
-   e.querySelector('.playWork').onclick=()=>switchTo(()=>{let g=Oven.bake(Oven.userSpec(v.code));start('challenge',g);toast(v.title+'　'+v.author)});
+   vote.setAttribute('aria-label',v.title+'をお気に入り'+(v.liked?'から外す':'に追加'));
+   vote.setAttribute('aria-pressed',String(v.liked));
+   e.querySelector('.playWork').onclick=()=>{
+    const current=currentView();
+    switchTo(()=>{let g=Oven.bake(Oven.userSpec(v.code));lastGallery=current;start('challenge',g);toast(v.title+'　'+v.author)})
+   };
    async function update(k){let y=dlg.scrollTop,r=await accessPlaza({k,id:v.id});if(!root.isConnected)return;if(r.error){msg.textContent=r.error;return}entries=r.items;paint();dlg.scrollTop=y}
-   vote.onclick=()=>update('vote');
+   vote.onclick=async()=>{vote.disabled=true;try{await update('vote')}finally{vote.disabled=false}};
    if(v.own){const del=e.querySelector('.removeWork');del.onclick=()=>{del.textContent='取り下げる？';del.onclick=()=>update('remove')}}
   }
   if(rows.length>limit){root.insertAdjacentHTML('beforeend',btn('moreWorks','もっと見る'));bind('moreWorks',()=>{limit+=10;paint()})}
  }
- $('#searchTower').oninput=$('#sortTower').onchange=()=>{limit=10;paint()};paint()
+ search.oninput=sort.onchange=()=>{limit=10;paint()};paint();if(view)dlg.scrollTop=view.y
 }
