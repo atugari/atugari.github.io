@@ -816,6 +816,23 @@ async function gallery(entries=null,notice='',view=null){
    bind('clearSearch',()=>{search.value='';sort.value='new';limit=10;paint();search.focus()})
   }
   root.innerHTML='';
+  if(!rows.length&&!text&&(weekly||(!entries.length&&f==='new'))){
+   const samples=[
+    ['いちごの階段','0101010.23232..10501..00000...404....000.....p...'],
+    ['ふたごのお城',['1234321','1234321','0123210','0123210','0123210','.p...p.','.......'].join('')],
+    ['サクサク工房',['0123210','.1CCC1.','.23132.','..585..','..111..','...p...','.......'].join('')]
+   ];
+   root.insertAdjacentHTML('beforeend','<p>公式のお手本で遊ぼう<br><small>ランキングには入りません。</small></p>');
+   for(const [title,code] of samples){
+    const e=document.createElement('article');
+    e.innerHTML='<canvas width="140" height="140"></canvas><div><b>'+title+'</b><div class="actions"><button class="sampleTower">遊ぶ</button></div></div>';
+    root.append(e);preview(e.querySelector('canvas'),code);
+    e.querySelector('button').onclick=()=>{
+     const current=currentView();
+     switchTo(()=>{galleryEntry=null;lastGallery=current;start('challenge',Oven.bake(Oven.userSpec(code)));toast(title)})
+    }
+   }
+  }
   for(let v of rows.slice(0,limit)){
    const e=document.createElement('article');e.innerHTML='<canvas width="140" height="140"></canvas><div><b></b><small></small><div class="actions"><button class="playWork">遊ぶ</button><button class="vote"></button>'+(v.own?'<button class="removeWork">取下げ</button>':'')+'</div></div>';root.append(e);
    e.querySelector('b').textContent=v.title;e.querySelector('small').textContent=v.author+' ／ '+v.count+'個・プリン'+v.cakes;
