@@ -7,7 +7,7 @@ const periods=now=>{
  const d=Math.floor((now+32400000)/day);
  return ['d'+d,'w'+Math.floor((d+3)/7),'all'];
 };
-function clean(value){
+export function clean(value){
  if(typeof value!=='string')return '';
  const s=value.normalize('NFKC').replace(/[\p{C}\p{Z}]+/gu,' ').trim();
  if(!s||Array.from(s).length>80||/[<>@]|(?:https?|www)[.:]|[a-z0-9-]+\.[a-z]{2,}|(?:\d[ .()ー-]*){7}/i.test(s))return '';
@@ -67,9 +67,9 @@ export class Community {
   this.post(p,a.type,text,now);
   return '';
  }
- report(p,a,now){
+ report(p,a,now,suggestion=null){
   const feed=this.feed(now);
-  const msg=feed.items.find(m=>m.id===a.post&&['text','stamp','phrase'].includes(m.type));
+  const msg=suggestion||feed.items.find(m=>m.id===a.post&&['text','stamp','phrase'].includes(m.type));
   if(!msg||msg.uid===p.id||!Number.isInteger(a.reason)||!reasons[a.reason])return '通報できる発言を選んでください。';
   this.sql.exec('DELETE FROM flags WHERE at<?',now-30*day);
   this.sql.exec('INSERT OR IGNORE INTO flags VALUES (?,?,?,?,?,?,?)',msg.id,p.id,now,msg.uid,msg.nick,msg.text,reasons[a.reason]);
@@ -82,6 +82,7 @@ export class Community {
   return '';
  }
  remove(post){
+  if(post<0){this.sql.exec('UPDATE suggestions SET hidden=1 WHERE id=?',-post);return}
   const feed=this.feed(Date.now());
   feed.items=feed.items.filter(m=>m.id!==post);feed.rev++;
   this.store.put('mineFeed',feed);

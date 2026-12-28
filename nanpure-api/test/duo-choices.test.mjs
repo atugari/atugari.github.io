@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {DuoRoom} from '../src/duo/service.js';
+import {calendar} from '../src/duo/choices.js';
+import Mine from '../src/duo/world.js';
+
+const view={k:'view'},ideas={k:'ideas'};
+const mon=Date.parse('2026-12-28T00:00:00+09:00'),fri=mon+4*86400000,next=mon+7*86400000;
+function room(){
+ const db=new DatabaseSync(':memory:');
+ const sql={exec(q,...args){const rows=db.prepare(q).all(...args);return {toArray:()=>rows,one:()=>rows[0]}}};
+ return new DuoRoom({storage:{sql},getWebSockets:()=>[]});
+}
+function seed(r,id,coins=100){r.put('player:'+id,{...Mine.player(Date.now(),id),coins})}
+test('local upgrades and pooled gifts, receipt replay, offline research beneficiaries and completed construction',()=>{
+ const r=room();for(const name of ['a','b','c'])seed(r,name,400);
+ r.mine('a',{k:'buy',i:0});
+ assert.equal(r.mine('b',view).p.tool[0],1);
+ const first={k:'donate',target:0,n:1,seq:0};
+ const a=r.mine('a',first);
+ assert.equal(a.p.coins,359);assert.equal(a.works[0],1);
+ assert.ok(r.mine('a',first).err);
+ assert.equal(r.mine('a',view).p.coins,359);
+ assert.equal(r.mine('b',view).p.coins,400);
+ assert.deepEqual(r.mine('b',{k:'donate',target:3,n:1,seq:0}).works,[1,1]);
+ assert.equal(r.mine('a',{k:'donate',target:2,n:2,seq:1}).choices.pot,2);
+ const b=r.mine('b',{k:'donate',target:2,n:2,seq:1});assert.equal(b.p.sp,1);
+ for(const id of ['a','b','c'])for(let i=0;i<2;i++)assert.equal(r.mine(id,view).p.sp,1);
+ assert.equal(r.mine('new',view).p.sp,0);
+ assert.equal(r.mine('a',{k:'ranking',sort:'funds',period:2}).ranks.totals.funds,150);
+ r.put('world',{...r.get('world'),works:[99,100]});
+ assert.ok(r.mine('a',{k:'donate',target:0,n:2,seq:2}).err);
+ assert.deepEqual(r.mine('a',{k:'donate',target:3,n:4,seq:2}).donation,[1,0,3]);
+ assert.equal(r.mine('a',{k:'donate',target:3,n:1,seq:3}).p.sp,2);
+ assert.deepEqual(r.mine('b',view).works,[100,100]);
+});
+test('the server chooses the outcome and rejects replays, overdrafts and invalid values',()=>{
+ const r=room();seed(r,'a',50);
+ for(const [bet,side] of [[-5,1],[5000,0],[null,1],[5,-1],['10',1],[25,2]])assert.ok(r.mine('a',{k:'dice',bet,side,seq:0}).err);
+ for(const [target,n] of [[-1,1],[1,0],[1,4],[2,1.5],['0',1],[1,-1]])assert.ok(r.mine('a',{k:'donate',target,n,seq:0}).err);
+ const roll={k:'dice',bet:10,side:0,seq:0,won:true,die:0};
+ const x=r.mine('a',roll);
+ assert.ok(x.roll.die>=1&&x.roll.die<=6);assert.equal(x.p.coins,x.roll.die<=3?60:40);
+ assert.equal(x.p.plays,1);assert.ok(r.mine('a',roll).err);
+ const y=r.mine('b',view);assert.equal(y.p.coins,0);assert.equal(y.choices.rolls[0].die,x.roll.die);
+ assert.ok(r.mine('b',roll).err);assert.equal(room().mine('a',view,'private').choices.rolls.length,0);
+});
+test('JST weekly proposal, voting and tie rewards settle only once even on late return',t=>{
+ let now=mon;t.mock.method(Date,'now',()=>now);
+ const r=room(),week=calendar(mon).week;
+ assert.equal(calendar(fri-1).voting,false);assert.equal(calendar(fri).voting,true);
+ assert.equal(calendar(next-1).week,week);assert.equal(calendar(next).week,week+1);
+ const propose={k:'suggest',week,text:'宝石を磨けるお店'};
+ for(const text of ['短い','<img src=x>','https://example.org','a'.repeat(81),'０９０-１２３４-５６７８'])assert.ok(r.mine('a',{...propose,text}).err);
+ assert.ok(r.mine('a',{...propose,week:week+1}).err);
+ const one=r.mine('a',propose);
+ assert.equal(one.p.coins,20);assert.ok(one.board.submitted);
+ assert.ok(r.mine('a',{...propose,text:'二度目の投稿です'}).err);
+ assert.ok(r.mine('b',propose).err);
+ const two=r.mine('b',{...propose,text:'地下の秘密基地'});assert.equal(two.p.coins,20);
+ const vote={k:'vote',week,idea:one.board.rows[0].id};
+ assert.ok(r.mine('b',vote).err);now=fri;
+ assert.ok(r.mine('c',{...propose,text:'時期が違う案です'}).err);
+ assert.ok(r.mine('a',vote).err);assert.ok(r.mine('c',{...vote,idea:-1}).err);
+ assert.equal(r.mine('b',vote).board.voted,vote.idea);assert.ok(r.mine('b',vote).err);
+ assert.equal(r.mine('c',{...vote,idea:two.board.rows[0].id}).err,'');
+ assert.ok(r.mine('a',ideas).board.rows.every(item=>item.votes===1));
+ now=next;
+ const settled=r.mine('b',ideas);
+ assert.equal(settled.p.coins,120);assert.equal(settled.board.last.filter(v=>v.winner).length,2);
+ assert.equal(r.mine('b',view).p.coins,120);assert.equal(settled.board.rows.length,0);
+ assert.equal(r.mine('b',{...propose,week:week+1}).p.coins,140);
+ now+=14*86400000;
+ assert.equal(r.mine('b',ideas).p.coins,140);
+ assert.equal(r.mine('a',view).p.coins,120);assert.equal(r.mine('a',view).p.coins,120);
+});
+test('reports isolate hidden ideas from chat and votes, pages and private mines remain independent',t=>{
+ let now=mon;t.mock.method(Date,'now',()=>now);
+ const r=room(),week=calendar(now).week;
+ const s=r.mine('a',{k:'suggest',week,text:'長い列車に乗りたい'});
+ const idea=s.board.rows[0].id;
+ assert.equal(room().mine('a',ideas,'private').board.count,0);
+ for(let i=1;i<=15;i++)r.mine('u'+i,{k:'suggest',week,text:'お店を建てたい'+i});
+ assert.equal(r.mine('a',{k:'ideas',page:1}).board.rows.length,4);
+ const flag={k:'flagIdea',idea,reason:0};
+ assert.ok(r.mine('a',flag).err);
+ for(const id of ['b','b','c'])assert.equal(r.mine(id,flag).board.count,16);
+ assert.equal(r.mine('d',flag).board.count,15);
+ now=fri;assert.ok(r.mine('b',{k:'vote',week,idea}).err);
+ now=next;assert.equal(r.mine('a',view).p.coins,20);
+});

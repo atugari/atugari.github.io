@@ -690,7 +690,7 @@ function disconnect(){
  if(inflight)inflight.fail();
 }
 function offline(){
- network='lost';pending.length=waitingHits.length=0;forecast=null;release();lastView=performance.now();
+ network='lost';window.MineChoices?.disconnected();pending.length=waitingHits.length=0;forecast=null;release();lastView=performance.now();
  $('#link').textContent='再接続';
  if(state)flash('通信を確認中…',3400);
  else{
@@ -704,6 +704,7 @@ function offline(){
 function remote(a){
  if(a.k==='create')return requestGame('rooms',{});
  a={...a,since:window.MineHub?.revision()??-1};
+ if(a.k==='view')a.page=window.MineChoices?.page();
  return new Promise((resolve,reject)=>{
   if(inflight||(!socket&&a.k!=='view'))return reject(Error('connection'));
   const fresh=!socket,ws=socket??=new WebSocket(endpoint.replace('https:','wss:')+'mine'+(room?'?room='+encodeURIComponent(room):''));
@@ -750,6 +751,7 @@ async function run(a){
   flash(s.focus.name+'さんと合流！'+(marked>=0?' 水色の枠に注目':''));
  }
  window.MineHub?.receive(s,a);
+ window.MineChoices?.receive(s,a,old);
 
  let major=s.events.find(e=>e.major),got=s.events.find(e=>e.first&&e.o);
  if(s.events.length){
@@ -769,13 +771,15 @@ async function run(a){
  else if(major)flash('大発見！ '+Mine.ores[major.o]+' ＋'+compact(major.value)+' G');
  else if(got)flash('初発見！ '+Mine.ores[got.o]);
  else if(old&&old.top<s.top)flash('仲間が地下 '+s.top*10+'m へ開通！');
+ else if(s.gifts?.length)flash(s.gifts.join(' ／ '));
  else if(old&&old.p.mail[0]!==s.p.mail[0]&&s.p.mail[0])flash(s.p.mail[0]);
  if(s.idle.elapsed>=60){
   const v=s.idle;
-  popup('return','おかえりなさい','<p>離れていた '+Math.floor(v.elapsed/60)+' 分間</p><p>ドリルの収入　＋'+compact(v.gain)+' G<br>共同作業の分配　＋'+compact(v.payout)+' G</p><p>仲間が掘った岩　'+v.total+' マス<br>開通した距離　'+v.meters+' m<br>珍しい発見　'+v.finds+' 個<br>建設　鉄道 ＋'+v.works[0]+'％ / タワー ＋'+v.works[1]+'％</p><p class="note">ドリルは最大8時間分。10分を超えた分の収入は12％です。</p>'+btn('home','採掘に戻る',true));bind('home',()=>dlg.close())
+  popup('return','おかえりなさい','<p>離れていた '+Math.floor(v.elapsed/60)+' 分間</p><p id="returnGifts" hidden></p><p>ドリルの収入　＋'+compact(v.gain)+' G<br>共同作業の分配　＋'+compact(v.payout)+' G</p><p>仲間が掘った岩　'+v.total+' マス<br>開通した距離　'+v.meters+' m<br>珍しい発見　'+v.finds+' 個<br>建設　鉄道 ＋'+v.works[0]+'％ / タワー ＋'+v.works[1]+'％</p><p class="note">ドリルは最大8時間分。10分を超えた分の収入は12％です。</p>'+btn('home','採掘に戻る',true));bind('home',()=>dlg.close())
+  if(s.gifts?.length){const box=$('#returnGifts');box.hidden=false;box.textContent=s.gifts.join(' ／ ')}
  }
  patch();
- if(dlg.open&&!['view','chat','report','ranking','rally'].includes(a.k)&&!s.events.length&&a.k!=='travel'&&s.idle.elapsed<60){
+ if(dlg.open&&!['view','chat','report','ranking','rally','ideas','flagIdea','donate','vote','suggest','dice'].includes(a.k)&&!s.events.length&&a.k!=='travel'&&s.idle.elapsed<60){
    if(!s.err)mixer.play(a.k==='boss'?'kick':'learn');
    let y=dlg.scrollTop,key=document.activeElement?.id,redraw=panels[pop];
    if(redraw){redraw();const info=$('#caption');if(info)info.textContent=s.err||s.msg||'';if(key)document.getElementById(key)?.focus({preventScroll:true});dlg.scrollTop=y}
@@ -954,8 +958,8 @@ function teamLive(){
 }
 function team(){
  if(!state)return;
- popup('team','協力　'+(room?'貸切鉱山':network==='server'?'共同鉱山':'ひとり用'),hint('所持金 '+compact(state.p.coins)+' G')+'<p id="society"></p>'+(state.community?MineHub.links():'')+group([btn('invite','鉱山・表示名'),btn('week','週の任務')])+btn('seeCity','地上の街と建設')+'<p id="bossline"></p><progress id="hp" max="1"></progress><div class="note" id="attackers"></div>'+btn('boss','巨大岩を叩く',true)+note('撃破で参加者にダメージ比でお金を分配。全員に研究1 pt。')+'<b>共同建設　1口 25 G</b>'+group([btn('rail','地下鉄'),btn('city','展望塔')])+note('地下鉄は掘る力、展望塔は売値が1口ごとに0.5％アップ。')+'<b>仲間を応援　60秒間威力2倍</b><div id="pals"></div>'+note(state.p.mail.join('<br>')));
- window.MineHub?.bindLinks();teamLive();bind('seeCity',surface);bind('invite',connect);bind('week',tasksMenu);bind('boss',()=>run({k:'boss'}));bind('rail',()=>run({k:'build',i:0}));bind('city',()=>run({k:'build',i:1}))
+ popup('team','協力　'+(room?'貸切鉱山':network==='server'?'共同鉱山':'ひとり用'),hint('所持金 '+compact(state.p.coins)+' G')+'<p id="society"></p>'+(state.community?MineHub.links():'')+(window.MineChoices?.buttonsHTML()||'')+group([btn('invite','鉱山・表示名'),btn('week','週の任務')])+btn('seeCity','地上の街と建設')+'<p id="bossline"></p><progress id="hp" max="1"></progress><div class="note" id="attackers"></div>'+btn('boss','巨大岩を叩く',true)+note('撃破で参加者にダメージ比でお金を分配。全員に研究1 pt。')+'<b>共同建設　1口 25 G</b>'+group([btn('rail','地下鉄'),btn('city','展望塔')])+note('地下鉄は掘る力、展望塔は売値が1口ごとに0.5％アップ。')+'<b>仲間を応援　60秒間威力2倍</b><div id="pals"></div>'+note(state.p.mail.join('<br>')));
+ window.MineHub?.bindLinks();window.MineChoices?.attach();teamLive();bind('seeCity',surface);bind('invite',connect);bind('week',tasksMenu);bind('boss',()=>run({k:'boss'}));bind('rail',()=>run({k:'build',i:0}));bind('city',()=>run({k:'build',i:1}))
 }
 function connect(){
  if(state?.community)return MineHub.switcher();
@@ -968,7 +972,7 @@ function connect(){
  bind('openMine',()=>location.hash='')
 }
 function help(){
- popup('help','あそびかた','<p>共同鉱山は招待不要です。参加するとみんなと同じ階に入り、開通すると全員で次へ進みます。右上の人数から仲間に合流できます。ひとりで自由に掘るときは「貸切で掘る」を選んでください。</p><p>上の段からタップ。空いたマスの上下左右が掘れます。長押しで連打。10回掘ったら発破で十字にまとめて掘ろう。</p><p>16マス以上掘って最下段に届くと開通。金枠のある階では金枠の岩もすべて掘ろう。大空洞は中央下の秘宝も必要です。青い筋は巨大鉱脈。地図が光ったら隠し部屋へ！</p><p>工房でドリルを買うと自動採掘が可能です。研究や装備は基地から。貸切鉱山では地図から開通した階へ移動できます。深い岩も最大6打で割れます。</p><p>協力した岩はダメージに応じて基本の売値を分けます。素材と図鑑は全員に。今の地層は「'+Mine.rule(state.p.f)+'」。</p>'+note('矢印とEnterで掘る、Fで発破、Dで'+(state.unified?'貢献度':'下へ')+'、Sで工房、Bで図鑑、Cで地図。ゲームパッドは方向キーとAで採掘、Bで発破、Lで工房、Rで'+(state.unified?'貢献度':'下へ')+'。キーボードのRでメニュー。')+btn('ok','掘りに行く',true)+group([btn('hq','地上基地'),btn('week','任務'),btn('teams','協力'),btn('floors','地図'),btn('counter','図鑑'),btn('sound','音の設定')]));bind('ok',()=>dlg.close());bind('sound',mixer.ui);bind('hq',home);bind('week',tasksMenu);bind('teams',team);bind('floors',()=>mapMenu());bind('counter',collection)
+ popup('help','あそびかた','<p>所持金かメニューの「Gの使い道」を押すと、道具の強化、寄付、サイコロ、アイデア箱を選べます。Gの使い方は自由です。</p><p>共同鉱山は招待不要です。参加するとみんなと同じ階に入り、開通すると全員で次へ進みます。右上の人数から仲間に合流できます。ひとりで自由に掘るときは「貸切で掘る」を選んでください。</p><p>上の段からタップ。空いたマスの上下左右が掘れます。長押しで連打。10回掘ったら発破で十字にまとめて掘ろう。</p><p>16マス以上掘って最下段に届くと開通。金枠のある階では金枠の岩もすべて掘ろう。大空洞は中央下の秘宝も必要です。青い筋は巨大鉱脈。地図が光ったら隠し部屋へ！</p><p>工房でドリルを買うと自動採掘が可能です。研究や装備は基地から。貸切鉱山では地図から開通した階へ移動できます。深い岩も最大6打で割れます。</p><p>協力した岩はダメージに応じて基本の売値を分けます。素材と図鑑は全員に。今の地層は「'+Mine.rule(state.p.f)+'」。</p>'+note('矢印とEnterで掘る、Fで発破、Dで'+(state.unified?'貢献度':'下へ')+'、Sで工房、Bで図鑑、Cで地図。ゲームパッドは方向キーとAで採掘、Bで発破、Lで工房、Rで'+(state.unified?'貢献度':'下へ')+'。キーボードのRでメニュー。')+btn('ok','掘りに行く',true)+group([btn('hq','地上基地'),btn('week','任務'),btn('teams','協力'),btn('floors','地図'),btn('counter','図鑑'),btn('sound','音の設定')]));bind('ok',()=>dlg.close());bind('sound',mixer.ui);bind('hq',home);bind('week',tasksMenu);bind('teams',team);bind('floors',()=>mapMenu());bind('counter',collection)
 }
 const panels={surface,animal,home,skill:research,reset:rebirth,tools,shop,setting:settings,room:()=>{popup('room','宝箱を開けた！',hint('')+btn('ret','鉱山に戻る',true));bind('ret',()=>dlg.close())},team,tasks:tasksMenu,connection:connect,...Object.fromEntries(['gear','bots','base','pets'].map(k=>[k,()=>improve(k)]))};
 bind('team',team);bind('base',home);bind('tasks',tasksMenu);bind('audio',mixer.ui)
@@ -978,11 +982,11 @@ function shortcuts(){
  if(!state)return;
  const {p,l}=state,ready=$('#tasks').classList.contains('hot');
  popup('menu','メニュー',hint('地下 '+(p.f*10).toLocaleString()+' m　'+(network==='server'?state.players+'人で採掘中':'ひとり用'))+
-  (state.community?MineHub.links():'')+group([btn('viewCity','地上の街',true),btn('toTeam','協力・巨大岩'),btn('toTasks',ready?'任務　報酬あり':'任務',ready),btn('toHome','基地・研究 '+p.sp),btn('toPets','飼育小屋'),btn('toBook','図鑑・博物館'),btn('toAuto','自動の設定'),btn('toSound','音の設定')])+
+  (state.community?MineHub.links():'')+(window.MineChoices?.buttonsHTML()||'')+group([btn('viewCity','地上の街',true),btn('toTeam','協力・巨大岩'),btn('toTasks',ready?'任務　報酬あり':'任務',ready),btn('toHome','基地・研究 '+p.sp),btn('toPets','飼育小屋'),btn('toBook','図鑑・博物館'),btn('toAuto','自動の設定'),btn('toSound','音の設定')])+
   '<p class="note">'+Mine.place(p.f)+'<br>'+Mine.rule(p.f)+'</p>'+
   (network==='server'?btn('allowShift','混雑時に近くを掘る　'+(assist?'ON':'OFF'),assist)+note('選んだ岩を仲間が先に掘った時だけ、同じ階の近くの岩を掘ります。発破の位置は移動しません。'):'')+
   btn('changeView',simple?'すべてのボタンを表示':'シンプル表示に戻す')+btn('continueDig','採掘に戻る'));
- window.MineHub?.bindLinks();bind('viewCity',surface);bind('toTeam',team);bind('toTasks',tasksMenu);bind('toHome',home);bind('toPets',animalHouse);bind('toBook',collection);bind('toAuto',settings);bind('toSound',mixer.ui);
+ window.MineHub?.bindLinks();window.MineChoices?.attach();bind('viewCity',surface);bind('toTeam',team);bind('toTasks',tasksMenu);bind('toHome',home);bind('toPets',animalHouse);bind('toBook',collection);bind('toAuto',settings);bind('toSound',mixer.ui);
  bind('changeView',()=>{simple=!simple;save('mine.simple3',simple);patch();dlg.close()});
  bind('allowShift',()=>{assist=!assist;save('mine.assist3',assist);shortcuts()});bind('continueDig',()=>dlg.close())
 }

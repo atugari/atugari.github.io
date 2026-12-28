@@ -459,6 +459,10 @@ def update_page(html, path, slot=None, *, active_release=None):
             resources.append('<link rel="stylesheet" href="/assets/pare-play.css" media="screen">')
         if GAME_JS not in markup.scripts and kind in {"puzzle-book", "pencil-and-maze"}:
             resources.append(f'<script defer src="{GAME_JS}"></script>')
+        if (path.parts[0] == "maze-books" and path.name == "index.html" and
+                'id="kind-list"' in html and "/assets/maze-picker.js" not in markup.scripts):
+            resources.append('<link rel="stylesheet" href="/assets/maze-picker.css" media="screen">')
+            resources.append('<script defer src="/assets/maze-picker.js"></script>')
         if slot:
             if ADS_CSS not in markup.styles:
                 resources.append(f'<link rel="stylesheet" href="{ADS_CSS}">')

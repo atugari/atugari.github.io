@@ -1,3 +1,4 @@
+import {Choices,choiceActions} from './choices.js';
 import {Community} from './community.js';
 import {input,hash,validKey,siteOrigin,owner} from '../http.js';
 import Mine from './world.js';
@@ -10,6 +11,8 @@ const invalid=()=>reply({error:'操作を確認してください。'},400);
 const roomKey=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const playerId=async(scope,key)=>(await hash(scope+':'+key)).slice(0,32);
 const actions=new Set('view dig blast auto travel build boss room toggle next use name partner snack claim cheer rebirth buy medal pets bots gear base skill chat report ranking rally'.split(' '));
+
+for(const action of choiceActions)actions.add(action);
 
 // Separate SQLite objects for the daily scores, tower gallery and each mine.
 export async function duo(request,env,url){
@@ -58,6 +61,7 @@ export class DuoRoom {
   if(this.cool.size>4096)this.cool.clear();
   this.cool.set(key,now+ms);return false;
  }
+ get choices(){return this.market??=new Choices(this)}
  get community(){return this.social??=new Community(this)}
  async fetch(request){
   const route=new URL(request.url).pathname.slice(1);
@@ -72,7 +76,7 @@ export class DuoRoom {
   if(route==='reports'){
    const {remove}=await request.json();
    const community=this.community;
-   if(Number.isSafeInteger(remove)&&remove>0){community.remove(remove);this.notify(null)}
+   if(Number.isSafeInteger(remove)&&remove!==0){if(remove<0)void this.choices;community.remove(remove);this.notify(null)}
    return reply({reports:this.sql.exec('SELECT post,at,nick,body,reason FROM flags WHERE at>=? ORDER BY at DESC LIMIT 200',Date.now()-30*86400000).toArray()});
   }
   const {a,id,room}=await request.json();
@@ -138,7 +142,7 @@ export class DuoRoom {
    const first=joined&&!this.ctx.getWebSockets().some(other=>other!==ws&&other.readyState===1&&other.deserializeAttachment()?.id===id);
    const result=this.ctx.storage.transactionSync(()=>this.mine(id,a,scope,first));
    ws.send(JSON.stringify({n,result}));
-   if(first||result.fresh||result.notice||result.events.some(e=>e.value)||(!['view','ranking','rally'].includes(a.k)&&!result.err&&!this.slow('sync',100)))this.notify(ws);
+   if(first||result.fresh||result.notice||result.events.some(e=>e.value)||(!['view','ranking','rally','ideas'].includes(a.k)&&!result.err&&!this.slow('sync',100)))this.notify(ws);
   }catch{ws.close(1011,'retry')}
  }
  notify(sender){
@@ -167,6 +171,7 @@ export class DuoRoom {
   };
   load(id);
   const p=w.members[id]??=Mine.player(now,id);
+  const {cal,changed,gifts}=this.choices.start(w,p,!before.has(id),now);
   const shared=scope==='open',community=this.community;
   const active=new Set(this.ctx.getWebSockets().filter(peer=>peer.readyState===1).map(peer=>peer.deserializeAttachment()?.id).filter(Boolean));
   if(joined)community.post(p,'join','参加しました',now);
@@ -202,15 +207,18 @@ export class DuoRoom {
    for(const ledger of shares)Object.keys(ledger).forEach(load);
   }
   // Short peer refreshes must not rewrite a save for every spectator.
-  const readOnly=a.k==='view'&&before.has(id)&&now-p.t<12000&&!joined;
+  const readOnly=!changed&&a.k==='view'&&before.has(id)&&now-p.t<12000&&!joined;
   const original=p.f,projects=w.works[0]+w.works[1],awards=new Map(),discoveries=[];
-  if(['chat','report','ranking','rally'].includes(cmd.k))cmd={k:'view'};
+  if(choiceActions.has(cmd.k)||['chat','report','ranking','rally'].includes(cmd.k))cmd={k:'view'};
   const result=Mine.act(w,p,cmd,now,(split,ore,star)=>{
    for(const [uid,n] of Object.entries(split))awards.set(uid,(awards.get(uid)||0)+n);
    if(star>=2)discoveries.push(Mine.ores[ore]);
   });
   for(const [uid,n] of awards)community.record(uid,w.members[uid].name,n,0,now);
-  const funds=(w.works[0]+w.works[1]-projects)*25;
+  if(choiceActions.has(a.k))Object.assign(result,this.choices.act(w,p,a,now,cal));
+  if(gifts.length)result.gifts=gifts;
+  const funds=(w.works[0]+w.works[1]-projects)*25+(result.researchG||0);
+  if(a.k==='build'&&funds>0)p.donated=(p.donated||0)+funds;
   if(funds)community.record(id,p.name,0,funds,now);
   if(a.k==='name'&&!result.err)this.sql.exec('UPDATE effort SET nick=? WHERE uid=?',p.name,id);
   if(a.k==='chat')err=community.send(p,a,now);
@@ -245,11 +253,15 @@ export class DuoRoom {
    peer.position=w.members[peer.id].hit??-1;
    if(shared&&peer.f!==w.top){peer.f=w.top;peer.position=peer.hit=-1}
   }
-  if(cmd.k!=='view')this.put('world',{...w,levels:{},members:{}});
+  if(cmd.k!=='view'||result.roll||result.donation)this.put('world',{...w,levels:{},members:{}});
   const feed=community.feed(now);
   if(a.since!==feed.rev)result.feed=feed;
   if(a.k==='ranking'&&[0,1,2].includes(a.period))result.ranks=community.ranking(id,a.period,a.sort,now);
-  const notice=!!(discoveries.length||(['chat','report'].includes(a.k)&&!err));
+  if(['ideas','suggest','vote','flagIdea'].includes(a.k)||a.k==='view'&&Number.isSafeInteger(a.page)){
+   result.board=this.choices.board(p,cal,a.page);
+  }
+  result.choices={...cal,pot:(w.units||0)%4,rounds:Math.floor((w.units||0)/4),rolls:(w.rolls||[]).filter(v=>now-v.at<86400000)};
+  const notice=!!(discoveries.length||(['chat','report','suggest','vote','flagIdea','donate','dice'].includes(a.k)&&!result.err));
   return {...state,...result,shared:true,unified:shared,community:1,notice};
  }
 }

@@ -127,12 +127,12 @@ window.MineHub=(()=>{
  function ranksView(){
   const box=$('#minePage');
   box.innerHTML='<div class="periods"></div><div class="sorts"></div><div id="rankBody" aria-live="polite">集計中…</div>'+
-    note('岩1マスを1,000点として壊れた時にダメージの割合で分配します。建設は地下鉄と大展望塔に出した金額です。集計開始後の記録が対象です。今日と今週は日本時間の0時と月曜0時に更新します。');
+    note('岩1マスを1,000点として壊れた時にダメージの割合で分配します。寄付額は地下鉄・大展望塔・共同研究に出した金額の合計です。集計開始後の記録が対象です。今日と今週は日本時間の0時と月曜0時に更新します。');
   tags.forEach((s,i)=>{
    const b=action(s,()=>{period=i;ranksView()});b.setAttribute('aria-pressed',period===i);$('.periods').append(b);
   });
   ['points','funds'].forEach((key,i)=>{
-   const b=action(i?'建設額':'採掘貢献度',()=>{sort=key;ranksView()});b.setAttribute('aria-pressed',sort===key);$('.sorts').append(b);
+   const b=action(i?'寄付額':'採掘貢献度',()=>{sort=key;ranksView()});b.setAttribute('aria-pressed',sort===key);$('.sorts').append(b);
   });
   run({k:'ranking',period,sort});
  }
@@ -148,7 +148,7 @@ window.MineHub=(()=>{
    line.append(node('b','',row.rank+'位'),node('span','',row.me?'自分':row.nick),node('span','',fmt(row[sort])+unit),node('small','',ratio(row[sort])));
    box.append(line);
   });
-  if(!r.top.length)box.append(node('p','note',sort==='points'?'岩を壊すとここに記録されます。':'建設に協力するとここに記録されます。'));
+  if(!r.top.length)box.append(node('p','note',sort==='points'?'岩を壊すとここに記録されます。':'寄付するとここに記録されます。'));
   box.append(action('最新の順位を見る',()=>run({k:'ranking',period,sort}),'btn'));
  }
  function open(which){
@@ -240,5 +240,5 @@ window.MineHub=(()=>{
   setArt();mixer.song.addEventListener('play',setArt);
  }
  if(state){receive(state,{});paint()}
- return {revision:()=>feed.rev,receive,paint,people,ranks,map,switcher,links,bindLinks};
+ return {isMuted:uid=>muted.has(uid),revision:()=>feed.rev,receive,paint,people,ranks,map,switcher,links,bindLinks};
 })();
