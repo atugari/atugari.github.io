@@ -12,6 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" crossorigin type="font/woff2" href="zen-maru.woff2">
 <link rel="preload" as="image" href="workshop.webp">
+<link rel="preload" as="script" href="game.js?v=20261228b">
 <style>@font-face{font-family:Zen;src:url(zen-maru.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 :root{--ink:#542c1c;--leaf:#1d6452;--gold:#eeac49;--ivory:#fff1c4;--border:#542b17;--desk:linear-gradient(107deg,transparent 5%,#ffd97d20 15%,transparent 36%),repeating-linear-gradient(1deg,#ffc77815 0 1px,transparent 2px 7px,#6529100c 8px 9px,transparent 11px 17px),linear-gradient(#cc7e41,#ad5727 58%,#994720)}
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -65,7 +66,7 @@ footer{align-self:end}footer .index{font-size:1.06rem;min-height:47px;border-rad
 #mat{min-height:0;min-width:0;position:relative;border-radius:20px;overflow:hidden;border:2px solid #56321d;background:radial-gradient(ellipse at 43% 35%,#fff4cfaa,transparent 60%),repeating-linear-gradient(48deg,#eed5a730 0 1px,transparent 1px 4px),repeating-linear-gradient(136deg,#84583110 0 1px,transparent 1px 4px),#f1d8a7;box-shadow:0 2px #efac60,inset 0 3px 12px #69371765}
 #mat:before{content:"";position:absolute;inset:6px;pointer-events:none;border-radius:15px;border:2px dashed #9f653b66}
 #pad,#pad>svg{width:100%;height:100%;display:block;position:relative;touch-action:none;cursor:pointer;outline:none}
-#pad *{touch-action:none}#pad:active{cursor:grabbing}
+#pad *{touch-action:none;pointer-events:none}#mat{contain:layout paint}#pad:active{cursor:grabbing}
 #bottom{background:#fff0ca;box-shadow:inset 0 -4px #ebbc75,0 2px #73381e;border:2px solid #68311b;border-radius:20px;padding:8px 10px 14px}
 .call,#finishText{display:flex;justify-content:center;align-items:center;gap:8px;font-size:clamp(1rem,2.28vh,1.3rem);line-height:1.34;text-align:center;min-height:2em;margin:0 0 7px}#status{font-size:.88rem;color:#fff9df;background:#925832;padding:4px 9px;white-space:nowrap;border-radius:10px}.actions{gap:8px}.actions button:not(.round){flex:1;white-space:nowrap;padding:4px 5px}.actions [data-icon]{width:21px;height:21px}
 #tip{position:absolute;left:50%;top:8px;transform:translate(-50%,-130%);pointer-events:none;width:max-content;max-width:95%;background:#fff5daef;border:2px solid #704328;color:#532b14;padding:9px 15px 12px;border-radius:14px;box-shadow:0 3px 0 #6237177a;transition:transform .25s;line-height:1.55;font-size:1rem}
@@ -148,7 +149,7 @@ dialog::backdrop{background:#36160991;backdrop-filter:blur(3px)}.bar{display:fle
 </main>
 <dialog id="window"><div class="bar"><h2 id="subtitle"></h2><button data-act="close" aria-label="閉じる" class="round">×</button></div><div id="content"></div><nav class="siteLinks"><a href="/#card-105">パレあそび</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a></nav></dialog>
 <div id="effects" aria-hidden="true"></div>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=20261228b"></script>
 <script defer src="/assets/pare-analytics.js?v=1"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
