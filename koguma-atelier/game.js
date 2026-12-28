@@ -175,7 +175,7 @@ function pin(choice){
 }
 function adorn(i,l,offset=0){
  let n=book.pins[i*3+l];if(!n)return '';
- let [x,y,k]=[[180,241,.96],[180,263,1],[133,174,1.2],[180,189,1.2],[114,197,1],[180,293,.97],[281,212,.85],[180,287,.84],[113,257,.85],[182,111,.87],[180,267,.78],[180,264,.8],[144,275,.8],[270,235,1],[180,262,.74],[185,250,.74],[180,284,.8],[181,137,.8],[168,225,.88],[180,70,.92],[180,302,.83],[180,275,.8],[171,239,.9],[52,234,.94]][i];
+ let [x,y,k]=[[180,241,.96],[180,263,1],[133,174,1.2],[180,189,1.2],[114,197,1],[180,293,.97],[281,212,.85],[180,287,.84],[113,257,.85],[182,111,.87],[180,267,.78],[180,264,.8],[144,275,.8],[270,235,1],[180,262,.74],[185,250,.74],[180,284,.8],[181,137,.8],[168,225,.88],[180,70,.92],[180,302,.83],[180,275,.8],[171,239,.9],[52,234,.94],[178,298,.82],[180,53,.84],[126,274,.79],[181,299,.78],[181,284,.9],[180,169,.87]][i];
  return G(x,y+offset,pin(n),k)
 }
 
@@ -325,6 +325,7 @@ function updateMotion(h){
 }
 // Same poses, paths and timing as the six illustrated closing sequences.
 function updateFinal(t){
+ if(id>=24){animateMaple(t);return}
  if(id>=18){animateHoney(t);return}
  if(id>=12){animateWalnut(t);return}
  if(id>=6){animateSecond(t);return}
@@ -452,6 +453,7 @@ let stamp=i=>book.stamps.includes(i);
 function newStep(phase){return {phase,placed:[],count:0,pressure:[],rail:null,water:0,meter:.055,h:10,m:2}}
 function clearTemp(){clearTimeout(hintTimer);forgetFrame();partsByName=Object.create(null);held=null;v={};kbd=-1;cancelAnimationFrame(anim);loopOn=false;clearTimeout(nextTimer);clearTimeout(noticeTimer);$('tip').className=''}
 function start(i,n,again=false,extra=false){
+ if(i>=24&&!masterOpen()){masterDoor();return}
  clearTemp();id=i;l=n;book.shelf=Math.floor(i/6);let b=book.work[code()];
  s=(!again&&b&&b.phase<4)?b:newStep(extra?3:0);book.work[code()]=s;book.last[id]=l;save();stageOpen=true;
  $('menu').hidden=true;desk.hidden=false;$('bg').classList.toggle('soft',true);$('badges').hidden=true;$('task').hidden=false;$('over').hidden=true;pad.removeAttribute('aria-disabled');
@@ -486,10 +488,11 @@ function complete(ms=620){
  if(v.win||s.phase===4)return;
  v.win=true;held=null;kbd=-1;
  // Commit at the instant of success. A tab switch during the animation cannot lose a step.
- const pending=newStep(s.phase+1);
+ const pending=newStep(s.phase+1),wasOpen=masterOpen();
  if(id===4&&s.phase===2)pending.meter=s.meter;
  if(pending.phase<4) book.work[code()]=pending;
  else {if(!book.master.includes(code()))book.master.push(code());pending.meter=s.meter;delete book.work[code()];if(!stamp(code()))book.stamps.push(code())}
+ if(pending.phase===4&&!wasOpen&&masterOpen())pending.openedMaple=true;
  save();if(s.phase===3)window.PareAnalytics?.complete?.();play(s.phase===3?'master':'learn',.3);
  $('instruction').textContent=['いい調子！','いい感じ！','仕上げに挑戦！','できあがり！'][s.phase];
  render();if(id===2&&s.phase===1)rolling();
@@ -503,12 +506,13 @@ function showPins(){
  $('explain').textContent=book.motion?'品物にさわると動くよ':'仕上げのバッジを選べるよ';
 }
 function revisit(a,n){
+ if(a>=24&&!masterOpen()){masterDoor();return}
  clearTemp();id=a;l=n;book.shelf=Math.floor(a/6);stageOpen=true;$('menu').hidden=true;desk.hidden=false;$('bg').classList.toggle('soft',true);
  s=newStep(4);if(a===4)s.meter=stations[l].at(-1);finish();pad.focus({preventScroll:true})
 }
 function finish(){
  header();$('over').hidden=false;$('badges').hidden=false;showPins();$('task').hidden=true;
- $('finishText').textContent=jobs[id].fin[l];$('nextJob').textContent=book.stamps.length===totalJobs?'手しごと帳を見る':'次の依頼へ';
+ $('finishText').textContent=s.openedMaple?'Master 解放！ もみじの棚で遊べるよ。':jobs[id].fin[l];$('nextJob').textContent=book.stamps.length===totalJobs?'手しごと帳を見る':s.openedMaple?'もみじの棚へ':'次の依頼へ';
  $('job').textContent='できあがり！';$('status').textContent='完成　'+book.stamps.length+' / '+totalJobs;
  render();sparkle(180,165,true);transition();animateFinal()
 }
@@ -523,7 +527,7 @@ const chip=(x,y,val,w=106)=>G(x,y,R(-w/2,-17,w,34,16,'#603826','#ffdf90',1.8)+tx
 let sceneBase;
 function render(overlayOnly=false){
  if(!stageOpen)return;
- if(!overlayOnly){tools=[];sceneBase=s.phase===4?finishedArt():id>=18?expertStage():s.phase===3?challenge():id>=12?walnutStage():id>=6?secondGames[id-6]():[clockGame,stitchGame,trainGame,glassGame,radioGame,snowGame][id]();}
+ if(!overlayOnly){tools=[];sceneBase=s.phase===4?finishedArt():id>=24?masterStage():id>=18?expertStage():s.phase===3?challenge():id>=12?walnutStage():id>=6?secondGames[id-6]():[clockGame,stitchGame,trainGame,glassGame,radioGame,snowGame][id]();}
  let body=sceneBase;
  if(kbd>=0&&tools.length){kbd%=tools.length;let q=tools[kbd];body+=C(q.x,q.y,q.r+3,'none','#fff',6)+C(q.x,q.y,q.r+3,'none','#116998',3)}
  if(v.hint&&v.hint>performance.now()&&s.phase<4&&!v.win)body+=hintMark();
@@ -967,6 +971,7 @@ pad.onkeydown=e=>{
 pad.onkeyup=e=>{if((e.key==='Enter'||e.key===' ')&&held?.pointer===-1){e.preventDefault();let selected=held.type==='item';kbd=-1;release(held.now);if(selected&&!v.win)render()}};
 pad.onblur=()=>{if(held?.pointer===-1)release(held.now,true)};
 function finishedArt(){
+ if(id>=24)return mapleModel(id-24,l,false,true)+adorn(id,l);
  if(id>=18)return honeyModel(id-18,l,false,true)+adorn(id,l);
  if(id>=12)return built(id-12,l,true)+adorn(id,l);
  if(id>=6)return secondFinish();
@@ -1876,7 +1881,7 @@ jobs.push(
  {name:'からくり金庫',names:['木の実の貯金','小さな宝もの','店主の大切な物'],titles:['金具','合言葉','目盛','留め金'],fin:['冬の分は大事にしまおう。','宝ものは、拾ったボタンだって。','中身は工房の最初のはんこだよ。']},
  {name:'手織り機',names:['おそろいのしおり','野いちご色の帯','冬ごもりの毛布'],titles:['糸巻き','糸順','糸ほどき','花模様'],fin:['二人で同じ本を読もうね。','かごに結ぶとよく似合うね。','長い冬もあたたかく過ごせそう。']}
 );
-const totalJobs=jobs.length*3;
+
 function honeyCell(f=gold){
  return P('M0 -29L25 -14V14L0 29L-25 14V-14Z',f,ink,2.4)+P('M-19 6V-10L0 -21L10 -15','none','#fff9',3.5)
 }
@@ -2161,6 +2166,297 @@ function untie(){
 }
 
 ;
+const mosaicBoards=[[7,8,2,1,5,0,4,3,6],[2,7,6,5,3,0,8,1,4],[3,8,2,6,5,4,7,0,1],[7,0,1,2,8,3,4,5,6],[8,0,7,2,5,1,6,4,3],[7,8,5,2,6,1,3,0,4],[3,6,1,5,2,4,7,0,8],[5,0,1,3,7,8,6,4,2],[7,8,5,4,6,3,1,0,2]];
+const rotorBoards=[[6,7,5,4,3,1,2],[3,1,2,7,4,5,6],[5,3,4,2,6,7,1],[2,5,1,3,4,7,6],[7,4,2,3,1,5,6],[7,5,6,3,1,4,2],[2,3,5,7,6,1,4],[3,5,7,1,4,6,2],[5,7,1,2,6,3,4]];
+const pourBoards=[[11,[3,5,8,17],[2,5,7,3]],[14,[3,6,10,19],[0,5,2,12]],[18,[3,6,17,19],[0,2,10,7]],[11,[3,5,8,18],[2,5,7,4]],[14,[3,6,10,20],[0,5,2,13]],[16,[3,6,14,16],[0,5,7,4]],[11,[3,5,8,20],[2,5,7,6]],[14,[3,6,11,19],[0,4,1,14]],[16,[3,6,16,20],[3,1,5,11]]];
+const glideBoards=[[14,12,[1,6,10,15,16,19,26,33,34,38,39,42],[22,9,23,37,48,25]],[18,2,[0,5,13,24,25,27,28,29,40,44,46,48],[21,43,18,14,42,20,12,4]],[22,22,[0,11,29,34,35,38,42,43,46,47],[33,45,41,40,39,48]],[14,10,[0,4,8,9,19,26,34,38,41,45],[16,1,46,44,3,47]],[18,16,[2,5,8,17,23,28,30,32,35,37,48],[47,1,15,9,6,22,45]],[22,14,[4,8,10,16,19,23,28,34,37],[3,24,41,13,6,38,27,36]],[14,33,[0,2,6,9,25,28,34,38,45,48],[7,21,47,31,10,24,3,29]],[18,30,[2,3,5,9,10,12,17,21,34,37,39,43,44],[14,22,42,18,35,1,4]],[21,6,[2,3,9,12,17,19,23,25,34,36,37,42,45],[18,32,46,29,28,24,41]]];
+const gardenBoards=[[[1,10,16,18,19,26,27],[4,7,17,20,24,28,32]],[[5,6,11,14,24,26,28,33],[0,4,8,17,18,20,29,32]],[[9,11,12,13,14,22,26,28,31],[3,5,7,18,20,23,30,32,34]],[[0,10,12,14,23,25,28],[4,6,15,17,18,26,29]],[[2,10,12,19,20,24,33,34],[3,6,14,16,18,28,30,32]],[[3,6,11,15,20,23,28,30,32],[0,2,5,17,19,21,29,31,33]],[[1,3,11,19,31,32,34],[7,9,17,18,26,28,30]],[[0,4,5,12,14,24,26,27],[3,6,11,15,18,28,30,32]],[[2,6,11,15,19,22,24,29,34],[1,5,9,12,20,23,30,33,35]]];
+const skyBoards=[[[4,3,2,5,1,2,5,1,3,4,5,1,3,4,2,3,2,4,1,5,1,4,5,2,3],[0,0,1,3,0,0,0,3,0,2,0,2,4,1,3,3,2,0,0,2]],[[4,1,5,2,3,3,2,1,5,4,5,4,3,1,2,1,3,2,4,5,2,5,4,3,1],[0,2,0,0,0,0,0,4,0,4,0,4,1,2,3,2,0,0,0,2]],[[4,5,1,2,3,2,4,5,3,1,1,2,3,5,4,3,1,2,4,5,5,3,4,1,2],[0,3,4,0,0,2,0,0,1,0,0,0,0,0,3,1,3,0,3,0]],[[3,4,5,2,1,1,5,2,3,4,2,1,4,5,3,4,2,3,1,5,5,3,1,4,2],[3,0,3,0,1,3,0,0,1,3,0,2,0,3,3,0,0,4,0,2]],[[5,4,2,3,1,4,1,3,5,2,3,2,5,1,4,2,3,1,4,5,1,5,4,2,3],[0,2,0,4,0,0,0,0,0,3,1,0,3,0,4,0,1,2,0,2]],[[3,4,1,2,5,4,5,2,3,1,5,3,4,1,2,1,2,5,4,3,2,1,3,5,4],[0,0,0,3,3,0,0,3,3,0,3,0,4,0,0,2,4,0,0,0]],[[5,1,4,3,2,1,2,3,5,4,2,3,5,4,1,4,5,2,1,3,3,4,1,2,5],[0,4,3,0,3,4,0,3,2,1,0,0,0,0,0,3,2,3,0,1]],[[3,1,2,4,5,2,5,4,1,3,5,4,1,3,2,1,2,3,5,4,4,3,5,2,1],[0,0,0,4,0,1,3,4,0,0,2,2,0,2,0,0,0,1,2,0]],[[1,5,4,3,2,3,4,2,5,1,2,1,3,4,5,4,2,5,1,3,5,3,1,2,4],[0,0,4,0,0,0,2,1,0,0,4,0,2,0,2,0,3,0,3,0]]];
+
+;
+// The maple shelf appends 18 commissions without renumbering existing work.
+jobs.push(
+ {name:'コーヒーミル',names:['朝いちばんの豆','木の実のブレンド','深煎りの香り'],titles:['組立','歯車','計量','引き出し'],fin:['お店が開く前の、ひとやすみ。','くるみのクッキーも一緒にね。','隣の通りまで香りがとどいたよ。']},
+ {name:'寄せ木の小箱',names:['森の道具箱','おばあちゃんの糸','秘密の隠し箱'],titles:['金具','寄せ木','木の高さ','花模様'],fin:['ぴったり、かなづちが収まった！','赤い糸、ここにしまってたんだね。','底の下にもう一段。二人の秘密だよ。']},
+ {name:'水車小屋',names:['谷間の粉ひき','雪どけの川','麦刈りの朝'],titles:['板張り','水分け','水路','水車'],fin:['ひきたての粉で何を作ろう？','春の水が勢いよく流れ込んできた！','今年もいっぱいパンが焼けるね。']},
+ {name:'ガラスの温室',names:['双葉の庭','色とりどりの苗','真冬の花だん'],titles:['窓辺','花だん','水やり','鉢の高さ'],fin:['小さな芽が、ふたつ並んだよ。','どの花も背すじがまっすぐだね。','雪の日にも、ここだけは春だ。']},
+ {name:'回転木馬',names:['初めての乗馬','祭りの昼下がり','閉園前の一周'],titles:['組立','飾り柱','回転台','電飾'],fin:['ぼくの木馬、名前はきなこ！','たてがみをなびかせて駆けていくよ。','もう一周だけ。今度は一緒にね。']},
+ {name:'冒険気球',names:['畑の上を飛んで','峠を越えて','森の大遠征'],titles:['かご','風の道','縫い目','花の地図'],fin:['畑がつぎはぎの布みたい！','雲の上ってこんなに静かなんだね。','いつもの工房、空からでも分かったよ。']}
+);
+const totalJobs=jobs.length*3;
+function masterStage(){
+ if(!s.phase)return mapleModel(id-24,l,true);
+ const [k,n]=[[[0,0],[1,0],[2,0]],[[2,1],[3,0],[4,0]],[[1,1],[5,0],[0,1]],[[4,1],[1,2],[3,1]],[[3,2],[0,2],[5,1]],[[5,2],[2,2],[4,2]]][id-24][s.phase-1];
+ return [rotors,pourMeasure,inlay,skyline,saplings,glide][k](n*3+l)
+}
+function masterCell(x,y,r,tip,fn){
+ choice(x,y,r,tip,fn);tools.at(-1).data.box=[r,y-r,y+r]
+}
+// Cache the path in this phase only. A detour or reload starts from the current arrangement.
+function routeTip(a,key,next,goal){
+ const start=key(a);
+ if(goal(a))return -1;
+ if(v.path?.has(start))return v.path.get(start);
+ const paths=new Map([[start,null]]),q=[a];
+ for(let p of q){
+  const prev=key(p);
+  for(let [i,t] of next(p)){
+   let z=key(t);if(paths.has(z))continue;
+   paths.set(z,[prev,i]);
+   if(goal(t)){
+    v.path=new Map();
+    while(z!==start){const [old,step]=paths.get(z);v.path.set(old,step);z=old}
+    return v.path.get(start)
+   }
+   q.push(t)
+  }
+ }
+}
+function rotors(j){
+ const a=s.puzzle??=rotorBoards[j].slice(),goal=listOf(7,i=>i+1),cycles=[[0,1,3,5],[3,2,4,6]];
+ const move=(t,k,by)=>{let copy=t.slice(),c=cycles[k];c.forEach((x,i)=>copy[c[(i+by)%4]]=t[x]);return copy};
+ const tip=dialGuide(a,goal,t=>[[0,move(t,0,3)],[1,move(t,1,3)]]);
+ coach('２つの輪で番号を合わせよう','左の輪も右の輪も時計回り。真ん中の部品は両方の輪に乗るよ。小さい数字が置く場所だよ。');
+ const pts=[[48,199],[114,133],[246,133],[180,199],[312,199],[114,265],[246,265]];
+ return plaque('小さな番号とそろえよう','両方とも時計回り　中央を共有')+T(2,k=>{
+  const x=114+132*k,col=k?mint:clay;
+  return G(x,199,C(0,0,69,black)+C(0,0,63,'none',col,11)+gear(0,0,28,12,col)+bolt(0,0,12)+T(4,z=>rot(45+90*z,0,0,P('M-8 -72L5 -64L-8 -56Z',cream,ink,1.6))))+
+   exButton(99+162*k,324,134,k?'右の輪':'左の輪',tip===k,()=>{const u=move(a,k,1);touchNext(u,same(u,goal))},k?'#9cddc8':'#ffc479')
+ })+T(7,i=>{
+  const [x,y]=pts[i];
+  return G(x,y,C(0,0,23,wood)+C(0,-2,20,a[i]===i+1?mint:gold)+tx(0,5,a[i],22)+C(16,-20,11,cream,ink,1.6)+tx(16,-15,i+1,14))
+ })
+}
+function pourMeasure(j){
+ const [moves,cap,goal]=pourBoards[j],a=s.puzzle??=[0,0,0,cap[3]],donePour=t=>same(t,goal);
+ function pour(t,i,k){
+  const q=Math.min(t[i],cap[k]-t[k]);
+  if(i===k||!q)return;
+  const b=t.slice();b[i]-=q;b[k]+=q;return b
+ }
+ const step=routeTip(a,t=>t.join(','),t=>{let out=[];for(let i=0;i<4;i++)for(let k=0;k<4;k++){const b=pour(t,i,k);if(b)out.push([4*i+k,b])}return out},donePour);
+ const src=Math.floor(step/4),pick=v.pick,tip=pick==null?src:pick===src?step%4:pick;
+ coach(pick==null?'注ぐ方の容器を選ぼう':'次は注ぎ先を選ぼう','下の数が目標。注ぎ元が空になるか、相手が満杯になるまで止まらないよ。同じ容器を押すと選び直せるよ。');
+ return plaque('下の数字まで分けよう','空か満杯まで注ぐ　最短'+moves+'手')+T(4,i=>{
+  const x=63+78*i,h=158*a[i]/cap[i],sel=pick===i,ok=a[i]===goal[i],col=id===24?'#915238':'url(#lake)';
+  choice(x,208,34,i===tip,()=>{
+   if(pick==null){if(a[i])v.pick=i;else note('空の容器だよ');return}
+   if(pick===i){v.pick=null;return}
+   const b=pour(a,pick,i);if(!b){note('満杯の容器だよ');return}touchNext(b,donePour(b))
+  });tools.at(-1).data.box=[37,78,342];
+  return G(x,0,R(-34,76,68,264,13,sel?gold:ok?'#a5dec1':'#edbd80',sel?'#b0581f':ink,sel?3.5:1.6)+
+   tx(0,102,'容量'+cap[i],15)+R(-26,112,52,167,9,'url(#sky)')+(h?R(-22,274-h,44,h,4,col,'')+E(0,274-h,22,4,id===24?'#d99256':'#a4f2f1',ink,1.1):'')+
+   T(cap[i],r=>L(-25,274-158*r/cap[i],r%5?-18:-14,274-158*r/cap[i],ink,1.4))+R(-29,107,58,9,4,metal)+
+   C(0,198,19,dial)+tx(0,205,a[i],20)+R(-24,292,48,39,10,ok?mint:black)+tx(0,319,goal[i],22,cream))
+ })
+}
+// Sliding inlay: iterative deepening with an admissible Manhattan lower bound.
+function mosaicTip(a){
+ const key=a.join('');
+ if(v.route?.has(key))return v.route.get(key);
+ const t=a.slice(),path=[],loc=n=>[Math.floor(n/3),n%3];
+ const distance=listOf(9,i=>listOf(9,j=>Math.abs(loc(i)[0]-loc(j)[0])+Math.abs(loc(i)[1]-loc(j)[1])));
+ const free=listOf(9,i=>listOf(9).filter(k=>distance[i][k]===1));
+ const h=t.reduce((n,x,i)=>x?n+distance[i][x-1]:n,0);
+ function visit(z,from,score,left){
+  if(!score)return true;
+  if(score>left)return false;
+  for(let k of free[z]){
+   if(k===from)continue;
+   const piece=t[k];t[z]=piece;t[k]=0;path.push(k);
+   if(visit(k,z,score+distance[z][piece-1]-distance[k][piece-1],left-1))return true;
+   path.pop();t[k]=piece;t[z]=0
+  }
+  return false
+ }
+ const zero=a.indexOf(0);
+ for(let bound=h;bound<=31;bound+=2)if(visit(zero,-1,h,bound))break;
+ let b=a.slice();v.route=new Map();
+ for(let k of path){v.route.set(b.join(''),k);b=swapIn(b,k,b.indexOf(0))}
+ return v.route.get(key)
+}
+function inlay(j){
+ const a=s.puzzle??=mosaicBoards[j].slice(),blank=a.indexOf(0),tip=mosaicTip(a);
+ coach('空きへ動かして１から順番に','空きの上下左右にある木片を選ぼう。上の段から１・２・３、４・５・６、７・８・空きが完成だよ。');
+ return plaque('１から８　右下を空けよう','空きの隣の木片を押そう')+R(42,71,276,275,13,black)+T(9,i=>{
+  const x=93+87*(i%3),y=121+87*Math.floor(i/3),n=a[i],active=Math.abs(i-blank)===3||Math.abs(i-blank)===1&&Math.floor(i/3)===Math.floor(blank/3);
+  if(!n)return G(x,y,R(-40,-40,80,80,12,'#673a23','')+tx(0,8,'空',24,'#efc892'));
+  if(active)masterCell(x,y,43,i===tip,()=>{const b=swapIn(a,blank,i);touchNext(b,b.join('')==='123456780')});
+  const col=[mint,'url(#blue)',rub][Math.floor((n-1)/3)],ok=n===i+1;
+  return G(x,y,R(-41,-39,82,83,8,wood)+R(-41,-42,82,80,8,ok?gold:dial,active?'#fff':ink,active?3:2)+T(4,k=>rot(k*90,0,-2,P('M-34 -14V-36H-12L-22 -24Z',col,ink,1.4)))+C(0,-2,23,col)+C(0,-2,19,cream,ink,1.6)+tx(0,6,n,25))
+ })
+}
+
+function skyline(j){
+ const [goal,h]=skyBoards[j],a=s.puzzle??=listOf(25,()=>0),pick=v.pencil||1;
+ const tip=a.findIndex((x,i)=>x!==goal[i]);
+ const line=k=>listOf(5,i=>a[k<5?k*5+i:(k%5)+i*5]);
+ const visible=xs=>{let m=0,n=0;for(let x of xs)if(x>m){n++;m=x}return n};
+ coach('縦横に１〜５。外から見える本数は？','低い柱は手前の高い柱に隠れるよ。例は２・１・５・３・４なら２本。下の数字を選んでマスを押そう。');
+ let b=plaque('高い柱の後ろは見えない','');
+ for(let k=0;k<20;k++){
+  const edge=Math.floor(k/5),z=k%5,t=edge<2?line(z):line(z+5),value=h[k];
+  if(!value)continue;
+  if(edge%2)t.reverse();
+  const ok=t.every(Boolean)&&new Set(t).size===5&&visible(t)===value;
+  b+=G(edge<2?(edge?306:54):92+44*z,edge<2?115+44*z:(edge===2?77:329),C(0,0,14,ok?mint:black,ink,1.6)+tx(0,6,value,17,cream))
+ }
+ return b+T(25,i=>{
+  const n=a[i],row=Math.floor(i/5),col=i%5,x=92+44*col,y=115+44*row;
+  const clash=n&&[line(row),line(col+5)].some(t=>t.filter(q=>q===n).length>1);
+  masterCell(x,y,22,i===tip&&pick===goal[i],()=>{const u=changeAt(a,i,pick===n?0:pick);touchNext(u,same(u,goal))});
+  return G(x,y,R(-21,-21,42,42,7,n?dial:'#fff1d1',clash?'#af2424':'#975a37',clash?3:1.5)+(n?
+   R(-16,16-6*n,32,n*6,3,clash?rub:colors[n-1],'',0,'opacity=".69"')+tx(0,7,n,24,ink,'font-weight="900"'):C(0,0,2,'#c78354','')))
+ })+T(5,i=>exButton(63+i*58.5,369,51,''+(i+1),goal[tip]===i+1&&pick!==i+1,()=>{v.pencil=i+1},pick===i+1?mint:dial))
+}
+function saplings(j){
+ const [trees,pattern]=gardenBoards[j],goal=listOf(36,k=>+pattern.includes(k)),a=s.puzzle??=listOf(36,()=>0);
+ const near=(i,k)=>Math.max(Math.abs(i%6-k%6),Math.abs(Math.floor(i/6)-Math.floor(k/6)));
+ const neighbor=(i,k)=>near(i,k)===1&&(i%6===k%6||Math.floor(i/6)===Math.floor(k/6));
+ const total=(m,k)=>listOf(6,q=>m[k<6?k*6+q:k-6+q*6]).reduce((u,t)=>u+t,0);
+ coach('木と花は１対１。斜めは組めないよ','木と花を１対１で組にするよ。花同士は斜めも隣に置けないよ。右と下の数字は花の数。');
+ return plaque('木１本に花１輪　花は離す','斜めも花同士は隣り合わない')+T(12,i=>{
+  const m=total(goal,i),n=total(a,i);
+  return G(i<6?302:67+(i-6)*39,i<6?99+i*39:329,C(0,0,15,m===n?mint:n>m?rub:black)+tx(0,6,m,18,cream))
+ })+T(36,i=>{
+  const x=67+i%6*39,y=99+39*Math.floor(i/6),tree=trees.includes(i),on=a[i],bad=on&&(a.some((x,k)=>x&&near(i,k)===1)||!trees.some(k=>neighbor(i,k)));
+  if(!tree)masterCell(x,y,19.5,a[i]!==goal[i],()=>{let u=changeAt(a,i,1-on);touchNext(u,same(u,goal))});
+  return G(x,y,R(-18.5,-18.5,37,37,4,tree?'#e7c595':bad?'#ff9e89':(i+Math.floor(i/6))%2?'#d5e5a0':'#c3d895',bad?'#9f2528':'#825231',bad?2.7:1.3)+
+   (tree?R(-3,-2,6,16,2,wood)+P('M0 -16L-12 0H-7L-14 8H14L7 0H12Z',mint,ink,1.9):on?flower(0,0,1.19,id===27?pink:cream):C(0,0,2.2,'#a3b56a','')))
+ })
+}
+function glide(j){
+ const [best,start,rocks,gems]=glideBoards[j],a=s.puzzle??=[start,0],completeMask=(1<<gems.length)-1;
+ const key=t=>t[0]*256+t[1],goal=t=>t[0]===start&&t[1]===completeMask;
+ function next([p,b],d){
+  let z=p;
+  for(;;){
+   const q=z+[-7,1,7,-1][d];
+   if(q<0||q>=49||rocks.includes(q)||d%2&&Math.floor(q/7)!==Math.floor(z/7))break;
+   z=q;const k=gems.indexOf(z);if(k!==-1)b|=1<<k
+  }
+  return z===p?null:[z,b]
+ }
+ const paths=t=>listOf(4,d=>[d,next(t,d)]).filter(z=>z[1]);
+ const tip=routeTip(a,key,paths,goal),left=gems.filter((_,i)=>!(a[1]>>i&1)).length;
+ coach(left?'金の粒を集めて旗へ戻ろう':'全部集まった！ 旗まで戻ろう','矢印を押すと壁まで一直線。通り道の金の粒を全部集めて出発点の旗へ戻ろう。');
+ const x=i=>69+i%7*37,y=i=>96+37*Math.floor(i/7);
+ return plaque('残り '+left+' 粒　旗へ戻る　最短'+best+'手','')+R(46,73,268,268,10,wood)+T(49,i=>{
+  const k=gems.indexOf(i),wall=rocks.includes(i),on=k>=0&&!(a[1]>>k&1);
+  return G(x(i),y(i),R(-18,-18,36,36,4,wall?black:id===29?'url(#sky)':id===28?'#fff1cc':'#95dadd',ink,1.1)+
+    (wall?screw(0,0,i*30,8):on?C(0,0,11,gold)+star(0,0,.72,cream):i===start?P('M-7 12V-13L11 -7L-7 -1',rub,ink,2.3):''))
+ })+G(x(a[0]),y(a[0]),C(0,0,17,a[0]===start?rub:mint)+G(0,0,littleFace((l+2)%6),.47)+(a[0]===start?P('M10 -4V-22L22 -17L10 -11',rub,ink,1.7):''))+
+ T(4,i=>{
+  const d=[3,0,2,1][i],u=next(a,d);
+  return exButton(74+i*71,369,62,'',tip===d,u?()=>touchNext(u,goal(u)):null,u?dial:'#d1b087')+G(74+i*71,369,P('M-12 2L0 -11L12 2H5V12H-5V2Z',u?mint:'#917459',ink,1.6),1,d*90)
+ })
+}
+
+
+;
+// Walnut joinery, hand-painted panels and turned brass fasteners.
+const maplePanel=(x,y,w,h,f=wood)=>R(x,y+4,w,h,8,black)+R(x,y,w,h,8,f,ink,3)+L(x+6,y+5,x+w-6,y+5,'#fff4be99',3);
+const mapleBean=(f=wood)=>E(0,0,13,19,f,ink,2.5)+P('M-4 -17C11 -4 -10 4 4 17','none','#ffc17e',2.7);
+function mapleKite(n,f=gold){
+ return T(4,i=>rot(90*i,0,0,P('M0 -23L9 -9L0 0L-9 -9Z',i%2?colors[n]:f,ink,1.7)))+bolt(0,0,6)
+}
+function pony(n){
+ return P('M-18 -9Q-43 -24 -41 5Q-31 -1 -24 15L-11 5',wood,ink,2.6)+
+ P('M-19 3L-31 24L-24 29L-6 12L7 11L30 26L36 19L18 0L27 -13L41 -10Q50 -15 42 -23L26 -34L21 -44L16 -36Q2 -32 0 -12L-17 -11Q-30 -10 -19 3Z',n===0?cream:n===1?'#edab65':'#dda37b',ink,2.7)+
+ P('M18 -32Q-3 -34 -9 -2L6 -6L2 -11L10 -16L7 -21Z',wood,ink,2)+P('M-16 -12Q-11 9 5 -1L4 -12Z',colors[n],ink,2)+C(28,-23,2.7,black)+P('M21 -31L17 -18L38 -15L40 -23','none',rub,2.7)+bolt(-6,-5,3)
+}
+function mapleModel(j,n,fit=false,live=false){
+ const color=[mint,rub,'url(#blue)'][n],second=[clay,'url(#violet)',pink][n],sw=i=>colors[(n+i)%6];
+ let b=shadow(180,320,143),items=[];
+ const add=(x,y,art,k=.84,r=25,key='')=>items.push({x,y,art,k,r,key});
+ const liveArt=(name,x,y,art)=>live?tagPart(name,G(x,y,art)):G(x,y,art);
+ const shaft=(x,y,x2,y2,w=8,col=gold)=>L(x,y,x2,y2,ink,w+4)+L(x,y,x2,y2,col,w);
+ const hinge=(col=gold)=>R(-19,-16,38,32,5,col,ink,2)+R(-22,-5,44,10,4,metal)+bolt(0,-11,3)+bolt(0,11,3);
+ const flowerPot=i=>jadeLeaf(-10,-10,.58,-28)+jadeLeaf(10,-11,.55,28)+flower(0,-15,1.08,[cream,pink,gold,'url(#lilac)'][i%4])+P('M-16 0H16L12 21H-12Z',sw(i),ink,2)+R(-19,-3,38,8,4,clay)+bolt(0,11,4);
+ if(!j){
+  b+=maplePanel(62,155,233,155,color)+maplePanel(46,290,263,24)+maplePanel(46,141,263,23)+
+   R(89,183,181,98,8,black)+maplePanel(95,187,169,86)+R(106,197,147,66,4,'none','#fcd386',2,'stroke-dasharray="4 4"')+
+   P('M83 71Q96 151 178 145Q261 151 276 71Z',gold,ink,4)+E(179,71,98,23,wood,ink,3)+E(179,73,89,14,black,ink,2)+
+   T(8,i=>G(108+i*20,70+Math.sin(i*4)*6,mapleBean(i%2?wood:'#ae683f'),.65,60+i*37))+
+   shaft(178,73,178,30,13,metal)+liveArt('crankArm',178,32,shaft(-25,0,93,0,11,metal)+C(0,0,12,gold)+E(91,-4,20,18,color,ink,3));
+  add(179,230,C(0,0,23,gold)+C(0,0,16,black)+bolt(-3,-4,8));
+  add(86,152,gear(0,0,19,10,metal));add(271,152,gear(0,0,20,8,gold));
+  add(178,136,emblem(n,0,0,1.6));add(122,227,G(0,0,mapleBean(clay),1,33));add(236,227,G(0,0,mapleBean(cream),1,-33));
+  add(81,299,screw(0,0,0,14));add(278,299,screw(0,0,36,15));
+  add(129,103,flower(0,0,1.22,cream));add(229,103,flower(0,0,1.22,pink))
+ }else if(j===1){
+  b+=maplePanel(45,51,270,129)+R(55,63,250,106,5,black)+
+   T(6,i=>T(3,r=>G(79+40*i,84+31*r,P('M-20 0L0 -16L20 0L0 16Z',(i+r)%2?dial:sw(i),ink,1.5)+C(0,0,4,wood,ink,1.5))))+
+   P('M44 177H316L338 241H22Z',wood,ink,3)+P('M58 182H302L318 234H42Z',black)+
+   liveArt('drawer',180,209,T(5,i=>G(-104+i*52,2,mapleKite((i+n)%6,cream),.95,45)))+
+   maplePanel(22,231,316,81)+R(36,243,288,58,6,color,ink,2)+T(10,i=>P('M'+(45+28*i)+' 248l12 23l-12 24',i%2?gold:wood,ink,1.4));
+  add(81,177,hinge());add(279,177,hinge(metal));add(180,268,R(-23,-26,46,52,10,gold)+C(0,-7,8,black)+P('M0 -7L-6 12H6Z',black),.8);
+  add(180,114,G(0,0,mapleKite(n),1.28),.75,28);add(85,96,bow(0,0,.78,color));add(273,96,flower(0,0,1.78,cream));
+  add(68,269,G(0,0,mapleKite(1),1,45));add(293,268,mapleKite(3));add(128,60,screw(0,0,22,14));add(232,60,bolt(0,0,13))
+ }else if(j===2){
+  b+=R(36,106,197,189,6,dial,ink,3)+T(5,i=>L(40,150+31*i,232,150+31*i,'#cba36d',2))+
+   R(161,30,39,69,6,wood)+maplePanel(154,25,53,14,clay)+P('M14 122L126 26L258 122Z',color,ink,4)+
+   P('M16 122L126 30L256 122M28 129H240','none',wood,13)+R(87,196,79,105,32,wood,ink,3)+L(126,201,126,293,ink,3)+
+   maplePanel(18,289,318,22)+P('M9 309Q80 299 150 311T351 303V318H9Z','url(#lake)')+
+   liveArt('splash',248,218,C(0,0,87,wood,ink,3)+C(0,0,71,black)+C(0,0,67,'#b2ddec')+T(12,i=>rot(i*30,0,0,shaft(0,0,0,-77,8,wood)+R(-14,-91,28,18,4,i%2?clay:gold)+bolt(0,-80,4)))+C(0,0,36,color));
+  add(249,218,gear(0,0,25,10,gold),.8,26,'millGear');
+  add(126,90,C(0,0,22,dial)+flower(0,0,1.4,pink));add(76,161,R(-19,-20,38,40,4,wood)+R(-14,-15,28,30,2,gold)+P('M-16 0H16M0 -20V20','none',ink,3));
+  add(137,238,bolt(0,0,11));add(53,266,flowerPot(0),.76);
+  add(245,136,screw(0,0,40,13));add(167,217,bolt(0,0,14));add(325,219,flower(0,0,1.03,cream));add(245,297,G(0,0,mapleKite(n),.72));add(184,83,G(0,0,mapleKite(n+1),.8))
+ }else if(j===3){
+  b+=P('M34 126L179 24L326 126V293H34Z','url(#sky)',ink,4)+T(3,i=>P('M'+(63+i*86)+' 151l52 -70M'+(64+i*86)+' 182l25 -33','none','#ffffff99',6))+
+   T(4,i=>{let x=37+95*i;return shaft(x,292,x,123,9,color)+shaft(x,123,180,26,6,color)})+
+   R(47,271,266,30,4,wood)+maplePanel(24,295,313,19,color)+maplePanel(22,115,316,19,color)+maplePanel(26,212,309,15)+
+   T(5,i=>G(59+60*i,267,jadeLeaf(-11,-14,.7,-43)+jadeLeaf(7,-13,.9,32)))+
+   liveArt('butterfly',186,149,G(0,0,E(-9,-5,9,14,gold,ink,2)+E(9,-5,9,14,pink,ink,2)+E(0,0,3,12,black,ink,1.3),.83));
+  add(180,78,C(0,0,24,gold)+flower(0,0,1.46,cream));
+  for(let i=0;i<3;i++)add(85+95*i,190,flowerPot(i+n),.75);
+  for(let i=0;i<4;i++)add(66+i*75,270,flowerPot(i+3+n)+(i===3?bow(0,10,.43,cream):''),.74);
+  add(79,119,bow(0,0,.73,second));add(283,119,emblem(n,0,0,1.4))
+ }else if(j===4){
+  b+=E(180,296,152,26,wood,ink,3)+E(180,284,152,25,color,ink,3)+T(9,i=>bolt(47+i*33,304+Math.sin(i*Math.PI/8)*8,4))+
+   shaft(180,78,180,286,28,wood)+T(3,i=>shaft(78+i*102,105,78+i*102,283,7,gold))+
+   E(180,128,155,29,wood,ink,3)+T(8,i=>P('M180 29L'+(25+i*38.75)+' 124q19 26 38.75 0Z',i%2?color:dial,ink,2))+
+   P('M24 124Q180 155 336 124V145Q180 184 24 145Z',gold,ink,3)+shaft(180,18,180,48)+P('M183 14L223 21L183 34Z',rub);
+  for(let i=0;i<3;i++)add(78+102*i,213,pony((i+n)%3),.55,35,'pony'+i);
+  add(181,65,star(0,0,2.05,gold));for(let i=0;i<4;i++)add(57+i*82,i===0||i===3?140:149,emblem((i+n)%4,0,0,1.1));
+  add(79,286,flower(0,0,1.2,cream));add(281,286,bow(0,0,.74,pink))
+ }else{
+  b+=T(4,i=>shaft(76+i*69,143,135+i*30,269,3,wood))+
+   P('M180 10C39 10 6 117 100 187L139 217H221L260 187C354 117 321 10 180 10Z',color,ink,4)+
+   T(2,i=>P(i?'M180 10C270 25 298 126 209 217H180Z':'M180 10C90 25 62 126 151 217H180Z',i?gold:dial,ink,2.4))+
+   P('M180 10C124 51 139 171 166 217H194C221 171 236 51 180 10Z',second,ink,2.6)+
+   P('M58 100Q111 166 143 124Q180 184 216 124Q258 164 302 100','none',wood,5)+maplePanel(129,206,102,22,gold)+
+   liveArt('passenger',180,260,G(0,0,littleFace(n),.95))+
+   maplePanel(120,259,120,52)+T(6,i=>L(131+19*i,267,131+19*i,308,'#ffcc74',3))+maplePanel(108,254,144,14,clay);
+  add(180,102,C(0,0,25,dial)+mapleKite(n),.88,25);
+  add(108,149,bow(0,0,.73,pink));add(253,149,bow(0,0,.74,mint));
+  add(180,283,emblem(n,0,0,1.48));add(84,80,G(0,0,mapleKite(n+1),.84));add(275,80,flower(0,0,1.64,dial));
+  add(181,30,screw(0,0,30,13));add(180,207,gear(0,0,18,8,gold));add(118,247,screw(0,0,31,14));add(242,247,bolt(0,0,14))
+ }
+ const size=8+n;
+ for(const [i,o] of items.entries()){
+  const art=G(o.x,o.y,o.art);
+  if(fit&&i<size&&!done(i))b+=G(o.x,o.y,o.art,1,0,'opacity=".44"')+ring(o.x,o.y,o.r-2);
+  else b+=live&&o.key?tagPart(o.key,art):art
+ }
+ if(!fit)return b;
+ const pieces=items.slice(0,size).map(o=>({...o,x:27+.85*o.x,y:5+.85*o.y,r:.85*o.r}));
+ return parts(pieces,G(27,5,b,.85),'形と色を合わせて組み立てよう','部品を選んでヒントを押すと、合う場所が光るよ。')
+}
+models.push(...listOf(6,i=>n=>mapleModel(i,n)));
+frames.push(...Array(6).fill('0 -4 360 340'));
+function animateMaple(t){
+ const w=Math.sin(t*4);
+ if(id===24)transform('crankArm',trans(178,32,1,w*8));
+ if(id===25)transform('drawer',trans(180,209+w*7));
+ if(id===26){transform('splash',trans(248,218,1,t*73));transform('millGear',trans(249,218,1,t*73))}
+ if(id===27)transform('butterfly',trans(186+53*w,149+Math.cos(7*t)*7,.9+.1*w,w*16));
+ if(id===28)for(let i=0;i<3;i++)transform('pony'+i,trans(78+102*i,213+Math.sin(t*4+i*2)*13,1,Math.cos(t*4+i)*5));
+ if(id===29)transform('passenger',trans(180,255+6*w))
+}
+
+;
 const icons={
  home:P('M3 11L12 3L21 11V21H15V14H9V21H3Z','#ffe5ad',ink,1.4)+P('M1 11L12 2L23 11','none','#ffc06d',2),
  redo:P('M4 10A8.3 8.3 0 1 1 5 17M3 4L4 11L10 9','none',ink,2.6),
@@ -2180,16 +2476,44 @@ function nextLevel(i){
  return last??0
 }
 const pawPictures=[false,true].map(ok=>'<img alt="" draggable="false" src="'+smallArt(paw(ok?'#ffcd45':'#b88453'))+'">');
+// Count unique finished requests, including stamps earned before there was a finishing phase.
+const masterTargets=[18,15,12,9];
+function masterProgress(){
+ const counts=[0,0,0,0];
+ for(const p of new Set(book.stamps))if(Number.isInteger(p)&&p>=0&&p<72)counts[Math.floor(p/18)]++;
+ return counts
+}
+function masterOpen(){
+ const n=masterProgress();return masterTargets.every((target,i)=>n[i]>=target)
+}
+function masterDoor(){
+ const n=masterProgress();
+ if(masterOpen()){chooseCabinet(4);return}
+ const cards=masterTargets.map((need,i)=>{
+  const label=['Easy','Normal','Hard','Expert'][i],rest=need-n[i];
+  return '<button data-act="requirement" data-n="'+i+'" class="gateRow '+(rest<=0?'ready':'')+'"><b lang="en">'+label+'</b><span>'+n[i]+' / '+need+' 件</span><em>'+(rest<=0?'✓ 達成':'あと'+rest+'件 ›')+'</em><i><i style="width:'+Math.min(100,n[i]*100/need)+'%"></i></i></button>'
+ }).join('');
+ pop('もみじの棚を開くには','<div class="mapleGate"><p>４つの棚で下の数のはんこを集めよう。前に集めた分も使えるよ。</p>'+cards+'<p>行きたい棚を押してね。同じ依頼を何度完成させても、はんこは１個だよ。</p></div>');
+ modal.scrollTop=0
+}
+function chooseCabinet(n){
+ if(n===4&&!masterOpen()){masterDoor();return}
+ book.shelf=n;home();save();
+ $('shelfTabs').querySelector('[data-n="'+n+'"]').focus({preventScroll:true})
+}
+
 let shelfRecord='';
 function drawShelf(){
- const page=book.shelf===3?3:book.shelf===2?2:book.shelf===1?1:0;
+ if(book.shelf===4&&!masterOpen())book.shelf=0;
+ const page=book.shelf===4?4:book.shelf===3?3:book.shelf===2?2:book.shelf===1?1:0;
  const record=JSON.stringify([page,book.stamps,book.pins,book.last,book.work]);
  if(record===shelfRecord)return;
  shelfRecord=record;
- $('shelfTabs').innerHTML=['こぐまの棚','どんぐりの棚','くるみの棚','はちみつの棚'].map((label,i)=>{
+ $('shelfTabs').innerHTML=['こぐまの棚','どんぐりの棚','くるみの棚','はちみつの棚','もみじの棚'].map((label,i)=>{
+  const locked=i===4&&!masterOpen();
   let m=book.stamps.filter(q=>Math.floor(q/18)===i).length;
-  let symbol=i===3?svg(honeyCell(),'-32 -32 64 64'):i===2?svg(jewel(0),"-26 -26 52 52"):i?svg(nut(0,0),'-26 -26 52 52'):paw('#ffda90');
-  return '<button data-act="shelf" data-n="'+i+'" aria-pressed="'+(page===i)+'" class="'+(page===i?'index':'')+'"><b class="grade" lang="en">'+['Easy','Normal','Hard','Expert'][i]+'</b><span>'+symbol+'</span>'+label+'<small>'+m+'/18</small></button>'
+  let symbol=i===4?svg(mapleKite(2),'-30 -30 60 60'):i===3?svg(honeyCell(),'-32 -32 64 64'):i===2?svg(jewel(0),"-26 -26 52 52"):i?svg(nut(0,0),'-26 -26 52 52'):paw('#ffda90');
+  return '<button data-act="shelf" data-n="'+i+'" aria-pressed="'+(page===i)+'" class="'+(locked?'lockTab':page===i?'index':'')+'" '+(locked?'aria-label="Master もみじの棚　挑戦条件を見る"':'')+'><b class="grade" lang="en">'+['Easy','Normal','Hard','Expert','Master'][i]+'</b><span>'+symbol+'</span>'+label+'<small>'+m+'/18</small></button>'
  }).join('');
  const from=page*6;
  $('shelf').innerHTML=jobs.slice(from,from+6).map(({name},idx)=>{
@@ -2210,14 +2534,15 @@ function home(){
 let modal=$('window');
 function pop(title,body){$('subtitle').textContent=title;$('content').innerHTML=body;if(!modal.open)modal.showModal()}
 function album(){
- const available=book.stamps.filter(p=>!book.master.includes(p)&&!book.work[p]);
+ const open=masterOpen();
+ const available=book.stamps.filter(p=>(p<72||open)&&!book.master.includes(p)&&!book.work[p]);
  const trials=available.length?'<details class="trials" open><summary>仕上げだけに挑戦　'+available.length+'件</summary><p>前に完成させた品物だよ。はんこはそのまま残るよ。</p>'+available.map(p=>'<button data-act="extra" data-id="'+Math.floor(p/3)+'" data-n="'+p%3+'">'+jobs[Math.floor(p/3)].name+' '+(p%3+1)+'</button>').join('')+'</details>':'';
 
- pop('手しごと帳　'+book.stamps.length+' / '+totalJobs,'<div class="prefs"><p>'+(book.stamps.length===totalJobs?'全ての依頼が完成！　いつでもまた遊びにきてね。':'番号を押して遊ぼう。絵のはんこを押すと完成品を見返せるよ。')+'</p><p>仕上げ完了　'+book.master.length+' / '+totalJobs+'</p></div>'+trials+jobs.map((j,i)=>'<div class="stampRow"><strong>'+j.name+'</strong>'+T(3,n=>'<button data-act="goto" data-id="'+i+'" data-n="'+n+'" class="'+(stamp(3*i+n)?'ok':'')+'" aria-label="'+j.names[n]+(stamp(3*i+n)?'　完成':'')+'">'+(stamp(3*i+n)?thumb(i,n,true):n+1)+'</button>')+'</div>').join('')+'<div class="credits">'+(memoryOnly?'この画面を閉じると記録が消えます。':'記録はこの端末のブラウザに保存されます。')+'</div>')
+ pop('手しごと帳　'+book.stamps.length+' / '+totalJobs,'<div class="prefs"><p>'+(book.stamps.length===totalJobs?'全ての依頼が完成！　いつでもまた遊びにきてね。':'番号を押して遊ぼう。絵のはんこを押すと完成品を見返せるよ。')+'</p><p>仕上げ完了　'+book.master.length+' / '+totalJobs+'</p></div>'+(open?'':'<button class="gateLink" data-act="gate">Master　挑戦条件を確認する ›</button>')+trials+jobs.slice(0,open?30:24).map((j,i)=>'<div class="stampRow"><strong>'+j.name+'</strong>'+T(3,n=>'<button data-act="goto" data-id="'+i+'" data-n="'+n+'" class="'+(stamp(3*i+n)?'ok':'')+'" aria-label="'+j.names[n]+(stamp(3*i+n)?'　完成':'')+'">'+(stamp(3*i+n)?thumb(i,n,true):n+1)+'</button>')+'</div>').join('')+'<div class="credits">'+(memoryOnly?'この画面を閉じると記録が消えます。':'記録はこの端末のブラウザに保存されます。')+'</div>')
 }
 function prefs(){
  pop('設定と遊び方','<div class="prefs">'+[['fx','効果音'],['bgm','工房の音楽'],['motion','動く演出']].map(([k,t])=>'<div class="setting">'+t+'<button class="'+(book[k]?'primary':'')+'" data-act="toggle" data-key="'+k+'" aria-pressed="'+book[k]+'">'+(book[k]?'オン':'オフ')+'</button></div>').join('')+
- '<p>棚の難しさは Easy・Normal・Hard・Expert の順に上がるよ。各依頼は4工程。右上の番号で3つの依頼を切り替えられるよ。</p><p>部品は指で運ぶか、部品と置く場所を順に押してね。迷ったら「ヒント」を押そう。</p><p>キーボードは Tab で移動。作業台では矢印キーで選んで、スペースか Enter で操作。Esc で工房へ。</p><div class="credits">'+(memoryOnly?'記録はこの画面を開いている間だけ残ります。':'このブラウザに自動で記録します。')+'<br>効果音　Gamemaster Audio / Pro Sound Collection<br>音楽　Runway　　書体　Zen Maru Gothic<br>こぐまの手しごと屋　1.4</div></div>')
+ '<p>棚の難しさは Easy・Normal・Hard・Expert・Master の順に上がるよ。Master は Easy 18件、Normal 15件、Hard 12件、Expert 9件を完成させると開くよ。各依頼は4工程。右上の番号で3つの依頼を切り替えられるよ。</p><p>部品は指で運ぶか、部品と置く場所を順に押してね。迷ったら「ヒント」を押そう。</p><p>キーボードは Tab で移動。作業台では矢印キーで選んで、スペースか Enter で操作。Esc で工房へ。</p><div class="credits">'+(memoryOnly?'記録はこの画面を開いている間だけ残ります。':'このブラウザに自動で記録します。')+'<br>効果音　Gamemaster Audio / Pro Sound Collection<br>音楽　Runway　　書体　Zen Maru Gothic<br>こぐまの手しごと屋　1.6</div></div>')
 }
 document.addEventListener('click',e=>{
  let btn=e.target.closest('button');if(!btn)return;let {act,id:dest,n,key:k}=btn.dataset;audioStart();
@@ -2225,7 +2550,8 @@ document.addEventListener('click',e=>{
  if(modal.open&&act!=='toggle')modal.close();
  switch(act){
  case 'start':start(+dest,nextLevel(+dest));break;
- case 'shelf':book.shelf=+n;save();drawShelf();$('shelfTabs').querySelector('[data-n="'+n+'"]').focus({preventScroll:true});break;
+ case 'gate':masterDoor();break;
+ case 'shelf':case 'requirement':chooseCabinet(+n);break;
  case 'home':home();break;
  case 'prefs':prefs();break;
  case 'toggle':book[k]=!book[k];save();document.body.classList.toggle('reduced',!book.motion);if(!book.bgm)music.pause();audioStart();if(book.fx)play();if(stageOpen&&s.phase===4){showPins();render()}prefs();modal.querySelector('[data-key="'+k+'"]').focus();break;
@@ -2239,10 +2565,11 @@ document.addEventListener('click',e=>{
  case 'reset':clearTemp();s=newStep(s.phase);book.work[code()]=s;save();render();transition();pad.focus();break;
  case 'again':start(id,l,true);break;
  case 'next':{
+ if(s.openedMaple&&masterOpen()){chooseCabinet(4);break}
  if(book.stamps.length===totalJobs){album();break}
  for(let i=1;i<=totalJobs;i++){
  let pos=(l*jobs.length+id+i)%totalJobs,a=pos%jobs.length,b=Math.floor(pos/jobs.length);
- if(!stamp(3*a+b)){start(a,b);break}
+ if((a<24||masterOpen())&&!stamp(3*a+b)){start(a,b);break}
  }break}
  }
 });
