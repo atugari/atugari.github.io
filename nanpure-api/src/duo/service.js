@@ -1,3 +1,4 @@
+import * as Matches from './matches.js';
 import {Choices,choiceActions} from './choices.js';
 import {Community} from './community.js';
 import {input,hash,validKey,siteOrigin,owner} from '../http.js';
@@ -26,17 +27,29 @@ export async function duo(request,env,url){
  }
  if(type==='status'&&request.method==='GET')return get('gallery').fetch('https://game/status');
  if(request.headers.get('origin')!==siteOrigin)return reply({error:'このサイトからは利用できません。'},403);
+ if(type==='match'&&request.method==='GET'&&request.headers.get('Upgrade')?.toLowerCase()==='websocket'){
+  const room=url.searchParams.get('room');
+  if(!roomKey.test(room))return invalid();
+  return get('match:'+room).fetch('https://game/pudding',{headers:{Upgrade:'websocket'}});
+ }
  if(type==='mine'&&request.method==='GET'&&request.headers.get('Upgrade')?.toLowerCase()==='websocket'){
   const room=url.searchParams.get('room')||'open';
   if(room!=='open'&&!roomKey.test(room))return invalid();
   return get('mine:'+room).fetch('https://game/'+room,{headers:{Upgrade:'websocket'}});
  }
- if(request.method!=='POST'||!['rooms','tower','plaza'].includes(type)||!request.headers.get('content-type')?.startsWith('application/json'))return invalid();
+ if(request.method!=='POST'||!['rooms','tower','plaza','match'].includes(type)||!request.headers.get('content-type')?.startsWith('application/json'))return invalid();
  const a=await input(request,1600);
  if(!validKey(a.key))return invalid();
  const scope=type==='tower'?'score':type==='plaza'?'gallery':'rooms';
  const id=await playerId(scope,a.key);
  delete a.key;
+ if(type==='match'){
+  if(!['relay','race'].includes(a.kind))return invalid();
+  const permit=await get('rooms').fetch('https://game/allow',{method:'POST',body:JSON.stringify({id:'match:'+id})});
+  if(!permit.ok)return reply({error:'3秒待ってから作成してください。'});
+  const room=crypto.randomUUID();
+  return get('match:'+room).fetch('https://game/new-match',{method:'POST',body:JSON.stringify({a,room,id:await playerId('pudding',id)})});
+ }
  if(type==='rooms'){
   const permit=await get('rooms').fetch('https://game/allow',{method:'POST',body:JSON.stringify({id})});
   if(!permit.ok)return permit;
@@ -65,9 +78,9 @@ export class DuoRoom {
  get community(){return this.social??=new Community(this)}
  async fetch(request){
   const route=new URL(request.url).pathname.slice(1);
-  if(route==='status')return reply({ok:this.sql.exec('SELECT 1 AS n').one().n===1,version:1,day:day()});
+  if(route==='status')return reply({ok:this.sql.exec('SELECT 1 AS n').one().n===1,version:1,pudding:1,day:day()});
   if(request.headers.get('Upgrade')==='websocket'){
-   if(route!=='open'&&!this.get('exists'))return reply({missing:true},404);
+   if(route==='pudding'?!(this.get('match')?.expires>Date.now()):route!=='open'&&!this.get('exists'))return reply({missing:true},404);
    if(this.ctx.getWebSockets().length>=96)return reply({full:true},503);
    const [client,ws]=Object.values(new WebSocketPair());
    this.ctx.acceptWebSocket(ws);ws.serializeAttachment({scope:route});
@@ -80,17 +93,27 @@ export class DuoRoom {
    return reply({reports:this.sql.exec('SELECT post,at,nick,body,reason FROM flags WHERE at>=? ORDER BY at DESC LIMIT 200',Date.now()-30*86400000).toArray()});
   }
   const {a,id,room}=await request.json();
+  if(route==='new-match'){
+   const table=Matches.createTable(id,a.kind,Date.now());
+   this.put('match',table);await this.ctx.storage.setAlarm(table.expires);
+   return reply({room});
+  }
   if(route==='allow')return this.slow(id,3000)?reply({error:'少し待ってから作成してください。'},429):reply({ok:true});
   if(route==='create'){this.put('exists',true);return reply({room})}
   if(route==='tower')return this.tower(id,a);
   if(route==='plaza'){
-   if(!['list','vote','remove','post'].includes(a.k))return invalid();
+   if(!['list','vote','remove','post','attempt'].includes(a.k))return invalid();
    if(a.k!=='list'&&this.slow(id+a.k,a.k==='post'?3000:250))return reply({error:'少し待ってからお試しください。'});
    const lib=this.get('gallery')||{seq:0,items:[]};
+   if(a.k==='attempt'){
+    Matches.weekly(this,lib,id,a);
+    return reply({ok:true});
+   }
    if(a.k==='post'&&lib.items.length>=300)return reply({error:'広場が満員です。自分の古い作品を整理してください。'});
    if(a.k==='vote'&&lib.items.some(v=>v.id===a.id&&v.votes.length>=120&&!v.votes.includes(id)))return reply({error:'この塔の投票は終了しました。'});
    const result=Plaza.action(Oven,lib,id,a);
    if(result.modified)this.put('gallery',lib);
+   if(!result.error)Object.assign(result,Matches.weekly(this,lib,id,a));
    return reply(result);
   }
   return invalid();
@@ -125,6 +148,21 @@ export class DuoRoom {
  async webSocketMessage(ws,data){
   try{
    if(typeof data!=='string'||data.length>1200)return ws.close(1008,'invalid');
+   const seat=ws.deserializeAttachment();
+   if(seat?.scope==='pudding'){
+    const {key,a}=JSON.parse(data);
+    if(!a||!['join','sync','start','bank','take','leave','again'].includes(a.k))return ws.close(1008,'invalid');
+    let uid=seat.id;
+    if(!uid){
+     if(a.k!=='join'||!validKey(key))return ws.close(1008,'session');
+     uid=await playerId('pudding',await playerId('rooms',key));
+     if(ws.readyState!==1)return;
+    }
+    if(!['leave','join'].includes(a.k)&&this.slow(uid+':'+a.k,a.k==='sync'?150:65)){
+     ws.send(JSON.stringify({retry:true}));return;
+    }
+    return Matches.handle(this,ws,uid,a);
+   }
    const {key,n,a}=JSON.parse(data);
    if(!Number.isSafeInteger(n)||!actions.has(a?.k))return ws.close(1008,'invalid');
    let {id,scope}=ws.deserializeAttachment();
@@ -151,6 +189,7 @@ export class DuoRoom {
   }
  }
  leave(ws,code){
+  if(ws.deserializeAttachment()?.scope==='pudding')return Matches.disconnected(this,ws);
   const session=ws.deserializeAttachment(),id=session?.id;
   try{ws.serializeAttachment({scope:session?.scope});ws.close(code)}catch{}
   if(!id||this.ctx.getWebSockets().some(other=>other!==ws&&other.readyState===1&&other.deserializeAttachment()?.id===id))return;
@@ -158,6 +197,7 @@ export class DuoRoom {
   if(p)this.community.post(p,'leave','退出しました');
   this.notify(ws);
  }
+ alarm(){return Matches.alarm(this)}
  webSocketClose(ws){this.leave(ws,1000)}
  webSocketError(ws){this.leave(ws,1011)}
  mine(id,a,scope='open',joined=false){
