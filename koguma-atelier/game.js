@@ -175,7 +175,7 @@ function pin(choice){
 }
 function adorn(i,l,offset=0){
  let n=book.pins[i*3+l];if(!n)return '';
- let [x,y,k]=[[180,241,.96],[180,263,1],[133,174,1.2],[180,189,1.2],[114,197,1],[180,293,.97],[281,212,.85],[180,287,.84],[113,257,.85],[182,111,.87],[180,267,.78],[180,264,.8],[144,275,.8],[270,235,1],[180,262,.74],[185,250,.74],[180,284,.8],[181,137,.8]][i];
+ let [x,y,k]=[[180,241,.96],[180,263,1],[133,174,1.2],[180,189,1.2],[114,197,1],[180,293,.97],[281,212,.85],[180,287,.84],[113,257,.85],[182,111,.87],[180,267,.78],[180,264,.8],[144,275,.8],[270,235,1],[180,262,.74],[185,250,.74],[180,284,.8],[181,137,.8],[168,225,.88],[180,70,.92],[180,302,.83],[180,275,.8],[171,239,.9],[52,234,.94]][i];
  return G(x,y+offset,pin(n),k)
 }
 
@@ -325,6 +325,7 @@ function updateMotion(h){
 }
 // Same poses, paths and timing as the six illustrated closing sequences.
 function updateFinal(t){
+ if(id>=18){animateHoney(t);return}
  if(id>=12){animateWalnut(t);return}
  if(id>=6){animateSecond(t);return}
  let wave=Math.sin(t*7),dy=0;
@@ -522,7 +523,7 @@ const chip=(x,y,val,w=106)=>G(x,y,R(-w/2,-17,w,34,16,'#603826','#ffdf90',1.8)+tx
 let sceneBase;
 function render(overlayOnly=false){
  if(!stageOpen)return;
- if(!overlayOnly){tools=[];sceneBase=s.phase===4?finishedArt():s.phase===3?challenge():id>=12?walnutStage():id>=6?secondGames[id-6]():[clockGame,stitchGame,trainGame,glassGame,radioGame,snowGame][id]();}
+ if(!overlayOnly){tools=[];sceneBase=s.phase===4?finishedArt():id>=18?expertStage():s.phase===3?challenge():id>=12?walnutStage():id>=6?secondGames[id-6]():[clockGame,stitchGame,trainGame,glassGame,radioGame,snowGame][id]();}
  let body=sceneBase;
  if(kbd>=0&&tools.length){kbd%=tools.length;let q=tools[kbd];body+=C(q.x,q.y,q.r+3,'none','#fff',6)+C(q.x,q.y,q.r+3,'none','#116998',3)}
  if(v.hint&&v.hint>performance.now()&&s.phase<4&&!v.win)body+=hintMark();
@@ -552,7 +553,7 @@ function parts(items,body,text,hint,scale=.81){
  let y=multi?323+row*55:375,x=180+span*(j-(cols-1)/2);
  let r=Math.min(30,span*.43,multi?24:29);
  spot(o.x,o.y,o.r||39,'target',i);
- if(v.select===i){body+=ring(x,y,r+2,'#ffe977',true);body+=ring(o.x,o.y,(o.r||34)*.82,'#ffef8e',true)}
+ if(v.select===i){body+=ring(x,y,r+2,'#ffe977',true);if(id<18)body+=ring(o.x,o.y,(o.r||34)*.82,'#ffef8e',true)}
  else body+=E(x,y+5,r,r*.7,'#352117','',1,'opacity=".56"');
  let a=o.art;spot(x,y,Math.min(38,span*.49,multi?27:36),'item',i,{art:a});
  if(!(held?.moved&&held.i===i))body+=G(x,y,a,o.k||scale);
@@ -966,6 +967,7 @@ pad.onkeydown=e=>{
 pad.onkeyup=e=>{if((e.key==='Enter'||e.key===' ')&&held?.pointer===-1){e.preventDefault();let selected=held.type==='item';kbd=-1;release(held.now);if(selected&&!v.win)render()}};
 pad.onblur=()=>{if(held?.pointer===-1)release(held.now,true)};
 function finishedArt(){
+ if(id>=18)return honeyModel(id-18,l,false,true)+adorn(id,l);
  if(id>=12)return built(id-12,l,true)+adorn(id,l);
  if(id>=6)return secondFinish();
  let b='';
@@ -1415,7 +1417,7 @@ jobs.push(
  {name:'花かご',names:['野原の散歩','お見舞いの花','秋の収穫祭'],titles:['飾り','水分け','編み目','花束'],fin:['草原の香りまで届きそう。','この色なら元気が出るね。','お祭りの準備はばっちりだね。']},
  {name:'卓上扇風機',names:['夏の昼下がり','海辺の食堂','夏休みの宿'],titles:['部品','軸受け','調整','風向き'],fin:['涼しい風でお昼寝できそう。','かき氷がもっとおいしくなるね。','風鈴が気持ちよさそうに揺れてるよ。']}
 );
-const totalJobs=jobs.length*3;
+
 const enamel=n=>[mint,rub,'url(#blue)'][n],grape='url(#violet)';
 function reel(k=0){
  return C(0,3,50,black)+C(0,0,50,k?metal:gold,ink,2.6)+C(0,0,45,'none',ink,1.5)+T(6,i=>rot(i*60,0,0,C(0,-29,11,black,ink,1.4)+P('M-7 -33Q0 -42 7 -33','none',cream,1.5)))+C(0,0,13,wood)+bolt(0,0,7)
@@ -1865,6 +1867,300 @@ function bearings(){
 }
 
 ;
+// Expert shelf. Save indices 0–53 stay unchanged.
+jobs.push(
+ {name:'蜜しぼり器',names:['初夏のアカシア','クローバーの丘','山栗のはちみつ'],titles:['組立','花畑','配管','蜂の巣'],fin:['ひとさじだけ、味見してみる？','草の香りがふわっと広がるね。','こんがり焼いたパンにぴったり。']},
+ {name:'タイプライター',names:['森の喫茶店','お茶会の招待状','焼きたての看板'],titles:['キー','リボン','字模様','活字'],fin:['最初の一枚は、お品書きだよ。','これでみんなを招待できるね。','お店の入り口に貼っておこう。']},
+ {name:'観覧車',names:['丘の遊園地','夕暮れの広場','夜のともしび'],titles:['組立','座席','電球','回転'],fin:['いちばん上から家が見えたよ。','夕焼けをもう一周、いいかな？','明かりがつくと、まるで花みたい。']},
+ {name:'石窯オーブン',names:['朝の丸パン','りんごのパイ','お祝いの焼き菓子'],titles:['部品','焼き印','分量','火加減'],fin:['ぱりっといい音がしたよ。','窓の外までりんごの香り。','さあ、冷めないうちにどうぞ。']},
+ {name:'からくり金庫',names:['木の実の貯金','小さな宝もの','店主の大切な物'],titles:['金具','合言葉','目盛','留め金'],fin:['冬の分は大事にしまおう。','宝ものは、拾ったボタンだって。','中身は工房の最初のはんこだよ。']},
+ {name:'手織り機',names:['おそろいのしおり','野いちご色の帯','冬ごもりの毛布'],titles:['糸巻き','糸順','糸ほどき','花模様'],fin:['二人で同じ本を読もうね。','かごに結ぶとよく似合うね。','長い冬もあたたかく過ごせそう。']}
+);
+const totalJobs=jobs.length*3;
+function honeyCell(f=gold){
+ return P('M0 -29L25 -14V14L0 29L-25 14V-14Z',f,ink,2.4)+P('M-19 6V-10L0 -21L10 -15','none','#fff9',3.5)
+}
+function breadBun(k=0){
+ return E(0,4,28,18,'#91452b',ink,2)+E(0,0,28,20,k===1?gold:clay,ink,2.4)+(k===2?flower(0,0,1.14,cream):T(3,i=>P('M'+(-14+10*i)+' -10l6 10','none','#fff1b7',3.4)))
+}
+function carCup(k,f){
+ return R(-18,-17,36,35,13,cream,ink,2.2)+R(-15,-12,30,16,7,black)+G(0,-3,littleFace(k%6),.34)+R(-21,0,42,19,8,f,ink,2.3)+L(-16,5,16,5,'#fff7c6',2.1)+bolt(0,11,4)
+}
+function honeyModel(j,n,assemble=false,live=false){
+ const color=[mint,rub,'url(#blue)'][n],accent=[clay,grape,mint][n],sw=i=>colors[(i+n)%6];
+ let body=shadow(180,320,140),loose=[],finish='';
+ const add=(x,y,art,r=25,k=.86,key='')=>loose.push({x,y,art,r,k,key});
+ const tube=(x,y,x2,y2,w=10)=>L(x,y,x2,y2,ink,w+5)+L(x,y,x2,y2,gold,w);
+ const trim=(x,y,w)=>R(x,y,w,17,6,wood,ink,2.8)+L(x+5,y+4,x+w-5,y+4,'#fff5ae',2);
+ if(j===0){
+  body+=R(67,236,23,77,8,wood)+R(246,236,23,77,8,wood)+P('M52 91Q158 50 282 91L263 245Q177 283 70 245Z',clay,ink,4)+T(9,i=>L(58+24*i,100,74+i*20,246,'#71382099',2.6))+T(2,i=>R(54+i*10,115+100*i,224-i*20,18,8,metal,ink,2.7))+E(167,90,115,31,gold,ink,3)+E(167,90,98,20,'#7b4430',ink,2)+tube(167,92,167,37,11)+tube(167,37,255,37,10)+tube(254,214,305,214)+tube(305,214,305,239)+R(278,268,56,47,10,'url(#aqua)',ink,3)+R(282,281,48,29,7,gold)+R(274,264,64,10,4,cream);
+  if(live)body+=tagPart('drip',G(305,245,P('M0 -9Q-14 9 0 10Q14 9 0 -9',gold)));
+  add(166,173,honeyCell(gold)+flower(0,0,1.12,cream),30,.7);add(255,40,R(-12,-24,24,48,10,color),25,.9);add(305,214,C(0,0,15,metal)+bolt(0,0,7));add(168,78,gear(0,0,25,10,color),25,.88,'press');
+  add(82,113,screw(0,0,32,15));add(246,113,screw(0,0,-28,15));add(94,222,emblem(n,0,0,1.53));add(232,224,emblem(n+1,0,0,1.4));
+ }else if(j===1){
+  body+=R(40,130,280,165,27,color,ink,4)+R(31,102,298,44,11,black,ink,3)+R(26,109,308,11,5,metal)+R(83,23,194,108,8,cream,ink,3)+T(4,i=>R(107,47+i*17,141-14*i,4,2,'#b48567',''))+P('M56 179H304L336 262Q343 287 319 293H41Q17 287 24 262Z',color,ink,3)+R(31,274,298,30,11,wood,ink,3)+trim(25,276,310)+R(50,177,260,82,10,black);
+  body+=T(14,i=>G(70+36*(i%7),198+39*(i>6),C(0,1,15,metal)+C(0,-1,13,dial)+tx(0,4,String.fromCharCode(65+i),14)));
+  add(58,108,spool(accent),23,.77);add(302,108,spool(clay),23,.77);
+  add(180,144,R(-29,-16,58,32,10,gold)+P('M-15 -6L0 6L15 -6',cream),25,.7,'type');
+  add(98,151,C(0,0,22,black)+C(0,0,17,metal)+bolt(0,0,7));add(262,151,C(0,0,22,black)+C(0,0,17,gold)+bolt(0,0,7));
+  add(180,267,R(-55,-9,110,19,8,cream),26,.41);add(63,268,buttonArt(0,0,16,rub));add(297,268,buttonArt(0,0,16,mint));
+ }else if(j===2){
+  body+=tube(85,303,180,152,18)+tube(275,303,180,152,18)+trim(46,296,268);
+  const ringArt=C(0,0,111,'none',ink,14)+C(0,0,111,'none',gold,8)+C(0,0,86,'none',ink,4)+T(7,i=>rot(i*360/7,0,0,tube(0,0,0,-112,5)+bolt(0,-82,5)));
+  body+=tagPart('ferris',G(180,147,ringArt));
+  for(let i=0;i<7;i++){
+   let [x,y]=polar(180,147,110,i*360/7);
+   add(x,y,carCup(i,sw(i)),27,.98,'cabin'+i)
+  }
+  add(180,147,C(0,0,32,color)+flower(0,0,1.85,cream),32,.66);
+ }else if(j===3){
+  body+=R(33,221,294,93,14,wood,ink,3)+P('M31 248V161A149 133 0 0 1 329 161V248Z',clay,ink,3.2)+T(5,i=>L([81,45,35,34,34][i],63+i*40,360-[81,45,35,34,34][i],63+i*40,'#85452a',3))+T(17,i=>L(65+i%6*44+(Math.floor(i/6)%2)*21,104+Math.floor(i/6)*40,65+i%6*44+(Math.floor(i/6)%2)*21,140+Math.floor(i/6)*40,'#87452e',2));
+  body+=P('M69 228V170A111 85 0 0 1 291 170V228Z',black,ink,8)+P('M79 221V170A101 76 0 0 1 281 170V221Z','#703527',gold,5)+tagPart('ovenlight',G(180,203,P('M-78 0Q-91 -22 -52 -57Q-51 -41 -35 -36Q-13 -54 -9 -91Q16 -83 25 -47Q52 -77 48 -51Q85 -42 77 0Z',rub)+P('M-39 0Q-53 -28 -14 -59Q-19 -36 2 -30Q21 -62 42 0Z',gold)))+trim(22,225,316)+R(66,256,228,41,13,color);
+  add(180,62,C(0,0,24,metal)+C(0,0,19,dial)+L(0,0,10,-11,ink,4)+bolt(0,0,4));for(let i=0;i<3;i++)add(117+i*63,207,breadBun(i),28,.83);
+  add(106,276,buttonArt(0,0,15,clay));add(254,276,buttonArt(0,0,15,cream));add(66,121,flower(0,0,1.3,dial));add(294,121,flower(0,0,1.3,accent));
+ }else if(j===4){
+  body+=R(57,253,48,61,9,wood)+R(255,253,48,61,9,wood)+R(39,31,282,262,25,wood,ink,4)+R(52,45,256,235,16,gold,ink,3)+R(66,56,228,209,13,color,ink,3)+R(75,66,210,190,13,'none','#ffdf9f',2)+C(172,158,76,black,ink,3)+C(172,158,65,gold,ink,3)+C(172,158,57,dial)+T(24,i=>rot(i*15,172,158,L(172,105,172,i%3?110:116,ink,i%3?2:4)));
+  add(172,158,C(0,0,39,wood)+T(3,i=>rot(120*i,0,0,R(-7,-39,14,43,7,gold)))+bolt(0,0,14),41,.53,'handle');
+  add(268,149,R(-12,-30,24,60,10,metal)+R(-5,-16,10,32,5,black),26,.77);
+  for(let i=0;i<4;i++)add(i%2?275:84,i<2?79:243,screw(0,0,i*35,15));add(60,152,R(-15,-32,30,64,8,gold)+T(3,i=>L(-14,-16+i*16,14,-16+i*16)),27,.67);add(172,60,emblem(n,0,0,1.35));
+ }else{
+  body+=R(35,27,35,277,10,wood,ink,3.2)+R(290,27,35,277,10,wood,ink,3.2)+trim(22,46,316)+trim(21,278,318)+T(18,i=>L(85+11*i,62,85+11*i,281,i%2?'#fff2c6':'#bb7045',4))+R(78,175,205,107,3,'url(#weave)')+T(4,i=>R(80,182+i*24,201,11,2,i%2?color:accent,ink,1.3))+T(5,i=>emblem((i+n)%4,101+i*40,225,1.15))+trim(37,107,286);
+  for(let i=0;i<4;i++)add(85+i*63,55,spool(sw(i)),25,.8);
+  add(172,151,P('M-57 0Q-12 -31 57 0Q-14 31 -57 0Z',wood)+R(-25,-7,50,14,7,gold),30,.42,'shuttle');add(52,115,gear(0,0,22,10,gold));add(308,115,gear(0,0,22,10,metal));add(180,286,bow(0,0,.93,accent),29,.78)
+ }
+ const usable=6+n;
+ for(let [i,o] of loose.entries()){
+  let art=G(o.x,o.y,o.art);
+  if(assemble&&i<usable&&!done(i))body+=G(o.x,o.y,o.art,1,0,'opacity=".22"')+ring(o.x,o.y,o.r-2);
+  else body+=live&&o.key?tagPart(o.key,art):art
+ }
+ if(!assemble)return body+finish;
+ const pieces=loose.slice(0,usable).map(o=>({...o,x:27+o.x*.85,y:5+o.y*.85,r:o.r*.88}));
+ return parts(pieces,G(27,5,body+finish,.85),'部品の形と向きを見比べよう','部品を選んでヒントを押すと、合う場所が光るよ。')
+}
+models.push(...Array.from({length:6},(_,i)=>n=>honeyModel(i,n)));
+frames.push(...Array(6).fill('3 -1 354 334'));
+function animateHoney(t){
+ const wave=Math.sin(t*5);
+ switch(id){
+ case 18:transform('press',trans(168,78,1,t*135));transform('drip',trans(305,242+(t*1.8%1)*22,.65));break;
+ case 19:transform('type',trans(180+Math.sin(t*3)*29,144));break;
+ case 20:transform('ferris',trans(180,147,1,t*80));for(let i=0;i<7;i++)transform('cabin'+i,trans(...polar(180,147,110,i*360/7+t*80)));break;
+ case 21:transform('ovenlight',trans(180,203,1+.06*wave));break;
+ case 22:transform('handle',trans(172,158,1,wave*120));break;
+ case 23:transform('shuttle',trans(172+wave*58,151));break
+ }
+}
+
+;
+const railsPlans=[[[[1,2],[1,3],[6,3],[6,2],[1,3],[6,2],[1,2],[6,2],[6,3]],[13,3,9,26,18,11,30,10,0]],[[[1,2],[6,2],[6,2],[6,2],[6,2],[6,2],[1,3],[1,2],[1,2],[1,2]],[15,28,25,3,29,17,18,4,7,21]],[[[1,2],[6,2],[1,2],[1,2],[1,2],[1,3],[1,3],[6,2],[6,2]],[12,9,22,28,18,25,6,24,14]],[[[1,2],[6,2],[1,2],[1,3],[6,3],[6,2],[6,2],[6,2],[6,2],[1,2]],[13,17,4,20,0,26,25,3,10,18]],[[[1,2],[6,2],[1,3],[6,2],[6,2],[1,2],[1,2],[1,3],[1,3],[6,2]],[12,15,30,14,16,8,10,27,33,17]],[[[1,2],[6,2],[1,3],[1,2],[6,3],[6,3],[6,3],[1,2],[6,2]],[13,20,0,21,5,3,6,33,24]]];
+const queenPlans=[[[4,2,0,5,3,1],[33,9,10,6]],[[4,0,3,6,2,5,1],[36,44,8,31,24,5,45,42,13,11,10,22,41,18,2]],[[2,4,6,1,3,5,0],[26,27,43,32,18,35,34,13,15,24,17,10,4,21,19]],[[3,0,4,1,5,2],[27,11,17,1]],[[4,0,5,3,1,6,2],[37,21,20,3,13,30,1,5,34,9,25,31,2,47,12]],[[4,0,5,3,1,6,2],[30,22,31,25,32,26,47,46,0,43,20,33,45,8,5]]];
+const fabricPlans=["1011000010101010110011001","0110110010110011011000100","0110010010111100011001101","1100010101010111101100110","0001001111110001001001110","0110011001101001000100111"];
+const bunsPlans=[[8,9,6,4,2,1,7,5,3],[7,5,3,4,1,2,8,6,9],[7,6,8,5,3,9,4,2,1],[5,9,8,2,4,7,1,3,6],[5,2,1,6,4,3,9,8,7],[3,1,5,7,4,9,6,2,8]];
+const pressPlans=[[4,3,2,5,1,0],[5,3,1,4,2,0],[5,3,4,2,1,0],[5,4,3,0,1,2],[4,5,3,2,1,0],[5,3,4,2,1,0]];
+const cabinPlans=[[1,5,2,3,0,6,4],[1,3,0,6,5,4,2],[2,1,0,6,5,4,3],[4,2,6,5,1,3,0],[2,1,0,6,4,5,3],[1,0,6,5,4,3,2]];
+const kilnPlans=[[[[2,1,0],[0,1,1],[1,0,1]],[6,8,9]],[[[1,1,0],[0,1,1],[1,1,1]],[9,4,1]],[[[2,1,0],[1,1,1],[0,1,1]],[2,6,3]],[[[1,1,1],[1,2,0],[0,1,1]],[7,5,1]],[[[1,0,1],[0,1,1],[1,1,1]],[1,1,5]],[[[1,1,0],[0,2,1],[1,1,1]],[9,1,8]]];
+
+;
+// Nine puzzles on the honey shelf. Keep hints local to the currently open puzzle.
+function expertStage(){
+ if(!s.phase)return honeyModel(id-18,l,true);
+ return [[flowerPlot,slideLocks,honeyLights],[untie,chartCloth,printType],[trayTotals,honeyLights,roundWheel],[chartCloth,trayTotals,heat],[printType,heat,slideLocks],[roundWheel,untie,flowerPlot]][id-18][s.phase-1]()
+}
+const changeAt=(a,i,v)=>a.map((n,j)=>i===j?v:n);
+function exButton(x,y,w,text,tip,run,color=dial){
+ if(run){
+  choice(x,y,23,tip,run);tools.at(-1).data.box=[w/2,y-23,y+23]
+ }
+ return G(x,y,R(-w/2,-21,w,47,11,wood,ink,2.2)+R(-w/2,-23,w,44,10,run?color:'#cfa478',ink,2.2)+tx(0,6,text,17))
+}
+function slideLocks(){
+ const safe=id===22,[bars,start]=railsPlans[l+(safe?3:0)],a=s.puzzle??=start.slice();
+ function moves(u){
+  const free=Array(36).fill(true);
+  u.forEach((p,i)=>{let [d,n]=bars[i];for(let k=0;k<n;k++)free[p+k*d]=false});
+  let out=[];
+  for(let i=0;i<u.length;i++){
+   let p=u[i],[d,n]=bars[i],j=d===1?p%6:Math.floor(p/6);
+   if(j&&free[p-d])out.push([2*i,changeAt(u,i,p-d)]);
+   if(j+n<6&&free[p+n*d])out.push([2*i+1,changeAt(u,i,p+d)])
+  }
+  return out
+ }
+ function next(){
+  if(a[0]===16)return -1;
+  const key=u=>u.map(x=>String.fromCharCode(x+48)).join(''),at=key(a);
+  if(v.steps?.has(at))return v.steps.get(at);
+  let queue=[a],p=new Map([[at,null]]);
+  for(let u of queue){
+   let prev=key(u);
+   for(let [i,z] of moves(u)){
+    let k=key(z);if(p.has(k))continue;
+    p.set(k,[prev,i]);
+    if(z[0]===16){
+     v.steps=new Map();
+     while(k!==at){let [before,move]=p.get(k);v.steps.set(before,move);k=before}
+     return v.steps.get(at)
+    }
+    queue.push(z)
+   }
+  }
+ }
+ const hint=next(),options=new Map(moves(a)),step=43;
+ coach(safe?'赤い留め金を右端まで動かそう':'赤い管を右の出口へつなごう','矢印を押すと１マス移動。先に縦の部品をどけて、赤い道をあけよう。');
+ let b=plaque('赤い部品を右の出口へ','動かしたい方の矢印を押そう')+R(46,74,268,268,11,black)+T(36,i=>R(52+43*(i%6),80+43*Math.floor(i/6),41,41,6,'#845139','#ae7854',1))+P('M310 175H322V168L337 186L322 204V197H310Z',rub,ink,2);
+ return b+a.map((p,i)=>{
+  let [d,n]=bars[i],x=72.5+p%6*step,y=100.5+Math.floor(p/6)*step;
+  let len=n*step,mid=len/2-step/2,rod=R(-19,-19,len-5,38,9,i?(d===6?mint:gold):rub,ink,2)+L(-12,-14,len-34,-14,'#fff8',2);
+  if(n===3)rod+=bolt(mid,0,6);
+  for(let t=0;t<2;t++){
+   let offset=t*(n-1)*step,idx=i*2+t,u=options.get(idx);
+   if(u)choice(x+(d===1?offset:0),y+(d===6?offset:0),21.4,idx===hint,()=>touchNext(u,u[0]===16));
+   rod+=G(offset,0,u?C(0,0,13,cream)+P('M4 -7L-4 0L4 7','none',ink,3.6):screw(0,0,25,7),1,180*t)
+  }
+  return G(x,y,rod,1,d===1?0:90)
+ }).join('')
+}
+function flowerPlot(){
+ const loom=id===23,[answer,blocked]=queenPlans[l+(loom?3:0)],n=answer.length,d=270/n,a=s.puzzle??=Array(n).fill(-1);
+ const clashes=(i,j)=>i!==j&&a[j]>=0&&(a[i]===a[j]||Math.abs(a[i]-a[j])===Math.abs(i-j));
+ const tip=a.findIndex((x,i)=>x!==answer[i]);
+ coach('縦・横・斜めに重ならず１行１輪','斜めは遠くまで一直線。赤い枠が付いた花は同じ列か斜めに仲間がいるよ。');
+ return plaque(n+' 輪を置こう　斜めも１輪まで','同じ行を押すと植え替え')+R(41,71,278,274,15,wood)+T(n*n,i=>{
+  let row=Math.floor(i/n),col=i%n,x=180+(col-(n-1)/2)*d,y=208+(row-(n-1)/2)*d;
+  const on=a[row]===col,locked=blocked.includes(i),bad=on&&a.some((_,r)=>clashes(row,r));
+  if(!locked){
+   choice(x,y,d*.5,row===tip&&col===answer[row],()=>{let u=changeAt(a,row,on?-1:col);touchNext(u,same(u,answer))});
+   tools.at(-1).data.box=[d/2,y-d/2,y+d/2]
+  }
+  return G(x,y,R(-d/2+1,-d/2+1,d-2,d-2,6,locked?wood:loom?(i+row*n+row+col)%2?dial:'#eed6b6':(row+col)%2?'#4f9278':'#7aae70',bad?'#b41f28':ink,bad?3:1.3)+
+    (locked?P('M-6 -6L6 6M6 -6L-6 6','none',cream,3):on?flower(0,0,d/32,bad?rub:cream):C(0,0,2.4,loom?'#ae7d63':'#b7d79b','')))
+ })
+}
+function honeyLights(){
+ const night=id===20,idx=l+3*night;
+ const cells=[];for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(Math.abs(x+y)<=2)cells.push([180+57*x+28.5*y,208+49.36*y]);
+ const effects=cells.map(([x,y])=>cells.reduce((mask,[a,b],j)=>Math.hypot(x-a,y-b)<60?mask|(1<<j):mask,0));
+ const a=s.puzzle??=[0b1001101100100010110,0b0111001100110110101,0b1011011110100111101,0b1100101011100010001,0b1010010101101011100,0b1101111010010111010][idx];
+ const darkCells=m=>effects.reduce((t,x,i)=>m>>i&1?t^x:t,0),off=darkCells(a);
+ coach(night?'電球を全部ともそう':'全部の部屋に蜜を満たそう','押した所と触れ合う全ての部屋が切り替わるよ。もう一度押すと元に戻るよ。');
+ return plaque(night?'光を全部ともそう':'金色の蜂の巣にしよう','周りの６方向も切り替わる')+cells.map(([x,y],i)=>{
+  const empty=off>>i&1;
+  choice(x,y,28.5,a>>i&1,()=>{let u=a^(1<<i);touchNext(u,darkCells(u)===0)});
+  return G(x,y,honeyCell(empty?black:gold)+(empty?C(0,0,7,'none','#f2dea5',2):night?star(0,0,1.43,'white'):P('M0 -16Q-21 13 0 15Q21 13 0 -16',clay,ink,1.8)+C(-4,5,3,cream,'')),1.07)
+ }).join('')
+}
+// A swap puzzle can always be solved by fixing the first misplaced piece.
+function pairSwap(a,goal,i,x,y,r){
+ const first=a.findIndex((b,j)=>b!==goal[j]),second=a.indexOf(goal[first]);
+ const pick=v.pick,tip=pick==null?first:pick===first?second:pick===second?first:pick;
+ choice(x,y,r,i===tip,()=>{
+  if(pick==null){v.pick=i;return}
+  if(i===pick){v.pick=null;return}
+  const u=swapIn(a,pick,i);touchNext(u,same(u,goal))
+ });
+ return pick===i
+}
+function trayTotals(){
+ const oven=id===21,goal=bunsPlans[l+3*oven],a=s.puzzle??=goal.map((_,i)=>goal[[1,2,4,5,7,6,3,8,0][i]]);
+ const sum=(arr,j)=>j<3?arr[j*3]+arr[j*3+1]+arr[j*3+2]:arr[j-3]+arr[j]+arr[j+3];
+ coach(oven?'パンを替えて縦横の合計を合わせよう':'人数を入れ替え縦横の合計を合わせよう','横は右の数、縦は下の数が目標だよ。２つ選んで交換しよう。');
+ return plaque('右と下の数が目標','２つ選んで交換　合えば緑')+R(38,77,227,218,16,wood)+T(6,j=>{
+  const target=sum(goal,j),on=sum(a,j)===target;
+  return G(j<3?292:79+(j-3)*72,j<3?115+j*70:319,R(-25,-21,50,42,9,on?mint:dial)+tx(0,7,(on?'✓':'')+target,19))
+ })+T(9,i=>{
+  const x=79+i%3*72,y=115+70*Math.floor(i/3),sel=pairSwap(a,goal,i,x,y,34);
+  return G(x,y,R(-32,-32,64,64,11,sel?mint:oven?black:'#fce0aa',sel?'#fff':ink,sel?3:2)+(oven?breadBun():G(0,0,carCup(a[i],colors[a[i]%6]),1.29))+C(0,3,16,cream,ink,1.7)+tx(0,11,a[i],22))
+ })
+}
+function chartCloth(){
+ const pattern=fabricPlans[l+(id===21?3:0)],goal=Array.from(pattern,Number),a=s.puzzle??=listOf(25,()=>0);
+ const clues=(arr,j)=>(listOf(5,k=>arr[j<5?j*5+k:j-5+k*5]).join('').match(/1+/g)||[]).map(x=>x.length);
+ coach('数字の分だけ続けて塗ろう','数字が２つ以上ある列では、かたまりの間を１マス以上あけよう。');
+ return plaque('数字は続けて塗るマスの数','かたまりの間は１マス以上')+R(35,76,282,266,16,wood)+T(10,j=>{
+  let q=clues(goal,j),hit=clues(a,j).join()===q.join();
+  return G(j<5?71:124+(j-5)*42,j<5?150+j*42:104,R(j<5?-28:-19,j<5?-19:-25,j<5?56:38,j<5?38:50,6,hit?mint:dial)+q.map((v,k)=>tx(j<5?(k-(q.length-1)/2)*16:0,j<5?6:6+15*(k-(q.length-1)/2),v,16)).join(''))
+ })+T(25,i=>{
+  const x=124+i%5*42,y=150+Math.floor(i/5)*42;
+  choice(x,y,21,a[i]!==goal[i],()=>{let u=changeAt(a,i,1-a[i]);touchNext(u,same(u,goal))});
+  tools.at(-1).data.box=[21,y-21,y+21];
+  return G(x,y,R(-20,-20,40,40,5,a[i]?enamel(l):cream,ink,1.3)+(a[i]?P('M-12 -12L12 12M-12 12L12 -12','none','#fff2bd',3):C(0,0,2,'#d3ab83','')))
+ })
+}
+
+// Use a reverse search from the goal once, then read the next hint in constant time.
+function dialGuide(a,goal,back){
+ const key=z=>z.join('');
+ if(!v.guide){
+  const queue=[goal];v.guide=new Map([[key(goal),-1]]);
+  for(const p of queue)for(const [move,z] of back(p)){
+   const k=key(z);if(!v.guide.has(k)){v.guide.set(k,move);queue.push(z)}
+  }
+ }
+ return v.guide.get(key(a))
+}
+function printType(){
+ const j=l+(id===22?3:0),word=['いちごたると','くまのおちゃ','はちみつぱん','どんぐりかぎ','にじのぼたん','こもれびみち'][j];
+ const a=s.puzzle??=pressPlans[j].slice(),goal=listOf(6);
+ const roll=(t,i,by)=>t.map((q,k)=>k<i||k>i+2?q:t[i+(k-i+by)%3]);
+ const hint=dialGuide(a,goal,t=>listOf(4,i=>[i,roll(t,i,2)]));
+ coach('３文字ずつ回して見本の順に','選んだ色の線の上の３文字だけが左にずれるよ。先頭は右端に回るよ。');
+ return plaque('見本　'+word,'線の上の３文字が左回り')+R(25,83,310,85,11,black)+T(6,i=>{
+  return G(55+i*50,125,C(0,1,23,gold)+C(0,-2,20,a[i]===i?mint:dial,ink,1.7)+tx(0,6,word[a[i]],23))
+ })+T(4,i=>{
+  let x=105+50*i,y=180+i*18;
+  return P('M'+(x-67)+' '+y+'h134','none',ink,9)+L(x-67,y,x+67,y,colors[i],6)+C(x,y,10,cream)+tx(x,y+5,i+1,14)
+ })+T(4,i=>{const x=66+i*76;
+  return exButton(x,300,62,'← '+(i+1),hint===i,()=>{const u=roll(a,i,1);touchNext(u,same(u,goal))},cream)+C(x,266,8,colors[i])
+ })
+}
+function roundWheel(){
+ const thread=id===23,a=s.puzzle??=cabinPlans[l+3*thread].slice(),goal=listOf(7);
+ const move=(t,i)=>i===0?t.slice(1).concat(t[0]):i===1?swapIn(t,0,1):[t[6],...t.slice(0,6)];
+ const hint=dialGuide(a,goal,t=>listOf(3,i=>[i,move(t,2-i)]));
+ coach('左上の１から時計回りに並べよう','左右のボタンで１つずつ回転。中央のボタンで上の２つだけを入れ替えよう。');
+ return plaque('左上から １・２・３…','上の２つだけ交換できるよ')+C(180,178,88,wood)+C(180,178,78,dial)+T(7,i=>rot((i-.5)*360/7,180,178,L(180,178,180,92,ink,5)))+C(180,178,32,gold)+tx(180,184,'時計回り',13)+R(108,72,144,54,18,clay,ink,2)+T(7,i=>{
+  let [x,y]=polar(180,178,89,(i-.5)*360/7);
+  return G(x,y,(thread?G(0,0,spool(colors[a[i]%6]),.84):G(0,0,carCup(a[i],colors[a[i]%6]),1.12))+C(0,0,17,a[i]===i?mint:cream)+tx(0,7,a[i]+1,21))
+ })+T(3,i=>exButton(80+100*i,318,91,['左回し','交換','右回し'][i],hint===i,()=>{let u=move(a,i);touchNext(u,same(u,goal))},i===1?gold:dial))
+}
+function heat(){
+ const [vec,goal]=kilnPlans[l+(id===22?3:0)],a=s.puzzle??=[2,2,2];
+ const next=(t,i)=>t.map((x,j)=>x+vec[i%3][j]*(i<3?1:-1)),legal=u=>u.every(x=>x>=0&&x<=9);
+ const hint=dialGuide(a,goal,t=>listOf(6,i=>[i,next(t,(i+3)%6)]).filter(([_,z])=>legal(z)));
+ coach('３つの目盛を目標に合わせよう','下の３つの数字は左・中央・右の変化量。０から９の範囲で増減できるよ。');
+ return plaque('目標　'+goal.join(' ・ '),'３つの数字の分だけ変化')+T(3,i=>{
+  let x=80+100*i;
+  return G(x,136,R(-41,-60,82,121,11,wood)+R(-32,-54,64,76,6,black)+T(9,k=>R(-27,13-k*7.6,54,5.8,2,k<a[i]?a[i]===goal[i]?mint:gold:'#735246',''))+tx(0,48,a[i]+' / '+goal[i],19,cream))
+ })+T(3,i=>chip(80+100*i,268,vec[i].join('・'),87))+T(6,i=>{
+  let u=next(a,i);
+  return exButton(80+100*(i%3),i<3?222:317,85,i<3?'＋':'−',i===hint,legal(u)?()=>touchNext(u,same(u,goal)):null,i<3?gold:mint)
+ })
+}
+function untie(){
+ const n=8+l,loom=id===23,a=s.puzzle??=listOf(n,i=>(i*([3,4,3][l])+(loom?3:0))%n);
+ const circles=listOf(2*n,j=>listOf(n,i=>(n+j+(j<n?i:-i))%n)),goal=circles[0];
+ const points=listOf(n,i=>polar(180,208,110,i*360/n));
+ // Only adjacent pegs may be swapped. Sort from the left of an inversion.
+ const pos=k=>points[a.indexOf(k)],adjacent=(i,j)=>Math.abs(i-j)===1||Math.abs(i-j)===n-1;
+ const first=a.findIndex((x,i)=>x>a[i+1]),pick=v.pick,tip=pick==null?first:pick===first?first+1:pick===first+1?first:pick;
+ coach(pick==null?'隣同士を替えて交差をなくそう':'隣の留め具と交換しよう','１本の輪になるように、１から順に外周をたどって並べよう。逆順でもいいよ。');
+ let b=plaque('糸の交差をすべてなくそう','隣り合う２個を選んで交換')+C(180,208,128,wood)+C(180,208,110,dial);
+ for(let i=0;i<n;i++){
+  const p=pos(i),q=pos((i+1)%n);
+  b+=L(...p,...q,ink,7)+L(...p,...q,colors[(i+3*loom)%6],4)
+ }
+ return b+T(n,i=>{
+  const [x,y]=points[i];
+  choice(x,y,28,i===tip,()=>{
+   if(pick==null||!adjacent(i,pick)){v.pick=pick===i?null:i;return}
+   const u=swapIn(a,pick,i);touchNext(u,circles.some(g=>same(g,u)))
+  });
+  return G(x,y,C(0,0,23,pick===i?gold:wood,pick===i?'#fff':ink,2.8)+C(0,0,17,pick!=null&&adjacent(i,pick)?mint:dial)+tx(0,7,a[i]+1,20))
+ })
+}
+
+;
 const icons={
  home:P('M3 11L12 3L21 11V21H15V14H9V21H3Z','#ffe5ad',ink,1.4)+P('M1 11L12 2L23 11','none','#ffc06d',2),
  redo:P('M4 10A8.3 8.3 0 1 1 5 17M3 4L4 11L10 9','none',ink,2.6),
@@ -1886,14 +2182,14 @@ function nextLevel(i){
 const pawPictures=[false,true].map(ok=>'<img alt="" draggable="false" src="'+smallArt(paw(ok?'#ffcd45':'#b88453'))+'">');
 let shelfRecord='';
 function drawShelf(){
- const page=book.shelf===2?2:book.shelf===1?1:0;
+ const page=book.shelf===3?3:book.shelf===2?2:book.shelf===1?1:0;
  const record=JSON.stringify([page,book.stamps,book.pins,book.last,book.work]);
  if(record===shelfRecord)return;
  shelfRecord=record;
- $('shelfTabs').innerHTML=['こぐまの棚','どんぐりの棚','くるみの棚'].map((label,i)=>{
+ $('shelfTabs').innerHTML=['こぐまの棚','どんぐりの棚','くるみの棚','はちみつの棚'].map((label,i)=>{
   let m=book.stamps.filter(q=>Math.floor(q/18)===i).length;
-  let symbol=i===2?svg(jewel(0),"-26 -26 52 52"):i?svg(nut(0,0),'-26 -26 52 52'):paw('#ffda90');
-  return '<button data-act="shelf" data-n="'+i+'" aria-pressed="'+(page===i)+'" class="'+(page===i?'index':'')+'"><b class="grade" lang="en">'+['Easy','Normal','Hard'][i]+'</b><span>'+symbol+'</span>'+label+'<small>'+m+'/18</small></button>'
+  let symbol=i===3?svg(honeyCell(),'-32 -32 64 64'):i===2?svg(jewel(0),"-26 -26 52 52"):i?svg(nut(0,0),'-26 -26 52 52'):paw('#ffda90');
+  return '<button data-act="shelf" data-n="'+i+'" aria-pressed="'+(page===i)+'" class="'+(page===i?'index':'')+'"><b class="grade" lang="en">'+['Easy','Normal','Hard','Expert'][i]+'</b><span>'+symbol+'</span>'+label+'<small>'+m+'/18</small></button>'
  }).join('');
  const from=page*6;
  $('shelf').innerHTML=jobs.slice(from,from+6).map(({name},idx)=>{
@@ -1921,7 +2217,7 @@ function album(){
 }
 function prefs(){
  pop('設定と遊び方','<div class="prefs">'+[['fx','効果音'],['bgm','工房の音楽'],['motion','動く演出']].map(([k,t])=>'<div class="setting">'+t+'<button class="'+(book[k]?'primary':'')+'" data-act="toggle" data-key="'+k+'" aria-pressed="'+book[k]+'">'+(book[k]?'オン':'オフ')+'</button></div>').join('')+
- '<p>棚の難しさは Easy・Normal・Hard の順に上がるよ。各依頼は4工程。右上の番号で3つの依頼を切り替えられるよ。</p><p>部品は指で運ぶか、部品と置く場所を順に押してね。迷ったら「ヒント」を押そう。</p><p>キーボードは Tab で移動。作業台では矢印キーで選んで、スペースか Enter で操作。Esc で工房へ。</p><div class="credits">'+(memoryOnly?'記録はこの画面を開いている間だけ残ります。':'このブラウザに自動で記録します。')+'<br>効果音　Gamemaster Audio / Pro Sound Collection<br>音楽　Runway　　書体　Zen Maru Gothic<br>こぐまの手しごと屋　1.4</div></div>')
+ '<p>棚の難しさは Easy・Normal・Hard・Expert の順に上がるよ。各依頼は4工程。右上の番号で3つの依頼を切り替えられるよ。</p><p>部品は指で運ぶか、部品と置く場所を順に押してね。迷ったら「ヒント」を押そう。</p><p>キーボードは Tab で移動。作業台では矢印キーで選んで、スペースか Enter で操作。Esc で工房へ。</p><div class="credits">'+(memoryOnly?'記録はこの画面を開いている間だけ残ります。':'このブラウザに自動で記録します。')+'<br>効果音　Gamemaster Audio / Pro Sound Collection<br>音楽　Runway　　書体　Zen Maru Gothic<br>こぐまの手しごと屋　1.4</div></div>')
 }
 document.addEventListener('click',e=>{
  let btn=e.target.closest('button');if(!btn)return;let {act,id:dest,n,key:k}=btn.dataset;audioStart();
