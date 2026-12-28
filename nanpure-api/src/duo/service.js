@@ -1,4 +1,5 @@
-import {input,hash,validKey,siteOrigin} from '../http.js';
+import {Community} from './community.js';
+import {input,hash,validKey,siteOrigin,owner} from '../http.js';
 import Mine from './world.js';
 import Oven from './oven.js';
 import Plaza from './plaza.js';
@@ -8,12 +9,18 @@ const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Cont
 const invalid=()=>reply({error:'操作を確認してください。'},400);
 const roomKey=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const playerId=async(scope,key)=>(await hash(scope+':'+key)).slice(0,32);
-const actions=new Set('view dig blast auto travel build boss room toggle next use name partner snack claim cheer rebirth buy medal pets bots gear base skill'.split(' '));
+const actions=new Set('view dig blast auto travel build boss room toggle next use name partner snack claim cheer rebirth buy medal pets bots gear base skill chat report ranking rally'.split(' '));
 
 // Separate SQLite objects for the daily scores, tower gallery and each mine.
 export async function duo(request,env,url){
  const type=url.pathname.slice('/api/duo/'.length);
  const get=name=>env.DUO.get(env.DUO.idFromName(name));
+ if(type==='mine-reports'&&request.method==='POST'){
+  if(!await owner(request,env))return reply({error:'権限がありません。'},403);
+  const {room='open',remove}=await input(request,500);
+  if(room!=='open'&&!roomKey.test(room))return invalid();
+  return get('mine:'+room).fetch('https://game/reports',{method:'POST',body:JSON.stringify({remove})});
+ }
  if(type==='status'&&request.method==='GET')return get('gallery').fetch('https://game/status');
  if(request.headers.get('origin')!==siteOrigin)return reply({error:'このサイトからは利用できません。'},403);
  if(type==='mine'&&request.method==='GET'&&request.headers.get('Upgrade')?.toLowerCase()==='websocket'){
@@ -51,6 +58,7 @@ export class DuoRoom {
   if(this.cool.size>4096)this.cool.clear();
   this.cool.set(key,now+ms);return false;
  }
+ get community(){return this.social??=new Community(this)}
  async fetch(request){
   const route=new URL(request.url).pathname.slice(1);
   if(route==='status')return reply({ok:this.sql.exec('SELECT 1 AS n').one().n===1,version:1,day:day()});
@@ -60,6 +68,12 @@ export class DuoRoom {
    const [client,ws]=Object.values(new WebSocketPair());
    this.ctx.acceptWebSocket(ws);ws.serializeAttachment({scope:route});
    return new Response(null,{status:101,webSocket:client});
+  }
+  if(route==='reports'){
+   const {remove}=await request.json();
+   const community=this.community;
+   if(Number.isSafeInteger(remove)&&remove>0){community.remove(remove);this.notify(null)}
+   return reply({reports:this.sql.exec('SELECT post,at,nick,body,reason FROM flags WHERE at>=? ORDER BY at DESC LIMIT 200',Date.now()-30*86400000).toArray()});
   }
   const {a,id,room}=await request.json();
   if(route==='allow')return this.slow(id,3000)?reply({error:'少し待ってから作成してください。'},429):reply({ok:true});
@@ -114,14 +128,17 @@ export class DuoRoom {
    if(joined){
     if(!validKey(key)||a.k!=='view')return ws.close(1008,'session');
     id=await playerId(scope,key);
+    if(ws.readyState!==1)return;
     ws.serializeAttachment({id,scope});
    }
-   if(a.k!=='view'&&this.slow('message:'+id+':'+a.k,35)){
+   const strike=['dig','blast','boss'].includes(a.k);
+   if(a.k!=='view'&&this.slow('message:'+id+':'+(strike?'strike':a.k),strike?80:35)){
     ws.send(JSON.stringify({n,retry:true}));return;
    }
-   const result=this.ctx.storage.transactionSync(()=>this.mine(id,a));
+   const first=joined&&!this.ctx.getWebSockets().some(other=>other!==ws&&other.readyState===1&&other.deserializeAttachment()?.id===id);
+   const result=this.ctx.storage.transactionSync(()=>this.mine(id,a,scope,first));
    ws.send(JSON.stringify({n,result}));
-   if((joined||a.k!=='view'&&!result.err)&&!this.slow('sync',180))this.notify(ws);
+   if(first||result.fresh||result.notice||result.events.some(e=>e.value)||(!['view','ranking','rally'].includes(a.k)&&!result.err&&!this.slow('sync',100)))this.notify(ws);
   }catch{ws.close(1011,'retry')}
  }
  notify(sender){
@@ -129,9 +146,17 @@ export class DuoRoom {
    try{peer.send('sync')}catch{}
   }
  }
- webSocketClose(ws){try{ws.close(1000)}catch{}this.notify(ws)}
- webSocketError(ws){try{ws.close(1011)}catch{}}
- mine(id,a){
+ leave(ws,code){
+  const session=ws.deserializeAttachment(),id=session?.id;
+  try{ws.serializeAttachment({scope:session?.scope});ws.close(code)}catch{}
+  if(!id||this.ctx.getWebSockets().some(other=>other!==ws&&other.readyState===1&&other.deserializeAttachment()?.id===id))return;
+  const p=this.get('player:'+id);
+  if(p)this.community.post(p,'leave','退出しました');
+  this.notify(ws);
+ }
+ webSocketClose(ws){this.leave(ws,1000)}
+ webSocketError(ws){this.leave(ws,1011)}
+ mine(id,a,scope='open',joined=false){
   const now=Date.now(),w=this.get('world')||Mine.create();
   const before=new Map();
   function key(uid){return 'player:'+uid}
@@ -142,30 +167,89 @@ export class DuoRoom {
   };
   load(id);
   const p=w.members[id]??=Mine.player(now,id);
-  const active=new Set(this.ctx.getWebSockets().map(peer=>peer.deserializeAttachment()?.id).filter(Boolean));
+  const shared=scope==='open',community=this.community;
+  const active=new Set(this.ctx.getWebSockets().filter(peer=>peer.readyState===1).map(peer=>peer.deserializeAttachment()?.id).filter(Boolean));
+  if(joined)community.post(p,'join','参加しました',now);
+  const meet=member=>{
+   if(!shared)return;
+   if(member.f!==w.top){member.f=w.top;member.hit=-1;member.last=0}
+   member.peak=Math.max(member.peak,w.top);
+  };
+  meet(p);
   active.forEach(load);
   const loadFloor=f=>{const l=this.get('floor:'+f);if(l)w.levels[f]=l};
   loadFloor(p.f);
-  if(a.k==='travel'&&Number.isInteger(a.i)&&a.i>=0&&a.i<=w.top&&a.i!==p.f)loadFloor(a.i);
-  if(a.k==='rebirth'&&p.f!==0)loadFloor(0);
+  let cmd=a,err='',msg='',focus=null;
+  if(shared&&['travel','next'].includes(a.k)){
+   err='共同鉱山は全員で同じ階を進みます。';cmd={k:'view'};
+  }else if(a.k==='rally'){
+   const other=active.has(a.id)&&a.id!==id?w.members[a.id]:null;
+   if(!other||now-other.t>=20000)err='仲間が移動したか退出しました。';
+   else{
+    meet(other);
+    focus={name:other.name,f:other.f,i:other.hit??-1};
+    if(!shared&&p.f!==other.f)cmd={k:'travel',i:other.f};
+   }
+  }
+  if(cmd.k==='travel'&&Number.isInteger(cmd.i)&&cmd.i>=0&&cmd.i<=w.top&&cmd.i!==p.f)loadFloor(cmd.i);
+  if(!shared&&a.k==='rebirth'&&p.f!==0)loadFloor(0);
   if(['dig','blast','boss','auto'].includes(a.k)){
    const auto=a.k==='auto',k=auto?'lastAuto':'lastDig';
-   if(now-(p[k]||0)<(auto?Mine.delay(p)-45:75))a={k:'view'};
+   if(now-(p[k]||0)<(auto?Mine.delay(p)-45:75))cmd={k:'view'};
    else p[k]=now;
    // A miner may have disconnected before another player breaks the rock.
    const shares=a.k==='boss'?[w.boss.shares]:Object.values(w.levels[p.f]?.shares||{});
    for(const ledger of shares)Object.keys(ledger).forEach(load);
   }
   // Short peer refreshes must not rewrite a save for every spectator.
-  const readOnly=a.k==='view'&&before.has(id)&&now-p.t<12000;
-  const result=Mine.act(w,p,a,now);
-  if(result.events.length)this.put('floor:'+p.f,w.levels[p.f]);
+  const readOnly=a.k==='view'&&before.has(id)&&now-p.t<12000&&!joined;
+  const original=p.f,projects=w.works[0]+w.works[1],awards=new Map(),discoveries=[];
+  if(['chat','report','ranking','rally'].includes(cmd.k))cmd={k:'view'};
+  const result=Mine.act(w,p,cmd,now,(split,ore,star)=>{
+   for(const [uid,n] of Object.entries(split))awards.set(uid,(awards.get(uid)||0)+n);
+   if(star>=2)discoveries.push(Mine.ores[ore]);
+  });
+  for(const [uid,n] of awards)community.record(uid,w.members[uid].name,n,0,now);
+  const funds=(w.works[0]+w.works[1]-projects)*25;
+  if(funds)community.record(id,p.name,0,funds,now);
+  if(a.k==='name'&&!result.err)this.sql.exec('UPDATE effort SET nick=? WHERE uid=?',p.name,id);
+  if(a.k==='chat')err=community.send(p,a,now);
+  if(a.k==='report'){
+   err=community.report(p,a,now);
+   if(!err)msg='通報を受け付けました。';
+  }
+  if(err)result.err=err;
+  if(msg)result.msg=msg;
+  if(discoveries.length)community.post(p,'rare','地下'+original*10+'mで'+[...new Set(discoveries)].join('・')+'を発見！',now);
+  if(result.events.length)this.put('floor:'+original,w.levels[original]);
+  if(shared&&result.fresh){
+   community.post(p,'depth','みんなで地下'+w.top*10+'mに到達！',now);
+   loadFloor(w.top);
+  }
+  meet(p);
+  if(shared&&original!==p.f)Mine.floor(w,p.f);
+  if(focus){
+   const floor=Mine.floor(w,p.f);
+   if(!Mine.ok(floor,focus.i)){
+    const adjacent=Number.isInteger(focus.i)&&focus.i>=0?Mine.adj(focus.i).find(i=>Mine.ok(floor,i)):undefined;
+    focus.i=adjacent??Mine.target(floor,p.f);
+   }
+   result.focus=focus;
+  }
   for(const [uid,player] of Object.entries(w.members)){
    if(!readOnly&&JSON.stringify(player)!==before.get(uid))this.put(key(uid),player);
    if(uid!==id&&!active.has(uid))delete w.members[uid];
   }
   const state=Mine.pack(w,p,now);
-  if(a.k!=='view')this.put('world',{...w,levels:{},members:{}});
-  return {...state,...result,shared:true};
+  for(const peer of state.others){
+   peer.position=w.members[peer.id].hit??-1;
+   if(shared&&peer.f!==w.top){peer.f=w.top;peer.position=peer.hit=-1}
+  }
+  if(cmd.k!=='view')this.put('world',{...w,levels:{},members:{}});
+  const feed=community.feed(now);
+  if(a.since!==feed.rev)result.feed=feed;
+  if(a.k==='ranking'&&[0,1,2].includes(a.period))result.ranks=community.ranking(id,a.period,a.sort,now);
+  const notice=!!(discoveries.length||(['chat','report'].includes(a.k)&&!err));
+  return {...state,...result,shared:true,unified:shared,community:1,notice};
  }
 }

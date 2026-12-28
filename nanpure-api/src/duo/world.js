@@ -127,7 +127,7 @@ const Mine=(()=>{
   const {top,total,finds,works,journal,weekly,boss}=w;
   return {p,l:{hp:l.hp,cleared:l.cleared,open:l.open,door:l.door,first:l.first},top,total,finds,works,journal,weekly,boss:{hp:boss.hp,max:boss.max,n:boss.n,you:boss.shares[p.id]||0,people:Object.keys(boss.shares).length},others,players:others.length+1,boost:p.aid>now,cheerWait:Math.max(0,Math.ceil((p.cheer-now)/1000))}
  }
- function act(w,p,a,now=Date.now()){
+ function act(w,p,a,now=Date.now(),onBreak){
   normalize(p);w.members[p.id]=p;
   let idle=update(w,p,now),events=[],msg='',err='',fresh=false,f=p.f,l=floor(w,f),s=p.skills,k=a.k,i=a.i,valid=n=>Number.isInteger(i)&&i>=0&&i<n,bonus=0;
   const end=()=>{p.seen={top:w.top,total:w.total,finds:w.finds,credit:p.credit,works:w.works.slice()};return {idle,events,msg,err,fresh}};
@@ -253,6 +253,7 @@ const Mine=(()=>{
     l.cleared++;w.total++;w.weekly++;if(o>=4)w.finds++;
     const worth=Math.ceil(([2,5,8,10,13,15,17,24,25,25,28,30,32,34,38,45][o]||80)*(1+f*.45+f*f*.001)*(1+.5*r.q+Math.floor(r.size/25)*.1)*(zone(f)===3&&o>=8?3:1));
     let split=share(ledger,worth);
+    if(onBreak)onBreak(share(ledger,1000),o,r.star);
     for(let [id,gold] of Object.entries(split)){
      const q=w.members[id],h=q.skills;
      normalize(q);tasks(q,now);q.daily.count++;q.weekly.count++;q.weekly.helped++;q.count++;
