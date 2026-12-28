@@ -5,7 +5,7 @@
 <main>
 <section id="view-title">
 <h1>スリザーリンク</h1>
-<p class="batch-line">今日の問題は全3,348問です。毎日入れ替わります。</p>
+<p class="batch-line">今日の問題は全3,348問です。毎日入れ替わります。保存した問題は翌日も続きから遊べます。</p>
 <p class="intro">用意された問題です。大きさと難易度を選ぶと、その組み合わせの問題が出ます。解いている途中の入力は、この端末に残ります。</p>
 <p class="msg msg-err" id="title-msg" role="status"></p>
 <details class="kind-fold" open><summary class="kind-summary"><span class="kind-tri"></span><span class="kind-name">スリザーリンク</span><span class="kind-chip"></span></summary><div class="kind-body">
@@ -31,7 +31,7 @@
 <p><strong>数字の見方</strong>：数字は、そのマスの周り4辺のうち線を引く辺の数です。0の周りには1本も引きません。3の周りには3本引きます。</p>
 <p><strong>クリアの条件</strong>：すべての数字と線の本数が合い、線全体がひとつの輪につながることです。途中で小さい輪ができてしまうと、その時点でその進め方は失敗です。</p>
 <p><strong>困ったときの操作</strong>：「一つ戻す」「進む」で操作をやり直せます。「全てリセット」で今の問題の線と×を全部消せます。「答え合わせ」を押すと、今の状態で完成しているかを確認できます。完成すると自動で判定され、かかった時間が出ます。</p>
-<p><strong>問題の切り替え</strong>：上の大きさと難易度を選ぶと、その組み合わせの問題が出ます。「前の問題へ」「次の問題へ」で、同じ組み合わせの問題を行き来できます。「新しい問題」を押すと、同じ組み合わせの別の問題に取り直せます。</p>
+<p><strong>問題の切り替え</strong>：上の大きさと難易度を選ぶと、その組み合わせの問題が出ます。「前の問題へ」「次の問題へ」で、同じ組み合わせの問題を行き来できます。「新しい問題」でその日のセットを読み直せます。同じ日には同じ問題が出ることがあります。全問を読み込むと、その組み合わせの途中経過は消えます。</p>
 <p><strong>アレンジ（変形盤）</strong>：「アレンジ（変形盤）」の折りたたみから、マスの形や盤の形、ルールを選べます。アレンジの盤は6×5の大きさです。</p>
 <p><strong>その他の機能</strong>：虫眼鏡ボタンで盤を1.5倍・2倍に拡大できます。時間は画面を表示している間に進みます。途中の問題は、選んだ組み合わせごとに同じブラウザーへ自動で保存され、同じ組み合わせをもう一度選ぶと続きから遊べます。</p>
 <h2>解き方のコツ</h2>
@@ -76,7 +76,7 @@
 <div id="print-chooser" hidden><div class="pc-backdrop"></div><div class="pc-panel" role="dialog" aria-modal="true" aria-label="印刷の並べ方"><p class="pc-title">印刷の並べ方</p><p class="pc-combo" id="pc-combo"></p><p class="pc-label">紙の大きさ</p><div class="pc-papers"><button type="button" class="pc-paper sel" data-paper="A4">A4</button><button type="button" class="pc-paper" data-paper="A3">A3</button></div><p class="pc-label" id="pc-layout-label">並べ方</p><div class="pc-layouts" id="pc-layouts"><button type="button" class="pc-layout" data-layout="1">1ページに1問</button><button type="button" class="pc-layout" data-layout="2">1ページに2問</button><button type="button" class="pc-layout" data-layout="4">1ページに4問</button><button type="button" class="pc-layout" data-layout="6">1ページに6問</button></div><button type="button" class="pc-layout" id="pc-do-print" hidden>印刷する</button><button type="button" class="pc-cancel" id="pc-cancel">印刷をやめる</button></div></div>
 <div id="print-area"></div>
 <footer><a class="to-top-site" href="https://pareasobi.com/" target="_blank" rel="noopener">パレあそびへ戻る ↗</a><a href="https://pareasobi.com/about.html" target="_blank" rel="noopener">このサイトについて</a><a href="https://pareasobi.com/privacy.html" target="_blank" rel="noopener">プライバシー</a><a href="https://pareasobi.com/contact.html" target="_blank" rel="noopener">お問い合わせ</a><span>スリザーリンク ― パレあそび</span></footer>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=20261228"></script>
 <script type="module" src="site.js"></script>
 <script defer src="/assets/pare-analytics.js"></script>
 </body></html>

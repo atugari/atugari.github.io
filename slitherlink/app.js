@@ -68,21 +68,27 @@ function updateHead(){$('play-title').textContent=comboTitle(combo);$('play-coun
 function loadProblem(i){curIdx=i;const pr=entry.prog[i];puzzle=entry.set[i];state=pr.s;history=pr.h;future=pr.f;elapsed=pr.e;complete=pr.c;since=complete||document.hidden?0:Date.now();draw();clock();updateHead();message(complete?'クリア':'',complete?'success':'');}
 function goTo(i){if(busy||!entry)return;syncProg();loadProblem(i);save();window.scrollTo(0,0);}
 function move(i,cross=false){if(!puzzle||busy||complete)return;const old=state[i],next=cross||mode==='cross'?(old===2?0:2):(old===1?0:1);history.push({i,old,next});future=[];state[i]=next;render();if(valid())finish();else{if(storageOK)message('');save();}}
-function finish(){if(complete)return;elapsed=milliseconds();since=0;complete=true;clock();controls();save();message('クリア','success');const actions=[{text:'閉じる'}];if(curIdx<entry.set.length-1)actions.push({text:'次の問題',run:()=>goTo(curIdx+1)});else actions.push({text:'新しい問題',run:()=>newSet(true)});show('クリア！',`<p style="text-align:center;font-size:36px;font-variant-numeric:tabular-nums">${$('timer').textContent}</p>`,actions);}
+function finish(){if(complete)return;elapsed=milliseconds();since=0;complete=true;clock();controls();save();message('クリア','success');const actions=[{text:'閉じる'}];if(curIdx<entry.set.length-1)actions.push({text:'次の問題',run:()=>goTo(curIdx+1)});else actions.push({text:'新しい問題',run:()=>newSet()});show('クリア！',`<p style="text-align:center;font-size:36px;font-variant-numeric:tabular-nums">${$('timer').textContent}</p>`,actions);}
 function show(title,body,actions){$('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;$('dialogActions').replaceChildren();actions.forEach((action,i)=>{const b=document.createElement('button');b.textContent=action.text;b.className=i===actions.length-1?'primary':'secondary';b.onclick=()=>{$('dialog').close();action.run?.();};$('dialogActions').append(b);});$('dialog').showModal();}
 
 /* ---------- 問題の取得（配信サーバーから、重ならないように集める） ---------- */
-function fetchOne(c){return new Promise(resolve=>{const ctl=new AbortController();request=ctl;const to=setTimeout(()=>ctl.abort(),30000);const url=apiConfig.endpoint+'?'+new URLSearchParams({width:c.width,height:c.height,difficulty:c.difficulty,tiling:c.tiling,shape:c.shape,rule:c.rule}).toString();fetch(url,{signal:ctl.signal}).then(async res=>{clearTimeout(to);const data=await res.json().catch(()=>null);resolve(res.ok&&data&&data.puzzle?data.puzzle:null);}).catch(()=>{clearTimeout(to);resolve(null);});});}
+function fetchOne(c){return new Promise(resolve=>{const ctl=new AbortController();request=ctl;const to=setTimeout(()=>ctl.abort(),30000);const url=apiConfig.endpoint+'?'+new URLSearchParams({width:c.width,height:c.height,difficulty:c.difficulty,tiling:c.tiling,shape:c.shape,rule:c.rule}).toString();fetch(url,{signal:ctl.signal,cache:'no-store'}).then(async res=>{clearTimeout(to);const data=await res.json().catch(()=>null);resolve(res.ok&&data?.puzzle&&data.date?data:null);}).catch(()=>{clearTimeout(to);resolve(null);});});}
 async function fetchSet(c,seed){
   cancelled=false;
   const total=comboCount(c), seen=new Set(), set=[];
   if(seed){set.push(seed);seen.add(fingerprint(seed));}
-  let attempts=0, errors=0;
+  let attempts=0, errors=0, day='';
   while(set.length<total&&attempts<total*15+30&&!cancelled){
     attempts++;
-    const p=await fetchOne(c);
+    const result=await fetchOne(c);
     if(cancelled)break;
-    if(!p){errors++;if(errors>=3)break;continue;}
+    if(!result){errors++;if(errors>=3)break;continue;}
+    // A request spanning the daily change must never mix two days.
+    if(day&&result.date!==day)return [];
+    day=result.date;
+    const p=result.puzzle;
+    if(![1,2].includes(p.version)||p.width!==c.width||p.height!==c.height||
+       p.difficulty!==c.difficulty||!Array.isArray(p.clues))return [];
     errors=0;
     const fp=fingerprint(p);
     if(!seen.has(fp)){seen.add(fp);set.push(p);}
@@ -111,16 +117,24 @@ async function startCombo(c){
   if(!set.length){showTitle();titleMessage('この設定の問題を用意できませんでした。通信の状態を確認して、もう一度試してください。');return;}
   entry={c,set,prog:set.map(p=>freshProg(p)),cur:0};store.combos[k]=entry;curIdx=0;
   loadProblem(0);save();
+  if(set.length<comboCount(c))message('読み込めた'+set.length+'問で開始します。全問そろえるには「新しい問題」を押してください。');
 }
-async function newSet(skipConfirm=false){
+async function newSet(){
   if(busy||!entry)return;
-  const run=async()=>{setBusy(true);const set=await fetchSet(combo,null);setBusy(false);
+  const run=async()=>{
+    const original=entry, selected=combo;
+    setBusy(true);
+    const set=await fetchSet(selected,null);
+    setBusy(false);
+    if(entry!==original||combo!==selected||$('view-play').style.display==='none')return;
     if(cancelled)return;
-    if(!set.length){message('この設定の問題を用意できませんでした。もう一度試してください。','error');return;}
+    if(set.length!==comboCount(selected)){
+      message('全問を読み込めませんでした。今の問題と途中経過はそのままです。','error');
+      return;
+    }
     entry.set=set;entry.prog=set.map(p=>freshProg(p));entry.cur=0;curIdx=0;loadProblem(0);save();};
-  if(skipConfirm){run();return;}
   const anyProgress=entry.prog.some(pr=>pr.c||pr.s.some(v=>v!==0));
-  if(anyProgress)show('新しい問題へ？','この組み合わせの途中経過は消えます。別の問題を取り直します。',[{text:'戻る'},{text:'取り直す',run}]);else run();
+  if(anyProgress)show('新しい問題へ？','全問を読み込むと今のセットと途中経過が消えます。同じ日には同じ問題が出ることがあります。',[{text:'戻る'},{text:'取り直す',run}]);else run();
 }
 
 /* ---------- 操作の割り当て ---------- */
@@ -134,7 +148,7 @@ $('reset').onclick=()=>show('最初から？','この問題の線と×を消し�
 $('check').onclick=()=>{if(busy)return;if(valid())finish();else message('未完成：数字の本数と、輪のつながりを確認。','error');};
 $('prev').onclick=()=>{if(curIdx>0)goTo(curIdx-1);};
 $('next').onclick=()=>{if(entry&&curIdx<entry.set.length-1)goTo(curIdx+1);};
-$('new-set').onclick=()=>newSet(false);
+$('new-set').onclick=()=>newSet();
 $('help').onclick=()=>show('遊び方',document.getElementById('quickHelp').innerHTML,[{text:'閉じる'}]);
 
 /* ---------- 拡大（従来通り） ---------- */
@@ -151,7 +165,7 @@ function staticBoard(p){const m=normalize(p);const svg=document.createElementNS(
  m.polygons.forEach((poly,i)=>{const clue=p.clues[i];if(clue===null)return;const center=poly.reduce((sum,v)=>[sum[0]+pts[v][0]/poly.length,sum[1]+pts[v][1]/poly.length],[0,0]);const t=document.createElementNS(ns,'text');t.setAttribute('x',center[0]);t.setAttribute('y',center[1]);t.setAttribute('class','p-clue'+(typeof clue==='string'?' parity':''));t.textContent=clue==='even'?'偶':clue==='odd'?'奇':clue;labels.append(t);});
  pts.forEach(([cx,cy],i)=>{if(m.checkpoints.includes(i)){const c=document.createElementNS(ns,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',7);c.setAttribute('class','p-check');dots.append(c);}const d=document.createElementNS(ns,'circle');d.setAttribute('cx',cx);d.setAttribute('cy',cy);d.setAttribute('r',2.6);d.setAttribute('class','p-dot');dots.append(d);});
  svg.append(base,labels,dots);return svg;}
-async function ensureSet(c){const k=comboKey(c);const e=store.combos[k];if(e&&e.set.length)return e.set;const set=await fetchSet(c,isStarterCombo(c)?structuredClone(starterPuzzle):null);if(set.length){store.combos[k]={c,set,prog:set.map(p=>freshProg(p)),cur:0};persist();}return set;}
+async function ensureSet(c){const k=comboKey(c);const e=store.combos[k];if(e&&e.set.length)return e.set;const set=await fetchSet(c,isStarterCombo(c)?structuredClone(starterPuzzle):null);if(set.length===comboCount(c)){store.combos[k]={c,set,prog:set.map(p=>freshProg(p)),cur:0};persist();}return set;}
 function setPrintBusy(v){document.querySelectorAll('.pc-layout').forEach(b=>b.disabled=v);}
 function openChooser(ctx){printCtx=ctx;paper='A4';setPrintBusy(false);document.querySelectorAll('.pc-paper').forEach(b=>b.classList.toggle('sel',b.dataset.paper==='A4'));const isCombo=ctx.kind==='combo';$('pc-layout-label').hidden=$('pc-layouts').hidden=!isCombo;$('pc-do-print').hidden=isCombo;$('print-chooser').hidden=false;
   if(isCombo){printSet=null;$('pc-combo').textContent=ctx.label+'（読み込み中…）';setPrintBusy(true);ensureSet(ctx.combo).then(set=>{if(printCtx!==ctx)return;printSet=set;setPrintBusy(false);$('pc-combo').textContent=set.length?ctx.label+'（'+set.length+'問）':ctx.label+'（問題を用意できませんでした）';});}
