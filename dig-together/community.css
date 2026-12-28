@@ -1,0 +1,107 @@
+#crew[hidden],#chatter[hidden]{display:none}
+#crew,#chatter{display:flex;align-items:center;gap:7px;line-height:1.35;font-size:clamp(13px,4cqw,17px)}
+#crew{background:#14283b;border-radius:10px;border:2px solid var(--line);overflow:hidden}
+#crewInfo,#mineSwitch{min-height:clamp(36px,5dvh,47px)}
+#crewInfo{flex:1;color:#96ffe2;gap:8px}
+#crewInfo i{border:2px solid #b9ffe9;background:#20d6aa;border-radius:50%;width:10px;height:10px;box-shadow:0 0 0 4px #23d4b31f}
+#mineSwitch{padding:0 12px;background:#354967;border-left:2px solid var(--line);color:#ffe2a2}
+#chatter{width:100%;min-height:clamp(37px,5dvh,47px);background:#131f34;padding:4px 10px;color:#dcebff;text-align:left}
+#bulletin{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,3.6cqw,16px)}
+#chatter.discovery #bulletin{color:#ffda68}
+.talkIcon{background:#97f8e3;color:#17334a;padding:3px 6px;border-radius:6px;font-size:clamp(12px,3.5cqw,15px);position:relative}
+.talkIcon:after{content:"";position:absolute;left:9px;bottom:-4px;border:5px solid transparent;border-left-color:#97f8e3}
+#chatter span:last-child{font:700 24px/1 sans-serif;color:#9affec}
+#crew button:focus-visible,#chatter:focus-visible{outline-offset:-3px}
+.crewTabs,.periods,.sorts,#speech,#stamps,#phrases,.reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
+.crewSmall,.crewTabs button,.meet,#speech button{font-size:14px;min-height:41px;background:#374f70;border:1px solid #6380a2;border-radius:8px;color:#f6f9ff;padding:4px}
+.crewTabs button[aria-pressed=true],.crewSmall[aria-pressed=true],#speech button,.meet{background:#9af5e3;color:#0b2b3a;border-color:#a2ffeb}
+#content .crewTabs+#caption:empty{display:none}
+.minerRow,.rankLine,.myRank{background:#142139;border-radius:8px;margin:6px 0;padding:9px;display:flex;align-items:center;gap:6px}
+.minerRow .crewSmall,.meet{min-width:48px;font-size:13px}
+.minerName{flex:1;overflow-wrap:anywhere}
+.minerName small{display:block;color:#b4d2ea}
+.sorts,.reasons{grid-template-columns:repeat(2,minmax(0,1fr))}
+.myRank{border:1px solid #ffce77;color:#ffdf89;justify-content:center;text-align:center;margin-top:14px}
+.rankLine{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:0 4px;font-size:14px;overflow-wrap:anywhere}
+.rankLine b,.rankLine span:first-of-type{grid-row:span 2}
+.rankLine small{grid-column:3;color:#95eedc;text-align:right}
+.myself{background:#325062}
+#chatLog{background:#121e32;min-height:120px;height:clamp(135px,30dvh,320px);border-radius:10px;overflow:auto;overscroll-behavior:contain;padding:9px 10px;scrollbar-width:thin;user-select:text}
+.post{color:#b4c8db;font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+.postHead{display:flex;gap:6px;align-items:center;font-size:13px}
+.postHead b{color:#92f2e0}
+.postHead time{font-size:11px}
+.postHead button{min-height:31px;width:43px;font-size:14px;margin-left:auto}
+.statement{display:inline-block;padding:6px 10px;border-radius:2px 10px 10px;background:#324964;color:white;max-width:96%;font-size:15px}
+.self{text-align:right}
+.self .postHead{justify-content:flex-end}
+.self .statement{background:#23605e;border-radius:10px 2px 10px 10px}
+.stamp .statement{font-size:28px;padding:0;background:none}
+.rare,.depth{color:#ffdb84}
+#speech{grid-template-columns:1fr 58px}
+#say{min-width:0;font:600 16px/1.3 sans-serif}
+#say::placeholder{font-size:13px;color:#becce0}
+#stamps{grid-template-columns:repeat(6,minmax(0,1fr))}
+#stamps button{font-size:21px}
+#phrases button{font-size:13px;padding:3px 0}
+.quote{background:#15213a;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.oreMap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:auto;gap:3px;max-width:260px}
+.oreMap i{aspect-ratio:1;background:#745754;border-radius:4px}
+.oreMap .gone{background:#8be2ec}.oreMap .ready{background:#ffd887}
+dialog:has(#minePage){padding:15px;max-height:94dvh}
+dialog:has(#minePage) .data-info{margin-top:9px}
+@media(max-width:360px){
+ dialog:has(#minePage){padding:10px}
+ .minerRow{padding:7px;gap:4px}.minerName{font-size:14px}
+ #phrases button{font-size:12px}
+ #mineSwitch{padding-inline:9px}
+}
+@media(min-height:546px),(max-width:534px){
+ main{width:min(100%,max(267px,calc(96dvh - 287px)),51dvh,510px);gap:clamp(4px,.85dvh,9px);padding:5px 8px max(9px,env(safe-area-inset-bottom))}
+ main:not(.compact){width:min(100%,max(276px,calc(96dvh - 323px)),47.6dvh,496px)}
+ .heading{height:clamp(36px,5.35dvh,53px)}
+ .strip{min-height:clamp(34px,5dvh,50px);padding-block:3px}
+ #road{padding-block:4px 7px}
+ nav button,#tools button{min-height:clamp(42px,6.9dvh,67px)}
+}
+@media(max-height:690px){
+ #firstGoal{padding-block:3px}
+ #crewInfo,#mineSwitch,#chatter{min-height:34px}
+ #road{padding-block:3px 5px}
+ #tools button,nav button{min-height:41px}
+ #goal{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:545px) and (min-width:535px){
+ main{display:grid;width:min(100%,800px);grid-template-columns:min(51%,calc(95dvh - 119px)) minmax(0,1fr);grid-template-rows:repeat(5,auto);gap:4px 10px}
+ #console{grid-column:1;grid-row:1/6}
+ #crew,.heading,#tools,#firstGoal,nav,.hub{grid-column:2}
+ #crewInfo,#mineSwitch{font-size:13px}
+ #tools{flex-direction:row}
+ #tools button{font-size:13px;min-width:0}
+ #tools canvas,nav canvas{width:23px;height:23px}
+ #chatter{padding-inline:6px;gap:5px}
+ #bulletin,#goal,#place,#money,#next{font-size:12px}
+ #money canvas{width:18px;height:18px}
+ .strip{padding-inline:4px}
+ #link{padding-inline:4px}
+ .heading .back-home,#help{width:32px}
+}
+@container(max-width:300px){
+ #link{font-size:12px;padding-inline:3px}
+ #help,.heading .back-home{width:30px}
+ .heading h1{font-size:17px}
+ #crewInfo{gap:5px}
+ #mineSwitch{padding-inline:7px}
+ #next{padding-inline:8px}
+}
+
+@media(min-height:546px) and (max-height:609px){
+ main:not(.compact){width:min(100%,max(248px,calc(96dvh - 306px)));gap:4px;padding-block:3px 7px}
+ main:not(.compact) .hub button{min-height:28px}
+ main:not(.compact) nav,main:not(.compact) #tools{gap:3px}
+ main:not(.compact) #tools canvas{width:21px;height:21px}
+}
+@media(max-height:609px) and (orientation:portrait){
+ .compact #firstGoal{font-size:12px;gap:4px;padding:3px 5px}
+ .compact #firstGoal canvas{width:23px;height:23px}
+}

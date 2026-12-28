@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#15152c"><title>みんなで採掘｜パレあそび</title>
-<meta name="description" content="仲間と同じ岩を掘って地下深くへ。みんなが集まる共同鉱山や友だちを招待できる貸切鉱山で遊べます。"><link rel="canonical" href="https://pareasobi.com/dig-together/"><link rel="icon" href="/pare-icon.svg"><meta property="og:title" content="みんなで採掘｜パレあそび"><meta property="og:description" content="仲間と同じ岩を掘って地下深くへ。みんなが集まる共同鉱山や友だちを招待できる貸切鉱山で遊べます。"><meta property="og:image" content="https://pareasobi.com/assets/screens/dig-together.webp">
+<meta name="description" content="招待なしで誰でも同じ階に参加できます。仲間とチャットして一緒に岩を掘ろう。ひとりで掘るときは貸切鉱山へ。"><link rel="canonical" href="https://pareasobi.com/dig-together/"><link rel="icon" sizes="64x64" type="image/png" href="/assets/pareasobi-64.png"><link rel="icon" sizes="192x192" type="image/png" href="/assets/pareasobi-192.png"><link rel="apple-touch-icon" href="/assets/pareasobi-192.png"><meta property="og:title" content="みんなで採掘｜パレあそび"><meta property="og:description" content="招待なしで誰でも同じ階に参加できます。仲間とチャットして一緒に岩を掘ろう。ひとりで掘るときは貸切鉱山へ。"><meta property="og:image" content="https://pareasobi.com/assets/screens/dig-together.webp">
 <style>@font-face{font-family:Maru;src:url(/assets/duo-maru.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%;background:var(--bg)}
@@ -132,13 +132,18 @@ main:not(.compact) nav button{font-size:clamp(12px,3.45cqw,16px)}main:not(.compa
 .back-home{display:grid;place-items:center;color:inherit;text-decoration:none;flex:none;width:40px;height:40px}
 .back-home:focus-visible{outline:3px solid var(--focus)}
 dialog a.btn{display:block;text-align:center;text-decoration:none}
-.back-home{background:#14162dc9;border-radius:9px;color:#b9e9ff}.heading h1,#link{white-space:nowrap}@container(max-width:365px){h1 canvas{display:none}}@container(max-width:320px){.heading h1{font-size:18px}#link{padding:6px}.heading{gap:3px}}.data-info{display:flex;justify-content:center;gap:16px;margin-top:16px;border-top:1px solid currentColor;font-size:14px;color:var(--muted)}.data-info a{display:flex;align-items:center;min-height:44px;color:inherit}</style></head>
+.back-home{background:#14162dc9;border-radius:9px;color:#b9e9ff}.heading h1,#link{white-space:nowrap}@container(max-width:365px){h1 canvas{display:none}}@container(max-width:320px){.heading h1{font-size:18px}#link{padding:6px}.heading{gap:3px}}.data-info{display:flex;justify-content:center;gap:16px;margin-top:16px;border-top:1px solid currentColor;font-size:14px;color:var(--muted)}.data-info a{display:flex;align-items:center;min-height:44px;color:inherit}</style><link rel="stylesheet" href="community.css?v=1"></head>
 <body data-game="dig-together"><canvas id="vista" aria-hidden="true"></canvas>
 <main class="compact">
- <header class="heading"><a class="back-home mini" href="/" aria-label="パレあそびのホームへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h5v-7h4v7h5V10"/></svg></a><h1><canvas data-icon="pick" width="64" height="64"></canvas>みんなで採掘</h1><button id="link" title="接続状況">接続中</button><button id="help" data-i="help" aria-label="あそびかた"></button></header>
+ <header class="heading"><a class="back-home mini" href="/" aria-label="パレあそびのホームへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h5v-7h4v7h5V10"/></svg></a><h1><canvas data-icon="pick" width="64" height="64"></canvas>みんなで採掘</h1><button id="link" title="参加者と現在地">接続中</button><button id="help" data-i="help" aria-label="あそびかた"></button></header>
+ <section id="crew" aria-label="鉱山の参加と交流">
+  <button id="crewInfo" type="button"><i></i><span id="mineMode">招待なしで誰でも参加</span></button>
+  <button id="mineSwitch" type="button">貸切で掘る</button>
+ </section>
  <section id="console">
  <div class="strip"><div><span id="depth">0 m</span><span id="place">こもれび鉱山</span></div><button id="money" title="装備を強化"><canvas data-icon="coin" width="64" height="64"></canvas><span id="gold">0</span> G</button></div>
  <div id="view"><canvas width="840" height="868" id="stage" tabindex="0" aria-label="鉱山。岩をタップして掘る。矢印で選んでEnterで決定"></canvas><div id="flash" aria-live="polite"></div></div>
+ <button id="chatter" type="button"><span class="talkIcon">チャット</span><span id="bulletin" aria-live="polite">仲間を待っています</span><span aria-hidden="true">›</span></button>
  <div id="road"><div><div id="goal">上の列から掘ろう</div><div id="progress"><i></i></div></div><button id="next">下の階へ</button></div>
  </section>
  <button id="firstGoal"><canvas data-icon="pick" width="64" height="64"></canvas><span>最初の目標　つるはし強化<small id="guideLine">岩を掘って 16 G 集めよう</small></span><b id="guideMoney">0 / 16 G</b></button>
@@ -147,7 +152,7 @@ dialog a.btn{display:block;text-align:center;text-decoration:none}
  <div class="hub"><button id="base">基地</button><button id="tasks">任務</button><button id="team">協力</button><button id="audio">音設定</button></div>
 </main>
 <dialog aria-labelledby="modTitle"><header><h2 id="modTitle"></h2><button class="close" data-i="close" aria-label="閉じる"></button></header><div id="content"></div><div class="data-info"><a href="/privacy.html#dig-together">記録と公開範囲</a><a href="/contact.html">お問い合わせ</a></div></dialog><div id="toast" role="status"></div>
-<script src="game.js"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
+<script src="game.js?v=coop1"></script><script src="community.js?v=1"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
