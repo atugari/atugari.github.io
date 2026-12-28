@@ -175,7 +175,7 @@ function pin(choice){
 }
 function adorn(i,l,offset=0){
  let n=book.pins[i*3+l];if(!n)return '';
- let [x,y,k]=[[180,241,.96],[180,263,1],[133,174,1.2],[180,189,1.2],[114,197,1],[180,293,.97],[281,212,.85],[180,287,.84],[113,257,.85],[182,111,.87],[180,267,.78],[180,264,.8]][i];
+ let [x,y,k]=[[180,241,.96],[180,263,1],[133,174,1.2],[180,189,1.2],[114,197,1],[180,293,.97],[281,212,.85],[180,287,.84],[113,257,.85],[182,111,.87],[180,267,.78],[180,264,.8],[144,275,.8],[270,235,1],[180,262,.74],[185,250,.74],[180,284,.8],[181,137,.8]][i];
  return G(x,y+offset,pin(n),k)
 }
 
@@ -325,6 +325,7 @@ function updateMotion(h){
 }
 // Same poses, paths and timing as the six illustrated closing sequences.
 function updateFinal(t){
+ if(id>=12){animateWalnut(t);return}
  if(id>=6){animateSecond(t);return}
  let wave=Math.sin(t*7),dy=0;
  switch(id){
@@ -376,7 +377,7 @@ const jobs=[
  {name:'スノードーム',names:['小さな雪の家','冬の遊び場','思い出の村'],titles:['雪景色','水入れ','初雪'],fin:['この赤い屋根、ぼくの生まれた家だよ。','あの日作った雪だるまに、また会えた。','窓に明かりがつくと、帰ってきた気がする。']}
 ];
 const key='koguma.crafts.v1';
-let book={pins:{},stamps:[],work:{},last:{},fx:true,bgm:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
+let book={master:[],pins:{},stamps:[],work:{},last:{},fx:true,bgm:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
 let memoryOnly=false;
 try{let data=JSON.parse(localStorage.getItem(key));if(data?.work&&Array.isArray(data.stamps))Object.assign(book,data)}catch{memoryOnly=true}
 let lastSaved,saveTimer=0;
@@ -449,9 +450,9 @@ let spot=(x,y,r,type,i=0,data=null)=>tools.push({x,y,r,type,i,data});
 let stamp=i=>book.stamps.includes(i);
 function newStep(phase){return {phase,placed:[],count:0,pressure:[],rail:null,water:0,meter:.055,h:10,m:2}}
 function clearTemp(){clearTimeout(hintTimer);forgetFrame();partsByName=Object.create(null);held=null;v={};kbd=-1;cancelAnimationFrame(anim);loopOn=false;clearTimeout(nextTimer);clearTimeout(noticeTimer);$('tip').className=''}
-function start(i,n,again=false){
+function start(i,n,again=false,extra=false){
  clearTemp();id=i;l=n;book.shelf=Math.floor(i/6);let b=book.work[code()];
- s=(!again&&b&&b.phase<3)?b:newStep(0);book.work[code()]=s;book.last[id]=l;save();stageOpen=true;
+ s=(!again&&b&&b.phase<4)?b:newStep(extra?3:0);book.work[code()]=s;book.last[id]=l;save();stageOpen=true;
  $('menu').hidden=true;desk.hidden=false;$('bg').classList.toggle('soft',true);$('badges').hidden=true;$('task').hidden=false;$('over').hidden=true;pad.removeAttribute('aria-disabled');
  header();render();pad.focus({preventScroll:true});transition();window.PareAnalytics?.start?.()
 }
@@ -481,17 +482,18 @@ function sparkle(x,y,big=false){
  }}
 function tickAt(x,y,snd='light'){play(snd);sparkle(x,y);queueSave()}
 function complete(ms=620){
- if(v.win||s.phase===3)return;
+ if(v.win||s.phase===4)return;
  v.win=true;held=null;kbd=-1;
  // Commit at the instant of success. A tab switch during the animation cannot lose a step.
  const pending=newStep(s.phase+1);
- if(pending.phase<3) book.work[code()]=pending;
- else {pending.meter=s.meter;delete book.work[code()];if(!stamp(code()))book.stamps.push(code())}
- save();if(s.phase===2)window.PareAnalytics?.complete?.();play(s.phase===2?'master':'learn',.3);
- $('instruction').textContent=['いい調子！','あとひと仕事！','できあがり！'][s.phase];
+ if(id===4&&s.phase===2)pending.meter=s.meter;
+ if(pending.phase<4) book.work[code()]=pending;
+ else {if(!book.master.includes(code()))book.master.push(code());pending.meter=s.meter;delete book.work[code()];if(!stamp(code()))book.stamps.push(code())}
+ save();if(s.phase===3)window.PareAnalytics?.complete?.();play(s.phase===3?'master':'learn',.3);
+ $('instruction').textContent=['いい調子！','いい感じ！','仕上げに挑戦！','できあがり！'][s.phase];
  render();if(id===2&&s.phase===1)rolling();
  nextTimer=setTimeout(()=>{clearTemp();s=pending;
- if(s.phase===3)finish();
+ if(s.phase===4)finish();
  else{header();render();transition()}
  },book.motion?ms:240)
 }
@@ -501,7 +503,7 @@ function showPins(){
 }
 function revisit(a,n){
  clearTemp();id=a;l=n;book.shelf=Math.floor(a/6);stageOpen=true;$('menu').hidden=true;desk.hidden=false;$('bg').classList.toggle('soft',true);
- s=newStep(3);if(a===4)s.meter=stations[l].at(-1);finish();pad.focus({preventScroll:true})
+ s=newStep(4);if(a===4)s.meter=stations[l].at(-1);finish();pad.focus({preventScroll:true})
 }
 function finish(){
  header();$('over').hidden=false;$('badges').hidden=false;showPins();$('task').hidden=true;
@@ -520,10 +522,10 @@ const chip=(x,y,val,w=106)=>G(x,y,R(-w/2,-17,w,34,16,'#603826','#ffdf90',1.8)+tx
 let sceneBase;
 function render(overlayOnly=false){
  if(!stageOpen)return;
- if(!overlayOnly){tools=[];sceneBase=s.phase===3?finishedArt():id>=6?secondGames[id-6]():[clockGame,stitchGame,trainGame,glassGame,radioGame,snowGame][id]();}
+ if(!overlayOnly){tools=[];sceneBase=s.phase===4?finishedArt():s.phase===3?challenge():id>=12?walnutStage():id>=6?secondGames[id-6]():[clockGame,stitchGame,trainGame,glassGame,radioGame,snowGame][id]();}
  let body=sceneBase;
  if(kbd>=0&&tools.length){kbd%=tools.length;let q=tools[kbd];body+=C(q.x,q.y,q.r+3,'none','#fff',6)+C(q.x,q.y,q.r+3,'none','#116998',3)}
- if(v.hint&&v.hint>performance.now()&&s.phase<3&&!v.win)body+=hintMark();
+ if(v.hint&&v.hint>performance.now()&&s.phase<4&&!v.win)body+=hintMark();
  if(held?.art&&held.moved)body+=tagPart('piece',G(held.now.x,held.now.y,held.art,1,0,'class="floating"'));
  v.hasOverlay=kbd>=0||v.hint>performance.now();setScene(body)
 }
@@ -533,10 +535,10 @@ function hintMark(){
 }
 let hintTimer;
 function taskHint(){
- if(v.win||s.phase===3)return;
+ if(v.win||s.phase===4)return;
  clearTimeout(hintTimer);
  v.hint=performance.now()+4400;note(advice,4400);render(true);
- hintTimer=setTimeout(()=>{if(v.hint&&stageOpen&&!v.win&&s.phase<3&&performance.now()>v.hint)render()},4500)
+ hintTimer=setTimeout(()=>{if(v.hint&&stageOpen&&!v.win&&s.phase<4&&performance.now()>v.hint)render()},4500)
 }
 function done(i){return s.placed.includes(i)}
 function slot(x,y,r,f=''){return C(x,y,r,'#6939224d','#82502e',1.5)+ring(x,y,r-1)+f}
@@ -756,8 +758,13 @@ function point(e){
 function closest(p,type,extra=0){
  return tools.filter(o=>(!type||o.type===type)&&(dist(o,p)<=o.r+extra||o.type==='rail'&&Math.max(Math.abs(p.x-o.x),Math.abs(p.y-o.y))<o.r)).sort((a,b)=>dist(a,p)-dist(b,p))[0]
 }
+function inColumn(o,p){
+ const [w,top,bottom]=o.data.box;
+ return Math.abs(o.x-p.x)<=w&&p.y>=top&&p.y<=bottom
+}
 function targetAt(p){
- let o=closest(p);
+ let o=tools.find(o=>o.data?.box&&inColumn(o,p))||closest(p);
+ if(s.phase===3)return o;
  if(id===0&&s.phase===2&&dist(p,{x:180,y:194})<137)return {x:p.x,y:p.y,type:'hour',i:0};
  if((id===1&&s.phase===0||id===3&&s.phase===2)&&p.y<355)return o||{x:p.x,y:p.y,type:'rub'};
  if(id===3&&s.phase===1){
@@ -832,7 +839,7 @@ function pump(){
  anim=requestAnimationFrame(frame)
 }
 function press(o,p,pointer=-1){
- if(!stageOpen||s.phase===3||v.win||held)return;
+ if(!stageOpen||s.phase===4||v.win||held)return;
  if(!o){v.select=null;render();return}
  if($('tip').className==='show')$('tip').className='';
  v.hint=0;held={...o,origin:p,now:p,pointer,start:performance.now(),travel:0,art:o.data?.art};let i=o.i;
@@ -890,7 +897,7 @@ function release(p,cancel=false){
  case 'item':case 'target': {
  let target=closest(p,'target',h.moved?9:0);
  if(v.select!=null&&target){
- if(target.i===v.select)fixPart(target.i);
+ if(target.i===v.select||id===14&&!s.phase&&target.i<2&&v.select<2)fixPart(target.i);
  else {note(id===4&&s.phase===1?'同じ印を探してみよう':'もう一度、置く場所を見てみよう');v.select=null}
  }else if(h.moved)v.select=null;
  else if(type==='target'&&v.select==null)note(id===4&&s.phase===1?'左の端子から始めよう':'まず下のトレーから選んでね');
@@ -937,9 +944,9 @@ function release(p,cancel=false){
 function begin(o,p,pointer){
  let initial=s.pressure[o?.i]||0,before=s.water;press(o,p,pointer);if(held){held.initial=initial;held.before=before}
 }
-function playAgain(){if(s.phase!==3)return;play('rare');sparkle(180,158,true);animateFinal()}
+function playAgain(){if(s.phase!==4)return;play('rare');sparkle(180,158,true);animateFinal()}
 pad.onpointerdown=e=>{
- if(held||v.win||e.button>0)return;e.preventDefault();pad.focus({preventScroll:true});audioStart();if(s.phase===3){playAgain();return}
+ if(held||v.win||e.button>0)return;e.preventDefault();pad.focus({preventScroll:true});audioStart();if(s.phase===4){playAgain();return}
  kbd=-1;dragBounds=null;pad.setPointerCapture(e.pointerId);let p=point(e);begin(targetAt(p),p,e.pointerId)
 };
 pad.onpointermove=e=>{if(e.pointerId===held?.pointer)drag(point(e))};
@@ -951,7 +958,7 @@ pad.onkeydown=e=>{
  kbd=kbd<0?0:(kbd+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+tools.length)%tools.length;render(true);return}
  if(e.key==='Enter'||e.key===' '){
  e.preventDefault();if(e.repeat)return;
- if(s.phase===3){playAgain();return}
+ if(s.phase===4){playAgain();return}
  if(kbd<0)kbd=0;
  let t=tools[kbd];if(t)begin(t,{x:t.x,y:t.y},-1)
  }
@@ -959,6 +966,7 @@ pad.onkeydown=e=>{
 pad.onkeyup=e=>{if((e.key==='Enter'||e.key===' ')&&held?.pointer===-1){e.preventDefault();let selected=held.type==='item';kbd=-1;release(held.now);if(selected&&!v.win)render()}};
 pad.onblur=()=>{if(held?.pointer===-1)release(held.now,true)};
 function finishedArt(){
+ if(id>=12)return built(id-12,l,true)+adorn(id,l);
  if(id>=6)return secondFinish();
  let b='';
  if(id===0)b=clock(l,'done',times[l][0]+times[l][1]/12,times[l][1])+T(6,i=>rot(i*60,180,177,tagPart('shine'+i,star(180,25,1))));
@@ -972,7 +980,7 @@ function finishedArt(){
 function animateFinal(){
  cancelAnimationFrame(anim);
  let start=performance.now(),last=-100;
- function f(now){if(!stageOpen||s.phase!==3||!book.motion)return;if(now-last>=48){
+ function f(now){if(!stageOpen||s.phase!==4||!book.motion)return;if(now-last>=48){
  let t=(now-start)/1000;last=now;if(t>=4.5){updateFinal(0);return}updateFinal(t)
  }anim=requestAnimationFrame(f)}
  if(book.motion)anim=requestAnimationFrame(f)
@@ -1025,7 +1033,7 @@ jobs.push(
  {name:'木彫りのフクロウ',names:['森の案内役','どんぐり市','大きな木の上'],titles:['羽の修理','模様','つり合い'],fin:['森の入口で、みんなをお出迎え。','お店の看板にぴったりだね。','風にゆられて、こちらを見てるよ。']},
  {name:'小さな風車',names:['丘のパン屋','小麦の収穫','村のお祭り'],titles:['羽根','仕分け','粉ひき'],fin:['明日のパンに使う粉ができた！','今年もたくさん収穫できたね。','焼き菓子のいい香りがしてきたよ。']}
 );
-const totalJobs=jobs.length*3;
+
 const jadeLeaf=(x,y,k=1,a=0,f='url(#leaf)')=>G(x,y,P('M0 12Q-23 -3 0 -21Q23 -3 0 12Z',f,ink,1.8)+P('M0 12V-11M-6 -4L0 3L6 -4','none','#456333',1.4),k,a);
 function emblem(j,x=0,y=0,k=1){
  return G(x,y,[heart(0,0,.78,rub),jadeLeaf(0,3,.83,18),flower(0,0,1.13,clay),star(0,0,1.16,cream)][j%4],k)
@@ -1130,7 +1138,7 @@ function choice(x,y,r,good,fn){
  spot(x,y,r,'craft',tools.length,{good:!!good,fn})
 }
 function pressCraft(t){
- if(dist(t.now,t)>t.r+10)return;
+ if(t.data.box){if(!inColumn(t,t.now))return}else if(dist(t.now,t)>t.r+10)return;
  s.touched=true;t.data.fn();
  if(!v.win)play('kick',.2)
 }
@@ -1396,6 +1404,467 @@ const secondGames=[cameraJobs,lampJobs,shipJobs,teaJobs,owlJobs,millJobs];
 
 
 ;
+// Keep the earlier shelf and task indices. All jobs have a fourth, independent finishing puzzle.
+const finishNames=['調律','刺しゅう','連結','彩色','調整','氷の道','現像','光の道','積み荷','計量','枝渡り','袋詰め'];
+jobs.forEach((j,i)=>j.titles.push(finishNames[i]));
+jobs.push(
+ {name:'足ぶみミシン',names:['花柄のハンカチ','仕立て屋の朝','晴れの日の服'],titles:['部品','糸巻き','模様','縫い目'],fin:['ポケットに春が来たね。','今日もたくさん縫えるね。','お出かけが待ち遠しいな。']},
+ {name:'宝石箱',names:['小さな真珠','湖色の指輪','おばあさんの宝石'],titles:['金具','宝石','つまみ','指輪'],fin:['小さな真珠にも、おうちができたよ。','深い青がよく映えるね。','思い出も一緒にしまっておこう。']},
+ {name:'ブリキのロボ',names:['ぼくの相棒','からくり市','ロボの遠足'],titles:['組立','配線','計器','帰り道'],fin:['おはよう。今日からよろしくね。','さあ、みんなに手を振ろう。','ひとりで帰ってこられたよ！']},
+ {name:'映写機',names:['はじめての映画','森の上映会','思い出の映像'],titles:['レンズ','コマ順','光の道','映像'],fin:['ほら、大きく映ったよ。','切り株の特等席へどうぞ。','あの日の景色がよみがえったね。']},
+ {name:'花かご',names:['野原の散歩','お見舞いの花','秋の収穫祭'],titles:['飾り','水分け','編み目','花束'],fin:['草原の香りまで届きそう。','この色なら元気が出るね。','お祭りの準備はばっちりだね。']},
+ {name:'卓上扇風機',names:['夏の昼下がり','海辺の食堂','夏休みの宿'],titles:['部品','軸受け','調整','風向き'],fin:['涼しい風でお昼寝できそう。','かき氷がもっとおいしくなるね。','風鈴が気持ちよさそうに揺れてるよ。']}
+);
+const totalJobs=jobs.length*3;
+const enamel=n=>[mint,rub,'url(#blue)'][n],grape='url(#violet)';
+function reel(k=0){
+ return C(0,3,50,black)+C(0,0,50,k?metal:gold,ink,2.6)+C(0,0,45,'none',ink,1.5)+T(6,i=>rot(i*60,0,0,C(0,-29,11,black,ink,1.4)+P('M-7 -33Q0 -42 7 -33','none',cream,1.5)))+C(0,0,13,wood)+bolt(0,0,7)
+}
+function spool(f){
+ return R(-15,-24,30,48,6,f)+T(8,i=>L(-14,-18+5*i,14,-16+5*i,'#fff8',1.6))+R(-20,-27,40,8,3,wood)+R(-20,19,40,8,3,wood)
+}
+function jewel(k){
+ return P('M-22 -5L-12 -16H12L22 -5L0 20Z',[rub,'url(#aqua)',grape,clay,'url(#leaf)'][k%5],ink,2.2)+P('M-22 -5H22M-10 -15L-7 -6L0 18L7 -6L11 -15M-7 -5L0 -15L7 -5','none','#fff8',1.7)+star(-9,-9,.55,'#fff')
+}
+function blade(f){
+ return T(4,i=>rot(90*i,0,0,P('M0 2Q-11 -53 7 -83Q23 -106 54 -79Q86 -35 0 2Z',f,ink,2.5)+P('M12 -38Q15 -88 43 -74','none','#fff9',5)))+C(0,0,26,gold)+C(0,0,18,dial)+bolt(0,0,7)
+}
+function wDesign(which,n,active=false){
+ const f=enamel(n),trim=[clay,pink,'url(#aqua)'][n],rims=R(48,284,264,23,9,wood,ink,3)+R(42,276,276,18,6,gold,ink,2.8);
+ let base=shadow(180,317,143),items=[];
+ const add=(x,y,p,r=29,k=.86,key='')=>items.push({x,y,art:p,r,k,key});
+ switch(which){
+ case 0:
+  base+=rims+R(77,97,209,50,17,f,ink,3)+P('M213 118H279V238Q281 253 305 263V277H174V263Q221 249 211 195L201 165Q194 144 160 143L83 143V105Z',f,ink,3)+R(60,86,60,120,21,f,ink,3)+P('M133 111H219Q248 113 247 144V228','none',gold,5)+R(71,191,37,19,5,metal)+L(90,86,90,43,ink,5)+R(134,261,67,13,3,metal)+T(6,i=>L(141+i*10,265,141+i*10,269))+G(110,269,R(-55,-7,110,13,4,'url(#weave)'));
+  add(283,123,reel(),49,.49,'pulley');add(90,54,spool(trim),29,.8);
+  add(90,234,R(-6,-25,12,32,2,metal)+L(0,6,0,28,ink,3)+P('M-18 23H12L18 17','none',ink,4),27,.94,'needlework');
+  add(165,124,flower(0,0,1.44,cream));add(241,205,C(0,0,20,gold)+screw(0,0,30,12));break;
+ case 1:
+  base+=R(49,252,42,58,9,gold)+R(269,252,42,58,9,gold)+R(34,44,292,155,38,wood,ink,4)+R(46,54,268,134,31,gold)+R(58,65,244,111,24,grape,ink,3)+T(10,i=>G(80+50*(i%5),88+56*(i>4),P('M0 -16L24 0L0 16L-24 0Z','#731f6133','#ffd79766',1.4)))+T(5,i=>bolt(80+50*i,116,3))+R(27,174,306,119,20,wood,ink,4)+P('M40 155H320L339 200H21Z',gold,ink,3)+P('M52 163H308L318 191H42Z','#703243')+R(24,198,312,16,5,gold)+R(37,266,286,14,5,gold);
+  for(let i=0;i<3;i++)add(103+i*77,115,G(0,0,jewel((n+i)%5),i===1?1.52:1.09),32,.8,'gem'+i);
+  add(180,236,R(-25,-21,50,43,9,gold)+heart(0,1,1.05,f),28,.87);
+  add(78,239,flower(0,0,1.6,cream));break;
+ case 2:
+  base+=L(180,72,180,29,ink,7)+R(94,54,172,111,28,metal,ink,3.5)+R(105,65,150,85,21,f,ink,2.8)+R(150,154,60,30,4,black)+R(105,174,150,103,17,f,ink,3)+R(124,187,112,65,12,cream)+P('M153 131Q180 153 207 131','none',ink,4);
+  for(let d of [-1,1]){
+   let x=180+d*41;
+   base+=R(x-15,268,30,30,5,metal)+R(x-29,288,58,24,10,black)+R(174+d*93,88,14,39,5,clay);
+   let arm=R(-11,-4,22,59,9,metal)+C(0,0,17,clay)+T(3,i=>L(-10,21+i*10,10,21+i*10))+P('M-12 73A16 16 0 1 1 12 73','none',ink,11)+P('M-12 73A16 16 0 1 1 12 73','none',gold,6);
+   base+=tagPart('arm'+d,G(180+d*89,195,arm,1,-d*27));
+   add(x,102,C(0,0,28,cream)+C(0,0,19,black)+C(-6,-6,7,cream,'')+C(7,6,3,'#85c8ef',''),30,.9)
+  }
+  add(180,218,heart(0,0,1.56,rub),29,.9,'pulse');add(180,28,C(0,0,17,rub)+star(-6,-5,.5,cream),22,1);add(126,244,screw(0,0,45,12),20,1.4);break;
+ case 3:
+  base+=rims+R(126,236,94,48,9,black)+R(51,122,223,137,19,f,ink,3.5)+R(65,143,143,95,14,wood,ink,3)+R(73,150,127,80,10,black)+T(5,i=>R(81,160+i*13,111,5,2,metal,'',0))+P('M273 171L312 154V225L273 208Z',metal,ink,3)+R(216,137,40,55,9,cream)+T(4,i=>L(223,146+i*11,249,146+i*11,ink,4));
+  if(active)base+=tagPart('beam',P('M314 166L355 130V250L314 213Z','#fffdb694',''));
+  add(97,81,reel(1),49,.5,'filmA');add(219,81,reel(),49,.5,'filmB');
+  add(315,190,R(-10,-41,20,82,7,black)+E(10,0,11,33,'url(#blue)',ink,2)+E(9,-9,3,13,'white'),31,.68);
+  add(237,220,C(0,0,20,gold)+C(0,0,12,rub));add(141,190,emblem(n,0,0,1.6),27,.96);break;
+ case 4:
+  base+=P('M69 202C-6 -28 366 -28 293 202','none',ink,22)+P('M69 202C-6 -28 366 -28 293 202','none',clay,15)+P('M69 202C-6 -28 366 -28 293 202','none','#95532e',12,'stroke-dasharray="3 12"');
+  base+=T(9,i=>G(56+i*31,165,jadeLeaf(0,0,1.48,25*(i%4)-40)))+P('M38 183H322L282 293Q277 306 256 306H104Q83 306 78 293Z',clay,ink,3)+P('M38 183H322L282 293Q277 306 256 306H104Q83 306 78 293Z','url(#weave)',ink,3)+T(4,i=>R(48+10*i,204+i*24,264-i*20,7,3,wood,ink,1.2))+R(31,176,298,25,9,wood,ink,3)+R(29,172,302,15,6,gold);
+  add(180,235,bow(0,0,1.37,f),46,.62);add(180,93,flower(0,0,2.34,cream),32,.84,'leaf1');add(110,130,flower(0,0,2.6,pink),35,.78,'leaf2');
+  add(245,130,flower(0,0,2.48,'url(#aqua)'),32,.82,'leaf3');add(179,156,flower(0,0,2,clay),28,.94,'leaf4');break;
+ case 5:
+  base+=R(104,284,152,28,11,f,ink,3)+R(95,296,170,16,8,wood)+P('M145 284Q165 250 163 185H197Q195 250 215 284Z',metal,ink,3)+C(180,137,118,f,ink,4)+C(180,137,107,cream,ink,3)+C(180,137,99,'url(#sky)',ink,2);
+  add(180,137,blade(f),62,.28,'blades');add(180,277,R(-21,-12,42,24,7,gold)+bolt(0,0,8),24,1.17);add(76,137,screw(0,0,0,15),24,1.43);
+  add(284,137,screw(0,0,45,15),24,1.43);add(180,31,emblem(n,0,0,1.11),22,1.4);break
+ }
+ const over=which===5?G(180,137,T(12,i=>rot(30*i,0,0,L(0,-98,0,-24,ink,2.25)))+C(0,0,65,'none',ink,2)+C(0,0,96,'none',ink,2.6),1,0,'opacity=".66"'):'';
+ return {base,items,over}
+}
+function built(w,n,active=false){
+ let {base,items,over}=wDesign(w,n,active);
+ return base+items.map(({x,y,art,key})=>key&&active?tagPart(key,G(x,y,art)):G(x,y,art)).join('')+over
+}
+models.push(...Array.from({length:6},(_,w)=>n=>built(w,n)));
+frames.push(...Array(6).fill('1 -2 358 339'));
+function assembly(){
+ let {base,items,over}=wDesign(id-12,l);
+ let partsInUse=items.slice(0,3+l);
+ items.forEach(({x,y,art,r},i)=>{
+  const placed=done(i)||i>=3+l;
+  base+=placed?G(x,y,art):G(x,y,art,1,0,'opacity=".25"')+ring(x,y,Math.min(r,27));
+ });
+ return parts(partsInUse,base+over,'形を見て部品をはめよう','くぼみの中の形と部品を見比べよう。')
+}
+function animateWalnut(t){
+ const a=Math.sin(t*6);
+ switch(id){
+  case 12:transform('pulley',trans(283,123,1,t*240));transform('needlework',trans(90,234+a*8));break;
+  case 13:for(let i=0;i<3;i++)transform('gem'+i,trans(103+i*77,115-12*Math.abs(Math.sin(t*4+i)*a),1+.12*a));break;
+  case 14:for(let d of [-1,1])transform('arm'+d,trans(180+d*89,195,1,-d*(27+Math.abs(a)*95)));transform('pulse',trans(180,218,1+.15*a));break;
+  case 15:transform('filmA',trans(97,81,1,t*92));transform('filmB',trans(219,81,1,t*92));attr('beam','opacity',.74+.26*a);break;
+  case 16:for(let [j,x,y] of [[1,180,93],[2,110,130],[3,245,130],[4,179,156]])transform('leaf'+j,trans(x,y+4*a,1,8*a*(j%2?1:-1)));break;
+  case 17:transform('blades',trans(180,137,1,t*360));break
+ }
+}
+
+
+;
+// A hint describes one legal move from the current position. Indexes are per-open puzzle.
+const listOf=(n,f=i=>i)=>Array.from({length:n},(_,i)=>f(i));
+const same=(a,b)=>a.every((x,i)=>x===b[i]);
+const swapIn=(a,i,j)=>{let b=a.slice();[b[i],b[j]]=[b[j],b[i]];return b};
+function touchNext(next,win){
+ s.puzzle=next;s.turns=(s.turns||0)+1;v.pick=null;
+ if(win)complete()
+}
+function plaque(title,foot){
+ return R(9,11,342,394,25,wood,ink,3)+R(16,18,328,380,20,'#ffdaa1','#794223',2)+R(21,23,318,370,16,'none','#fff2c6',2,'stroke-dasharray="4 5"')+
+ [30,330].map(x=>bolt(x,37)+bolt(x,378)).join('')+chip(180,48,title,262)+chip(180,368,foot,270)
+}
+function coach(text,hint){status(text,hint,(s.turns||0)+'手')}
+function syncDials(){
+ const n=3+l,variant=id===0?0:id===13?1:2,g=s.puzzle??=listOf(n,i=>([1,3,1,2,1,2,3][i+variant]+l)%3+1);
+ let b=plaque('針をみんな真上に','右どなりも一緒に回るよ'),step=310/n,tip=g.findIndex(t=>t);
+ coach('つまみを押して針をそろえよう','左から順番に、針を真上に合わせよう。');
+ b+=R(26,127,308,160,25,black,gold,3);
+ return b+g.map((a,i)=>{
+  let x=180+(i-(n-1)/2)*step,y=207;
+  choice(x,y,step*.49,i===tip,()=>{let u=g.map((p,j)=>(p+(i===j||i+1===j?1:0))%4);touchNext(u,!u.some(Boolean))});
+  return G(x,y,gear(0,0,42,12,metal)+C(0,0,34,a?dial:mint)+T(4,j=>bolt(...polar(0,0,27,j*90),3))+rot(a*90,0,0,P('M0 -27L7 5L0 13L-7 5Z',rub))+bolt(0,0,5),step/84)+P('M'+x+' 154l-7 -12h14Z',a?gold:mint)+C(x,264,7,a?'#76543a':'#86fbb5',cream,1.4)+tx(x,320,i+1,18)
+ }).join('')
+}
+function stitchPath(){
+ const w=l?4:3,h=3+(l===2?1:0),n=w*h,d=265/w,variant=id===1?0:id===12?1:2;
+ // A continuous sample gives both endpoints. Each new order uses a different route.
+ const path=[[[0,1,2,5,8,7,6,3,4],[1,2,5,8,7,4,3,0],[3,0,1,2,5,4,7,8]],
+ [[0,4,8,9,10,11,7,3,2,1,5,6],[1,0,4,8,9,5,6,10,11,7,3],[4,0,1,5,9,10,11,7,3,2,6]],
+ [[1,0,4,8,12,13,9,5,6,10,14,15,11,7,3,2],[2,3,7,11,15,14,10,6,5,1,0,4,8,12,13],[8,12,13,9,5,4,0,1,2,3,7,11,15,14,10,6]]][l][variant];
+ const end=path.at(-1),a=s.puzzle??=[path[0]],last=a.at(-1);
+ const near=(i,j)=>Math.abs(i%w-j%w)+Math.abs(Math.floor(i/w)-Math.floor(j/w))===1;
+ const next=(head,seen)=>path.filter(j=>!seen.includes(j)&&near(head,j)&&(j!==end||seen.length===path.length-1));
+ function can(seen){return seen.length===path.length||next(seen.at(-1),seen).some(j=>can(seen.concat(j)))}
+ const tip=next(last,a).find(j=>can(a.concat(j)))??a.at(-2),xy=i=>[180+(i%w-(w-1)/2)*d,208+(Math.floor(i/w)-(h-1)/2)*d];
+ let b=plaque('全ての穴を通って花まで','縫った所を押すと戻れるよ')+R(38,75,284,266,23,'#ffedbc','#bc6834',3)+R(38,75,284,266,23,'url(#cloth)','');
+ coach('上下左右にひと筆で縫おう',tip===a.at(-2)?'ひと針だけ戻して、別の道を試そう。':'花は最後に縫おう。斜めには進めないよ。');
+ for(let i=1;i<a.length;i++)b+=L(...xy(a[i-1]),...xy(a[i]),ink,10)+L(...xy(a[i-1]),...xy(a[i]),'#be4147',6);
+ return b+T(n,i=>{
+  let [x,y]=xy(i);
+  if(!path.includes(i))return jadeLeaf(x,y,1.15,30);
+  let j=a.indexOf(i);
+  if(i!==last)choice(x,y,d*.46,i===tip,()=>{
+   if(j>=0)return touchNext(a.slice(0,j+1));
+   if(!near(i,last))return note('隣の穴に針を通そう');
+   if(i===end&&a.length!==path.length-1)return note('お花は最後だよ');
+   touchNext(a.concat(i),i===end)
+  });
+  return (i===end?flower(x,y,1.7,rub):'')+C(x,y,13,i===last?mint:j<0?gold:rub)+C(x,y,6,j<0?black:cream,'')+(i===last?G(x,y,L(0,0,14,-18,ink,5)+L(0,0,14,-18,'white',2.5)+E(15,-19,3,4,metal,ink)): '')
+ })
+}
+function cars(){
+ const n=4+l;
+ let a=s.puzzle??=[[4,2,3,1],[4,5,3,1,2],[6,5,3,4,1,2]][l].slice();
+ let b=plaque('左から小さい順に','下のボタンで左右を交換'),d=304/n,tip=a.findIndex((z,i)=>z>a[i+1]);
+ coach('車両を番号順につなごう','大きな番号が左に来たところで入れ替えよう。');
+ b+=R(24,208,312,10,4,metal)+T(n*2,i=>R(28+i*d/2,219,d*.37,9,2,wood));
+ return b+a.map((p,i)=>{
+  let x=180+(i-(n-1)/2)*d;
+  if(i+1<n)choice(x+d/2,289,Math.min(33,d*.49),i===tip,()=>{let u=swapIn(a,i,i+1);touchNext(u,u.every((x,j)=>x===j+1))});
+  return G(x,174,R(-25,-37,50,65,6,colors[p-1])+R(-20,-30,40,48,6,dial)+tx(0,5,p,30)+(R(-27,-42,54,9,4,wood)+[-16,16].map(t=>C(t,30,8,black)+bolt(t,30,4)).join('')),Math.min(d/57,1))+(i+1<n?G(x+d/2,289,C(0,3,24,wood)+C(0,0,24,mint)+P('M-14 -5H13L6 -12M14 5H-13L-6 12','none',cream,3.5)):'')
+ }).join('')
+}
+function mosaic(){
+ const w=l?4:3,h=l===2?4:3,d=267/w,n=w*h,variant=id===3?0:id===12?1:2;
+ const mask=s.puzzle??=[[85,158,341],[1261,1366,2790],[37173,42858,27561]][l][variant];
+ const effect=i=>listOf(n,j=>Math.abs(i%w-j%w)+Math.abs(Math.floor(i/w)-Math.floor(j/w))<=1?1<<j:0).reduce((a,b)=>a|b);
+ const field=m=>listOf(n,i=>m>>i&1?effect(i):0).reduce((a,b)=>a^b),out=field(mask);
+ const wire=id===14;
+ let b=plaque(wire?'全てのランプをつけよう':'全てのマスに花を咲かせよう','上下左右も一緒に変わるよ');
+ coach(wire?'配線をつないで点灯させよう':'つぼみと花を切り替えよう','押した所と上下左右が入れ替わるよ。');
+ return b+T(n,i=>{
+  let x=180+(i%w-(w-1)/2)*d,y=207+(Math.floor(i/w)-(h-1)/2)*d,off=out>>i&1;
+  choice(x,y,d*.49,mask>>i&1,()=>{let u=mask^(1<<i);touchNext(u,!field(u))});
+  return G(x,y,R(-31,-29,62,62,10,wood)+R(-31,-32,62,62,10,off?black:colors[(i+variant)%6])+P('M-25 12V-20Q-25 -26 -19 -26H5','none','#fff8',3)+(wire?C(0,0,17,off?metal:gold)+C(0,0,11,off?black:cream)+(off?'':T(6,j=>rot(j*60,0,0,L(0,-21,0,-25,cream,3)))):off?jadeLeaf(0,5,.91,25):flower(0,0,1.42,dial)+bolt(0,0,6)),d/68)
+ })
+}
+function nearestSet(targets,current){
+ const score=z=>z.toString(2).split('1').length;
+ return targets.reduce((a,b)=>score(a^current)<=score(b^current)?a:b)^current
+}
+function circuits(){
+ const n=6+l,offset=id===4?0:3,entries=[1,4,2,5,3,6,7,2,1,4,6,3,7,5,1,2].slice(offset+l,offset+l+n),a=s.puzzle??=0;
+ function totals(m){return listOf(3,j=>entries.reduce((t,z,i)=>t+((m>>i&1)&&(z>>j&1)?1:0),0))}
+ const aim=totals([45,91,189][l]),now=totals(a);
+ const solutions=v.fits??=listOf(1<<n).filter(i=>same(totals(i),aim)),tip=nearestSet(solutions,a);
+ let b=plaque('上の３つを目標の数に','スイッチの印を数えよう');
+ coach('印の数をぴったり合わせよう','下のスイッチを押すと、付いている印の分だけ数が変わるよ。');
+ b+=T(3,j=>G(80+100*j,128,R(-44,-43,88,86,14,now[j]===aim[j]?mint:metal)+R(-36,-35,72,70,10,dial)+emblem(j,0,-12,1.12)+tx(0,25,now[j]+' / '+aim[j],21)));
+ return b+T(n,i=>{
+  let x=180+(i%4-(Math.min(4,n-4*Math.floor(i/4))-1)/2)*77,y=218+Math.floor(i/4)*80,on=a>>i&1;
+  choice(x,y,37,tip>>i&1,()=>{let u=a^(1<<i);touchNext(u,solutions.includes(u))});
+  return G(x,y,R(-36,-30,72,68,11,wood)+R(-36,-34,72,67,11,on?gold:dial)+T(3,j=>entries[i]>>j&1?emblem(j,(j-1)*21,-10,.69):C((j-1)*21,-10,2,'#be9568',''))+R(-19,10,38,14,7,on?mint:black)+C(on?12:-12,17,9,on?cream:metal))
+ })
+}
+// The largest search below has 360 reachable boards. Cache the remaining moves while playing.
+function lead(state,goal,actions){
+ if(same(state,goal))return -1;
+ const key=a=>a.join(','),first=key(state);
+ if(v.route?.has(first))return v.route.get(first);
+ let todo=[state],parents=new Map([[first,null]]);
+ for(let a of todo){
+  for(let [step,next] of actions(a)){
+   let k=key(next);
+   if(parents.has(k))continue;
+   parents.set(k,[step,key(a)]);
+   if(same(next,goal)){
+    v.route=new Map();
+    while(k!==first){let [move,prev]=parents.get(k);v.route.set(prev,move);k=prev}
+    return v.route.get(first)
+   }
+   todo.push(next)
+  }
+ }
+ return -1
+}
+const ponds=[
+ [[5,20,2,[21,3,24,0,9]],[6,30,15,[21,17,32,18,10,26,13,12]],[6,24,13,[34,2,30,18,31,9,26,12,23]]],
+ [[5,10,2,[23,15,5,20,0]],[6,29,31,[35,18,0,33,4,28,11,20]],[6,12,10,[17,23,24,16,9,13,1,26,7]]]
+];
+function icePath(){
+ const robot=id===14,[n,origin,end,rocks]=ponds[+robot][l],a=s.puzzle??=[origin],d=258/n;
+ function actions([p]){
+  return moves.map(([dx,dy],i)=>{
+   let x=p%n,y=Math.floor(p/n);
+   while(x+dx>=0&&x+dx<n&&y+dy>=0&&y+dy<n&&!rocks.includes(x+dx+(y+dy)*n)){x+=dx;y+=dy}
+   return [i,[x+y*n]]
+  })
+ }
+ const tip=lead(a,[end],actions);
+ coach(robot?'ロボをおうちへ帰そう':'雪玉をおうちへ届けよう','岩か端まで滑るよ。家の上で止まろう。');
+ return chip(180,29,'岩か端まで一直線に滑るよ',252)+R(42,54,276,276,14,wood,ink,3)+T(n*n,i=>{
+  let x=180+(i%n-(n-1)/2)*d,y=192+(Math.floor(i/n)-(n-1)/2)*d;
+  return G(x,y,R(-24,-24,48,48,6,i===end?gold:'url(#sky)','#71a6a2',1.2)+
+  (rocks.includes(i)?P('M-20 11L-18 -9L-4 -19L12 -14L20 9L7 18H-10Z',metal)+P('M-17 -8L-4 -17L11 -13L12 -7L-4 -11Z',cream,''):i===end?R(-13,-3,26,19,3,dial)+P('M-20 -3L0 -19L20 -3Z',rub)+R(-4,4,8,12,1,wood):P('M-18 -6L-7 -17M-5 -13L2 -20','none','#fff8',3))+
+  (i===a[0]?robot?R(-19,-15,38,32,8,mint)+C(-8,0,5,cream)+C(8,0,5,cream)+bolt(0,-18):C(0,0,18,dial)+E(-6,-6,6,4,'white')+C(0,0,18,'url(#bubble)'):'') ,d/50)
+ })+actions(a).map(([i,next])=>{
+  let x=63+78*i,y=372;
+  choice(x,y,32,i===tip,()=>{if(same(a,next))return note('そちらへは進めないよ');touchNext(next,next[0]===end)});
+  return arrowPic(x,y,i,same(a,next)?metal:mint)
+ }).join('')
+}
+function tiles(){
+ const target=[1,2,3,4,5,0],film=id===15;
+ function actions(a){
+  let i=a.indexOf(0);
+  return listOf(6).filter(j=>Math.abs(i%3-j%3)+Math.abs((i/3|0)-(j/3|0))===1).map(j=>[j,swapIn(a,i,j)])
+ }
+ if(!s.puzzle){
+  let boards=[target],known=new Set([target.join('')]);
+  for(let b of boards)for(let [,a] of actions(b))if(!known.has(a.join(''))){boards.push(a);known.add(a.join(''))}
+  s.puzzle=boards[[38,152,314][l]+(film?14:0)]
+ }
+ const a=s.puzzle,tip=lead(a,target,actions),allowed=actions(a);
+ coach('空きマスに動かして並べよう','上に１・２・３、下に４・５。空きマスは右下だよ。');
+ return plaque('上に 1・2・3　下に 4・5','空きマスの隣を押そう')+R(26,91,308,231,13,black)+T(6,i=>{
+  let x=80+100*(i%3),y=152+109*Math.floor(i/3),p=a[i];
+  if(!p)return E(x,y,30,26,'#200f0a')+P('M-9 0H9M0 -9V9','none','#f3d79b',3,'transform="translate('+x+' '+y+')"');
+  const legal=allowed.find(([j])=>j===i);
+  if(legal)choice(x,y,51,i===tip,()=>touchNext(legal[1],same(legal[1],target)));
+  return G(x,y,R(-47,-51,94,102,6,dial,legal?'#fbce63':ink,3)+R(-41,-44,82,65,4,colors[(p+2*l+film)%6])+G(0,-10,littleFace((p+film)%6),.92)+tx(0,44,p,23))
+ })
+}
+const glassBoards=[
+ [[4,3,1,[12,2,6,5,0],25],[5,1,2,[15,16,3,7,11,2,18],121],[5,1,0,[4,24,5,10,12,23,3,6,2],403]],
+ [[4,3,3,[1,3,15,13,6],25],[5,0,3,[17,8,12,7,2,6,13],100],[5,1,4,[21,17,20,2,0,1,19,9,4],372]],
+ [[4,2,0,[2,11,14,9,13],7],[5,4,0,[7,19,2,1,20,9,15],94],[5,3,1,[9,18,0,12,1,15,8,6,19],301]]
+];
+function mirrors(){
+ const air=id===17,[n,entrance,exit,glass,initial]=glassBoards[id===7?0:air?2:1][l],a=s.puzzle??=initial,d=266/n;
+ const px=x=>180+(x-(n-1)/2)*d,py=y=>207+(y-(n-1)/2)*d;
+ function trace(mask,line=false){
+  let x=-1,y=entrance,dir=1,str=line?'M20 '+py(y):'';
+  for(let k=0;k<4*n*n;k++){
+   let [dx,dy]=moves[dir];x+=dx;y+=dy;
+   if(x<0||x>=n||y<0||y>=n)return line?str+'L'+clamp(px(x),23,337)+' '+clamp(py(y),68,346):x===n&&y===exit;
+   let j=glass.indexOf(x+n*y);
+   if(j>=0){if(line)str+='L'+px(x)+' '+py(y);dir^=(mask>>j&1)?3:1}
+  }
+  return line?str:false
+ }
+ const valid=v.fits??=listOf(1<<glass.length).filter(m=>trace(m)),tip=nearestSet(valid,a),str=trace(a,true);
+ coach(air?'羽根を回して風を花まで届けよう':'鏡を回して光を花まで届けよう','斜めの板を押すと向きが変わるよ。出口から逆にたどってみよう。');
+ let b=plaque((air?'風':'光')+'を左から右の花へ','斜めの板で直角に曲がるよ')+R(42,69,276,276,12,black,gold,3)+T(n*n,i=>R(px(i%n)-d/2+1,py(i/n|0)-d/2+1,d-2,d-2,5,'#425658','#806347',1));
+ b+=T(glass.length,j=>{
+  let q=glass[j],x=px(q%n),y=py(q/n|0);
+  choice(x,y,d*.49,tip>>j&1,()=>{let u=a^1<<j;touchNext(u,valid.includes(u))});
+  return G(x,y,C(0,0,22,wood,gold,1.5)+R(-25,-6,50,12,5,metal)+L(-21,-2,20,-2,'white',2),d/58,a>>j&1?45:-45)
+ });
+ return b+P(str,'none',air?'#66efcc99':'#fb9f3699',10)+P(str,'none',air?'#cafff7':'#fff790',4)+G(22,py(entrance),C(0,0,18,air?mint:gold)+P('M-6 -9L9 0L-6 9Z',cream))+flower(337,py(exit),1.32,rub)
+}
+function cargo(){
+ const gem=id===13,n=6+l+(gem?1:0),count=2+l+(gem?1:0),weight=[4,9,2,7,5,1,8,3,6].slice(0,n),a=s.puzzle??=0;
+ const sum=m=>weight.reduce((z,p,i)=>z+(m>>i&1?p:0),0),size=m=>weight.reduce((z,p,i)=>z+(m>>i&1),0),goal=[11,14,19,24][count-2];
+ const valid=v.fits??=listOf(1<<n).filter(u=>size(u)===count&&sum(u)===goal);
+ const tip=nearestSet(valid,a);
+ coach(gem?'宝石を選んで値段を合わせよう':'積み荷の重さを合わせよう','選んだ品物を押すと戻せるよ。数と合計の両方をそろえよう。');
+ return plaque('目標　'+count+' 個で 合計 '+goal,'いま　'+size(a)+' 個で 合計 '+sum(a))+T(n,i=>{
+  let x=180+(i%3-(Math.min(n-Math.floor(i/3)*3,3)-1)/2)*97,y=207+(Math.floor(i/3)-(Math.ceil(n/3)-1)/2)*88,on=a>>i&1;
+  choice(x,y,42,tip>>i&1,()=>{let u=a^1<<i;touchNext(u,valid.includes(u))});
+  return G(x,y,R(-41,-38,82,80,11,wood)+R(-41,-41,82,78,11,on?mint:gem?grape:clay,on?cream:ink,on?4:2)+
+  (gem?G(0,-13,jewel(i),.92):P('M-34 -33L34 27M34 -33L-34 27','none','#8c4b29',5)+bolt(-34,-32,4)+bolt(34,-32,4))+
+  (on?C(30,-31,12,mint,cream)+P('M24 -31l4 5l8 -10','none',cream,3):'')+R(-18,gem?4:-19,36,32,5,dial)+tx(0,gem?29:6,weight[i],24))
+ })
+}
+function vessels(){
+ const cap=(id===9?[[8,5,3],[10,7,3],[12,7,5]]:[[10,7,3],[14,9,5],[16,9,7]])[l],half=cap[0]/2,goal=[half,half,0],a=s.puzzle??=[cap[0],0,0];
+ function actions(z){
+  let list=[];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==j&&z[i]&&z[j]<cap[j]){
+   let t=Math.min(z[i],cap[j]-z[j]),q=z.slice();q[i]-=t;q[j]+=t;list.push([i*3+j,q])
+  }
+  return list
+ }
+ const step=lead(a,goal,actions),from=Math.floor(step/3),tip=v.pick==null?from:v.pick===from?step%3:v.pick;
+ coach(v.pick==null?'注ぐ方を選ぼう':'受け取る方を選ぼう','空か満杯になるまで注ぐよ。同じ容器を押すと選び直せるよ。');
+ return plaque('左から '+goal.join(' ・ ')+' に分けよう','上限は左から '+cap.join(' ・ '))+T(3,i=>{
+  let x=78+i*102,y=282,h=cap[i]*190/cap[0],water=a[i]*190/cap[0],selected=v.pick===i;
+  choice(x,204,50,i===tip,()=>{
+   if(v.pick===i){v.pick=null;return}
+   if(v.pick==null){if(!a[i])return note('空の容器だよ');v.pick=i;return}
+   let u=actions(a).find(([p])=>p===v.pick*3+i);
+   if(!u)return note('ここは満杯だよ');
+   touchNext(u[1],same(u[1],goal))
+  });
+  tools.at(-1).data.box=[50,76,340];
+  return G(x,y,(selected?R(-48,-202,96,258,17,'#f6ac49','#b74325',3):'')+R(-39,-h,78,h,12,dial)+
+   (water?R(-35,-water+2,70,water-2,9,id===9?clay:'url(#aqua)','')+E(0,-water+7,34,5,id===9?'#ffc572':'#b6f5e9'):'')+
+   R(-44,-h-6,88,13,6,metal)+T(cap[i]-1,j=>L(-36,-(j+1)*190/cap[0],-22,-(j+1)*190/cap[0],ink,2))+
+   R(-24,13,48,35,10,a[i]===goal[i]?mint:dial)+tx(0,39,a[i],25))
+ })
+}
+function branch(){
+ const n=l+2,m=n*2+1,d=305/m,aim=listOf(m,i=>i<n?2:i===n?0:1),a=s.puzzle??=aim.slice().reverse();
+ function actions(z){let hole=z.indexOf(0);return listOf(m).filter(i=>i!==hole&&Math.abs(i-hole)<=2).map(i=>[i,swapIn(z,i,hole)])}
+ const valid=actions(a),tip=lead(a,aim,actions);
+ coach('左右のフクロウを入れ替えよう','空き枝には、隣かひとつ飛ばした子が移れるよ。');
+ return plaque('下の見本と同じ並びに','隣か１羽を飛び越えて移動')+P('M20 241Q177 222 341 240','none',ink,21)+P('M20 241Q177 222 341 240','none','#a7653a',15)+jadeLeaf(42,124,1.4,-48)+jadeLeaf(304,119,1.3,47)+T(m,i=>{
+  let x=180+(i-n)*d,y=202,kind=a[i],next=valid.find(([p])=>p===i);
+  if(kind)choice(x,y,d*.49,i===tip,()=>{if(!next)return note('もう少し近い子を選ぼう');touchNext(next[1],same(next[1],aim))});
+  return G(x,y,kind?P('M-22 11Q-24 -18 -22 -27L-11 -20Q0 -24 11 -20L22 -27Q34 30 0 29Q-18 27 -22 11Z',kind===1?rub:mint)+[-9,9].map(z=>C(z,-6,10,dial)+C(z,-6,4,ink)).join('')+P('M-5 2L0 9L5 2Z',gold)+emblem(kind-1,0,16,.65):C(0,0,20,'none',ink,2,'stroke-dasharray="4 4"'),d/54)+
+  (aim[i]?C(x,300,d*.33,aim[i]===1?rub:mint)+emblem(aim[i]-1,x,300,d/54):C(x,300,d*.28,'none',ink,2,'stroke-dasharray="3 3"'))
+ })
+}
+function baskets(){
+ const blooms=id===16,n=6+l,bin=l||blooms?3:2,weights=(blooms?[[3,8,6,7,4,2],[5,8,2,6,4,3,5],[5,9,3,7,2,6,1,6]]:[[7,5,8,3,4,1],[7,4,8,3,5,2,1],[4,8,5,3,6,7,2,1]])[l];
+ const total=weights.reduce((a,b)=>a+b)/bin,a=s.puzzle??=Array(n).fill(0);
+ function fill(z){let sums=Array(bin).fill(0);z.forEach((j,i)=>sums[j]+=weights[i]);return sums}
+ const solved=z=>fill(z).every(t=>t===total),now=fill(a);
+ if(!v.plans){
+  v.plans=[];
+  function walk(z,sums){
+   if(z.length===n){v.plans.push(z);return}
+   for(let i=0;i<bin;i++){let u=sums.slice();u[i]+=weights[z.length];if(u[i]<=total)walk(z.concat(i),u)}
+  }
+  walk([],Array(bin).fill(0))
+ }
+ const cost=z=>z.reduce((r,j,i)=>r+(j-a[i]+bin)%bin,0),plan=v.plans.reduce((b,c)=>cost(b)<=cost(c)?b:c);
+ coach(blooms?'花束の本数をそろえよう':'袋の重さを同じにしよう','品物を押すたびに入れ先の印が変わるよ。上の合計をそろえよう。');
+ return plaque('各'+(blooms?'花束':'袋')+'の合計を '+total+' に','押して入れ先を変えよう')+T(bin,i=>{
+  let x=180+(i-(bin-1)/2)*101;
+  return G(x,118,R(-46,-36,92,72,16,now[i]===total?mint:wood)+R(-40,-30,80,60,13,dial)+emblem(i,-21,0,1.2)+tx(16,9,now[i],25))
+ })+T(n,i=>{
+  let x=180+(i%4-(Math.min(n-4*Math.floor(i/4),4)-1)/2)*78,y=210+91*Math.floor(i/4);
+  choice(x,y,38,a[i]!==plan[i],()=>{let u=a.slice();u[i]=(u[i]+1)%bin;touchNext(u,solved(u))});
+  return G(x,y,R(-35,-40,70,78,13,colors[a[i]])+R(-30,-34,60,44,10,dial)+(blooms?flower(-16,-12,.88,colors[i%6]):seed(i%3,-15,-12,.6))+tx(13,-3,weights[i],24)+emblem(a[i],0,24,.88))
+ })
+}
+function stackRings(){
+ const n=3+l,last=1,initial=0,goal=Array(n).fill(last),a=s.puzzle??=Array(n).fill(initial);
+ function actions(z){
+  let list=[];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+   let p=z.indexOf(i),q=z.indexOf(j);
+   if(i!==j&&p!==-1&&(q<0||p<q)){let u=z.slice();u[p]=j;list.push([i*3+j,u])}
+  }
+  return list
+ }
+ const step=lead(a,goal,actions),from=Math.floor(step/3),tip=v.pick==null?from:v.pick===from?step%3:v.pick;
+ coach(v.pick==null?'一番上を取る棒を選ぼう':'移したい棒を選ぼう','小さい輪の上には大きい輪を置けないよ。もう一度押すと選び直せるよ。');
+ return plaque('真ん中の棒に全て移そう','小さい輪はいつも上に')+R(23,285,314,32,9,wood)+T(3,i=>{
+  let x=78+i*102,tower=listOf(n).filter(j=>a[j]===i).reverse();
+  choice(x,205,50,i===tip,()=>{
+   if(v.pick===i){v.pick=null;return}
+   if(v.pick==null){if(!tower.length)return note('この棒には何もないよ');v.pick=i;return}
+   const u=actions(a).find(([p])=>p===v.pick*3+i);
+   if(!u)return note('大きな輪は下に置こう');
+   touchNext(u[1],same(u[1],goal))
+  });
+  tools.at(-1).data.box=[50,76,340];
+  return G(x,283,R(-8,-156,16,159,7,metal)+C(0,-158,12,gold)+(i===last?star(0,-191,1.5,rub):'')+tower.map((z,k)=>{
+   let w=23+z*5.6,up=v.pick===i&&k===tower.length-1;
+   return G(0,-14-28*k-(up?25:0),R(-w,-13,2*w,26,9,colors[z],up?'white':ink,up?4:2)+L(-w+6,-7,w-6,-7,'#fff9',2)+tx(0,7,z+1,17,cream))
+  }).join('')+bolt(0,18,7))
+ })
+}
+function challenge(){
+ return [syncDials,stitchPath,cars,mosaic,circuits,icePath,tiles,mirrors,cargo,vessels,branch,baskets,stitchPath,stackRings,icePath,tiles,baskets,mirrors][id]()
+}
+function walnutStage(){
+ if(!s.phase)return assembly();
+ return [[threading,mosaic],[cargo,syncDials],[mosaic,circuits],[filmstrip,mirrors],[vessels,stitchPath],[bearings,syncDials]][id-12][s.phase-1]()
+}
+
+// Wind back a length of film. Flipping the first k frames is its own inverse.
+function filmstrip(){
+ const n=4+l,goal=listOf(n,i=>i+1),a=s.puzzle??=[[3,1,4,2],[2,4,1,5,3],[4,1,6,2,5,3]][l].slice();
+ const options=z=>listOf(n-1,i=>[i+1,z.slice(0,i+2).reverse().concat(z.slice(i+2))]);
+ const tip=lead(a,goal,options),d=306/n;
+ coach('フィルムを番号順に並べよう','左端から押したコマまでが逆順になるよ。大きい数字を右へ運ぼう。');
+ return plaque('左から小さい順に','左端から押した所まで逆順')+
+  G(83,122,reel(),.74)+G(277,122,reel(1),.74)+R(20,160,320,125,7,black)+
+  T(20,i=>R(25+15.5*i,165,12,8,2,cream,'')+R(25+15.5*i,272,12,8,2,cream,''))+
+  T(n,i=>{
+   let p=a[i],x=180+(i-(n-1)/2)*d;
+   if(i){choice(x,228,d*.48,i===tip,()=>{let u=options(a)[i-1][1];touchNext(u,same(u,goal))});
+    tools.at(-1).data.box=[d*.49,174,342]}
+   return G(x,222,R(-d*.46,-43,d*.92,86,5,colors[p-1])+G(0,-17,littleFace(p-1),.66)+R(-18,6,36,32,7,cream)+tx(0,31,p,24)+(i?G(0,95,arrowPic(0,0,3),.83):''))
+  })
+}
+// Each pair of thread guides exchanges the colours and symbols that they carry.
+function threading(){
+ const n=4+l,goal=listOf(n),a=s.puzzle??=[[3,1,0,2],[2,4,3,0,1],[4,3,1,5,2,0]][l].slice(),d=304/n,px=i=>180+(i-(n-1)/2)*d;
+ const patches=i=>i===4?G(0,0,jewel(2),.6):i===5?bolt(0,0,9):emblem(i);
+ const tip=a.findIndex((z,i)=>z!==i),other=a.indexOf(tip),handle=v.pick==null?tip:v.pick===tip?other:v.pick===other?tip:v.pick;
+ coach(v.pick==null?'２つの糸巻きを入れ替えよう':'もう１つの糸巻きを選ぼう','糸が交差しないように、糸巻きと下の印をそろえよう。');
+ return plaque('糸の交差をほどこう','２つずつ押して入れ替え')+
+  R(27,272,306,62,9,'url(#weave)')+
+  a.map((z,i)=>{
+   let str='M'+px(i)+' 141C'+px(i)+' 213 '+px(z)+' 202 '+px(z)+' 287';
+   return P(str,'none',ink,8)+P(str,'none',colors[z],5)
+  }).join('')+
+  a.map((z,i)=>{
+   let x=px(i),y=121;
+   choice(x,y,d*.47,handle===i,()=>{
+    if(v.pick===i)v.pick=null;
+    else if(v.pick==null)v.pick=i;
+    else {let u=swapIn(a,i,v.pick);touchNext(u,same(u,goal))}
+   });
+   tools.at(-1).data.box=[d*.49,77,165];
+   return G(x,y,(v.pick===i?R(-24,-40,48,80,13,'#fffa9d','#2c7760',4):'')+spool(colors[z])+C(0,0,16,dial)+patches(z)+C(0,183,20,dial)+G(0,183,patches(i)))
+  }).join('')
+}
+// Rotate adjacent bearings together. A notch at the top completes each concentric ring.
+function bearings(){
+ const n=3+l,base=6,goal=Array(n).fill(0),a=s.puzzle??=[[3,2,4],[4,1,5,2],[2,4,3,5,1]][l].slice();
+ const tip=a.findIndex(Boolean),pitch=97/n;
+ coach('切り欠きを真上にそろえよう','外側から順に合わせよう。ひとつ内側の輪は逆に回るよ。');
+ return plaque('ひとつ内側も逆に回るよ','下の番号で輪を回そう')+
+  G(180,188,C(0,0,115,black)+T(6,j=>rot(j*60,0,0,L(0,-117,0,-22,'#fff3',2)))+
+  T(n,i=>{
+   let r=110-pitch*(i+.5);
+   return G(0,0,C(0,0,r,'none',colors[i],pitch-3,'stroke-dasharray="'+(2*Math.PI*r-pitch)+' '+pitch+'" stroke-dashoffset="'+(-pitch*.5)+'" stroke-linecap="butt"')+
+    G(-r,0,C(0,0,pitch*.45,cream,ink,1.2)+tx(0,5,i+1,14),1,90-a[i]*60),1,a[i]*60-90)
+  })+bolt(0,0,15)+P('M-8 -119H8L0 -105Z',rub))+
+  T(n,i=>{
+   let x=180+(i-(n-1)/2)*56,y=327;
+   choice(x,y,24,tip===i,()=>{let u=a.map((z,j)=>(base+z+(i===j?1:i+1===j?-1:0))%base);touchNext(u,same(u,goal))});
+   return G(x,y,C(0,0,21,colors[i])+C(0,0,14,cream)+tx(0,7,i+1,19))
+  })
+}
+
+;
 const icons={
  home:P('M3 11L12 3L21 11V21H15V14H9V21H3Z','#ffe5ad',ink,1.4)+P('M1 11L12 2L23 11','none','#ffc06d',2),
  redo:P('M4 10A8.3 8.3 0 1 1 5 17M3 4L4 11L10 9','none',ink,2.6),
@@ -1417,14 +1886,14 @@ function nextLevel(i){
 const pawPictures=[false,true].map(ok=>'<img alt="" draggable="false" src="'+smallArt(paw(ok?'#ffcd45':'#b88453'))+'">');
 let shelfRecord='';
 function drawShelf(){
- const page=book.shelf===1?1:0;
+ const page=book.shelf===2?2:book.shelf===1?1:0;
  const record=JSON.stringify([page,book.stamps,book.pins,book.last,book.work]);
  if(record===shelfRecord)return;
  shelfRecord=record;
- $('shelfTabs').innerHTML=['こぐまの棚','どんぐりの棚'].map((label,i)=>{
+ $('shelfTabs').innerHTML=['こぐまの棚','どんぐりの棚','くるみの棚'].map((label,i)=>{
   let m=book.stamps.filter(q=>Math.floor(q/18)===i).length;
-  let symbol=i?svg(nut(0,0),'-26 -26 52 52'):paw('#ffda90');
-  return '<button data-act="shelf" data-n="'+i+'" aria-pressed="'+(page===i)+'" class="'+(page===i?'index':'')+'"><span>'+symbol+'</span>'+label+'<small>'+m+'/18</small></button>'
+  let symbol=i===2?svg(jewel(0),"-26 -26 52 52"):i?svg(nut(0,0),'-26 -26 52 52'):paw('#ffda90');
+  return '<button data-act="shelf" data-n="'+i+'" aria-pressed="'+(page===i)+'" class="'+(page===i?'index':'')+'"><b class="grade" lang="en">'+['Easy','Normal','Hard'][i]+'</b><span>'+symbol+'</span>'+label+'<small>'+m+'/18</small></button>'
  }).join('');
  const from=page*6;
  $('shelf').innerHTML=jobs.slice(from,from+6).map(({name},idx)=>{
@@ -1445,11 +1914,14 @@ function home(){
 let modal=$('window');
 function pop(title,body){$('subtitle').textContent=title;$('content').innerHTML=body;if(!modal.open)modal.showModal()}
 function album(){
- pop('手しごと帳　'+book.stamps.length+' / '+totalJobs,'<div class="prefs"><p>'+(book.stamps.length===totalJobs?'全ての依頼が完成！　いつでもまた遊びにきてね。':'番号を押して遊ぼう。絵のはんこを押すと完成品を見返せるよ。')+'</p></div>'+jobs.map((j,i)=>'<div class="stampRow"><strong>'+j.name+'</strong>'+T(3,n=>'<button data-act="goto" data-id="'+i+'" data-n="'+n+'" class="'+(stamp(3*i+n)?'ok':'')+'" aria-label="'+j.names[n]+(stamp(3*i+n)?'　完成':'')+'">'+(stamp(3*i+n)?thumb(i,n,true):n+1)+'</button>')+'</div>').join('')+'<div class="credits">'+(memoryOnly?'この画面を閉じると記録が消えます。':'記録はこの端末のブラウザに保存されます。')+'</div>')
+ const available=book.stamps.filter(p=>!book.master.includes(p)&&!book.work[p]);
+ const trials=available.length?'<details class="trials" open><summary>仕上げだけに挑戦　'+available.length+'件</summary><p>前に完成させた品物だよ。はんこはそのまま残るよ。</p>'+available.map(p=>'<button data-act="extra" data-id="'+Math.floor(p/3)+'" data-n="'+p%3+'">'+jobs[Math.floor(p/3)].name+' '+(p%3+1)+'</button>').join('')+'</details>':'';
+
+ pop('手しごと帳　'+book.stamps.length+' / '+totalJobs,'<div class="prefs"><p>'+(book.stamps.length===totalJobs?'全ての依頼が完成！　いつでもまた遊びにきてね。':'番号を押して遊ぼう。絵のはんこを押すと完成品を見返せるよ。')+'</p><p>仕上げ完了　'+book.master.length+' / '+totalJobs+'</p></div>'+trials+jobs.map((j,i)=>'<div class="stampRow"><strong>'+j.name+'</strong>'+T(3,n=>'<button data-act="goto" data-id="'+i+'" data-n="'+n+'" class="'+(stamp(3*i+n)?'ok':'')+'" aria-label="'+j.names[n]+(stamp(3*i+n)?'　完成':'')+'">'+(stamp(3*i+n)?thumb(i,n,true):n+1)+'</button>')+'</div>').join('')+'<div class="credits">'+(memoryOnly?'この画面を閉じると記録が消えます。':'記録はこの端末のブラウザに保存されます。')+'</div>')
 }
 function prefs(){
  pop('設定と遊び方','<div class="prefs">'+[['fx','効果音'],['bgm','工房の音楽'],['motion','動く演出']].map(([k,t])=>'<div class="setting">'+t+'<button class="'+(book[k]?'primary':'')+'" data-act="toggle" data-key="'+k+'" aria-pressed="'+book[k]+'">'+(book[k]?'オン':'オフ')+'</button></div>').join('')+
- '<p>二つの棚を切り替えて品物を選ぼう。右上の番号で3つの依頼を切り替えられるよ。</p><p>部品は指で運ぶか、部品と置く場所を順に押してね。迷ったら「ヒント」を押そう。</p><p>キーボードは Tab で移動。作業台では矢印キーで選んで、スペースか Enter で操作。Esc で工房へ。</p><div class="credits">'+(memoryOnly?'記録はこの画面を開いている間だけ残ります。':'このブラウザに自動で記録します。')+'<br>効果音　Gamemaster Audio / Pro Sound Collection<br>音楽　Runway　　書体　Zen Maru Gothic<br>こぐまの手しごと屋　1.3</div></div>')
+ '<p>棚の難しさは Easy・Normal・Hard の順に上がるよ。各依頼は4工程。右上の番号で3つの依頼を切り替えられるよ。</p><p>部品は指で運ぶか、部品と置く場所を順に押してね。迷ったら「ヒント」を押そう。</p><p>キーボードは Tab で移動。作業台では矢印キーで選んで、スペースか Enter で操作。Esc で工房へ。</p><div class="credits">'+(memoryOnly?'記録はこの画面を開いている間だけ残ります。':'このブラウザに自動で記録します。')+'<br>効果音　Gamemaster Audio / Pro Sound Collection<br>音楽　Runway　　書体　Zen Maru Gothic<br>こぐまの手しごと屋　1.4</div></div>')
 }
 document.addEventListener('click',e=>{
  let btn=e.target.closest('button');if(!btn)return;let {act,id:dest,n,key:k}=btn.dataset;audioStart();
@@ -1460,12 +1932,13 @@ document.addEventListener('click',e=>{
  case 'shelf':book.shelf=+n;save();drawShelf();$('shelfTabs').querySelector('[data-n="'+n+'"]').focus({preventScroll:true});break;
  case 'home':home();break;
  case 'prefs':prefs();break;
- case 'toggle':book[k]=!book[k];save();document.body.classList.toggle('reduced',!book.motion);if(!book.bgm)music.pause();audioStart();if(book.fx)play();if(stageOpen&&s.phase===3){showPins();render()}prefs();modal.querySelector('[data-key="'+k+'"]').focus();break;
+ case 'toggle':book[k]=!book[k];save();document.body.classList.toggle('reduced',!book.motion);if(!book.bgm)music.pause();audioStart();if(book.fx)play();if(stageOpen&&s.phase===4){showPins();render()}prefs();modal.querySelector('[data-key="'+k+'"]').focus();break;
  case 'album':album();break;
  case 'hint':taskHint();break;
+ case 'extra':if(stamp(+dest*3+(+n)))start(+dest,+n,false,true);break;
  case 'goto':if(stamp(+dest*3+(+n))&&!book.work[+dest*3+(+n)])revisit(+dest,+n);else start(+dest,+n);break;
  case 'badge':book.pins[code()]=+n;save();showPins();render();sparkle(180,224);break;
- case 'level':if(+n!==l)start(id,+n);else if(s.phase===3)start(id,l,true);break;
+ case 'level':if(+n!==l)start(id,+n);else if(s.phase===4)start(id,l,true);break;
  case 'restart':if(v.win)break;pop('やり直す','<div class="prefs"><p>いまの工程を最初からやり直します。前の工程は残ります。</p></div><div class="actions"><button data-act="close">戻る</button><button class="primary" data-act="reset">やり直す</button></div>');break;
  case 'reset':clearTemp();s=newStep(s.phase);book.work[code()]=s;save();render();transition();pad.focus();break;
  case 'again':start(id,l,true);break;

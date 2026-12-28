@@ -1,19 +1,19 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#623a26"><title>こぐまの手しごと屋｜パレあそび</title>
-<meta name="description" content="時計の歯車をはめたり、ぬいぐるみのほつれを縫ったり。12種類の品物にまつわる全36件の依頼を自分のペースで楽しめる無料のミニゲーム集です。">
+<meta name="description" content="時計の歯車をはめたり、ぬいぐるみのほつれを縫ったり。18種類の品物にまつわる全54件の依頼を自分のペースで楽しめる無料のミニゲーム集です。">
 <link rel="canonical" href="https://pareasobi.com/koguma-atelier/">
 <link rel="icon" sizes="64x64" type="image/png" href="/assets/pareasobi-64.png">
 <link rel="apple-touch-icon" href="/assets/pareasobi-192.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="パレあそび">
-<meta property="og:title" content="こぐまの手しごと屋｜パレあそび"><meta property="og:description" content="時計の歯車をはめたり、ぬいぐるみのほつれを縫ったり。12種類の品物にまつわる全36件の依頼を自分のペースで楽しめる無料のミニゲーム集です。">
+<meta property="og:title" content="こぐまの手しごと屋｜パレあそび"><meta property="og:description" content="時計の歯車をはめたり、ぬいぐるみのほつれを縫ったり。18種類の品物にまつわる全54件の依頼を自分のペースで楽しめる無料のミニゲーム集です。">
 <meta property="og:url" content="https://pareasobi.com/koguma-atelier/">
 <meta property="og:image" content="https://pareasobi.com/assets/screens/koguma-atelier.webp">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="font" crossorigin type="font/woff2" href="zen-maru.woff2?v=12">
+<link rel="preload" as="font" crossorigin type="font/woff2" href="zen-maru.woff2?v=14">
 <link rel="preload" as="image" href="workshop.webp">
-<link rel="preload" as="script" href="game.js?v=20261228d">
-<style>@font-face{font-family:Zen;src:url(zen-maru.woff2?v=12) format("woff2");font-weight:100 1000;font-display:swap}
+<link rel="preload" as="script" href="game.js?v=20261228e">
+<style>@font-face{font-family:Zen;src:url(zen-maru.woff2?v=14) format("woff2");font-weight:100 1000;font-display:swap}
 :root{--ink:#542c1c;--leaf:#1d6452;--gold:#eeac49;--ivory:#fff1c4;--border:#542b17;--desk:linear-gradient(107deg,transparent 5%,#ffd97d20 15%,transparent 36%),repeating-linear-gradient(1deg,#ffc77815 0 1px,transparent 2px 7px,#6529100c 8px 9px,transparent 11px 17px),linear-gradient(#cc7e41,#ad5727 58%,#994720)}
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}html,body{margin:0;width:100%;height:100%;overflow:hidden}
@@ -154,6 +154,35 @@ dialog::backdrop{background:#36160991;backdrop-filter:blur(3px)}.bar{display:fle
 @media(max-width:360px){.stampRow{contain-intrinsic-size:auto 37px}}
 @media(max-height:650px) and (min-aspect-ratio:82/100){.medals img{width:12px}}
 
+
+/* Stitched labels above the three shelf names. */
+.shop{grid-template-rows:15% max(78px,11%) minmax(0,1fr) max(60px,11%)}
+#shelfTabs{width:99%;gap:clamp(4px,1.2vw,10px);margin:0 0 7px}
+#shelfTabs button{position:relative;flex:1;max-width:237px;min-width:0;width:auto;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;gap:3px 5px;min-height:60px;padding:5px 2px 8px;font-size:clamp(11px,2.5vmin,16px);border-radius:15px;letter-spacing:0}
+#shelfTabs button>span{display:none}
+#shelfTabs small{padding-inline:4px;font-size:max(.76em,10px);line-height:1.32}
+#shelfTabs .grade{grid-column:1/-1;place-self:center;background:#307154;position:relative;border-radius:8px;padding:.21em .83em .25em;line-height:1.12;letter-spacing:.045em;min-width:6.1em;color:#fff5ce;box-shadow:0 1.5px 0 #4a2119,inset 0 1px #fff7;text-shadow:0 1px #372012;font-family:Zen,"Arial Rounded MT Bold",system-ui,sans-serif;font-size:clamp(14px,2.6vmin,19px)}
+#shelfTabs .grade:after{content:"";position:absolute;inset:2px;border:1px dashed #ffefbfcc;border-radius:6px}
+#shelfTabs [data-n="1"] .grade{background:#965116}
+#shelfTabs [data-n="2"] .grade{background:#9b3c42}
+#steps{gap:3px}
+#steps span{gap:2px;white-space:nowrap;letter-spacing:0;font-size:clamp(10px,min(3vw,1.85vh),16px)}
+#steps b{width:1.22em;height:1.22em}
+.trials{margin:10px 0 18px;padding:10px 8px;border-radius:14px;background:#f8daa0}
+.trials button{font-size:.88rem;padding:6px 10px;margin:4px 2px;min-height:39px;box-shadow:0 2px #754122}
+.trials summary{cursor:pointer}
+@media(min-width:640px) and (min-height:650px){#shelfTabs button{grid-template-columns:auto auto auto;font-size:clamp(12px,2vmin,16px)}#shelfTabs button>span{display:block;width:1.35em;height:1.35em}}
+@media(max-aspect-ratio:82/100){.shop{grid-template-rows:12% max(77px,10%) minmax(0,1fr) max(59px,10.5%)}}
+@media(max-width:410px){#shelfTabs button{font-size:min(3vw,12px);column-gap:2px}#shelfTabs small{font-size:9px;padding-inline:2px}#shelfTabs .grade{font-size:min(4vw,14px);min-width:5.6em}}
+@media(max-width:359px){#shelfTabs small{display:none}#shelfTabs button{grid-template-columns:1fr;font-size:3.42vw}#steps span{font-size:3vw}}
+@media(max-height:650px){.shop{grid-template-rows:14% 67px minmax(0,1fr) 55px}#shelfTabs button{min-height:51px;row-gap:2px;padding-block:3px 6px}#shelfTabs .grade{font-size:13px}}
+@media(max-height:475px) and (min-aspect-ratio:82/100){
+ .shop{grid-template-columns:40% 60%;grid-template-rows:max(61px,21%) minmax(0,1fr) 17%}
+ #shelfTabs button{min-height:45px;padding:2px 1px 5px;grid-template-columns:1fr;font-size:clamp(9px,1.65vw,12px)}
+ #shelfTabs small{display:none}#shelfTabs .grade{font-size:clamp(10px,1.9vw,13px);min-width:5em;padding-inline:4px}
+ h1{font-size:min(2.72vw,5.15vh)}#steps span{font-size:min(1.7vw,12px)}
+}
+
 </style></head>
 <body data-game="koguma-atelier"><div id="bg"></div><div id="defs"></div>
 <main>
@@ -181,7 +210,7 @@ dialog::backdrop{background:#36160991;backdrop-filter:blur(3px)}.bar{display:fle
 </main>
 <dialog id="window"><div class="bar"><h2 id="subtitle"></h2><button data-act="close" aria-label="閉じる" class="round">×</button></div><div id="content"></div><nav class="siteLinks"><a href="/#card-105">パレあそび</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a></nav></dialog>
 <div id="effects" aria-hidden="true"></div>
-<script src="game.js?v=20261228d"></script>
+<script src="game.js?v=20261228e"></script>
 <script defer src="/assets/pare-analytics.js?v=1"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
