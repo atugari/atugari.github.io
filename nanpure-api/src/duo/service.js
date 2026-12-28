@@ -11,7 +11,7 @@ const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Cont
 const invalid=()=>reply({error:'操作を確認してください。'},400);
 const roomKey=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const playerId=async(scope,key)=>(await hash(scope+':'+key)).slice(0,32);
-const actions=new Set('view dig blast auto travel build boss room toggle next use name partner snack claim cheer rebirth buy medal pets bots gear base skill chat report ranking rally'.split(' '));
+const actions=new Set('view dig blast auto travel build boss vein job room toggle next use name partner snack claim cheer rebirth buy medal pets bots gear base skill chat report ranking rally'.split(' '));
 
 for(const action of choiceActions)actions.add(action);
 
@@ -19,6 +19,11 @@ for(const action of choiceActions)actions.add(action);
 export async function duo(request,env,url){
  const type=url.pathname.slice('/api/duo/'.length);
  const get=name=>env.DUO.get(env.DUO.idFromName(name));
+ if(type==='mine-ideas'&&request.method==='POST'){
+  if(!await owner(request,env))return reply({error:'権限がありません。'},403);
+  const {adopt,offset}=await input(request,500);
+  return get('mine:open').fetch('https://game/review-idea',{method:'POST',body:JSON.stringify({adopt,offset})});
+ }
  if(type==='mine-reports'&&request.method==='POST'){
   if(!await owner(request,env))return reply({error:'権限がありません。'},403);
   const {room='open',remove}=await input(request,500);
@@ -85,6 +90,12 @@ export class DuoRoom {
    const [client,ws]=Object.values(new WebSocketPair());
    this.ctx.acceptWebSocket(ws);ws.serializeAttachment({scope:route});
    return new Response(null,{status:101,webSocket:client});
+  }
+  if(route==='review-idea'&&request.method==='POST'){
+   const {adopt,offset}=await request.json();
+   const out=this.ctx.storage.transactionSync(()=>this.choices.review(adopt,offset));
+   if(out.accepted)this.notify(null);
+   return reply(out,out.err?400:200);
   }
   if(route==='reports'){
    const {remove}=await request.json();
@@ -173,14 +184,14 @@ export class DuoRoom {
     if(ws.readyState!==1)return;
     ws.serializeAttachment({id,scope});
    }
-   const strike=['dig','blast','boss'].includes(a.k);
+   const strike=['dig','blast','boss','vein'].includes(a.k);
    if(a.k!=='view'&&this.slow('message:'+id+':'+(strike?'strike':a.k),strike?80:35)){
     ws.send(JSON.stringify({n,retry:true}));return;
    }
    const first=joined&&!this.ctx.getWebSockets().some(other=>other!==ws&&other.readyState===1&&other.deserializeAttachment()?.id===id);
    const result=this.ctx.storage.transactionSync(()=>this.mine(id,a,scope,first));
    ws.send(JSON.stringify({n,result}));
-   if(first||result.fresh||result.notice||result.events.some(e=>e.value)||(!['view','ranking','rally','ideas'].includes(a.k)&&!result.err&&!this.slow('sync',100)))this.notify(ws);
+   if(first||result.fresh||result.clearedBoss||result.notice||result.events.some(e=>e.value)||(!['view','ranking','rally','ideas'].includes(a.k)&&!result.err&&!this.slow('sync',100)))this.notify(ws);
   }catch{ws.close(1011,'retry')}
  }
  notify(sender){
@@ -238,30 +249,72 @@ export class DuoRoom {
   }
   if(cmd.k==='travel'&&Number.isInteger(cmd.i)&&cmd.i>=0&&cmd.i<=w.top&&cmd.i!==p.f)loadFloor(cmd.i);
   if(!shared&&a.k==='rebirth'&&p.f!==0)loadFloor(0);
-  if(['dig','blast','boss','auto'].includes(a.k)){
+  if(['dig','blast','boss','vein','auto'].includes(a.k)){
+   if(p.aid>now)load(p.guide);
    const auto=a.k==='auto',k=auto?'lastAuto':'lastDig';
    if(now-(p[k]||0)<(auto?Mine.delay(p)-45:75))cmd={k:'view'};
    else p[k]=now;
    // A miner may have disconnected before another player breaks the rock.
-   const shares=a.k==='boss'?[w.boss.shares]:Object.values(w.levels[p.f]?.shares||{});
+   const shares=a.k==='boss'?[w.boss.shares]:a.k==='vein'?[w.seam?.shares||{}]:Object.values(w.levels[p.f]?.shares||{});
    for(const ledger of shares)Object.keys(ledger).forEach(load);
   }
   // Short peer refreshes must not rewrite a save for every spectator.
-  const readOnly=!changed&&a.k==='view'&&before.has(id)&&now-p.t<12000&&!joined;
+  const unclaimed=q=>!q.rooms[p.f]&&!q.chests?.includes(p.f);
+  const pendingChest=w.levels[p.f]?.door&&unclaimed(p);
+  const readOnly=!pendingChest&&!changed&&a.k==='view'&&before.has(id)&&now-p.t<12000&&!joined;
   const original=p.f,projects=w.works[0]+w.works[1],awards=new Map(),discoveries=[];
   if(choiceActions.has(cmd.k)||['chat','report','ranking','rally'].includes(cmd.k))cmd={k:'view'};
   const result=Mine.act(w,p,cmd,now,(split,ore,star)=>{
    for(const [uid,n] of Object.entries(split))awards.set(uid,(awards.get(uid)||0)+n);
    if(star>=2)discoveries.push(Mine.ores[ore]);
   });
+  // Register the find before advancing. It remains claimable after a reconnect.
+  if(w.levels[original]?.door&&(pendingChest||result.events.length)){
+   for(const q of Object.values(w.members)){
+    if(q!==p&&(!active.has(q.id)||(!shared&&q.f!==original)))continue;
+    if(!q.rooms[original]&&!q.chests?.includes(original))(q.chests??=[]).push(original);
+   }
+  }
+  if(result.damage)community.actionScore(p,result.damage,0,now);
+  if(result.clearedBoss)community.post(p,'giant',result.clearedBoss+'を突破しました',now);
+  const helper=w.members[p.guide];
+  if(helper&&helper!==p&&p.aid>now&&result.help>0){
+   const tip=Math.min(5,result.help);
+   helper.coins+=tip;helper.credit+=tip;helper.helpG=(helper.helpG||0)+tip;
+   Mine.train(helper,2);community.actionScore(helper,0,result.help,now);
+   this.choices.mail(helper,'応援で ＋'+tip+' G（'+p.name+'さん）');
+  }
+  if(result.events.length||result.damage){
+   const recent=(w.fx||[]).filter(x=>now-x.t<1800);
+   const hit={seq:w.fxSeq=(w.fxSeq||0)+1,t:now,id,f:original,kind:cmd.k,
+    damage:result.damage,hits:result.events.slice(0,10).map(e=>[e.i,e.o,Number(w.levels[original].hp[e.i]===0),!!e.team])};
+   w.fx=recent.concat(hit).slice(-12);
+  }
   for(const [uid,n] of awards)community.record(uid,w.members[uid].name,n,0,now);
   if(choiceActions.has(a.k))Object.assign(result,this.choices.act(w,p,a,now,cal));
   if(gifts.length)result.gifts=gifts;
   const funds=(w.works[0]+w.works[1]-projects)*25+(result.researchG||0);
   if(a.k==='build'&&funds>0)p.donated=(p.donated||0)+funds;
-  if(funds)community.record(id,p.name,0,funds,now);
+  if(funds&&p.job===3){
+   const rebate=funds/25*Mine.level(p);
+   p.coins+=rebate;p.refund=(p.refund||0)+rebate;Mine.train(p,3,funds/25*4);
+   result.msg+=' 建築士に ＋'+rebate+' G';
+  }
+  if(funds){
+   community.record(id,p.name,0,funds,now);
+   p.seen.works=w.works.slice();p.seen.research=Math.floor((w.units||0)/4);
+  }
   if(a.k==='name'&&!result.err)this.sql.exec('UPDATE effort SET nick=? WHERE uid=?',p.name,id);
-  if(a.k==='chat')err=community.send(p,a,now);
+  if(a.k==='name'&&!result.err)this.sql.exec('UPDATE crew_scores SET nick=? WHERE uid=?',p.name,id);
+  if(a.k==='chat'){
+   let pin;
+   if(a.type==='phrase'&&a.i===1){
+    const floor=Mine.floor(w,p.f);
+    if(a.cell!=null&&(a.f!==p.f||!Mine.ok(floor,a.cell)))err='掘れる岩をもう一度選んでください。';
+    else pin={f:p.f,i:a.cell??(Mine.ok(floor,p.hit)?p.hit:Mine.target(floor,p.f))};
+   }
+   if(!err)err=community.send(p,a,now,pin);
+  }
   if(a.k==='report'){
    err=community.report(p,a,now);
    if(!err)msg='通報を受け付けました。';
@@ -290,13 +343,15 @@ export class DuoRoom {
   }
   const state=Mine.pack(w,p,now);
   for(const peer of state.others){
+   peer.job=w.members[peer.id].job||0;peer.inventor=!!w.members[peer.id].inventor;
    peer.position=w.members[peer.id].hit??-1;
    if(shared&&peer.f!==w.top){peer.f=w.top;peer.position=peer.hit=-1}
   }
   if(cmd.k!=='view'||result.roll||result.donation)this.put('world',{...w,levels:{},members:{}});
   const feed=community.feed(now);
   if(a.since!==feed.rev)result.feed=feed;
-  if(a.k==='ranking'&&[0,1,2].includes(a.period))result.ranks=community.ranking(id,a.period,a.sort,now);
+  result.crew={now,seam:Mine.seam(w,now),effects:(w.fx||[]).filter(e=>now-e.t<1800),veins:w.veins||0};
+  if((a.k==='ranking'||a.k==='view'&&a.watchRanks===true)&&[0,1,2].includes(a.period))result.ranks=community.ranking(id,a.period,a.sort,now);
   if(['ideas','suggest','vote','flagIdea'].includes(a.k)||a.k==='view'&&Number.isSafeInteger(a.page)){
    result.board=this.choices.board(p,cal,a.page);
   }

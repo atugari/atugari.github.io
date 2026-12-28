@@ -132,7 +132,7 @@ main:not(.compact) nav button{font-size:clamp(12px,3.45cqw,16px)}main:not(.compa
 .back-home{display:grid;place-items:center;color:inherit;text-decoration:none;flex:none;width:40px;height:40px}
 .back-home:focus-visible{outline:3px solid var(--focus)}
 dialog a.btn{display:block;text-align:center;text-decoration:none}
-.back-home{background:#14162dc9;border-radius:9px;color:#b9e9ff}.heading h1,#link{white-space:nowrap}@container(max-width:365px){h1 canvas{display:none}}@container(max-width:320px){.heading h1{font-size:18px}#link{padding:6px}.heading{gap:3px}}.data-info{display:flex;justify-content:center;gap:16px;margin-top:16px;border-top:1px solid currentColor;font-size:14px;color:var(--muted)}.data-info a{display:flex;align-items:center;min-height:44px;color:inherit}</style><link rel="stylesheet" href="community.css?v=1"><link rel="stylesheet" href="choices.css?v=1"></head>
+.back-home{background:#14162dc9;border-radius:9px;color:#b9e9ff}.heading h1,#link{white-space:nowrap}@container(max-width:365px){h1 canvas{display:none}}@container(max-width:320px){.heading h1{font-size:18px}#link{padding:6px}.heading{gap:3px}}.data-info{display:flex;justify-content:center;gap:16px;margin-top:16px;border-top:1px solid currentColor;font-size:14px;color:var(--muted)}.data-info a{display:flex;align-items:center;min-height:44px;color:inherit}</style><link rel="stylesheet" href="community.css?v=1"><link rel="stylesheet" href="choices.css?v=1"><link rel="stylesheet" href="expedition.css?v=crew2"></head>
 <body data-game="dig-together"><canvas id="vista" aria-hidden="true"></canvas>
 <main class="compact">
  <header class="heading"><a class="back-home mini" href="/" aria-label="パレあそびのホームへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h5v-7h4v7h5V10"/></svg></a><h1><canvas data-icon="pick" width="64" height="64"></canvas>みんなで採掘</h1><button id="link" title="参加者と現在地">接続中</button><button id="help" data-i="help" aria-label="あそびかた"></button></header>
@@ -141,18 +141,18 @@ dialog a.btn{display:block;text-align:center;text-decoration:none}
   <button id="mineSwitch" type="button">貸切で掘る</button>
  </section>
  <section id="console">
- <div class="strip"><div><span id="depth">0 m</span><span id="place">こもれび鉱山</span></div><button id="money" title="Gの使い道・強化・寄付・サイコロ・アイデア箱"><canvas data-icon="coin" width="64" height="64"></canvas><span id="gold">0</span> G</button></div>
- <div id="view"><canvas width="840" height="868" id="stage" tabindex="0" aria-label="鉱山。岩をタップして掘る。矢印で選んでEnterで決定"></canvas><div id="flash" aria-live="polite"></div></div>
+ <div class="strip"><div><span id="depth">0 m</span><span id="place">こもれび鉱山</span></div><button id="money" title="Gの使い道・強化・寄付・サイコロ・宝探し・アイデア箱"><canvas data-icon="coin" width="64" height="64"></canvas><span id="gold">0</span> G</button></div>
+ <div id="view"><canvas width="840" height="868" id="stage" tabindex="0" aria-label="鉱山。岩をタップして掘る。矢印で選んでEnterで決定"></canvas><div id="outcrop" hidden><button id="bigRock" class="outcropRock" type="button"><canvas width="36" height="30" aria-hidden="true"></canvas><span><b></b><small></small><em><i></i></em></span></button><button id="veinRock" class="outcropRock" type="button"><canvas width="36" height="30" aria-hidden="true"></canvas><span><b></b><small></small><em><i></i></em></span></button></div><button id="cancelPin" hidden>岩を選んで仲間に知らせる　× 取消</button><div id="flash" aria-live="polite"></div></div>
  <button id="chatter" type="button"><span class="talkIcon">チャット</span><span id="bulletin" aria-live="polite">仲間を待っています</span><span aria-hidden="true">›</span></button>
  <div id="road"><div><div id="goal">上の列から掘ろう</div><div id="progress"><i></i></div></div><button id="next">下の階へ</button></div>
  </section>
  <button id="firstGoal"><canvas data-icon="pick" width="64" height="64"></canvas><span>最初の目標　つるはし強化<small id="guideLine">岩を掘って 16 G 集めよう</small></span><b id="guideMoney">0 / 16 G</b></button>
  <div id="tools"><button id="blast"><canvas data-icon="bomb" width="64" height="64"></canvas><span>発破 <small id="charge">0 / 10</small></span><span id="meter"></span></button><button id="robot"><canvas data-icon="drill" width="64" height="64"></canvas><span id="auto">自動ドリル</span></button></div>
- <nav><button id="shop"><canvas data-icon="anvil" width="64" height="64"></canvas>工房<i id="alert" hidden></i></button><button id="map"><canvas data-icon="map" width="64" height="64"></canvas>地図</button><button id="book"><canvas data-icon="chest" width="64" height="64"></canvas>図鑑</button><button id="moreNav"><span class="menuIcon">☰</span>メニュー</button></nav>
+ <nav><button id="shop"><canvas data-icon="anvil" width="64" height="64"></canvas>工房<i id="alert" hidden></i></button><button id="map"><canvas data-icon="map" width="64" height="64"></canvas>地図<small id="chestCount" hidden></small></button><button id="book"><canvas data-icon="chest" width="64" height="64"></canvas>図鑑</button><button id="moreNav"><span class="menuIcon">☰</span>メニュー</button></nav>
  <div class="hub"><button id="base">基地</button><button id="tasks">任務</button><button id="team">協力</button><button id="audio">音設定</button></div>
 </main>
 <dialog aria-labelledby="modTitle"><header><h2 id="modTitle"></h2><button class="close" data-i="close" aria-label="閉じる"></button></header><div id="content"></div><div class="data-info"><a href="/privacy.html#dig-together">記録と公開範囲</a><a href="/contact.html">お問い合わせ</a></div></dialog><div id="toast" role="status"></div>
-<script src="game.js?v=choices1"></script><script src="community.js?v=choices1"></script><script src="choices.js?v=1"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
+<script src="game.js?v=crew2"></script><script src="community.js?v=crew2"></script><script src="choices.js?v=crew2"></script><script src="expedition.js?v=crew2"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

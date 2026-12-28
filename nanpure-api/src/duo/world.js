@@ -43,7 +43,17 @@ const Mine=(()=>{
   while(p.pets[i]<30&&p.bond[i]>=needPet(p.pets[i])){p.bond[i]-=needPet(p.pets[i]);p.pets[i]++}
   if(p.pets[i]===30)p.bond[i]=0
  }
+ const jobs=['自由','採掘師','応援団長','建築士'];
+ function level(p,j=p.job){return j?Math.min(10,1+Math.floor((p.workXP?.[j]||0)/20)):0}
+ function train(p,j,n=1){if(p.job===j)p.workXP[j]=Math.min(180,p.workXP[j]+n)}
+ // One window per ten minutes, shared by all players in this mine.
+ function seam(w,now){
+  const slot=Math.floor(now/600000),until=slot*600000+180000;
+  const b=w.seam?.slot===slot?w.seam:{slot,hp:180,max:180,shares:{}};
+  return {slot,hp:b.hp,max:b.max,people:Object.keys(b.shares).length,active:now<until&&b.hp>0,until,next:(slot+1)*600000};
+ }
  function normalize(p){
+  p.chests??=[];p.job??=0;p.workXP??=[0,0,0,0];
   while(p.pets.length<12)p.pets.push(0);
   p.bond??=z(12);p.companion??=-1;p.favour??=0;
  }
@@ -91,7 +101,7 @@ const Mine=(()=>{
   if(!l.hp.slice(28).includes(0))return '最下段まで掘ろう';
   return '中央下の秘宝を発掘しよう'
  }
- function power(p){let x=p.tool[0],s=p.skills;return Math.floor((1+Math.floor((x-1)*1.35)+Math.floor(x*x/30)+s[0]+p.gear[0]*2+p.pets[0])*(1+p.stars*.4+s[1]*.1+p.base[2]*.12))}
+ function power(p){let x=p.tool[0],s=p.skills;return (p.job===1?level(p):0)+Math.floor((1+Math.floor((x-1)*1.35)+Math.floor(x*x/30)+s[0]+p.gear[0]*2+p.pets[0])*(1+p.stars*.4+s[1]*.1+p.base[2]*.12))}
  function rate(p){return p.tool[1]*.02*(1+p.skills[7]*.15+p.base[0]*.25+p.pets[1]*.1+p.stars*.1)}
  function cost(p,k){let v=p.tool[k]-(k===0?1:0);return Math.round([16,27,55,65,100][k]*(1+v*.94+v*v*.39)*(k===1?1-.05*p.skills[9]:1))}
  function delay(p){return Math.max(340,Math.round((2500/(1+.13*p.tool[1]+.1*p.skills[6]+.16*p.bots[0]+.03*p.pets[5]))))}
@@ -120,7 +130,7 @@ const Mine=(()=>{
   let elapsed=Math.max(0,(now-p.t)/1000),seconds=Math.min(600,elapsed)+Math.max(0,Math.min(28800,elapsed)-600)*.12,n=seconds*rate(p)+p.bank,g=Math.floor(n+1e-9);
   p.coins+=g;p.bank=n-g;p.t=Math.max(p.t,now);
   const prev=p.seen;
-  return {elapsed,gain:g,total:w.total-(prev.total??w.total),meters:(w.top-(prev.top??w.top))*10,finds:w.finds-(prev.finds??w.finds),payout:p.credit-(prev.credit??p.credit),works:w.works.map((x,i)=>x-(prev.works?.[i]??x))}
+  return {elapsed,from:prev.top??w.top,to:w.top,giants:w.boss.n-(prev.giants??w.boss.n),veins:(w.veins||0)-(prev.veins??(w.veins||0)),research:Math.floor((w.units||0)/4)-(prev.research??Math.floor((w.units||0)/4)),gain:g,total:w.total-(prev.total??w.total),meters:(w.top-(prev.top??w.top))*10,finds:w.finds-(prev.finds??w.finds),payout:p.credit-(prev.credit??p.credit),works:w.works.map((x,i)=>x-(prev.works?.[i]??x))}
  }
  function pack(w,p,now=Date.now()){
   const l=floor(w,p.f),others=Object.values(w.members).filter(v=>v.id!==p.id&&now-v.t<20000).map(v=>({id:v.id,name:v.name,f:v.f,hit:now-v.last<2600?v.hit:-1}));
@@ -130,11 +140,15 @@ const Mine=(()=>{
  function act(w,p,a,now=Date.now(),onBreak){
   normalize(p);w.members[p.id]=p;
   let idle=update(w,p,now),events=[],msg='',err='',fresh=false,f=p.f,l=floor(w,f),s=p.skills,k=a.k,i=a.i,valid=n=>Number.isInteger(i)&&i>=0&&i<n,bonus=0;
-  const end=()=>{p.seen={top:w.top,total:w.total,finds:w.finds,credit:p.credit,works:w.works.slice()};return {idle,events,msg,err,fresh}};
+  let damage=0,help=0,linked=0,clearedBoss='',redirected=false;
+  const end=()=>{p.seen={giants:w.boss.n,veins:w.veins||0,research:Math.floor((w.units||0)/4),top:w.top,total:w.total,finds:w.finds,credit:p.credit,works:w.works.slice()};return {idle,events,msg,err,fresh,damage,help,linked,clearedBoss,redirected}};
   const fail=t=>{err=t;return end()};
   const pay=v=>{if(p.coins<v)return false;p.coins-=v;return true};
   if(k==='view')return end();
-  if(k==='name'){p.name=String(a.name??'').replace(/[^ぁ-んァ-ヴー一-龥a-zA-Z0-9０-９]/g,'').slice(0,10)||p.name;msg='名前を保存しました'}
+  if(k==='job'){
+    if(!valid(4))return fail('職業を選んでください。');
+    p.job=i;msg=jobs[i]+'に変更しました'
+  }else if(k==='name'){p.name=String(a.name??'').replace(/[^ぁ-んァ-ヴー一-龥a-zA-Z0-9０-９]/g,'').slice(0,10)||p.name;msg='名前を保存しました'}
   else if(k==='travel'){
     if(!valid(w.top+1))return fail('まだ開通していません');
     p.f=i;p.peak=Math.max(p.peak,i);p.hit=-1;floor(w,i);msg=region(i)<0?rules[zone(i)]:special(i)?'金枠の岩もすべて掘ろう！':traits[region(i)]
@@ -168,8 +182,12 @@ const Mine=(()=>{
     let task=i===0?p.daily:p.weekly,tag=i===2?'team':'claim';
     if(task[tag]||(i===2?w.weekly:task.count)<[20,150,500][i]||i===2&&!task.helped)return fail('受け取り条件を確認してください');
     task[tag]=true;p.coins+=[60,500,1500][i];p.sp+=[1,3,6][i];msg='報酬を受け取りました！'
-  }else if(k==='room'&&l.door&&valid(3)&&!p.rooms[f]){
-    p.rooms[f]=true;let n=Math.round((f+1)*[16,28,40][Math.floor(rng(f*775+i*389)()*3)]*(1+s[22]*.25));
+  }else if(k==='room'){
+    const found=a.floor??f;
+    if(!Number.isSafeInteger(found)||found<0||!valid(3)||p.rooms[found]||!(p.chests.includes(found)||(found===f&&l.door)))
+     return fail('この宝箱は受け取れません。地図から未開封の宝箱を確認してください。');
+    p.rooms[found]=true;p.chests=p.chests.filter(x=>x!==found);
+    let n=Math.round((found+1)*[16,28,40][Math.floor(rng(found*775+i*389)()*3)]*(1+s[22]*.25));
     p.coins+=n;p.bag[i+1]+=5;msg='隠し部屋で '+n+' G と '+ores[i+1]+' × 5 を発見！'
   }else if(k==='medal'){
     if(p.medals>=landmarks.length||p.peak<landmarks[p.medals])return fail('まだその深さには到達していません');
@@ -180,21 +198,34 @@ const Mine=(()=>{
   }else if(k==='cheer'){
     let q=Object.values(w.members).find(v=>v.id===a.id&&v!==p&&now-v.t<20000);
     if(!q||now<p.cheer)return fail('応援先か待ち時間を確認してください');
-    q.aid=now+60000;p.cheer=now+30000;mail(q,p.name+'から60秒の応援！');msg=q.name+'を応援しました'
+    if(q.aid>now&&q.guide!==p.id)return fail('すでに応援中です。ほかの仲間を応援できます。');
+    const duration=60+(p.job===2?level(p)*6:0);
+    q.aid=now+duration*1000;q.guide=p.id;p.cheer=now+30000;
+    mail(q,p.name+'から'+duration+'秒の応援！');msg=q.name+'を'+duration+'秒間応援します'
   }else if(k==='build'&&valid(2)){
     if(w.works[i]>=100)return fail('建設済みです');
     const qty=Math.min([10,100].includes(a.qty)?a.qty:1,100-w.works[i]);
     if(!pay(qty*25))return fail((qty*25)+' G が必要です');
     w.works[i]+=qty;msg=w.works[i]===100?(i?'大展望塔':'地下鉄')+'が完成！':'建設が'+qty+'％進みました'
-  }else if(k==='boss'){
-    let b=w.boss,d=Math.min(b.hp,Math.max(Math.ceil(b.max/60),Math.floor(power(p)*(1+s[4]*.4+p.pets[7]*.1)*(p.aid>now?2:1))));
-    b.hp-=d;b.shares[p.id]=(b.shares[p.id]||0)+d;msg='巨大岩に '+d+' ダメージ！';
+  }else if(k==='boss'||k==='vein'){
+    const timed=k==='vein',ev=seam(w,now),label=timed?'巨大鉱脈':'巨大岩';
+    if(timed&&(!ev.active||a.slot!==ev.slot))return fail('今回の巨大鉱脈は終了しました。');
+    if(!timed&&a.n!=null&&a.n!==w.boss.n)return fail('この巨大岩は突破済みです。');
+    if(timed&&w.seam?.slot!==ev.slot)w.seam={slot:ev.slot,hp:ev.max,max:ev.max,shares:{}};
+    const b=timed?w.seam:w.boss;
+    const base=Math.max(Math.ceil(b.max/60),Math.floor(power(p)*(1+s[4]*.4+p.pets[7]*.1)));
+    damage=Math.min(b.hp,base*(p.aid>now?2:1));help=Math.max(0,damage-base);
+    b.hp-=damage;b.shares[p.id]=(b.shares[p.id]||0)+damage;msg=label+'に '+damage+' ダメージ！';
+    train(p,1);
     if(!b.hp){
-      let shares=share(b.shares,300*b.n);
-      for(let [id,n] of Object.entries(shares)){
-       let q=w.members[id];q.coins+=n;q.credit+=n;q.sp++;mail(q,'巨大岩を突破！ ＋'+n+' G と研究1 pt')
+      const shares=share(b.shares,timed?360:300*b.n),pt=timed?2:1;
+      for(const [id,n] of Object.entries(shares)){
+       const q=w.members[id];q.coins+=n;if(id!==p.id)q.credit+=n;q.sp+=pt;
+       mail(q,label+'を突破！ ＋'+n+' G と研究'+pt+' pt')
       }
-      msg='撃破！ ＋'+shares[p.id]+' G と研究1 pt';let max=120*(b.n+1);w.boss={hp:max,max,n:b.n+1,shares:{}}
+      clearedBoss=label;msg=label+'突破！ ＋'+shares[p.id]+' G と研究'+pt+' pt';
+      if(timed)w.veins=(w.veins||0)+1;
+      else{let max=120*(b.n+1);w.boss={hp:max,max,n:b.n+1,shares:{}}}
     }
   }else if(['dig','blast','auto'].includes(k)){
    if(f!==a.f)return fail('階が変わりました');
@@ -209,7 +240,7 @@ const Mine=(()=>{
      let d=Math.abs(j%7-i%7)+Math.abs(Math.floor(j/7)-Math.floor(i/7));
      if(d<dist){dist=d;target=j}
     }
-    if(target>=0){i=target;msg='仲間が先に発掘！ 近くを掘りました'}
+    if(target>=0){i=target;redirected=true;msg='仲間が先に発掘！ 近くを掘りました'}
    }
    if(!ok(l,i))return fail(l.cleared>=35?'この階はすべて採掘済みです':'掘れる岩を選ぼう');
    if(blast&&p.gauge<10)return fail('発破は充電中です');
@@ -244,7 +275,10 @@ const Mine=(()=>{
    for(let [j,amount] of impacts){
     if(!l.hp[j])continue;
     const o=ore(f,j),max=maxhp(f,j),r=spec(f,j);
-    let dmg=Math.min(l.hp[j],Math.max(1,Math.floor(amount*(zone(f)===5&&max===l.hp[j]?3:1)),Math.ceil(max/6)));
+    const scaled=amount*(zone(f)===5&&max===l.hp[j]?3:1);
+    const unboosted=Math.max(1,Math.floor(scaled/2),Math.ceil(max/6));
+    const dmg=Math.min(l.hp[j],Math.max(1,Math.floor(scaled),Math.ceil(max/6)));
+    if(p.aid>now)help+=Math.max(0,dmg-unboosted);
     l.hp[j]-=dmg;let ledger=l.shares[j]??={};ledger[p.id]=(ledger[p.id]||0)+dmg;
     let event={i:j,o,value:0,first:false,major:false};events.push(event);
     if(l.hp[j])continue;
@@ -252,13 +286,15 @@ const Mine=(()=>{
     if(reg===7&&mark(f,j))p.gauge=10;
     l.cleared++;w.total++;w.weekly++;if(o>=4)w.finds++;
     const worth=Math.ceil(([2,5,8,10,13,15,17,24,25,25,28,30,32,34,38,45][o]||80)*(1+f*.45+f*f*.001)*(1+.5*r.q+Math.floor(r.size/25)*.1)*(zone(f)===3&&o>=8?3:1));
+    const team=Object.keys(ledger).length>1;
+    if(team){event.team=true;linked++}
     let split=share(ledger,worth);
     if(onBreak)onBreak(share(ledger,1000),o,r.star);
     for(let [id,gold] of Object.entries(split)){
      const q=w.members[id],h=q.skills;
      normalize(q);tasks(q,now);q.daily.count++;q.weekly.count++;q.weekly.helped++;q.count++;
-     const n=Math.round((gold+(o?0:h[15]))*(1+q.tool[2]*.1+h[12]*.05+(r.q?h[13]*.15:0)+(o>=4&&o<=7?h[16]*.15+q.pets[10]*.08:0)+(o>=16?h[17]*.5:0)+(vein(f,j)?h[20]*.25:0)+q.base[1]*.1+q.bots[1]*.12+q.pets[3]*.1+q.gear[1]*.15+w.works[1]*.005));
-     q.coins+=n;q.bag[o]+=(1+(o?h[14]:0))*(zone(f)===7?2:1);
+     const n=(team?2:0)+Math.round((gold+(o?0:h[15]))*(1+q.tool[2]*.1+h[12]*.05+(r.q?h[13]*.15:0)+(o>=4&&o<=7?h[16]*.15+q.pets[10]*.08:0)+(o>=16?h[17]*.5:0)+(vein(f,j)?h[20]*.25:0)+q.base[1]*.1+q.bots[1]*.12+q.pets[3]*.1+q.gear[1]*.15+w.works[1]*.005));
+     train(q,1);q.coins+=n;q.bag[o]+=(1+(o?h[14]:0))*(zone(f)===7?2:1);
      gain(q,Math.ceil((o?5:2)*(1+h[18]*.1+q.pets[6]*.08)));
      let companion=friend(q);
      if(companion>=0){
@@ -270,7 +306,7 @@ const Mine=(()=>{
       q.pets[reg+4]=1;mail(q,pets[reg+4]+'が仲間になった！');if(q===p)msg=pets[reg+4]+'が仲間になった！'
      }
      if(q===p){event.value=n;event.first=!q.book[o];event.major=o>=14||r.q>=2||o>=7&&event.first;bonus+=n}
-     else{q.credit+=n;mail(q,ores[o]+' ＋'+n+' G・共同発掘')}
+     else{q.credit+=n;mail(q,ores[o]+' ＋'+n+' G（連携＋2 G込み）')}
      q.book[o]=(q.book[o]||0)+1;
      const old=q.best[o];q.best[o]={size:Math.max(old?.size||0,r.size),q:Math.max(old?.q||0,r.q),star:Math.max(old?.star||0,r.star)};
      if(o>=8&&o<=11)for(let a=0;a<=h[21];a++)q.bones[(f+j+a)%8]++;
@@ -282,12 +318,13 @@ const Mine=(()=>{
     if(o>=16){w.journal.unshift({f,name:p.name,o});w.journal.length=Math.min(40,w.journal.length);l.first=p.name;msg=p.name+' が '+ores[o]+' を初発見！'}
     delete l.shares[j]
    }
+   if(linked)msg+=(msg?'　':'')+'連携ボーナス 各＋'+(linked*2)+' G';
    if(!l.open&&l.cleared>=quota&&!left(l,f)&&l.hp.slice(28).includes(0)&&(!isCave(f)||!l.hp[24])){
     l.open=true;w.top=Math.max(w.top,f+1);fresh=true;msg||='地下 '+w.top*10+' m へ開通！'
    }
   }else return fail('今はできません');
   return end()
  }
- return {region,mark,markings,traits,strata,special,rule,left,friend,food,petSkills,needPet,landmarks,create,player,act,pack,ore,maxhp,quota,colors,adj,ok,goal,rng,place,zone,isCave,ores,zones,gear,base,pets,bots,skillNames,effects,quality,rarity,rules,vein,spec,power,cost,rate,delay,target,share,floor}
+ return {jobs,level,train,seam,region,mark,markings,traits,strata,special,rule,left,friend,food,petSkills,needPet,landmarks,create,player,act,pack,ore,maxhp,quota,colors,adj,ok,goal,rng,place,zone,isCave,ores,zones,gear,base,pets,bots,skillNames,effects,quality,rarity,rules,vein,spec,power,cost,rate,delay,target,share,floor}
 })();
 export default Mine;

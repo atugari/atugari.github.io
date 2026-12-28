@@ -21,7 +21,7 @@ function buttons(game){
  function pad(t){
   let p;try{p=Array.from(navigator.getGamepads?.()??[]).find(Boolean)}catch{}
   if(p){
-   const keys=['Enter','Escape','x','y','q','e',null,null,null,'h',null,null,'ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+   const keys=['Enter','Escape','x','y','q','e','g','v','r','h',null,null,'ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
    let down=keys.map((k,i)=>p.buttons[i]?.pressed);
    down[12]||=p.axes[1]<-.5;down[13]||=p.axes[1]>.5;down[14]||=p.axes[0]<-.5;down[15]||=p.axes[0]>.5;
    down.forEach((v,i)=>{if(!v||!keys[i]||(last[i]&&(i<12||t<repeat)))return;repeat=t+200;
@@ -37,7 +37,7 @@ function buttons(game){
  if(navigator.getGamepads)requestAnimationFrame(pad);
  addEventListener('keydown',e=>{if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.target.matches('button,a')&&['Enter',' '].includes(e.key)&&e.target.matches(':focus-visible'))return;
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' ','Escape','h','q','e','r','s','d','b','f','c','x','y'].includes(e.key)){
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' ','Escape','h','q','e','r','s','d','b','f','c','x','y','g','v'].includes(e.key)){
  e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))game(e.key)
  }})
 }
@@ -144,7 +144,17 @@ const Mine=(()=>{
   while(p.pets[i]<30&&p.bond[i]>=needPet(p.pets[i])){p.bond[i]-=needPet(p.pets[i]);p.pets[i]++}
   if(p.pets[i]===30)p.bond[i]=0
  }
+ const jobs=['自由','採掘師','応援団長','建築士'];
+ function level(p,j=p.job){return j?Math.min(10,1+Math.floor((p.workXP?.[j]||0)/20)):0}
+ function train(p,j,n=1){if(p.job===j)p.workXP[j]=Math.min(180,p.workXP[j]+n)}
+ // One window per ten minutes, shared by all players in this mine.
+ function seam(w,now){
+  const slot=Math.floor(now/600000),until=slot*600000+180000;
+  const b=w.seam?.slot===slot?w.seam:{slot,hp:180,max:180,shares:{}};
+  return {slot,hp:b.hp,max:b.max,people:Object.keys(b.shares).length,active:now<until&&b.hp>0,until,next:(slot+1)*600000};
+ }
  function normalize(p){
+  p.chests??=[];p.job??=0;p.workXP??=[0,0,0,0];
   while(p.pets.length<12)p.pets.push(0);
   p.bond??=z(12);p.companion??=-1;p.favour??=0;
  }
@@ -192,7 +202,7 @@ const Mine=(()=>{
   if(!l.hp.slice(28).includes(0))return '最下段まで掘ろう';
   return '中央下の秘宝を発掘しよう'
  }
- function power(p){let x=p.tool[0],s=p.skills;return Math.floor((1+Math.floor((x-1)*1.35)+Math.floor(x*x/30)+s[0]+p.gear[0]*2+p.pets[0])*(1+p.stars*.4+s[1]*.1+p.base[2]*.12))}
+ function power(p){let x=p.tool[0],s=p.skills;return (p.job===1?level(p):0)+Math.floor((1+Math.floor((x-1)*1.35)+Math.floor(x*x/30)+s[0]+p.gear[0]*2+p.pets[0])*(1+p.stars*.4+s[1]*.1+p.base[2]*.12))}
  function rate(p){return p.tool[1]*.02*(1+p.skills[7]*.15+p.base[0]*.25+p.pets[1]*.1+p.stars*.1)}
  function cost(p,k){let v=p.tool[k]-(k===0?1:0);return Math.round([16,27,55,65,100][k]*(1+v*.94+v*v*.39)*(k===1?1-.05*p.skills[9]:1))}
  function delay(p){return Math.max(340,Math.round((2500/(1+.13*p.tool[1]+.1*p.skills[6]+.16*p.bots[0]+.03*p.pets[5]))))}
@@ -221,21 +231,25 @@ const Mine=(()=>{
   let elapsed=Math.max(0,(now-p.t)/1000),seconds=Math.min(600,elapsed)+Math.max(0,Math.min(28800,elapsed)-600)*.12,n=seconds*rate(p)+p.bank,g=Math.floor(n+1e-9);
   p.coins+=g;p.bank=n-g;p.t=Math.max(p.t,now);
   const prev=p.seen;
-  return {elapsed,gain:g,total:w.total-(prev.total??w.total),meters:(w.top-(prev.top??w.top))*10,finds:w.finds-(prev.finds??w.finds),payout:p.credit-(prev.credit??p.credit),works:w.works.map((x,i)=>x-(prev.works?.[i]??x))}
+  return {elapsed,from:prev.top??w.top,to:w.top,giants:w.boss.n-(prev.giants??w.boss.n),veins:(w.veins||0)-(prev.veins??(w.veins||0)),research:Math.floor((w.units||0)/4)-(prev.research??Math.floor((w.units||0)/4)),gain:g,total:w.total-(prev.total??w.total),meters:(w.top-(prev.top??w.top))*10,finds:w.finds-(prev.finds??w.finds),payout:p.credit-(prev.credit??p.credit),works:w.works.map((x,i)=>x-(prev.works?.[i]??x))}
  }
  function pack(w,p,now=Date.now()){
   const l=floor(w,p.f),others=Object.values(w.members).filter(v=>v.id!==p.id&&now-v.t<20000).map(v=>({id:v.id,name:v.name,f:v.f,hit:now-v.last<2600?v.hit:-1}));
   const {top,total,finds,works,journal,weekly,boss}=w;
   return {p,l:{hp:l.hp,cleared:l.cleared,open:l.open,door:l.door,first:l.first},top,total,finds,works,journal,weekly,boss:{hp:boss.hp,max:boss.max,n:boss.n,you:boss.shares[p.id]||0,people:Object.keys(boss.shares).length},others,players:others.length+1,boost:p.aid>now,cheerWait:Math.max(0,Math.ceil((p.cheer-now)/1000))}
  }
- function act(w,p,a,now=Date.now()){
+ function act(w,p,a,now=Date.now(),onBreak){
   normalize(p);w.members[p.id]=p;
   let idle=update(w,p,now),events=[],msg='',err='',fresh=false,f=p.f,l=floor(w,f),s=p.skills,k=a.k,i=a.i,valid=n=>Number.isInteger(i)&&i>=0&&i<n,bonus=0;
-  const end=()=>{p.seen={top:w.top,total:w.total,finds:w.finds,credit:p.credit,works:w.works.slice()};return {idle,events,msg,err,fresh}};
+  let damage=0,help=0,linked=0,clearedBoss='',redirected=false;
+  const end=()=>{p.seen={giants:w.boss.n,veins:w.veins||0,research:Math.floor((w.units||0)/4),top:w.top,total:w.total,finds:w.finds,credit:p.credit,works:w.works.slice()};return {idle,events,msg,err,fresh,damage,help,linked,clearedBoss,redirected}};
   const fail=t=>{err=t;return end()};
   const pay=v=>{if(p.coins<v)return false;p.coins-=v;return true};
   if(k==='view')return end();
-  if(k==='name'){p.name=String(a.name??'').replace(/[^ぁ-んァ-ヴー一-龥a-zA-Z0-9０-９]/g,'').slice(0,10)||p.name;msg='名前を保存しました'}
+  if(k==='job'){
+    if(!valid(4))return fail('職業を選んでください。');
+    p.job=i;msg=jobs[i]+'に変更しました'
+  }else if(k==='name'){p.name=String(a.name??'').replace(/[^ぁ-んァ-ヴー一-龥a-zA-Z0-9０-９]/g,'').slice(0,10)||p.name;msg='名前を保存しました'}
   else if(k==='travel'){
     if(!valid(w.top+1))return fail('まだ開通していません');
     p.f=i;p.peak=Math.max(p.peak,i);p.hit=-1;floor(w,i);msg=region(i)<0?rules[zone(i)]:special(i)?'金枠の岩もすべて掘ろう！':traits[region(i)]
@@ -269,8 +283,12 @@ const Mine=(()=>{
     let task=i===0?p.daily:p.weekly,tag=i===2?'team':'claim';
     if(task[tag]||(i===2?w.weekly:task.count)<[20,150,500][i]||i===2&&!task.helped)return fail('受け取り条件を確認してください');
     task[tag]=true;p.coins+=[60,500,1500][i];p.sp+=[1,3,6][i];msg='報酬を受け取りました！'
-  }else if(k==='room'&&l.door&&valid(3)&&!p.rooms[f]){
-    p.rooms[f]=true;let n=Math.round((f+1)*[16,28,40][Math.floor(rng(f*775+i*389)()*3)]*(1+s[22]*.25));
+  }else if(k==='room'){
+    const found=a.floor??f;
+    if(!Number.isSafeInteger(found)||found<0||!valid(3)||p.rooms[found]||!(p.chests.includes(found)||(found===f&&l.door)))
+     return fail('この宝箱は受け取れません。地図から未開封の宝箱を確認してください。');
+    p.rooms[found]=true;p.chests=p.chests.filter(x=>x!==found);
+    let n=Math.round((found+1)*[16,28,40][Math.floor(rng(found*775+i*389)()*3)]*(1+s[22]*.25));
     p.coins+=n;p.bag[i+1]+=5;msg='隠し部屋で '+n+' G と '+ores[i+1]+' × 5 を発見！'
   }else if(k==='medal'){
     if(p.medals>=landmarks.length||p.peak<landmarks[p.medals])return fail('まだその深さには到達していません');
@@ -281,21 +299,34 @@ const Mine=(()=>{
   }else if(k==='cheer'){
     let q=Object.values(w.members).find(v=>v.id===a.id&&v!==p&&now-v.t<20000);
     if(!q||now<p.cheer)return fail('応援先か待ち時間を確認してください');
-    q.aid=now+60000;p.cheer=now+30000;mail(q,p.name+'から60秒の応援！');msg=q.name+'を応援しました'
+    if(q.aid>now&&q.guide!==p.id)return fail('すでに応援中です。ほかの仲間を応援できます。');
+    const duration=60+(p.job===2?level(p)*6:0);
+    q.aid=now+duration*1000;q.guide=p.id;p.cheer=now+30000;
+    mail(q,p.name+'から'+duration+'秒の応援！');msg=q.name+'を'+duration+'秒間応援します'
   }else if(k==='build'&&valid(2)){
     if(w.works[i]>=100)return fail('建設済みです');
     const qty=Math.min([10,100].includes(a.qty)?a.qty:1,100-w.works[i]);
     if(!pay(qty*25))return fail((qty*25)+' G が必要です');
     w.works[i]+=qty;msg=w.works[i]===100?(i?'大展望塔':'地下鉄')+'が完成！':'建設が'+qty+'％進みました'
-  }else if(k==='boss'){
-    let b=w.boss,d=Math.min(b.hp,Math.max(Math.ceil(b.max/60),Math.floor(power(p)*(1+s[4]*.4+p.pets[7]*.1)*(p.aid>now?2:1))));
-    b.hp-=d;b.shares[p.id]=(b.shares[p.id]||0)+d;msg='巨大岩に '+d+' ダメージ！';
+  }else if(k==='boss'||k==='vein'){
+    const timed=k==='vein',ev=seam(w,now),label=timed?'巨大鉱脈':'巨大岩';
+    if(timed&&(!ev.active||a.slot!==ev.slot))return fail('今回の巨大鉱脈は終了しました。');
+    if(!timed&&a.n!=null&&a.n!==w.boss.n)return fail('この巨大岩は突破済みです。');
+    if(timed&&w.seam?.slot!==ev.slot)w.seam={slot:ev.slot,hp:ev.max,max:ev.max,shares:{}};
+    const b=timed?w.seam:w.boss;
+    const base=Math.max(Math.ceil(b.max/60),Math.floor(power(p)*(1+s[4]*.4+p.pets[7]*.1)));
+    damage=Math.min(b.hp,base*(p.aid>now?2:1));help=Math.max(0,damage-base);
+    b.hp-=damage;b.shares[p.id]=(b.shares[p.id]||0)+damage;msg=label+'に '+damage+' ダメージ！';
+    train(p,1);
     if(!b.hp){
-      let shares=share(b.shares,300*b.n);
-      for(let [id,n] of Object.entries(shares)){
-       let q=w.members[id];q.coins+=n;q.credit+=n;q.sp++;mail(q,'巨大岩を突破！ ＋'+n+' G と研究1 pt')
+      const shares=share(b.shares,timed?360:300*b.n),pt=timed?2:1;
+      for(const [id,n] of Object.entries(shares)){
+       const q=w.members[id];q.coins+=n;if(id!==p.id)q.credit+=n;q.sp+=pt;
+       mail(q,label+'を突破！ ＋'+n+' G と研究'+pt+' pt')
       }
-      msg='撃破！ ＋'+shares[p.id]+' G と研究1 pt';let max=120*(b.n+1);w.boss={hp:max,max,n:b.n+1,shares:{}}
+      clearedBoss=label;msg=label+'突破！ ＋'+shares[p.id]+' G と研究'+pt+' pt';
+      if(timed)w.veins=(w.veins||0)+1;
+      else{let max=120*(b.n+1);w.boss={hp:max,max,n:b.n+1,shares:{}}}
     }
   }else if(['dig','blast','auto'].includes(k)){
    if(f!==a.f)return fail('階が変わりました');
@@ -310,7 +341,7 @@ const Mine=(()=>{
      let d=Math.abs(j%7-i%7)+Math.abs(Math.floor(j/7)-Math.floor(i/7));
      if(d<dist){dist=d;target=j}
     }
-    if(target>=0){i=target;msg='仲間が先に発掘！ 近くを掘りました'}
+    if(target>=0){i=target;redirected=true;msg='仲間が先に発掘！ 近くを掘りました'}
    }
    if(!ok(l,i))return fail(l.cleared>=35?'この階はすべて採掘済みです':'掘れる岩を選ぼう');
    if(blast&&p.gauge<10)return fail('発破は充電中です');
@@ -345,7 +376,10 @@ const Mine=(()=>{
    for(let [j,amount] of impacts){
     if(!l.hp[j])continue;
     const o=ore(f,j),max=maxhp(f,j),r=spec(f,j);
-    let dmg=Math.min(l.hp[j],Math.max(1,Math.floor(amount*(zone(f)===5&&max===l.hp[j]?3:1)),Math.ceil(max/6)));
+    const scaled=amount*(zone(f)===5&&max===l.hp[j]?3:1);
+    const unboosted=Math.max(1,Math.floor(scaled/2),Math.ceil(max/6));
+    const dmg=Math.min(l.hp[j],Math.max(1,Math.floor(scaled),Math.ceil(max/6)));
+    if(p.aid>now)help+=Math.max(0,dmg-unboosted);
     l.hp[j]-=dmg;let ledger=l.shares[j]??={};ledger[p.id]=(ledger[p.id]||0)+dmg;
     let event={i:j,o,value:0,first:false,major:false};events.push(event);
     if(l.hp[j])continue;
@@ -353,12 +387,15 @@ const Mine=(()=>{
     if(reg===7&&mark(f,j))p.gauge=10;
     l.cleared++;w.total++;w.weekly++;if(o>=4)w.finds++;
     const worth=Math.ceil(([2,5,8,10,13,15,17,24,25,25,28,30,32,34,38,45][o]||80)*(1+f*.45+f*f*.001)*(1+.5*r.q+Math.floor(r.size/25)*.1)*(zone(f)===3&&o>=8?3:1));
+    const team=Object.keys(ledger).length>1;
+    if(team){event.team=true;linked++}
     let split=share(ledger,worth);
+    if(onBreak)onBreak(share(ledger,1000),o,r.star);
     for(let [id,gold] of Object.entries(split)){
      const q=w.members[id],h=q.skills;
      normalize(q);tasks(q,now);q.daily.count++;q.weekly.count++;q.weekly.helped++;q.count++;
-     const n=Math.round((gold+(o?0:h[15]))*(1+q.tool[2]*.1+h[12]*.05+(r.q?h[13]*.15:0)+(o>=4&&o<=7?h[16]*.15+q.pets[10]*.08:0)+(o>=16?h[17]*.5:0)+(vein(f,j)?h[20]*.25:0)+q.base[1]*.1+q.bots[1]*.12+q.pets[3]*.1+q.gear[1]*.15+w.works[1]*.005));
-     q.coins+=n;q.bag[o]+=(1+(o?h[14]:0))*(zone(f)===7?2:1);
+     const n=(team?2:0)+Math.round((gold+(o?0:h[15]))*(1+q.tool[2]*.1+h[12]*.05+(r.q?h[13]*.15:0)+(o>=4&&o<=7?h[16]*.15+q.pets[10]*.08:0)+(o>=16?h[17]*.5:0)+(vein(f,j)?h[20]*.25:0)+q.base[1]*.1+q.bots[1]*.12+q.pets[3]*.1+q.gear[1]*.15+w.works[1]*.005));
+     train(q,1);q.coins+=n;q.bag[o]+=(1+(o?h[14]:0))*(zone(f)===7?2:1);
      gain(q,Math.ceil((o?5:2)*(1+h[18]*.1+q.pets[6]*.08)));
      let companion=friend(q);
      if(companion>=0){
@@ -370,7 +407,7 @@ const Mine=(()=>{
       q.pets[reg+4]=1;mail(q,pets[reg+4]+'が仲間になった！');if(q===p)msg=pets[reg+4]+'が仲間になった！'
      }
      if(q===p){event.value=n;event.first=!q.book[o];event.major=o>=14||r.q>=2||o>=7&&event.first;bonus+=n}
-     else{q.credit+=n;mail(q,ores[o]+' ＋'+n+' G・共同発掘')}
+     else{q.credit+=n;mail(q,ores[o]+' ＋'+n+' G（連携＋2 G込み）')}
      q.book[o]=(q.book[o]||0)+1;
      const old=q.best[o];q.best[o]={size:Math.max(old?.size||0,r.size),q:Math.max(old?.q||0,r.q),star:Math.max(old?.star||0,r.star)};
      if(o>=8&&o<=11)for(let a=0;a<=h[21];a++)q.bones[(f+j+a)%8]++;
@@ -382,13 +419,14 @@ const Mine=(()=>{
     if(o>=16){w.journal.unshift({f,name:p.name,o});w.journal.length=Math.min(40,w.journal.length);l.first=p.name;msg=p.name+' が '+ores[o]+' を初発見！'}
     delete l.shares[j]
    }
+   if(linked)msg+=(msg?'　':'')+'連携ボーナス 各＋'+(linked*2)+' G';
    if(!l.open&&l.cleared>=quota&&!left(l,f)&&l.hp.slice(28).includes(0)&&(!isCave(f)||!l.hp[24])){
     l.open=true;w.top=Math.max(w.top,f+1);fresh=true;msg||='地下 '+w.top*10+' m へ開通！'
    }
   }else return fail('今はできません');
   return end()
  }
- return {region,mark,markings,traits,strata,special,rule,left,friend,food,petSkills,needPet,landmarks,create,player,act,pack,ore,maxhp,quota,colors,adj,ok,goal,rng,place,zone,isCave,ores,zones,gear,base,pets,bots,skillNames,effects,quality,rarity,rules,vein,spec,power,cost,rate,delay,target,share,floor}
+ return {jobs,level,train,seam,region,mark,markings,traits,strata,special,rule,left,friend,food,petSkills,needPet,landmarks,create,player,act,pack,ore,maxhp,quota,colors,adj,ok,goal,rng,place,zone,isCave,ores,zones,gear,base,pets,bots,skillNames,effects,quality,rarity,rules,vein,spec,power,cost,rate,delay,target,share,floor}
 })();
 if(typeof module!=='undefined')module.exports=Mine;
 
@@ -572,7 +610,7 @@ function render(t){
  c=ctx;c.setTransform(4,0,0,4,0,0);c.imageSmoothingEnabled=false;
  const {p}=state,l=visibleFloor();
  panorama(p.f,quiet?0:t);for(let i=0;i<35;i++)tile(i,l,p.f,quiet?0:t);
- extras(p,l,quiet?0:t);
+ extras(p,l,quiet?0:t);window.Expedition?.paint(quiet?0:t);
  if(hitPos>=0&&swing>.05&&!quiet){
    let x=hitPos%7*30+15,y=Math.floor(hitPos/7)*30+79;
    c.save();c.translate(x,y);c.rotate(swing*1.1-.6);stamp(-7,-14,icons.pick,{K:ink,W:light,S:'#9ed6ea',A:'#904630',O:'#e78632'});c.restore()
@@ -593,12 +631,12 @@ function extras(p,l,t){
  let peers=state.others.filter(o=>o.f===p.f);
  peers.slice(0,6).forEach((v,n)=>{
   let col=['#57efff','#ff9cc4','#b2ff95','#c6afff','#ffd756','#ffa573'][n],x=104+((n%2?1:-1)*(32+Math.floor(n/2)*28));
-  c.save();c.translate(x,61);c.scale(.74,.74);miner(0,0,t+n*200,v.hit>=0?.5+.5*Math.sin(t*.018):0);c.restore();box(x-9,61,18,2,col);
+  c.save();c.translate(x,61);c.scale(.68,.68);miner(0,0,t+n*200,v.hit>=0?.5+.5*Math.sin(t*.018):0);c.restore();box(x-9,61,18,2,col);
   if(v.hit>=0){
    let u=v.hit%7*30+1,z=68+Math.floor(v.hit/7)*30;c.strokeStyle=col;c.lineWidth=2;c.strokeRect(u,z,27,27);
    c.save();c.translate(u+7,z+5);c.rotate(Math.sin(t*.014)*.65);stamp(-6,-7,icons.pick,{K:ink,W:light,S:col,A:'#a46938',O:'#ffa639'});c.restore()
   }
-  c.save();c.font='900 6px Maru,sans-serif';c.textAlign='center';c.strokeStyle=ink;c.lineWidth=2;c.fillStyle=col;c.strokeText(v.name.slice(0,4),x,36);c.fillText(v.name.slice(0,4),x,36);c.restore()
+  c.save();c.font='900 6px Maru,sans-serif';c.textAlign='center';c.strokeStyle=ink;c.lineWidth=2;c.fillStyle=col;c.strokeText(v.name.slice(0,4),x,39);c.fillText(v.name.slice(0,4),x,39);c.restore()
  });
  if(p.bots[0]||p.bots[1]){
   let y=47+Math.sin(t*.005)*2;box(116,y,11,9,ink);box(117,y+1,9,7,'#89afdb');box(118,y+3,7,3,ink);box(119,y+3,5,1,mint);box(120,y+9,3,3,yellow)
@@ -616,7 +654,7 @@ function flash(msg,ms=1850){
  if(dlg.open){let caption=$('#caption');if(caption)caption.textContent=msg;return}
  clearTimeout(flashTimer);$('#flash').textContent=msg;flashTimer=setTimeout(()=>$('#flash').textContent='',ms)
 }
-let simple=read('mine.simple3',true),assist=read('mine.assist3',false);
+let simple=read('mine.simple3',true),assist=read('mine.assist3',true);
 function patch(){
  const {p,l,top}=state;
  $('#gold').textContent=compact(p.coins);$('#depth').textContent=p.f*10+' m';
@@ -643,8 +681,8 @@ function patch(){
  $('#tasks').title='毎日・毎週・到達報酬';
  
  $('#team').textContent=state.boost?'応援中':'協力';
- $('#map').classList.toggle('hot',!!l.door&&!p.rooms[p.f]);
- $('#map').title=l.door&&!p.rooms[p.f]?'隠し部屋に入れる':'地図';
+ $('#map').classList.toggle('hot',!!p.chests?.length||!!l.door&&!p.rooms[p.f]);
+ $('#map').title=p.chests?.length||l.door&&!p.rooms[p.f]?'隠し部屋に入れる':'地図';
  $('#moreNav').classList.toggle('notice',$('#tasks').classList.contains('hot'));
  if(p.f>=40&&Mine.left(l,p.f)&&!l.open)$('#goal').textContent='金枠あと'+Mine.left(l,p.f)+'　採掘 '+l.cleared+'/16';
  $('#alert').hidden=![0,1,2].some(i=>p.tool[i]<200&&Mine.cost(p,i)<=p.coins)
@@ -704,7 +742,7 @@ function offline(){
 function remote(a){
  if(a.k==='create')return requestGame('rooms',{});
  a={...a,since:window.MineHub?.revision()??-1};
- if(a.k==='view')a.page=window.MineChoices?.page();
+ if(a.k==='view'){a.page=window.MineChoices?.page();Object.assign(a,window.MineHub?.watch())}
  return new Promise((resolve,reject)=>{
   if(inflight||(!socket&&a.k!=='view'))return reject(Error('connection'));
   const fresh=!socket,ws=socket??=new WebSocket(endpoint.replace('https:','wss:')+'mine'+(room?'?room='+encodeURIComponent(room):''));
@@ -743,7 +781,7 @@ async function run(a){
  const changed=!!old&&s.p.f!==old.p.f;
  if(changed){
   release();armed=false;marked=aim=hitPos=-1;waitingHits.length=0;chips=[];lastAuto=performance.now();
-  pending=pending.filter(x=>!['dig','auto','blast','travel','room'].includes(x.k));
+  pending=pending.filter(x=>!['dig','auto','blast','travel'].includes(x.k));
  }
  predict();
  if(s.focus&&a.k==='rally'&&!s.err){
@@ -751,7 +789,7 @@ async function run(a){
   flash(s.focus.name+'さんと合流！'+(marked>=0?' 水色の枠に注目':''));
  }
  window.MineHub?.receive(s,a);
- window.MineChoices?.receive(s,a,old);
+ window.MineChoices?.receive(s,a,old);window.Expedition?.receive(s,a,old);
 
  let major=s.events.find(e=>e.major),got=s.events.find(e=>e.first&&e.o);
  if(s.events.length){
@@ -767,7 +805,8 @@ async function run(a){
  }
  if(a.k==='travel'&&!s.err){chips=[];marked=aim=-1;hold=-1;armed=false;lastAuto=performance.now();if(dlg.open)dlg.close();mixer.play('round')}
  if(s.unified&&changed)flash('全員で地下 '+s.top*10+' m に到達！');
- else if(s.msg||s.err)flash(s.msg||s.err);
+ else if(s.err)flash(s.err);
+ else if(s.msg&&!(s.damage&&!s.clearedBoss&&!dlg.open))flash(s.msg);
  else if(major)flash('大発見！ '+Mine.ores[major.o]+' ＋'+compact(major.value)+' G');
  else if(got)flash('初発見！ '+Mine.ores[got.o]);
  else if(old&&old.top<s.top)flash('仲間が地下 '+s.top*10+'m へ開通！');
@@ -775,11 +814,11 @@ async function run(a){
  else if(old&&old.p.mail[0]!==s.p.mail[0]&&s.p.mail[0])flash(s.p.mail[0]);
  if(s.idle.elapsed>=60){
   const v=s.idle;
-  popup('return','おかえりなさい','<p>離れていた '+Math.floor(v.elapsed/60)+' 分間</p><p id="returnGifts" hidden></p><p>ドリルの収入　＋'+compact(v.gain)+' G<br>共同作業の分配　＋'+compact(v.payout)+' G</p><p>仲間が掘った岩　'+v.total+' マス<br>開通した距離　'+v.meters+' m<br>珍しい発見　'+v.finds+' 個<br>建設　鉄道 ＋'+v.works[0]+'％ / タワー ＋'+v.works[1]+'％</p><p class="note">ドリルは最大8時間分。10分を超えた分の収入は12％です。</p>'+btn('home','採掘に戻る',true));bind('home',()=>dlg.close())
+  popup('return','おかえりなさい','<div class="trip"><strong>地下 '+compact((v.from??s.top)*10)+' → '+compact((v.to??s.top)*10)+' m</strong><small>仲間が掘った岩<b>'+compact(v.total)+' マス</b></small><small>珍しい発見<b>'+compact(v.finds)+' 個</b></small><small>巨大岩の突破<b>'+(v.giants||0)+' 回</b></small><small>巨大鉱脈の突破<b>'+(v.veins||0)+' 回</b></small></div><p>離れていた '+Math.floor(v.elapsed/60)+' 分間で '+compact(v.meters)+' m 開通</p><p id="returnGifts" hidden></p><p>ドリルの収入　＋'+compact(v.gain)+' G<br>共同発掘・支援など　＋'+compact(v.payout)+' G</p><p>共同研究　'+(v.research||0)+' 回達成<br>建設　地下鉄 ＋'+v.works[0]+'％ / タワー ＋'+v.works[1]+'％</p><p class="note">ドリルは最大8時間分。10分を超えた分の収入は12％です。</p>'+btn('home','採掘に戻る',true));bind('home',()=>dlg.close())
   if(s.gifts?.length){const box=$('#returnGifts');box.hidden=false;box.textContent=s.gifts.join(' ／ ')}
  }
  patch();
- if(dlg.open&&!['view','chat','report','ranking','rally','ideas','flagIdea','donate','vote','suggest','dice'].includes(a.k)&&!s.events.length&&a.k!=='travel'&&s.idle.elapsed<60){
+ if(dlg.open&&!['room','lottery','job','view','chat','report','ranking','rally','ideas','flagIdea','donate','vote','suggest','dice'].includes(a.k)&&!s.events.length&&a.k!=='travel'&&s.idle.elapsed<60){
    if(!s.err)mixer.play(a.k==='boss'?'kick':'learn');
    let y=dlg.scrollTop,key=document.activeElement?.id,redraw=panels[pop];
    if(redraw){redraw();const info=$('#caption');if(info)info.textContent=s.err||s.msg||'';if(key)document.getElementById(key)?.focus({preventScroll:true});dlg.scrollTop=y}
@@ -804,7 +843,7 @@ function tap(i){
 }
 cv.onpointerdown=e=>{
  if(!state||e.button!==0||dragId!==null)return;
- let i=getCell(e);if(i<0)return;
+ let i=getCell(e);if(i<0||window.Expedition?.select(i))return;
  cv.focus({preventScroll:true});cv.setPointerCapture(e.pointerId);dragId=e.pointerId;marked=-1;aim=i;hold=armed?-1:i;heldAt=performance.now()+320;tap(i)
 };
 cv.onpointermove=e=>{
@@ -813,7 +852,7 @@ cv.onpointermove=e=>{
 function release(){hold=-1;dragId=null;aim=-1}
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=release;
 cv.onpointerleave=()=>{if(hold<0)aim=-1};addEventListener('blur',release);
-function popup(id,title,html){pop=id;release();modal(title,html,()=>{if(!dlg.open)pop=''})}
+function popup(id,title,html){window.Expedition?.stopPin();pop=id;release();modal(title,html,()=>{if(!dlg.open)pop=''})}
 $('#blast').onclick=()=>{
  if(!state)return;
  if(state.p.gauge<10)return flash('あと '+(10-state.p.gauge)+' 回掘ると発破！');
@@ -824,11 +863,13 @@ $('#robot').onclick=()=>{if(!state)return;if(!state.p.tool[1])shop('27 G で自�
 $('#money').onclick=$('#shop').onclick=()=>shop();$('#map').onclick=()=>mapMenu();$('#book').onclick=collection;$('#help').onclick=()=>{if(state)help()};$('#link').onclick=()=>network==='lost'?run({k:'view'}):state?.community?MineHub.people():connect();
 buttons(k=>{
  if(!state)return;
+ if(k==='Escape'&&window.Expedition?.placing())return Expedition.stopPin();
+ if(k==='g'||k==='v'){if(state.crew)$(k==='g'?'#bigRock':'#veinRock').click();return}
  if(k==='x')return home();if(k==='y')return team();
  if(k==='r')return shortcuts();if(k==='q'||k==='s')return shop();if(k==='h')return help();if(k==='b')return collection();if(k==='c')return mapMenu();
  if(k==='f'||k==='Escape')return $('#blast').click();if(k==='d'||k==='e')return $('#next').click();
  if(marked===-1){marked=Mine.target(state.l,state.p.f);if(marked<0)marked=0}
- if(k==='Enter'||k===' '){if(!visibleFloor().hp[marked])marked=Mine.target(visibleFloor(),state.p.f);tap(marked);return}
+ if(k==='Enter'||k===' '){if(!visibleFloor().hp[marked])marked=Mine.target(visibleFloor(),state.p.f);if(!window.Expedition?.select(marked))tap(marked);return}
  let d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[k]||0;
  marked=(marked+d+35)%35;cv.focus({preventScroll:true})
 });
@@ -865,9 +906,9 @@ function mapMenu(offset){
  html+='<p class="note">今の地層　'+Mine.rule(p.f)+'<br>地下400mからは8種類の特殊な地形が重なります。以降100mごとに金枠の岩がある階へ。目指せ地下40 km！</p>';
  if(state.l.first)html+='<p>この階の秘宝　初発見 '+state.l.first+'</p>';
  if(state.journal.length)html+='<p>最近の発見</p>'+state.journal.slice(0,8).map(({f,o,name})=>'<div class="note">地下 '+f*10+'m　'+Mine.ores[o]+'　'+name+'</div>').join('');
- if(state.l.door&&!p.rooms[p.f])html=btn('door','隠し部屋へ',true)+html;
+ html=(window.Expedition?.chests()||'')+html;
  popup('map','坑道マップ',html);
- bind('door',secretRoom);$$('[data-floor]').forEach(b=>b.onclick=()=>run({k:'travel',i:+b.dataset.floor}));
+ bind('door',()=>Expedition.chest());$$('[data-floor]').forEach(b=>b.onclick=()=>run({k:'travel',i:+b.dataset.floor}));
  $('#deepest').onclick=()=>run({k:'travel',i:state.top});
  if($('#more'))$('#more').onclick=()=>mapMenu(low+20);if($('#prev'))$('#prev').onclick=()=>mapMenu(low-20)
 }
@@ -931,9 +972,11 @@ function museum(){
  const paths=['M14 27L16 18L30 13L43 16L42 28L27 31L14 27M25 27L24 33L37 30M34 19L36 22','M41 25L48 29L54 34L62 35','M61 35L75 33L90 34L101 37','M65 36Q56 46 68 50 M71 36Q63 48 75 52 M77 36Q71 48 82 50 M84 36L84 46','M59 37L56 54L62 64L60 73L52 74 M66 42L66 55L73 70L67 71','M95 40L89 53L99 60L94 74L85 74 M104 44L101 52L113 69L107 70','M88 35L94 42L105 46L110 39L100 37Z','M109 40L122 45L136 43L151 37L159 27'];
  paths.forEach((d,i)=>{g.lineWidth=3;g.strokeStyle=bones[i]?'#ffdfa1':'#344967';g.stroke(new Path2D(d))});bind('ret',collection)
 }
-function secretRoom(){
- popup('room','隠し部屋',hint('宝箱を1つ選ぼう。各階で一度だけ。')+group(['銅','銀','金'].map((s,i)=>btn('box'+i,s+' ×5 とお金')))+btn('ret','地図へ'));
- for(let i=0;i<3;i++)bind('box'+i,()=>run({k:'room',i}));bind('ret',()=>mapMenu())
+function secretRoom(floor=state.p.f){
+ popup('room','隠し部屋　地下 '+floor*10+' m',hint('宝箱を1つ選ぼう。地図に残るので後からでも開けられます。')+group(['銅','銀','金'].map((s,i)=>btn('box'+i,s+' ×5 とお金')))+btn('ret','地図へ'));
+ for(let i=0;i<3;i++)bind('box'+i,()=>{if(network!=='server'||pending.length>=4)return flash('接続を確認中です');
+  for(let j=0;j<3;j++)$('#box'+j).disabled=true;
+  run({k:'room',i,floor})});bind('ret',()=>mapMenu())
 }
 function tasksMenu(){
  if(!state)return;let {p,weekly}=state;
@@ -958,8 +1001,8 @@ function teamLive(){
 }
 function team(){
  if(!state)return;
- popup('team','協力　'+(room?'貸切鉱山':network==='server'?'共同鉱山':'ひとり用'),hint('所持金 '+compact(state.p.coins)+' G')+'<p id="society"></p>'+(state.community?MineHub.links():'')+(window.MineChoices?.buttonsHTML()||'')+group([btn('invite','鉱山・表示名'),btn('week','週の任務')])+btn('seeCity','地上の街と建設')+'<p id="bossline"></p><progress id="hp" max="1"></progress><div class="note" id="attackers"></div>'+btn('boss','巨大岩を叩く',true)+note('撃破で参加者にダメージ比でお金を分配。全員に研究1 pt。')+'<b>共同建設　1口 25 G</b>'+group([btn('rail','地下鉄'),btn('city','展望塔')])+note('地下鉄は掘る力、展望塔は売値が1口ごとに0.5％アップ。')+'<b>仲間を応援　60秒間威力2倍</b><div id="pals"></div>'+note(state.p.mail.join('<br>')));
- window.MineHub?.bindLinks();window.MineChoices?.attach();teamLive();bind('seeCity',surface);bind('invite',connect);bind('week',tasksMenu);bind('boss',()=>run({k:'boss'}));bind('rail',()=>run({k:'build',i:0}));bind('city',()=>run({k:'build',i:1}))
+ popup('team','協力　'+(room?'貸切鉱山':network==='server'?'共同鉱山':'ひとり用'),hint('所持金 '+compact(state.p.coins)+' G')+'<p id="society"></p>'+(state.community?MineHub.links():'')+(window.MineChoices?.buttonsHTML()||'')+group([btn('invite','鉱山・表示名'),btn('week','週の任務')])+btn('seeCity','地上の街と建設')+'<p id="bossline"></p><progress id="hp" max="1"></progress><div class="note" id="attackers"></div>'+btn('boss','巨大岩を叩く',true)+note('採掘画面の紫の巨大岩を長押しでも叩けます。突破で参加者にダメージ比でGを分配。叩いた人に研究1 pt。')+btn('eventGuide','巨大鉱脈の遊び方')+'<b>共同建設　1口 25 G</b>'+group([btn('rail','地下鉄'),btn('city','展望塔')])+note('地下鉄は掘る力、展望塔は売値が1口ごとに0.5％アップ。')+'<b>仲間を応援　'+(60+(state.p.job===2?6*Mine.level(state.p):0))+'秒間威力2倍</b>'+note('増えたダメージに応じて1打につき最大5 G。これまでの応援報酬 '+compact(state.p.helpG||0)+' G')+'<div id="pals"></div>'+note(state.p.mail.join('<br>')));
+ window.MineHub?.bindLinks();window.MineChoices?.attach();teamLive();bind('seeCity',surface);bind('invite',connect);bind('week',tasksMenu);bind('eventGuide',()=>Expedition.eventInfo());bind('boss',()=>run({k:'boss',n:state.boss.n}));bind('rail',()=>run({k:'build',i:0}));bind('city',()=>run({k:'build',i:1}))
 }
 function connect(){
  if(state?.community)return MineHub.switcher();
@@ -972,9 +1015,9 @@ function connect(){
  bind('openMine',()=>location.hash='')
 }
 function help(){
- popup('help','あそびかた','<p>所持金かメニューの「Gの使い道」を押すと、道具の強化、寄付、サイコロ、アイデア箱を選べます。Gの使い方は自由です。</p><p>共同鉱山は招待不要です。参加するとみんなと同じ階に入り、開通すると全員で次へ進みます。右上の人数から仲間に合流できます。ひとりで自由に掘るときは「貸切で掘る」を選んでください。</p><p>上の段からタップ。空いたマスの上下左右が掘れます。長押しで連打。10回掘ったら発破で十字にまとめて掘ろう。</p><p>16マス以上掘って最下段に届くと開通。金枠のある階では金枠の岩もすべて掘ろう。大空洞は中央下の秘宝も必要です。青い筋は巨大鉱脈。地図が光ったら隠し部屋へ！</p><p>工房でドリルを買うと自動採掘が可能です。研究や装備は基地から。貸切鉱山では地図から開通した階へ移動できます。深い岩も最大6打で割れます。</p><p>協力した岩はダメージに応じて基本の売値を分けます。素材と図鑑は全員に。今の地層は「'+Mine.rule(state.p.f)+'」。</p>'+note('矢印とEnterで掘る、Fで発破、Dで'+(state.unified?'貢献度':'下へ')+'、Sで工房、Bで図鑑、Cで地図。ゲームパッドは方向キーとAで採掘、Bで発破、Lで工房、Rで'+(state.unified?'貢献度':'下へ')+'。キーボードのRでメニュー。')+btn('ok','掘りに行く',true)+group([btn('hq','地上基地'),btn('week','任務'),btn('teams','協力'),btn('floors','地図'),btn('counter','図鑑'),btn('sound','音の設定')]));bind('ok',()=>dlg.close());bind('sound',mixer.ui);bind('hq',home);bind('week',tasksMenu);bind('teams',team);bind('floors',()=>mapMenu());bind('counter',collection)
+ popup('help','あそびかた','<p>上の紫の巨大岩はタップか長押しで攻撃。金色の巨大鉱脈は10分ごとに3分間出現します。キーボードはGとV、ゲームパッドは左と右のトリガーで叩けます。通常の岩は2人以上で壊すと掘った人にそれぞれ＋2 G。チャットの「ここを掘ろう」で岩に20秒間の目印を付けられます。</p><p>メニューの「職業」から採掘師・応援団長・建築士を選べます。強みを生かしてレベルを上げよう。「協力・応援」で仲間を応援すると増えたダメージに応じてGをもらえます。</p><p>所持金かメニューの「Gの使い道」を押すと、道具の強化、寄付、運試し、アイデア箱を選べます。Gの使い方は自由です。</p><p>共同鉱山は招待不要です。参加するとみんなと同じ階に入り、開通すると全員で次へ進みます。右上の人数から仲間に合流できます。ひとりで自由に掘るときは「貸切で掘る」を選んでください。</p><p>上の段からタップ。空いたマスの上下左右が掘れます。長押しで連打。10回掘ったら発破で十字にまとめて掘ろう。</p><p>16マス以上掘って最下段に届くと開通。金枠のある階では金枠の岩もすべて掘ろう。大空洞は中央下の秘宝も必要です。青い筋は連なった鉱石です。地図が光ったら隠し部屋へ！ 次の階に進んでも宝箱は地図に残ります。</p><p>工房でドリルを買うと自動採掘が可能です。研究や装備は基地から。貸切鉱山では地図から開通した階へ移動できます。深い岩も最大6打で割れます。</p><p>協力した岩はダメージに応じて基本の売値を分けます。素材と図鑑は全員に。今の地層は「'+Mine.rule(state.p.f)+'」。</p>'+note('矢印とEnterで掘る、Fで発破、Dで'+(state.unified?'貢献度':'下へ')+'、Sで工房、Bで図鑑、Cで地図。ゲームパッドは方向キーとAで採掘、Bで発破、Lで工房、Rで'+(state.unified?'貢献度':'下へ')+'。キーボードのRでメニュー。')+btn('ok','掘りに行く',true)+group([btn('hq','地上基地'),btn('week','任務'),btn('teams','協力'),btn('floors','地図'),btn('counter','図鑑'),btn('sound','音の設定')]));bind('ok',()=>dlg.close());bind('sound',mixer.ui);bind('hq',home);bind('week',tasksMenu);bind('teams',team);bind('floors',()=>mapMenu());bind('counter',collection)
 }
-const panels={surface,animal,home,skill:research,reset:rebirth,tools,shop,setting:settings,room:()=>{popup('room','宝箱を開けた！',hint('')+btn('ret','鉱山に戻る',true));bind('ret',()=>dlg.close())},team,tasks:tasksMenu,connection:connect,...Object.fromEntries(['gear','bots','base','pets'].map(k=>[k,()=>improve(k)]))};
+const panels={surface,animal,home,skill:research,reset:rebirth,tools,shop,setting:settings,team,tasks:tasksMenu,connection:connect,...Object.fromEntries(['gear','bots','base','pets'].map(k=>[k,()=>improve(k)]))};
 bind('team',team);bind('base',home);bind('tasks',tasksMenu);bind('audio',mixer.ui)
 
 ;
@@ -982,7 +1025,7 @@ function shortcuts(){
  if(!state)return;
  const {p,l}=state,ready=$('#tasks').classList.contains('hot');
  popup('menu','メニュー',hint('地下 '+(p.f*10).toLocaleString()+' m　'+(network==='server'?state.players+'人で採掘中':'ひとり用'))+
-  (state.community?MineHub.links():'')+(window.MineChoices?.buttonsHTML()||'')+group([btn('viewCity','地上の街',true),btn('toTeam','協力・巨大岩'),btn('toTasks',ready?'任務　報酬あり':'任務',ready),btn('toHome','基地・研究 '+p.sp),btn('toPets','飼育小屋'),btn('toBook','図鑑・博物館'),btn('toAuto','自動の設定'),btn('toSound','音の設定')])+
+  (state.community?MineHub.links():'')+(window.MineChoices?.buttonsHTML()||'')+group([btn('viewCity','地上の街',true),btn('toTeam','協力・応援'),btn('toTasks',ready?'任務　報酬あり':'任務',ready),btn('toHome','基地・研究 '+p.sp),btn('toPets','飼育小屋'),btn('toBook','図鑑・博物館'),btn('toAuto','自動の設定'),btn('toSound','音の設定')])+
   '<p class="note">'+Mine.place(p.f)+'<br>'+Mine.rule(p.f)+'</p>'+
   (network==='server'?btn('allowShift','混雑時に近くを掘る　'+(assist?'ON':'OFF'),assist)+note('選んだ岩を仲間が先に掘った時だけ、同じ階の近くの岩を掘ります。発破の位置は移動しません。'):'')+
   btn('changeView',simple?'すべてのボタンを表示':'シンプル表示に戻す')+btn('continueDig','採掘に戻る'));
@@ -990,7 +1033,7 @@ function shortcuts(){
  bind('changeView',()=>{simple=!simple;save('mine.simple3',simple);patch();dlg.close()});
  bind('allowShift',()=>{assist=!assist;save('mine.assist3',assist);shortcuts()});bind('continueDig',()=>dlg.close())
 }
-bind('firstGoal',()=>shop('最初のおすすめは、つるはし強化。16 G で威力 1 → 3。'));
+bind('firstGoal',()=>shop('つるはしを強化しよう。最初の強化は16 G です。'));
 bind('moreNav',shortcuts);
 $('#place').onclick=()=>mapMenu();
 const fur=['#f79854','#62d9fc','#92da67','#ffcf55','#eb5873','#a4dfff','#ead1a2','#ad7bea','#ff853c','#efecff','#65e1ca','#91d952'];

@@ -2,7 +2,7 @@ import {clean} from './community.js';
 
 const day=86400000;
 const targets=['地下鉄','大展望塔','共同研究'];
-export const choiceActions=new Set(['donate','dice','ideas','suggest','vote','flagIdea']);
+export const choiceActions=new Set(['donate','dice','lottery','ideas','suggest','vote','flagIdea']);
 const stamp=now=>Math.floor((now+9*3600000)/day)+3;
 export function calendar(now){
  const d=stamp(now),week=Math.floor(d/7),voting=d%7>=4;
@@ -21,6 +21,7 @@ function roll(){
 export class Choices{
  constructor(store){
   this.store=store;this.sql=store.sql;
+  this.sql.exec('CREATE TABLE IF NOT EXISTS adopted (idea INTEGER PRIMARY KEY)');
   this.sql.exec('CREATE TABLE IF NOT EXISTS suggestions (id INTEGER PRIMARY KEY AUTOINCREMENT, week INTEGER, uid TEXT, nick TEXT, body TEXT, votes INTEGER DEFAULT 0, hidden INTEGER DEFAULT 0, winner INTEGER DEFAULT 0, UNIQUE(week,uid), UNIQUE(week,body))');
   this.sql.exec('CREATE INDEX IF NOT EXISTS suggestion_list ON suggestions(week,hidden,id)');
   this.sql.exec('CREATE TABLE IF NOT EXISTS ballots (week INTEGER, voter TEXT, idea INTEGER, PRIMARY KEY (week,voter))');
@@ -33,12 +34,14 @@ export class Choices{
    if(prev!=null&&prev<week){
     this.sql.exec('UPDATE suggestions SET winner=1 WHERE week=? AND hidden=0 AND votes>0 AND votes=(SELECT max(votes) FROM suggestions WHERE week=? AND hidden=0)',prev,prev);
     this.sql.exec('INSERT INTO prizes(uid,amount) SELECT uid,100 FROM suggestions WHERE week=? AND winner=1 ON CONFLICT(uid) DO UPDATE SET amount=amount+100',prev);
+    this.sql.exec('DELETE FROM adopted WHERE idea IN (SELECT id FROM suggestions WHERE week<?)',week-1);
     this.sql.exec('DELETE FROM suggestions WHERE week<?',week-1);
     this.sql.exec('DELETE FROM ballots WHERE week<?',week);
    }
    this.store.put('ideasWeek',week);
   }
   let changed=false;const gifts=[];
+  if(p.adoptNotice){gifts.push('提案が採用されました！ 鉱山発明家 ＋'+p.adoptNotice+' G');p.adoptNotice=0;changed=true}
   // Each completed pot gives 1 research point to all existing miners, even offline.
   const rounds=Math.floor((w.units||0)/4);
   if(fresh||p.rounds!==rounds){
@@ -59,6 +62,21 @@ export class Choices{
   return {cal,changed,gifts};
  }
  mail(p,msg){p.mail.unshift(msg);p.mail.length=Math.min(5,p.mail.length)}
+ // This method is called only by the operator route, never by a player action.
+ review(id,offset=0){
+  if(id==null){
+   const page=Number.isSafeInteger(offset)&&offset>=0?offset:0;
+   return {ideas:this.sql.exec('SELECT id,week,nick,body,votes,EXISTS(SELECT 1 FROM adopted WHERE idea=suggestions.id) picked FROM suggestions WHERE hidden=0 ORDER BY id DESC LIMIT 50 OFFSET ?',page).toArray()};
+  }
+  if(!Number.isSafeInteger(id)||id<1)return fail('案を確認してください。');
+  const found=this.sql.exec('SELECT uid FROM suggestions WHERE id=? AND hidden=0',id).toArray()[0];
+  const key=found&&'player:'+found.uid,p=found&&this.store.get(key);
+  if(!p)return fail('対象の提案が見つかりません。');
+  if(!this.sql.exec('INSERT OR IGNORE INTO adopted VALUES (?) RETURNING idea',id).toArray().length)return fail('この案は採用済みです。');
+  p.inventor=true;p.coins+=300;p.ideasG=(p.ideasG||0)+300;p.adoptNotice=(p.adoptNotice||0)+300;
+  this.store.put(key,p);
+  return {accepted:id};
+ }
  donate(w,p,a){
   const {target,n}=a;
   if(![0,1,2,3].includes(target)||![1,2,4].includes(n))return fail('寄付先と金額を確認してください。');
@@ -96,6 +114,15 @@ export class Choices{
  }
  act(w,p,a,now,cal){
   const {week,voting}=cal;
+  if(a.k==='lottery'){
+   if(a.seq!==(p.choiceSeq||0)||![0,1,2].includes(a.i))return fail('選び直してください。');
+   if(p.coins<5)return fail('5 G 必要です。');
+   if(now-(p.rollAt||0)<800)return fail('少し待ってください。');
+   const prize=(roll()-1)%3,won=prize===a.i;
+   p.coins+=won?10:-5;p.choiceSeq=a.seq+1;p.rollAt=now;
+   p.lastDraw={pick:a.i,prize,won};
+   return ok(won?'当たり！ ＋10 G':'はずれ　−5 G',{draw:p.lastDraw});
+  }
   if(a.k==='dice'||a.k==='donate'){
    if(a.seq!==(p.choiceSeq||0))return fail('操作済みです。残高を確認してください。');
    const result=a.k==='dice'?this.dice(w,p,a,now):this.donate(w,p,a);
@@ -138,7 +165,7 @@ export class Choices{
   const count=sql.exec('SELECT count(*) n FROM suggestions WHERE week=? AND hidden=0',week).one().n;
   const pages=Math.max(1,Math.ceil(count/perPage));
   page=Number.isSafeInteger(page)&&page>=0?Math.min(page,pages-1):0;
-  const cols='id,uid,nick,body,votes,winner';
+  const cols='id,uid,nick,body,votes,winner,EXISTS(SELECT 1 FROM adopted WHERE idea=suggestions.id) picked';
   const rows=sql.exec('SELECT '+cols+' FROM suggestions WHERE week=? AND hidden=0 ORDER BY id DESC LIMIT ? OFFSET ?',week,perPage,page*perPage).toArray();
   const last=sql.exec('SELECT '+cols+' FROM suggestions WHERE week=? AND hidden=0 ORDER BY votes DESC,id LIMIT 12',week-1).toArray();
   const voted=sql.exec('SELECT idea FROM ballots WHERE week=? AND voter=?',week,p.id).toArray()[0]?.idea||0;
