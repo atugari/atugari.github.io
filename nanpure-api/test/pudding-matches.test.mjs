@@ -76,3 +76,51 @@ test('final standings do not change on exit and reconnect',()=>{
  play(t,'b',{k:'leave'},online,t.end+1);assert.deepEqual(t.seats,board);
  assert.equal(t.phase,'end');
 });
+test('an untouched tower cannot be banked and all-zero is a draw',()=>{
+ const t=begin('race');
+ assert.ok(play(t,'a',{k:'bank',round:1,step:0},online,5000));
+ t.seats[1].status='fell';expireTurn(t,t.end);
+ assert.equal(t.seats[0].status,'idle');
+ assert.ok(t.seats.every(x=>!x.won&&!x.wins&&!x.streak&&!x.badges.length));
+});
+test('watch only after finishing, late bank and stamp limits',()=>{
+ const t=begin('race'),move={k:'take',round:1,step:0,i:good(t)};
+ play(t,'a',move,online,5000);
+ assert.equal(view(t,'b',online,5100).boards,null);
+ const stamp={k:'stamp',round:1,i:2};
+ assert(!play(t,'a',stamp,online,5500));
+ assert.ok(play(t,'a',stamp,online,6100));
+ assert.ok(play(t,'a',{...stamp,i:44},online,8700));
+ assert.equal(view(t,'b',online,8800).stamp,null);
+ play(t,'a',{k:'bank',step:1,round:1},online,t.end-500);
+ assert.deepEqual(view(t,'a',online,t.end-400).boards,[[move.i],[]]);
+ expireTurn(t,t.end);
+ assert.deepEqual(t.seats[0].badges,[0,3]);
+ assert.equal(t.seats[0].wins,1);
+});
+test('fixed-length series, cancel ready, streak, colours and series reset',()=>{
+ for(const length of [3,5]){
+  const t=createTable('a','relay',0);
+  for(const id of 'bcd')play(t,id,{k:'join'},online,0);
+  play(t,'a',{k:'start',i:length},online,0);
+  for(let i=1;i<=length;i++){
+   assert.equal(t.gameNo,i);
+   t.turn=3;expireTurn(t,t.end);
+   assert.equal(t.seats[0].series,i);
+   assert.equal(t.seats[3].streak,0);
+   if(i===3)assert.deepEqual(t.seats[0].badges,[0,1,2]);
+   const ready=id=>play(t,id,{k:'again',round:i},online,t.end+1);
+   ready('a');play(t,'a',{k:'cancel',round:i},online,t.end+2);
+   for(const id of 'bcd')ready(id);
+   assert.equal(t.phase,'end');
+   ready('a');
+  }
+  assert.equal(t.gameNo,1);assert.equal(t.seats[0].series,0);
+  expireTurn(t,t.end);
+  const remaining=new Set(['b','c','d']);
+  for(const id of remaining)play(t,id,{k:'again',round:length+1},remaining,t.end+1);
+  assert.equal(t.gameNo,1);
+  assert.deepEqual(t.seats.map(p=>p.color),[1,2,3]);
+  assert.equal(t.seats[0].games,length+1);
+ }
+});

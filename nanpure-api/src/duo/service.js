@@ -151,7 +151,7 @@ export class DuoRoom {
    const seat=ws.deserializeAttachment();
    if(seat?.scope==='pudding'){
     const {key,a}=JSON.parse(data);
-    if(!a||!['join','sync','start','bank','take','leave','again'].includes(a.k))return ws.close(1008,'invalid');
+    if(!a||!['join','sync','start','bank','take','leave','again','cancel','stamp'].includes(a.k))return ws.close(1008,'invalid');
     let uid=seat.id;
     if(!uid){
      if(a.k!=='join'||!validKey(key))return ws.close(1008,'session');
