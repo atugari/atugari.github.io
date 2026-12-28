@@ -1,0 +1,171 @@
+import {input,hash,validKey,siteOrigin} from '../http.js';
+import Mine from './world.js';
+import Oven from './oven.js';
+import Plaza from './plaza.js';
+
+const day=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
+const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store','Access-Control-Allow-Origin':siteOrigin,'Vary':'Origin'}});
+const invalid=()=>reply({error:'操作を確認してください。'},400);
+const roomKey=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const playerId=async(scope,key)=>(await hash(scope+':'+key)).slice(0,32);
+const actions=new Set('view dig blast auto travel build boss room toggle next use name partner snack claim cheer rebirth buy medal pets bots gear base skill'.split(' '));
+
+// Separate SQLite objects for the daily scores, tower gallery and each mine.
+export async function duo(request,env,url){
+ const type=url.pathname.slice('/api/duo/'.length);
+ const get=name=>env.DUO.get(env.DUO.idFromName(name));
+ if(type==='status'&&request.method==='GET')return get('gallery').fetch('https://game/status');
+ if(request.headers.get('origin')!==siteOrigin)return reply({error:'このサイトからは利用できません。'},403);
+ if(type==='mine'&&request.method==='GET'&&request.headers.get('Upgrade')?.toLowerCase()==='websocket'){
+  const room=url.searchParams.get('room')||'open';
+  if(room!=='open'&&!roomKey.test(room))return invalid();
+  return get('mine:'+room).fetch('https://game/'+room,{headers:{Upgrade:'websocket'}});
+ }
+ if(request.method!=='POST'||!['rooms','tower','plaza'].includes(type)||!request.headers.get('content-type')?.startsWith('application/json'))return invalid();
+ const a=await input(request,1600);
+ if(!validKey(a.key))return invalid();
+ const scope=type==='tower'?'score':type==='plaza'?'gallery':'rooms';
+ const id=await playerId(scope,a.key);
+ delete a.key;
+ if(type==='rooms'){
+  const permit=await get('rooms').fetch('https://game/allow',{method:'POST',body:JSON.stringify({id})});
+  if(!permit.ok)return permit;
+  const room=crypto.randomUUID();
+  return get('mine:'+room).fetch('https://game/create',{method:'POST',body:JSON.stringify({room})});
+ }
+ return get(scope).fetch('https://game/'+type,{method:'POST',body:JSON.stringify({a,id})});
+}
+
+export class DuoRoom {
+ constructor(ctx){
+  this.ctx=ctx;
+  this.sql=ctx.storage.sql;
+  this.sql.exec('CREATE TABLE IF NOT EXISTS item (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+  this.cool=new Map();
+ }
+ get(k){const row=this.sql.exec('SELECT v FROM item WHERE k=?',k).toArray()[0];return row?JSON.parse(row.v):null}
+ put(k,obj){this.sql.exec('INSERT INTO item VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v',k,JSON.stringify(obj))}
+ slow(key,ms){
+  const now=Date.now();
+  if(this.cool.get(key)>now)return true;
+  if(this.cool.size>4096)this.cool.clear();
+  this.cool.set(key,now+ms);return false;
+ }
+ async fetch(request){
+  const route=new URL(request.url).pathname.slice(1);
+  if(route==='status')return reply({ok:this.sql.exec('SELECT 1 AS n').one().n===1,version:1,day:day()});
+  if(request.headers.get('Upgrade')==='websocket'){
+   if(route!=='open'&&!this.get('exists'))return reply({missing:true},404);
+   if(this.ctx.getWebSockets().length>=96)return reply({full:true},503);
+   const [client,ws]=Object.values(new WebSocketPair());
+   this.ctx.acceptWebSocket(ws);ws.serializeAttachment({scope:route});
+   return new Response(null,{status:101,webSocket:client});
+  }
+  const {a,id,room}=await request.json();
+  if(route==='allow')return this.slow(id,3000)?reply({error:'少し待ってから作成してください。'},429):reply({ok:true});
+  if(route==='create'){this.put('exists',true);return reply({room})}
+  if(route==='tower')return this.tower(id,a);
+  if(route==='plaza'){
+   if(!['list','vote','remove','post'].includes(a.k))return invalid();
+   if(a.k!=='list'&&this.slow(id+a.k,a.k==='post'?3000:250))return reply({error:'少し待ってからお試しください。'});
+   const lib=this.get('gallery')||{seq:0,items:[]};
+   if(a.k==='post'&&lib.items.length>=300)return reply({error:'広場が満員です。自分の古い作品を整理してください。'});
+   if(a.k==='vote'&&lib.items.some(v=>v.id===a.id&&v.votes.length>=120&&!v.votes.includes(id)))return reply({error:'この塔の投票は終了しました。'});
+   const result=Plaza.action(Oven,lib,id,a);
+   if(result.modified)this.put('gallery',lib);
+   return reply(result);
+  }
+  return invalid();
+ }
+ tower(id,a){
+  const d=day();
+  if(a.day!==d)return reply({day:d});
+  this.sql.exec('CREATE TABLE IF NOT EXISTS scores (player TEXT PRIMARY KEY, name TEXT, first INTEGER, best INTEGER, pending INTEGER, initial INTEGER)');
+  if(this.get('date')!==d){this.sql.exec('DELETE FROM scores');this.put('date',d)}
+  if(a.k==='list'){
+   const top=field=>this.sql.exec('SELECT rowid, name, first, best FROM scores ORDER BY '+field+' DESC, rowid LIMIT 30').toArray();
+   const best=new Map([...top('first'),...top('best')].map(({rowid,...v})=>[rowid,v]));
+   return reply({board:[...best.values()]});
+  }
+  const nick=Plaza.clean(a.name,10)||'プリン職人';
+  if(a.k==='begin'){
+   this.sql.exec('INSERT INTO scores VALUES (?,?,0,0,1,1) ON CONFLICT(player) DO UPDATE SET pending=1,initial=0,name=excluded.name',id,nick);
+  }else if(a.k==='name'){
+   this.sql.exec('UPDATE scores SET name=? WHERE player=?',nick,id);
+  }else if(a.k==='end'){
+   const row=this.sql.exec('SELECT pending,initial FROM scores WHERE player=?',id).toArray()[0];
+   if(!row?.pending||!Array.isArray(a.moves)||a.moves.length>42||!a.moves.every(i=>Number.isInteger(i)&&i>=0&&i<49))return invalid();
+   let score=0;
+   if(a.moves.length){
+    const g=Oven.day(+d.replaceAll('-',''));
+    if(g.replay(a.moves)&&!g.lost)score=g.eat.length;
+   }
+   this.sql.exec('UPDATE scores SET first=CASE WHEN initial=1 THEN ? ELSE first END,best=max(best,?),pending=0,initial=0 WHERE player=?',score,score,id);
+  }else return invalid();
+  return reply({ok:true});
+ }
+ async webSocketMessage(ws,data){
+  try{
+   if(typeof data!=='string'||data.length>1200)return ws.close(1008,'invalid');
+   const {key,n,a}=JSON.parse(data);
+   if(!Number.isSafeInteger(n)||!actions.has(a?.k))return ws.close(1008,'invalid');
+   let {id,scope}=ws.deserializeAttachment();
+   const joined=!id;
+   if(joined){
+    if(!validKey(key)||a.k!=='view')return ws.close(1008,'session');
+    id=await playerId(scope,key);
+    ws.serializeAttachment({id,scope});
+   }
+   if(a.k!=='view'&&this.slow('message:'+id+':'+a.k,35)){
+    ws.send(JSON.stringify({n,retry:true}));return;
+   }
+   const result=this.ctx.storage.transactionSync(()=>this.mine(id,a));
+   ws.send(JSON.stringify({n,result}));
+   if((joined||a.k!=='view'&&!result.err)&&!this.slow('sync',180))this.notify(ws);
+  }catch{ws.close(1011,'retry')}
+ }
+ notify(sender){
+  for(const peer of this.ctx.getWebSockets())if(peer!==sender&&peer.readyState===1){
+   try{peer.send('sync')}catch{}
+  }
+ }
+ webSocketClose(ws){try{ws.close(1000)}catch{}this.notify(ws)}
+ webSocketError(ws){try{ws.close(1011)}catch{}}
+ mine(id,a){
+  const now=Date.now(),w=this.get('world')||Mine.create();
+  const before=new Map();
+  function key(uid){return 'player:'+uid}
+  const load=uid=>{
+   if(!uid||w.members[uid])return;
+   const saved=this.get(key(uid));
+   if(saved){w.members[uid]=saved;before.set(uid,JSON.stringify(saved))}
+  };
+  load(id);
+  const p=w.members[id]??=Mine.player(now,id);
+  const active=new Set(this.ctx.getWebSockets().map(peer=>peer.deserializeAttachment()?.id).filter(Boolean));
+  active.forEach(load);
+  const loadFloor=f=>{const l=this.get('floor:'+f);if(l)w.levels[f]=l};
+  loadFloor(p.f);
+  if(a.k==='travel'&&Number.isInteger(a.i)&&a.i>=0&&a.i<=w.top&&a.i!==p.f)loadFloor(a.i);
+  if(a.k==='rebirth'&&p.f!==0)loadFloor(0);
+  if(['dig','blast','boss','auto'].includes(a.k)){
+   const auto=a.k==='auto',k=auto?'lastAuto':'lastDig';
+   if(now-(p[k]||0)<(auto?Mine.delay(p)-45:75))a={k:'view'};
+   else p[k]=now;
+   // A miner may have disconnected before another player breaks the rock.
+   const shares=a.k==='boss'?[w.boss.shares]:Object.values(w.levels[p.f]?.shares||{});
+   for(const ledger of shares)Object.keys(ledger).forEach(load);
+  }
+  // Short peer refreshes must not rewrite a save for every spectator.
+  const readOnly=a.k==='view'&&before.has(id)&&now-p.t<12000;
+  const result=Mine.act(w,p,a,now);
+  if(result.events.length)this.put('floor:'+p.f,w.levels[p.f]);
+  for(const [uid,player] of Object.entries(w.members)){
+   if(!readOnly&&JSON.stringify(player)!==before.get(uid))this.put(key(uid),player);
+   if(uid!==id&&!active.has(uid))delete w.members[uid];
+  }
+  const state=Mine.pack(w,p,now);
+  if(a.k!=='view')this.put('world',{...w,levels:{},members:{}});
+  return {...state,...result,shared:true};
+ }
+}

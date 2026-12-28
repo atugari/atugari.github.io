@@ -5,6 +5,8 @@
   "compatibility_date": "2026-05-15",
   "workers_dev": true,
   "preview_urls": false,
+  "durable_objects": {"bindings":[{"name":"DUO","class_name":"DuoRoom"}]},
+  "migrations": [{"tag":"duo-v1","new_sqlite_classes":["DuoRoom"]}],
   "d1_databases": [
     {
       "binding": "DB",
