@@ -17,7 +17,7 @@ window.MineChoices=(()=>{
   const y=dlg.scrollTop,id=document.activeElement?.id;
   fn();if(id)document.getElementById(id)?.focus({preventScroll:true});dlg.scrollTop=y;
  }
-const targets=['地下鉄','大展望塔','共同研究','おまかせ'];
+const targets=['地下鉄','大展望塔','共同研究','おまかせ',...Mine.facilities];
 const numberG=n=>n.toLocaleString('ja-JP')+' G';
 const fine=text=>'<p class="fine">'+text+'</p>';
 const el=(tag,t,cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=t;return n};
@@ -40,7 +40,8 @@ function wallet(){
  const entries=[['pick','自分を強くする','自分の道具を買う・強化する',()=>shop('自分の道具だけが強くなります。')],
  ['map','みんなに寄付する','寄付先と金額を自分で選ぶ',()=>donate()],
  ['dice','鉱夫のサイコロ','1〜3か4〜6かを予想する',()=>dice()],
- ['chest','アイデア箱　'+(state.choices.voting?'投票中':'募集中'),state.choices.voting?'みんなの案に1票を入れる':'提案で20 G。1位に＋100 G',()=>ideas()]];
+ ['chest','アイデア箱　'+(state.choices.voting?'投票中':'募集中'),state.choices.voting?'みんなの案に1票を入れる':'提案で20 G。1位に＋100 G',()=>ideas()],
+ ['chest','三つの宝箱','5 Gで宝箱を1つ選ぶ',()=>draw()]];
  popup('wallet','Gの使い道',bank()+'<div id="routes"></div>'+btn('saveCoins','今は使わず掘る',true)+fine('寄付も運試しも自由です。自動でGを使うことはありません。'));
  for(const [symbol,title,sub,fn] of entries){
   const b=el('button','','cashCard'),art=el('canvas'),name=el('b',title);
@@ -53,21 +54,46 @@ function wallet(){
 }
 function donate(i=-1,n=1){
  gift=i;qty=n;const w=state,p=person();
- popup('donate','寄付先を選ぶ',bank()+fine('1口 25 G　進み具合は同じ鉱山の全員で共有します。')+'<div id="options"></div><div id="amounts"></div><div id="confirmChoice"></div>'+btn('skipGive','寄付せずに戻る')+fine('寄付機能の追加後の合計　'+numberG(p.donated||0)+'。寄付しなくても同じ効果を受けられます。'));
+ popup('donate','寄付先を選ぶ',bank()+fine('1口 25 G　進み具合は同じ鉱山の全員で共有します。')+'<div id="options"></div><div id="amounts"></div><div id="confirmChoice"></div>'+btn('skipGive','寄付せずに戻る')+'<div id="giftPreview"></div>'+fine('寄付機能の追加後の合計　'+numberG(p.donated||0)+'。寄付しなくても同じ効果を受けられます。'));
  const details=['1口で全員の採掘力が0.5％上がります。','1口で全員の売値が0.5％上がります。','4口集まるたび全員に研究1 pt。','建設が遅れている方へ。両方完成したら研究に回します。'];
- targets.forEach((name,k)=>{
-  const b=el('button','','fundTarget');b.setAttribute('aria-pressed',k===i);b.disabled=k<2&&w.works[k]>=100;
-  const t=el('b',name);t.append(el('small',details[k]));b.append(t,el('span',k<2?w.works[k]+'%':k===2?state.choices.pot+'/4口':''));
-  b.onclick=()=>focusAgain(()=>donate(k,n));$('#options').append(b)
+ const projects=state.district?Forge.district(w):[];
+ projects.forEach(d=>details.push((d.n?d.hint+'。':'')+(d.goal?'次は '+(d.goal-d.funds).toLocaleString('ja-JP')+' 口で '+['晶砂の追加間隔が短縮','発見率＋0.4ポイント','採掘経験値＋3％'][projects.indexOf(d)]:'最大まで発展！')));
+ targets.slice(0,4+projects.length).forEach((name,k)=>{
+  const b=el('button','','fundTarget');b.setAttribute('aria-pressed',k===i);const d=projects[k-4];b.disabled=k<2&&w.works[k]>=100||d&&!d.goal;
+  const t=el('b',name+(d?' Lv.'+d.n:''));t.append(el('small',d&&!d.n?d.hint+'。'+details[k]:details[k]));b.append(t,el('span',k<2?w.works[k]+'%':k===2?state.choices.pot+'/4口':d?d.funds+' / '+(d.goal||d.funds)+'口':''));
+  b.onclick=()=>focusAgain(()=>donate(k,k===i?n:1));$('#options').append(b)
  });
- const choices=[1,2,4],row=radio(choices.map(v=>v*25+' G'),choices.indexOf(n),v=>focusAgain(()=>donate(i,choices[v])));
- [...row.children].forEach((e,k)=>e.disabled=p.coins<choices[k]*25);
+ const choices=i>=4?[1,2,4,20,100,400,1000]:[1,2,4],row=radio(choices.map(v=>numberG(v*25)),choices.indexOf(n),v=>focusAgain(()=>donate(i,choices[v])));
+ [...row.children].forEach((e,k)=>e.disabled=p.coins<choices[k]*25||i>=4&&w.district[i-4]+choices[k]>Mine.thresholds.at(-1));
  $('#amounts').append(row);
- const ok=i>=0&&n*25<=p.coins&&!(i<2&&w.works[i]+n>100);
+ const ok=i>=0&&choices.includes(n)&&n*25<=p.coins&&(i<4||w.district[i-4]+n<=Mine.thresholds.at(-1))&&!(i<2&&w.works[i]+n>100);
  const action=el('button',i===-1?'寄付先を選んでください':p.coins<n*25?'Gが足りません':!ok?'少ない金額を選んでください':targets[i]+'に '+n*25+' G 寄付する','btn main');
  action.disabled=!ok;
  action.id='confirmGift';action.onclick=()=>send({k:'donate',target:i,n});
- $('#confirmChoice').append(action);bind('skipGive',wallet)
+ $('#confirmChoice').append(action);bind('skipGive',wallet);townPreview()
+}
+function draw(){
+ const last=person().lastDraw;
+ popup('draw','三つの宝箱',bank()+fine('ゲーム内の5 Gで1つ開けます。当たりは3つに1つ。15 Gが戻ります。外れたら5 Gを失います。')+
+ '<div class="drawRow"></div><p id="drawResult" role="status"></p>'+back());
+ const labels=['左','中央','右'];
+ labels.forEach((label,i)=>{
+  const b=el('button','','btn'),art=el('canvas');
+  art.width=art.height=64;art.dataset.icon='chest';icon(art);
+  b.id='draw'+i;b.disabled=person().coins<5;
+  b.append(art,el('span',label+' 5 G'));b.onclick=()=>send({k:'lottery',i});
+  $('.drawRow').append(b);
+ });
+ $('#drawResult').textContent=last?'前回は'+labels[last.pick]+'を選択。正解は'+labels[last.prize]+'。'+(last.won?'当たり ＋10 G！':'はずれ −5 G'):'好きな宝箱を選ぼう';
+ if(person().coins<5)notify('5 G集めてから遊べます。');
+ bind('toWallet',wallet);
+}
+function townPreview(){
+ const town=$('#giftPreview');if(!town)return;
+ const field=el('canvas','','previewTown');field.width=336;field.height=194;
+ field.setAttribute('aria-label','みんなの寄付で成長する街と3つの新施設');
+ town.replaceChildren(field,el('small','地下鉄 '+state.works[0]+'%　大展望塔 '+state.works[1]+'%　共同研究 '+state.choices.rounds+' 回'));
+ paintTown(field.getContext('2d'),0);if(state.district)town.append(el('small',Forge.district(state).map(d=>d.name+' Lv.'+d.n).join('　')));
 }
 function dice(bet=5,outcome=state.p.lastRoll){
  stake=bet;
@@ -103,13 +129,15 @@ function ideas(page=0){
 }
 function form(board,cal){
  const root=$('#ideasForm');
- const label=cal.week+'/'+cal.voting+'/'+board.submitted+'/'+board.voted;
+ const label=[cal.week,cal.voting,board.submitted,board.voted,person().inventor,person().ideasG].join('/');
  if(weekShown===label)return;
  weekShown=label;
  const boundary=new Date(cal.until-1+9*3600000);
  const deadline=(boundary.getUTCMonth()+1)+'月'+boundary.getUTCDate()+'日まで';
  root.innerHTML='<h3>'+(cal.voting?'投票中':'募集中')+'　'+deadline+'</h3>'+
   fine('日本時間で月〜木に1人1案。提案で20 G。金〜日に自分以外の案へ1票。月曜に1票以上の1位全員へさらに100 Gを贈ります。')+
+  (room?'':fine('運営が採用した案には300 Gと称号「鉱山発明家」を贈ります。投票結果とは別に決まります。'))+
+  (person().inventor?'<div class="honor">称号　鉱山発明家</div>':'')+
   fine('この鉱山での提案報酬　'+numberG(person().ideasG||0)+'　／　'+(room?'貸切鉱山':'共同鉱山'))+
   (cal.voting?fine(board.voted?'今週は投票済みです。':'応援したい案を選んでください。'):board.submitted?fine('今週は提案済みです。金曜日から投票できます。'):
    '<label>鉱山に何があったら楽しい？<textarea id="proposal" maxlength="80" rows="2" placeholder="例　みんなで掘り出す巨大な化石"></textarea></label>'+
@@ -146,7 +174,7 @@ function boardList(board,cal){
  function renderRow(v,old){
   if(hidden.has(v.id)||MineHub.isMuted(v.uid))return;
   const mine=v.uid===person().id,box=el('div','','ticket');
-  box.append(el('small',(mine?'自分':v.nick)+'　'+(old||cal.voting?v.votes+'票':'')+(v.winner?'　1位 ＋100 G':'')+(board.voted===v.id?'　投票済み':'')),el('p',v.body));
+  box.append(el('small',(mine?'自分':v.nick)+'　'+(old||cal.voting?v.votes+'票':'')+(v.picked?'　採用 ＋300 G':'')+(v.winner?'　1位 ＋100 G':'')+(board.voted===v.id?'　投票済み':'')),el('p',v.body));
   if(!mine){
    const bar=el('div','','ideaActions');
    if(!old&&cal.voting&&!board.voted){
@@ -186,12 +214,14 @@ function receive(s,a,prev){
  if(active('wallet')&&prev?.choices?.voting!==s.choices.voting)wallet();
  if(active('donate')){
   if(a.k==='donate'&&s.donation){
-   popup('thanks','寄付の結果',bank()+btn('backGive','街の様子を見る')+btn('finish','採掘に戻る',true)+back());
-   notify(s.msg);bind('backGive',surface);bind('finish',()=>dlg.close());bind('toWallet',wallet);
-  }else if(s.works.join()!==prev?.works.join()||s.choices.pot!==prev?.choices?.pot||s.p.coins!==prev?.p.coins){
+   popup('thanks','寄付の結果',bank()+'<div id="giftPreview"></div>'+btn('backGive','街の様子を見る')+btn('finish','採掘に戻る',true)+back());
+   townPreview();notify(s.msg);bind('backGive',surface);bind('finish',()=>dlg.close());bind('toWallet',wallet);
+  }else if((s.works.join()!==prev?.works.join()||s.district?.join()!==prev?.district?.join())||s.choices.pot!==prev?.choices?.pot||s.p.coins!==prev?.p.coins){
    focusAgain(()=>donate(gift,qty));
   }
  }
+ if(active('thanks')&&a.k==='view'&&(s.works.join()!==prev?.works.join()||s.district?.join()!==prev?.district?.join()))townPreview();
+ if(active('draw')&&(s.draw||s.p.coins!==prev?.p.coins))focusAgain(draw);
  if(active('dice')){
   if(s.roll||s.p.coins!==prev?.p.coins||s.p.plays!==prev?.p.plays)focusAgain(()=>dice(stake,s.p.lastRoll));
   else rolls();
@@ -200,15 +230,15 @@ function receive(s,a,prev){
   if(a.k==='ideas')notify('');
   boardList(s.board,s.choices);
  }
- if(s.err&&['ideas','donate','dice','suggest','vote','flagIdea'].includes(a.k))notify(s.err);
+ if(s.err&&['ideas','donate','dice','lottery','suggest','vote','flagIdea'].includes(a.k))notify(s.err);
 }
 function buttonsHTML(){
  if(!state?.choices)return '';
- return group([btn('walletOpen','Gの使い道',true),btn('ideaOpen',state.choices.voting?'アイデア投票':'アイデア募集')]);
+ return (state.crew?group([btn('changeJob','職業　'+Mine.jobs[state.p.job]),btn('specialInfo','巨大鉱脈')]):'')+group([btn('walletOpen','Gの使い道',true),btn('ideaOpen',state.choices.voting?'アイデア投票':'アイデア募集')]);
 }
 function attach(){
- bind('walletOpen',wallet);bind('ideaOpen',()=>ideas());
+ bind('changeJob',()=>Expedition.jobs());bind('specialInfo',()=>Expedition.eventInfo());bind('walletOpen',wallet);bind('ideaOpen',()=>ideas());
 }
 bind('money',()=>state?.choices?wallet():shop());
-return {receive,buttonsHTML,attach,wallet,ideas,page:()=>active('ideas')?currentPage:undefined,disconnected(){pendingAction='';notify('接続を確認中です。残高は再接続後に確認してください。')}};
+return {donate,receive,buttonsHTML,attach,wallet,ideas,page:()=>active('ideas')?currentPage:undefined,disconnected(){pendingAction='';notify('接続を確認中です。残高は再接続後に確認してください。')}};
 })();

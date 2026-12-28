@@ -16,6 +16,8 @@ export function clean(value){
 export class Community {
  constructor(store){
   this.store=store;
+  store.sql.exec('CREATE TABLE IF NOT EXISTS crew_scores (span TEXT, uid TEXT, nick TEXT, giant INTEGER, support INTEGER, PRIMARY KEY(span,uid))');
+  for(const k of ['giant','support'])store.sql.exec('CREATE INDEX IF NOT EXISTS crew_'+k+' ON crew_scores(span,'+k+' DESC,uid)');
   this.sql=store.sql;
   this.sql.exec('CREATE TABLE IF NOT EXISTS effort (span TEXT, uid TEXT, nick TEXT, points INTEGER, funds INTEGER, PRIMARY KEY(span,uid))');
   this.sql.exec('CREATE INDEX IF NOT EXISTS mine_score ON effort(span,points DESC,uid)');
@@ -30,12 +32,23 @@ export class Community {
   }
   for(const span of spans)this.sql.exec('INSERT INTO effort VALUES (?,?,?,?,?) ON CONFLICT(span,uid) DO UPDATE SET nick=excluded.nick, points=points+excluded.points, funds=funds+excluded.funds',span,uid,nick,points,funds);
  }
+ actionScore(p,giant,support,now){
+  const spans=periods(now);
+  if(this.store.get('crewDay')!==spans[0]){
+   this.sql.exec('DELETE FROM crew_scores WHERE span NOT IN (?,?,?)',...spans);
+   this.store.put('crewDay',spans[0]);
+  }
+  for(const span of spans)this.sql.exec('INSERT INTO crew_scores VALUES (?,?,?,?,?) ON CONFLICT(span,uid) DO UPDATE SET nick=excluded.nick,giant=giant+excluded.giant,support=support+excluded.support',span,p.id,p.name,giant,support);
+ }
  ranking(uid,period,sort,now){
-  const span=periods(now)[period], field=sort==='funds'?'funds':'points';
-  const totals=this.sql.exec('SELECT coalesce(sum(points),0) points, coalesce(sum(funds),0) funds FROM effort WHERE span=?',span).one();
-  const own=this.sql.exec('SELECT points,funds FROM effort WHERE span=? AND uid=?',span,uid).toArray()[0]||{points:0,funds:0};
-  const place=n=>n?this.sql.exec('SELECT count(*)+1 AS rank FROM effort WHERE span=? AND '+field+'>?',span,n).one().rank:0;
-  const rows=this.sql.exec('SELECT uid,nick,points,funds FROM effort WHERE span=? AND '+field+'>0 ORDER BY '+field+' DESC,uid LIMIT 30',span).toArray();
+  const span=periods(now)[period],extra=sort==='giant'||sort==='support';
+  const field=extra?sort:sort==='funds'?'funds':'points',table=extra?'crew_scores':'effort';
+  const cols=extra?'giant,support':'points,funds';
+  const sums=cols.split(',').map(k=>'coalesce(sum('+k+'),0) '+k).join(',');
+  const totals=this.sql.exec('SELECT '+sums+' FROM '+table+' WHERE span=?',span).one();
+  const own=this.sql.exec('SELECT '+cols+' FROM '+table+' WHERE span=? AND uid=?',span,uid).toArray()[0]||(extra?{giant:0,support:0}:{points:0,funds:0});
+  const place=n=>n?this.sql.exec('SELECT count(*)+1 AS rank FROM '+table+' WHERE span=? AND '+field+'>?',span,n).one().rank:0;
+  const rows=this.sql.exec('SELECT uid,nick,'+cols+' FROM '+table+' WHERE span=? AND '+field+'>0 ORDER BY '+field+' DESC,uid LIMIT 30',span).toArray();
   let prev=0,rank=0;
   const top=rows.map(({uid:id,...r},i)=>{
    if(prev!==r[field])rank=i+1;
@@ -51,20 +64,20 @@ export class Community {
   }
   return feed;
  }
- post(p,type,text,now=Date.now()){
+ post(p,type,text,now=Date.now(),pin){
   const feed=this.feed(now);
-  feed.items.push({id:++feed.rev,uid:p.id,nick:p.name,type,text,at:now});
+  feed.items.push({id:++feed.rev,uid:p.id,nick:p.name,type,text,at:now,pin});
   if(feed.items.length>60)feed.items.shift();
   this.store.put('mineFeed',feed);
  }
- send(p,a,now){
+ send(p,a,now,pin){
   const text=a.type==='text'?clean(a.text):Number.isInteger(a.i)?
     (a.type==='stamp'?stamps:a.type==='phrase'?phrases:[])[a.i]:'';
   if(!text)return '80文字以内で入力してください。連絡先やURLは送れません。';
   if(p.silencedUntil>now)return 'チャットの送信を一時停止しています。';
   if(now-(p.sentAt||0)<1800)return '少し待ってから送信してください。';
   p.sentAt=now;
-  this.post(p,a.type,text,now);
+  this.post(p,a.type,text,now,pin);
   return '';
  }
  report(p,a,now,suggestion=null){

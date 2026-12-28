@@ -1,0 +1,58 @@
+/* Extra controls occupy the sky and the cart, never a mineable cell. */
+#outcrop .outcropRock{width:40.5%;padding-inline:1%;gap:2.5%}
+#outcrop .outcropRock canvas{width:29%}
+#outcrop .outcropRock span{font-size:clamp(10px,3.45cqw,15px)}
+#view button[hidden],#view [hidden],.infoBelt [hidden]{display:none}
+#outfitNow,#loot{position:absolute;min-height:0;display:flex;align-items:center;justify-content:center;gap:3px;background:#152741ee;color:#fff4d8;border:2px solid #57779a;border-radius:8px;box-shadow:0 2px 0 #0f132a;line-height:1.2;padding:0;touch-action:manipulation}
+#outfitNow{top:1%;left:42%;width:16%;height:11%;flex-direction:column;font-size:clamp(10px,3.1cqw,14px);color:#c4fff3}
+#outfitNow svg{width:1.3em;height:1.3em}
+
+.infoBelt{display:flex;align-items:stretch;min-width:0;background:#131f34}
+#chatter{flex:1;min-width:0}
+#loot{position:static;align-self:stretch;min-width:48px;padding:0 8px;font-size:14px;box-shadow:none;border:1px solid #d89d44;border-radius:6px;background:#47314a;color:#ffdf90;flex-shrink:0}
+#loot svg{width:19px;height:19px}
+#discovery{flex:1;min-width:0;line-height:1.26;color:#ffdf75;overflow-wrap:anywhere;font-size:clamp(11px,3.35cqw,16px);font-weight:900;text-align:left}
+#discovery:not([hidden])+#bulletin{display:none}
+#chatter:has(#discovery:not([hidden])) .talkIcon{display:none}
+#road{position:relative}
+#road>div{position:relative}
+#road #flash{position:absolute;inset:auto 0;top:50%;transform:translateY(-50%);translate:none;width:100%;max-width:none;background:#192b43;color:#ffe184;border:0;border-left:3px solid #ffc354;padding:2px 5px;text-align:left;box-sizing:border-box;line-height:1.24;overflow-wrap:anywhere;font-size:clamp(11px,3.38cqw,16px);pointer-events:none;z-index:1}
+#road #flash:not(:empty)~*{visibility:hidden}
+.craftPanel{font-weight:800;line-height:1.4}
+.craftLinks,.labTabs,.mineFunds{display:flex;align-items:stretch;justify-content:space-between;gap:4px;margin-block:9px}
+.craftLinks button,.labTabs button{font-family:inherit;background:#324e6a;color:#dff7ff;border-radius:8px;border:2px solid #542e1c00;min-width:0;flex:1;font-size:clamp(12px,3.6vw,15px);padding:5px 0;min-height:43px;line-height:1.25}
+.craftLinks button:nth-child(3){flex:1.85;overflow-wrap:anywhere}
+.craftLinks button[aria-pressed=true],.labTabs button[aria-pressed=true]{background:#8cf2d7;color:#102c39;border-color:#c0ffef;box-shadow:inset 0 -3px #45a7a1}
+.mineFunds{background:#131f32;color:#ffde88;border-radius:9px;align-items:center;flex-wrap:wrap;padding:9px;font-size:14px}
+.mineFunds b:first-child{color:#96faed}.mineFunds b:last-child{color:#c4ccff}
+.labRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;width:100%;padding:10px 9px;background:#354f70;border:2px solid #5c7c99;box-shadow:0 2px #0e1427;border-radius:10px;text-align:left;font-size:15px;line-height:1.4}
+.labRow>span{flex:1;min-width:0}.labRow strong{color:#271b16;background:#ffcb57;font-size:14px;border-radius:8px;text-align:center;padding:7px 6px}
+.labRow:disabled strong{color:#e2ebf7;background:#1a2f48}
+dialog .labRow:disabled,dialog .garment:disabled{opacity:1;border-color:#2a405c;background:#293e5a}
+.labRow small{display:block;color:#c9e8f6;margin-top:2px;font-size:13px}.labRow em{color:#86f5ce;font-style:normal}
+.labRow canvas,.parcel canvas{float:left;width:43px;height:43px;margin:0 9px 4px 0;border-radius:8px;image-rendering:pixelated}
+.tier{display:inline-block;line-height:1.25;padding:.12em .5em;color:var(--r);background:#17243a;border:1px solid var(--r);border-radius:6px;font-size:12px;font-weight:900}
+.track{background:#152037;border-radius:6px;height:6px;margin:6px 0 2px;overflow:hidden}.track i{display:block;height:100%;background:#76efcf}
+.fitting,.parcel{display:flex;align-items:center;gap:13px;background:#18243c;border-radius:12px;padding:10px;color:#ffe4a2}
+.fitting b,.fitting small{display:block}.fitting small,.parcel small{color:#b5d9e9}
+.fitting canvas,.ward canvas,.wardIcon{image-rendering:pixelated;border-radius:8px}
+.fitting canvas{width:37%;max-width:123px;height:auto}.ward{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
+.garment{background:#385074;border:2px solid #6681aa;border-radius:10px;text-align:center;font-size:13px;line-height:1.35;padding:4px 3px 7px;font-weight:800;min-width:0}
+.garment canvas{display:block;width:100%;height:auto;max-width:104px;margin:0 auto 5px}
+.garment small{display:block;font-size:11px;margin-top:4px;color:#abdce9}
+.garment[aria-pressed=true]{border-color:#ffc756;color:#fff3ab}.garment[aria-pressed=true] small{color:#ffd15e}
+.garment:disabled canvas{opacity:.6}.wardIcon{float:left;width:39px;height:auto;margin:0 6px 3px 0}
+#amounts .six:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}#amounts .six button{font-size:13px;padding:4px 1px}
+#districtStats{color:#b2fbe1;font-size:14px;line-height:1.6;margin-top:8px}
+#options .fundTarget>span{max-width:38%;font-size:12px;text-align:right}
+@media(max-width:355px){.ward{grid-template-columns:repeat(2,minmax(0,1fr))}.labRow{font-size:14px;padding:8px 6px}.craftLinks{gap:2px}.craftLinks button{font-size:12px}}
+@container(max-width:305px){#outcrop .outcropRock canvas{width:23%}#outcrop .outcropRock span{font-size:9px}#outfitNow svg{height:1em}#outfitNow{gap:0}#loot{font-size:11px}}
+
+
+#outcrop{height:11.9%;top:.8%}
+#outfitNow{top:.7%;height:10%;gap:0}
+#outfitNow svg{height:1.08em}
+#view:has(#cancelPin:not([hidden])) :is(#outcrop,#outfitNow){visibility:hidden}
+#view #cancelPin{top:1%;height:10%;padding:0;font-size:clamp(11px,3.7cqw,15px);justify-content:center}
+#outcrop .outcropRock small{font-variant-numeric:tabular-nums}
+@container(max-width:320px){#outcrop .outcropRock em{height:3px;margin-top:1px}#outcrop .outcropRock small{font-size:8.7px}}

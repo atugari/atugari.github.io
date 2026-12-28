@@ -43,7 +43,7 @@ window.MineHub=(()=>{
     title.append(options);
    }
    if(isPost(item)){
-    wrap.append(title,node('span','statement',item.text));
+    wrap.append(title,node('span','statement',item.text+(item.pin?'　地下'+item.pin.f*10+'m '+(1+Math.floor(item.pin.i/7))+'段 '+(1+item.pin.i%7)+'列':'')));
    }else{
     wrap.textContent=time+'　'+(item.type==='depth'?item.text:item.nick+'さんが'+item.text);
    }
@@ -93,14 +93,14 @@ window.MineHub=(()=>{
   stamps.forEach((s,i)=>{
    const b=action(s,()=>send('stamp',i));b.setAttribute('aria-label',labels[i]+'のスタンプ');$('#stamps').append(b);
   });
-  phrases.forEach((s,i)=>$('#phrases').append(action(s,()=>send('phrase',i))));
+  phrases.forEach((s,i)=>$('#phrases').append(action(s,()=>i===1?Expedition.startPin():send('phrase',i))));
   for(const [id,name] of muted)$('#minePage').append(action(name+' さんのミュートを解除',()=>{toggleMute(id);chat()},'btn'));
   updateLog(true);
  }
  function roster(force=false){
   const box=$('#minePage');
   const players=[state.p,...state.others];
-  const key=players.map(p=>p.id+p.name+p.f+(p.position??p.hit??-1)).join('/');
+  const key=players.map(p=>p.id+p.name+p.f+':'+(p.look||p.craft?.look||[]).join()+':'+(p.shine??p.craft?.grade?.[p.use]??0)+':'+p.job+':'+p.inventor+':'+(p.position??p.hit??-1)).join('/');
   if(!force&&rosterKey===key)return;
   rosterKey=key;
   const focused=document.activeElement?.dataset.person;
@@ -111,6 +111,9 @@ window.MineHub=(()=>{
    const at=v.position??v.hit;
    const pos=at>=0?'　'+(1+Math.floor(at/7))+'段目・'+(1+at%7)+'列目':'';
    const name=node('div','minerName',v.name+(i?'':'（自分）'));
+   if(window.Forge&&state.p.craft)name.prepend(Forge.miniature(v));
+   if(v.inventor)name.append(node('small','honor','鉱山発明家'));
+   if(v.job)name.append(node('small','',Mine.jobs[v.job]));
    name.append(node('small','', '地下 '+fmt(v.f*10)+' m'+pos));row.append(name);
    if(i){
     const join=action('合流',()=>run({k:'rally',id:v.id}),'meet');
@@ -127,18 +130,18 @@ window.MineHub=(()=>{
  function ranksView(){
   const box=$('#minePage');
   box.innerHTML='<div class="periods"></div><div class="sorts"></div><div id="rankBody" aria-live="polite">集計中…</div>'+
-    note('岩1マスを1,000点として壊れた時にダメージの割合で分配します。寄付額は地下鉄・大展望塔・共同研究に出した金額の合計です。集計開始後の記録が対象です。今日と今週は日本時間の0時と月曜0時に更新します。');
+    note(({points:'岩1マスの1,000点を壊れた時にダメージの割合で分配します。',giant:'巨大岩と巨大鉱脈へのダメージがそのまま点になります。',support:'応援で仲間のダメージが増えた分が点になります。',funds:'地下鉄・大展望塔・共同研究に出したGの合計です。'})[sort]+' 表示中は自動で更新。集計は日本時間の0時と月曜0時に切り替わります。');
   tags.forEach((s,i)=>{
    const b=action(s,()=>{period=i;ranksView()});b.setAttribute('aria-pressed',period===i);$('.periods').append(b);
   });
-  ['points','funds'].forEach((key,i)=>{
-   const b=action(i?'寄付額':'採掘貢献度',()=>{sort=key;ranksView()});b.setAttribute('aria-pressed',sort===key);$('.sorts').append(b);
+  ['points','giant','support','funds'].forEach((key,i)=>{
+   const b=action(['採掘貢献度','巨大岩・鉱脈','応援','寄付額'][i],()=>{sort=key;ranksView()});b.setAttribute('aria-pressed',sort===key);$('.sorts').append(b);
   });
   run({k:'ranking',period,sort});
  }
  function showRanks(r){
   if(!active('ranks')||r.period!==period||r.sort!==sort)return;
-  const box=$('#rankBody'),unit=sort==='points'?'点':' G';
+  const box=$('#rankBody'),unit=sort==='funds'?' G':'点';
   const total=r.totals[sort],own=r.own;
   const ratio=n=>!n||!total?'0%':n/total<.0001?'0.01%未満':(100*n/total).toFixed(2)+'%';
   box.replaceChildren(node('div','myRank','自分　'+(own.rank?own.rank+'位':'未参加')+'　'+fmt(own[sort])+unit+' ／ '+ratio(own[sort])),
@@ -148,8 +151,8 @@ window.MineHub=(()=>{
    line.append(node('b','',row.rank+'位'),node('span','',row.me?'自分':row.nick),node('span','',fmt(row[sort])+unit),node('small','',ratio(row[sort])));
    box.append(line);
   });
-  if(!r.top.length)box.append(node('p','note',sort==='points'?'岩を壊すとここに記録されます。':'寄付するとここに記録されます。'));
-  box.append(action('最新の順位を見る',()=>run({k:'ranking',period,sort}),'btn'));
+  if(!r.top.length)box.append(node('p','note',({points:'岩を壊す',giant:'巨大岩か巨大鉱脈を叩く',support:'応援で仲間のダメージが増える',funds:'寄付する'})[sort]+'とここに記録されます。'));
+
  }
  function open(which){
   if(!state?.community)return flash('接続を確認しています');
@@ -195,12 +198,12 @@ window.MineHub=(()=>{
   const {p,l}=state;
   lastMap=[p.f,l.cleared,l.door].join('/');
   popup('map','共同鉱山の地図',hint('地下 '+fmt(p.f*10)+' m　全員でこの階を掘っています。')+
-   (l.door&&!p.rooms[p.f]?btn('door','隠し部屋へ',true):'')+
+   Expedition.chests()+
    '<p>'+Mine.place(p.f)+'　'+l.cleared+' / 35マス</p><div class="oreMap" aria-label="現在の階の様子"></div>'+
    note('水色は採掘済み、黄色は今掘れる岩。開通すると全員で次の階に進みます。')+
    note(Mine.rule(p.f))+btn('roster','仲間に合流',true)+btn('own','貸切で自由に階を選ぶ'));
   for(let i=0;i<35;i++)$('.oreMap').append(node('i',!l.hp[i]?'gone':Mine.ok(l,i)?'ready':''));
-  bind('door',secretRoom);bind('roster',()=>open('people'));bind('own',switcher);
+  bind('door',()=>Expedition.chest());bind('roster',()=>open('people'));bind('own',switcher);
  }
  function paint(){
   const live=state?.community;
@@ -240,5 +243,7 @@ window.MineHub=(()=>{
   setArt();mixer.song.addEventListener('play',setArt);
  }
  if(state){receive(state,{});paint()}
- return {isMuted:uid=>muted.has(uid),revision:()=>feed.rev,receive,paint,people,ranks,map,switcher,links,bindLinks};
+ return {watch:()=>active('ranks')?{watchRanks:true,period,sort}:null,
+  markers:(time,f)=>feed.items.filter(m=>m.pin&&m.pin.f===f&&time-m.at<20000&&!muted.has(m.uid)&&!sentReports.has(m.id)).slice(-5),
+  isMuted:uid=>muted.has(uid),revision:()=>feed.rev,receive,paint,people,ranks,map,switcher,links,bindLinks};
 })();
