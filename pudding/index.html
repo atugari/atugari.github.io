@@ -96,7 +96,7 @@ main{display:grid;grid-template-columns:1fr min(84dvh,54%);grid-template-rows:1f
 .back-home:focus-visible{outline:3px solid var(--focus)}
 dialog a.btn{display:block;text-align:center;text-decoration:none}
 .title .back-home{position:absolute;left:2%;top:50%;transform:translateY(-50%)}.title #book{margin-left:45px}.title h1{font-size:min(6.4cqw,3.85dvh)}.data-info{display:flex;justify-content:center;gap:16px;margin-top:16px;border-top:1px solid currentColor;font-size:14px;color:var(--muted)}.data-info a{display:flex;align-items:center;min-height:44px;color:inherit}</style></head>
-<body><div id="awning"></div>
+<body data-game="pudding"><div id="awning"></div>
 <main>
  <header class="title"><a class="back-home mini" href="/" aria-label="パレあそびのホームへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h5v-7h4v7h5V10"/></svg></a><button id="book" class="mini" data-i="book" aria-label="おやつ図鑑"></button><div><h1><em>プリン</em>だけは<br><b>落とすな<span>!</span></b></h1></div><button id="help" data-i="help" class="mini" aria-label="あそびかた"></button></header>
  <nav><button id="day" data-i="calendar">今日の塔</button><button id="free" data-i="dice">モード</button><button id="share" data-i="share">挑戦状</button></nav>
@@ -220,4 +220,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
- --></body></html>
+ --><script defer src="/assets/pare-analytics.js?v=1"></script>
+</body></html>

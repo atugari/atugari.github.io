@@ -133,7 +133,7 @@ main:not(.compact) nav button{font-size:clamp(12px,3.45cqw,16px)}main:not(.compa
 .back-home:focus-visible{outline:3px solid var(--focus)}
 dialog a.btn{display:block;text-align:center;text-decoration:none}
 .back-home{background:#14162dc9;border-radius:9px;color:#b9e9ff}.heading h1,#link{white-space:nowrap}@container(max-width:365px){h1 canvas{display:none}}@container(max-width:320px){.heading h1{font-size:18px}#link{padding:6px}.heading{gap:3px}}.data-info{display:flex;justify-content:center;gap:16px;margin-top:16px;border-top:1px solid currentColor;font-size:14px;color:var(--muted)}.data-info a{display:flex;align-items:center;min-height:44px;color:inherit}</style></head>
-<body><canvas id="vista" aria-hidden="true"></canvas>
+<body data-game="dig-together"><canvas id="vista" aria-hidden="true"></canvas>
 <main class="compact">
  <header class="heading"><a class="back-home mini" href="/" aria-label="パレあそびのホームへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h5v-7h4v7h5V10"/></svg></a><h1><canvas data-icon="pick" width="64" height="64"></canvas>みんなで採掘</h1><button id="link" title="接続状況">接続中</button><button id="help" data-i="help" aria-label="あそびかた"></button></header>
  <section id="console">
@@ -240,4 +240,5 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
- --></body></html>
+ --><script defer src="/assets/pare-analytics.js?v=1"></script>
+</body></html>
