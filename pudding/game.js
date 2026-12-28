@@ -26,7 +26,7 @@ function buttons(game){
    down[12]||=p.axes[1]<-.5;down[13]||=p.axes[1]>.5;down[14]||=p.axes[0]<-.5;down[15]||=p.axes[0]>.5;
    down.forEach((v,i)=>{if(!v||!keys[i]||(last[i]&&(i<12||t<repeat)))return;repeat=t+200;
      if(dlg.open){
-      let els=$$('dialog button:not(:disabled)').filter(b=>!b.hidden),n=els.indexOf(document.activeElement);
+      let els=$$('dialog button:not(:disabled)').filter(b=>b.getClientRects().length),n=els.indexOf(document.activeElement);
       if(i>=12)els[(n+(i===12||i===14?-1:1)+els.length)%els.length]?.focus();
       if(i===0)document.activeElement?.click();if(i===1)dlg.close();
      }else game(keys[i]);
@@ -388,6 +388,61 @@ function pudding(b,t){
  line([1,-41,6,-52,13,-57],'#593420',2.8);oval(1,-40,10.4,9.5,'#f45042',brown,2.3);oval(-2,-43,3,2.1,'#ffebbd');
  c.restore()
 }
+// The same marks are used on the tower and in the practice tray.
+function mark(b){
+ if(!b.tag)return;
+ let k=b.tag,cl=k==='lock'?'#49312d':k==='crisp'?'#bb3f37':'#196c79';
+ if(k==='pair'||k==='mate'){let x=(k==='pair'?1:-1)*(b.w/2-4);rect(x-6,-8,12,16,3,cl,milk,1.5);line([x-4,0,x+4,0],milk,3)}
+ else {oval(0,0,12,12,cl,milk,1.6);if(k==='lock'){rect(-6,-1,12,8,2,milk);rect(-4,-7,8,10,4,null,milk,2)}else line([2,-9,-4,0,3,0,-2,8],milk,2.4)}
+}
+function markLesson(back){
+ const demos=[
+  ['鍵つき','直接は抜けません。鍵の印を押して確かめよう。','..L..0.','.......','鍵を押しても残ります。ほかのおやつを選ぼう。'],
+  ['赤い稲妻','勢いよく落ちると割れます。下のおやつを抜いてみよう。','..1..0.','..C....','割れた分も合わせて2個！'],
+  ['青いペア','どちらかを抜くともう片方も一緒に取れます。','..G1.0.','.......','一度に2個！ 塔の傾きに気をつけよう。']
+ ];
+ modal('印の見方','<p class="note">絵を押して練習。記録は変わりません。</p>'+
+  demos.map(([title,desc],i)=>'<button class="markBtn" data-mark="'+i+'"><canvas width="218" height="194" aria-hidden="true"></canvas><span><b>'+title+'</b>'+desc+'<small>試す ▶</small></span></button>').join('')+
+  '<p id="markResult" role="status">ステージの♥は全部集めよう。</p>'+btn('markBack','戻る',true));
+ bind('markBack',back);
+ for(const el of $$('.markBtn')){
+  const i=+el.dataset.mark,[title,desc,base,above,msg]=demos[i],canvas=el.querySelector('canvas');
+  // Keep the pudding on a separate support, outside the practice tray.
+  const spec=Oven.userSpec(base+(above.slice(0,5)+'p.').padEnd(42,'.'));
+  let g=null,frame;
+  function paint(){
+   const prev=c;
+   try{
+    c=canvas.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,109,97);
+    rect(1,89,107,7,3,'#d68b4a',brown,1.6);
+    if(g.eat.length)label('＋'+g.eat.length+'個',54,66,24,'#06675c');
+    for(const b of g.blocks){
+     if(b.x>235||b.type<0||b.dead)continue;
+     c.save();c.translate(b.x-(i===2?132:108),b.y-292);c.rotate(b.a);
+     treat(b.type,b.w,b.h);mark(b);c.restore()
+    }
+   }finally{c=prev}
+  }
+  function reset(){
+   cancelAnimationFrame(frame);g=Oven.bake(spec);paint();delete el.dataset.complete;el.classList.remove('tried');el.querySelector('small').textContent='試す ▶'
+  }
+  reset();
+  el.onclick=()=>{
+   if(el.classList.contains('tried')){reset();$('#markResult').textContent='もう一度試せます。';return}
+   el.classList.add('tried');el.querySelector('small').textContent='元に戻す';
+   g.take(0);
+   function tick(){
+    if(!el.isConnected||!dlg.open)return;
+    if(quiet)while(g.running)g.tick();else for(let n=0;n<2&&g.running;n++)g.tick();
+    paint();
+    if(g.running)frame=requestAnimationFrame(tick);
+    else {el.dataset.complete='true';$('#markResult').textContent=msg}
+   }
+   tick()
+  }
+ }
+}
+
 function draw(t,target=cx){
  c=target;c.clearRect(0,0,420,478);c.lineJoin=c.lineCap='round';
  for(let i=0;i<10;i++)sparkle(i%2?391:29,108+Math.floor(i/2)*61,7+3*Math.sin(i+(quiet?0:t*.002)),i%3?'#fffbdd':'#ffdf64');
@@ -407,11 +462,7 @@ function draw(t,target=cx){
    const hovered=highlight===b.id&&!game.running;
    if(hovered){rect(-b.w/2-3,-b.h/2-3,b.w+6,b.h+6,9,'#ffef78','#1b706f',3);c.scale(1.03,1.03)}
    treat(b.type,b.w,b.h);
-   if(b.tag){
-    let k=b.tag,cl=k==='lock'?'#49312d':k==='crisp'?'#bb3f37':'#196c79';
-    if(k==='pair'||k==='mate'){let x=(k==='pair'?1:-1)*(b.w/2-4);rect(x-6,-8,12,16,3,cl,milk,1.5);line([x-4,0,x+4,0],milk,3)}
-    else {oval(0,0,12,12,cl,milk,1.6);if(k==='lock'){rect(-6,-1,12,8,2,milk);rect(-4,-7,8,10,4,null,milk,2)}else line([2,-9,-4,0,3,0,-2,8],milk,2.4)}
-   }
+   mark(b);
    if(mode==='stage'&&levels[stageNo-1].hearts?.includes(b.id)){
      c.save();c.translate(-b.w/2+10,-b.h/2+10);oval(0,0,11,11,'#c11f55',milk,1.7);c.beginPath();c.moveTo(0,7);c.bezierCurveTo(-15,-3,-5,-10,0,-4);c.bezierCurveTo(5,-10,15,-3,0,7);path('#fff9e6');c.restore()
    }
@@ -429,7 +480,59 @@ function draw(t,target=cx){
 
 ;
 const pk='pare.pudding.2',stats=read(pk,{best:0,book:{},days:{},first:{},stages:{},count:0,bag:0,skin:0,nick:'プリン職人',modes:{}});
-let galleryEntry=null,lastGallery=null,weekPending=Promise.resolve(),game,mode,dateKey,highlight=-1,wave=0,fx=[],then=0,acc=0,done=false,baseCode='',newKinds=0,lastPaint=0,stageNo=1,burst=0,chain=0,inherited=0,cutoff=0,firstTry=false,rankRequest=Promise.resolve(),timerValue=0;
+// Rows start at the base, just like the tower editor.
+const houseTowers=[
+ ['青いリボン','ペア',2,'G123450','.01234.','..323..','...p...'],
+ ['鍵の門','鍵',3,'012L210','.30103.','..000..','...p...'],
+ ['いちごの階段','階段',4,'0101010','.23232.','.10501.','.00000.','..404..','..000..','...p...'],
+ ['サクサク工房','稲妻',4,'0123210','.1CCC1.','.23132.','..585..','..111..','...p...'],
+ ['ドーナツ列車','転がる',5,'0101010','4040404','3131313','.12021.','..101..','...p...'],
+ ['ふたごのお城','プリン2個',5,'1234321','1234321','0123210','0123210','0123210','.p...p.'],
+ ['マカロンの橋','滑る',6,'0202020','1211121','2222222','.G1231.','..000..','...p...'],
+ ['カラメル金庫','鍵・ペア',7,'1L000L1','0131310','G1L0LG1','.03030.','..000..','...p...'],
+ ['雷の三段重ね','稲妻・ペア',8,'G1030G1','13C0C31','C00000C','11C0C11','.G1111.','...p...'],
+ ['三つ子の王冠','プリン3個',8,'0101010','1313131','21L0L12','0101010','0101010','p..p..p'],
+ ['ふたごの吊り橋','鍵・プリン2個',9,'0L000L0','0101010','0202020','1C1.1C1','0G1.0G1','.p...p.'],
+ ['おやつの大広間','全部の印',10,'0123210','1L000L1','13G1431','1C303C1','0G111G1','...p...']
+].map(([title,theme,goal,...rows])=>({title,theme,goal,code:rows.join('').padEnd(49,'.')}));
+const bestHouse=t=>Number(stats.houseBest?.[t.code])||0;
+function houseShelf(root,text,all,currentView){
+ const matches=houseTowers.filter(t=>[t.title,t.theme,'公式',t.code.includes('G')?'ペア':'',t.code.includes('C')?'稲妻':'',t.code.includes('L')?'鍵':''].join(' ').toLowerCase().includes(text));
+ if(!matches.length)return;
+ const cleared=houseTowers.filter(t=>bestHouse(t)>=t.goal).length;
+ root.insertAdjacentHTML('beforeend','<section id="house"><h3>公式の塔　'+cleared+' / '+houseTowers.length+' 達成</h3><small>目標の数を確保しよう。自己最高はこのブラウザだけに記録されます。週間ランキングの対象外です。</small></section>');
+ const shelf=$('#house');
+ const show=all||text?matches:matches.slice(0,3);
+ for(const t of show){
+  const e=document.createElement('article'),best=bestHouse(t);
+  e.innerHTML='<canvas width="280" height="280" aria-hidden="true"></canvas><div><b>'+t.title+'</b><small>'+t.theme+'　目標 '+t.goal+'個</small>'+
+   (best?'<small class="houseBest">'+(best>=t.goal?'★ 達成　':'')+'最高 '+best+'個</small>':'')+
+   '<div class="actions"><button class="sampleTower" aria-label="'+t.title+'で遊ぶ">遊ぶ</button></div></div>';
+  shelf.append(e);
+  housePicture(e.querySelector('canvas'),t);
+  e.querySelector('button').onclick=()=>{
+   const current=currentView();
+   switchTo(()=>{galleryEntry=null;lastGallery=current;start('challenge',Oven.bake(Oven.userSpec(t.code)),'',jday(),1,false,t);toast(t.title+'　目標 '+t.goal+'個')})
+  }
+ }
+ if(show.length<matches.length){
+  shelf.insertAdjacentHTML('beforeend',btn('moreHouse','公式の塔をすべて見る'));
+  bind('moreHouse',()=>$('#houseTab').click())
+ }
+}
+function housePicture(el,t){
+ const prev=c,old=game,spec=Oven.userSpec(t.code);
+ try{
+  c=el.getContext('2d');c.setTransform(.76,0,0,.76,-20,-22);game={lost:false};
+  rect(41,380,338,12,6,'#f6ae66',brown,3);
+  for(const [x,row,w,type,tag] of spec.rows){
+   c.save();c.translate(x,381-44*(row+.5));treat(type,w,44);mark({tag,w});c.restore()
+  }
+  for(const [x,row] of spec.cakes){c.save();c.translate(x,381-44*row-32);pudding({a:0},500);c.restore()}
+ }finally{game=old;c=prev}
+}
+
+let house=null,galleryEntry=null,lastGallery=null,weekPending=Promise.resolve(),game,mode,dateKey,highlight=-1,wave=0,fx=[],then=0,acc=0,done=false,baseCode='',newKinds=0,lastPaint=0,stageNo=1,burst=0,chain=0,inherited=0,cutoff=0,firstTry=false,rankRequest=Promise.resolve(),timerValue=0;
 const score=()=>Math.max(0,game.eat.length-inherited),codeOf=()=>Oven.code(game);
 function parseCode(v){
  const raw=v.trim().split('#p=').pop();
@@ -439,11 +542,12 @@ function parseCode(v){
  let g=legacyTower(n);if(!g.replay([...b].map(a=>parseInt(a,36)))||g.lost)return;return g
 }
 function remember(){
- stats.resume=done||mode==='time'?null:{code:codeOf(),mode,stageNo,baseCode,dateKey,firstTry};
+ stats.resume=done||mode==='time'?null:{code:codeOf(),mode,stageNo,baseCode,dateKey,firstTry,...(house?{house:house.code}:{})};
  save(pk,stats)
 }
 function stage(i){const l=levels[i-1];return Oven.tower(l.seed,l.shape,l.hard)}
-function start(m,g,base='',day=jday(),num=1,recoverFirst=false){
+function start(m,g,base='',day=jday(),num=1,recoverFirst=false,sample=null){
+ house=m==='challenge'&&sample&&g?.spec?.edit===sample.code?sample:null;
  if(m!=='challenge'||!g?.spec?.edit||galleryEntry?.code!==g.spec.edit)galleryEntry=null;
  if(dlg.open)dlg.close();hideLesson();if(m!=='challenge'||!g?.spec?.edit)lastGallery=null;mode=m;dateKey=day;stageNo=num;
  game=g||(m==='one'?oneBoard(day):m==='daily'?Oven.day(+day.replaceAll('-','')):m==='stage'?stage(num):Oven.tower(Math.random()*4294967296>>>0,Math.floor(Math.random()*8),1.4));
@@ -459,11 +563,12 @@ function start(m,g,base='',day=jday(),num=1,recoverFirst=false){
 function leftHearts(){return mode==='stage'?(levels[stageNo-1].hearts||[]).filter(i=>!game.blocks[i].dead).length:0}
 function sync(){
  let n=score(),run=game.running;
- $('#score').textContent=n;$('#record').textContent=mode==='one'?bestOne(dateKey):mode==='daily'?stats.days[dateKey]||0:mode==='stage'?stats.stages[stageNo]||0:stats.modes[mode]||0;
+ $('#score').textContent=n;$('#record').textContent=house?bestHouse(house):mode==='one'?bestOne(dateKey):mode==='daily'?stats.days[dateKey]||0:mode==='stage'?stats.stages[stageNo]||0:stats.modes[mode]||0;
  $('#bank').textContent=done?'もう一度遊ぶ':n?n+' 個で確保':'おやつを確保';
  $('#bank').disabled=!done&&(!n||!!run);$('#share').disabled=!!run;
  let goal=mode==='stage'?levels[stageNo-1].goal:0;
  const tips={daily:n?'もうひとつ、抜けるかな？':'おやつをタップ！ プリンを守ろう',stage:stageNo+'面　'+(n>=goal&&!leftHearts()?['','銅！ 銀まであと1個','銀！ 金まであと1個','金達成！ 確保しよう'][medal(stageNo,n)]:(leftHearts()?'♥ あと'+leftHearts()+'つ　':'')+'合計 '+n+' / '+goal+' 個'),free:Oven.names[game.spec?.shape]+'　好きなおやつを抜こう',time:cutoff?'残り '+Math.max(0,Math.ceil((cutoff-Date.now())/1000))+' 秒で自動確保':'15秒勝負！ 最初の一手で開始',one:'今日の一手　'+(oneIndex(dateKey)+1)+' 番　満点 '+contests[oneIndex(dateKey)].best+' 個',challenge:inherited?'受け取った '+inherited+' 個は別枠。追加分が得点':'おやつを抜いてプリンを守ろう！'};
+ if(house)tips.challenge=n>=house.goal?'目標に届いたよ！ 確保しよう':house.title+'　'+n+' / '+house.goal+'個';
  if(mode==='stage'&&!n&&!done&&!run&&!leftHearts())tips.stage=stageNo+'面　銅 '+goal+'　銀 '+(goal+1)+'　金 '+(goal+2)+' 個';
  
  if(mode==='stage'&&!done&&(n<goal||leftHearts()))$('#bank').textContent='途中で確保';
@@ -492,11 +597,12 @@ function finish(success){
   rec.count++;if(success)rec.best=Math.max(n,rec.best);
  }
  if(success){
-   stats.modes[mode]=Math.max(n,prev);
+   if(house){stats.houseBest??={};stats.houseBest[house.code]=Math.max(n,bestHouse(house))}
+   else stats.modes[mode]=Math.max(n,prev);
    if(mode!=='challenge'){
     stats.count++;stats.best=Math.max(stats.best,n);stats.bag+=n;
     game.eat.forEach(t=>{if(!stats.book[t])newKinds++;stats.book[t]=(stats.book[t]||0)+1})
-   }else stats.extra=(stats.extra||0)+n;
+   }else if(!house)stats.extra=(stats.extra||0)+n;
    if(mode==='stage'&&!leftHearts()&&n>=levels[stageNo-1].goal)stats.stages[stageNo]=Math.max(n,stats.stages[stageNo]||0);
    if(mode==='daily'){stats.days[dateKey]=Math.max(stats.days[dateKey]||0,n);if(firstTry)stats.first[dateKey]=n}
  }
@@ -513,14 +619,21 @@ function results(){
    if(win)title=n===max?'最高の一手！':'満点まであと '+(max-n)+' 個';
    note='今日の共通問題　満点 '+max+' 個<br>初回 '+rec.first+' 個　最高 '+rec.best+' 個　挑戦 '+rec.count+' 回<br>同じ塔で別の場所を試せます。'
  }
+ if(house){
+  title=!win?'プリンが落ちた！':n>=house.goal?'目標達成！':'目標まであと '+(house.goal-n)+'個';
+  note=house.title+'　目標 '+house.goal+'個<br>この塔の自己最高 '+bestHouse(house)+'個';
+ }
  if(passed)note='今回 '+badge(stageNo,n)+'　自己最高 '+badge(stageNo,stats.stages[stageNo])+' '+stats.stages[stageNo]+'個<br>'+awardText(stageNo)+'<br>'+note;
- modal(title,'<div class="result"><strong>'+(win?n:0)+'</strong> 個 '+(mode==='challenge'?'追加':'確保')+'</div><p class="note">'+note+'</p>'+
+ modal(title,'<div class="result"><strong>'+(win?n:0)+'</strong> 個 '+(mode==='challenge'&&!house?'追加':'確保')+'</div><p class="note">'+note+'</p>'+
  (passed&&stageNo<120?btn('further','次のステージ',true):'')+btn('again','同じ塔でもう一度',!passed)+
  '<div class="duobtn">'+btn('other','遊び方を選ぶ')+btn('invite',win?'続きを渡す':'直前の塔を渡す')+btn('replay','リプレイ')+btn('picture','結果画像')+'</div>'+btn('film','動画を保存・共有')+(mode==='daily'?btn('rankResult','今日のランキング'):''));
  bind('further',()=>start('stage',null,'',jday(),stageNo+1));bind('again',restart);bind('other',menu);bind('invite',invite);bind('rankResult',rankings);
- if(mode==='challenge'&&game.spec?.edit){ct.insertAdjacentHTML('beforeend',btn('backPlaza','作品広場を見る'));bind('backPlaza',()=>gallery(null,'',lastGallery))}bind('replay',()=>replay(false));bind('picture',picture);bind('film',()=>replay(true))
+ if(mode==='challenge'&&game.spec?.edit){
+  $('#again').insertAdjacentHTML('afterend',btn('backPlaza','作品広場に戻る'));
+  bind('backPlaza',()=>gallery(null,'',lastGallery||(house?{text:'',sort:'house',y:0}:null)))
+ }bind('replay',()=>replay(false));bind('picture',picture);bind('film',()=>replay(true))
 }
-function restart(){start(mode,parseCode(baseCode),baseCode,dateKey,stageNo)}
+function restart(){start(mode,parseCode(baseCode),baseCode,dateKey,stageNo,false,house)}
 function switchTo(f){
  if(game.running)return;
  if(done||!score())return f();
@@ -610,7 +723,7 @@ function readInvitation(){
  receiveTower(g)
 }
 let resume=stats.resume,resumed=resume&&(resume.mode!=='daily'||resume.dateKey===jday())&&parseCode(resume.code);
-if(resumed)start(resume.mode,resumed,resume.baseCode,resume.dateKey,resume.stageNo,resume.firstTry);
+if(resumed)start(resume.mode,resumed,resume.baseCode,resume.dateKey,resume.stageNo,resume.firstTry,houseTowers.find(t=>t.code===resume.house));
 else start('daily');
 readInvitation();
 addEventListener('hashchange',readInvitation);
@@ -618,7 +731,7 @@ requestAnimationFrame(frame);
 
 ;
 function help(){
- modal('プリンを守ろう',btn('showLesson','見本を見て練習する',true)+'<p>おやつを抜くと、落ちた分も獲得。どれか一つでもプリンが倒れたり落ちたりすると0個。欲張りすぎる前に黄色のボタンで確保しよう。</p><p>ドーナツは転がり、マカロンはよく滑ります。鍵の付いたおやつは直接抜けません。赤い稲妻は落ちると割れ、青い印がついたペアは一緒に抜けます。</p><p>ステージでは♥印のおやつも全部集めてね。今日の塔は日本時間の0時に更新。挑戦すると表示名と得点がランキングに載ります。初回の記録は最初に抜いた回です。途中でやめると0個になります。挑戦状は追加分だけの別記録です。</p><p class="note">方向キーとEnterで抜く、Sで確保、Rでやり直し。ゲームパッドは方向キー・Aで選択、Bで確保、Lで図鑑、Rで挑戦状。記録はこのブラウザに保存します。</p>'+btn('ok','遊ぶ',true)+btn('listModes','モードを選ぶ')+btn('tunes','音の設定'));bind('ok',()=>dlg.close());bind('showLesson',lesson);bind('tunes',mixer.ui);bind('listModes',menu)
+ modal('プリンを守ろう',btn('showLesson','見本を見て練習する',true)+btn('tryMarks','鍵・稲妻・ペアを試す')+'<p>おやつを抜くと、落ちた分も獲得。どれか一つでもプリンが倒れたり落ちたりすると0個。欲張りすぎる前に黄色のボタンで確保しよう。</p><p>ドーナツは転がり、マカロンはよく滑ります。鍵の付いたおやつは直接抜けません。赤い稲妻は勢いよく落ちると割れ、青い印がついたペアは一緒に抜けます。</p><p>ステージでは♥印のおやつも全部集めてね。今日の塔は日本時間の0時に更新。挑戦すると表示名と得点がランキングに載ります。初回の記録は最初に抜いた回です。途中でやめると0個になります。挑戦状は追加分だけの別記録です。</p><p class="note">方向キーとEnterで抜く、Sで確保、Rでやり直し。ゲームパッドは方向キー・Aで選択、Bで確保、Lで図鑑、Rで挑戦状。記録はこのブラウザに保存します。</p>'+btn('ok','遊ぶ',true)+btn('listModes','モードを選ぶ')+btn('tunes','音の設定'));bind('ok',()=>dlg.close());bind('showLesson',lesson);bind('tryMarks',()=>markLesson(help));bind('tunes',mixer.ui);bind('listModes',menu)
 }
 function menu(){
  if(game.running)return;
@@ -720,15 +833,15 @@ function medalCounts(){
  const totals=[0,0,0,0];levels.forEach((l,j)=>totals[medal(j+1,stats.stages[j+1])]++);
  return [3,2,1].map(i=>badge(1,levels[0].goal+i-1)+' '+totals[i]).join('　')
 }
-function hideLesson(){document.getElementById('demoTip')?.remove()}
+function hideLesson(){$('#firstSteps')?.remove()}
 function lesson(){
  if(game.running||cutoff)return;
  hideLesson();save('pudding.lesson',true);
  const demo=stage(1);
- modal('お手本と練習','<p class="note" id="prompt">① 見本　右下のおやつを抜きます。</p><canvas id="demo" width="840" height="760" aria-label="練習用の塔"></canvas>'+btn('demoAction','見本を再生中…',true)+'<div class="duobtn">'+btn('demoRepeat','見本をもう一度')+btn('demoLeave','自分の塔に戻る')+'</div>');
+ modal('お手本と練習','<p class="note" id="prompt">① 見本　右下のおやつを抜きます。</p><canvas id="demo" width="840" height="760" aria-label="練習用の塔"></canvas>'+btn('demoAction','見本を再生中…',true)+btn('lessonMarks','鍵・稲妻・ペアを試す')+'<div class="duobtn">'+btn('demoRepeat','見本をもう一度')+btn('demoLeave','自分の塔に戻る')+'</div>');
  let canvas=$('#demo'),dc=canvas.getContext('2d'),step=0,t0=performance.now(),action=$('#demoAction');
  action.disabled=true;
- bind('demoLeave',()=>dlg.close());bind('demoRepeat',lesson);
+ bind('lessonMarks',()=>markLesson(lesson));bind('demoLeave',()=>dlg.close());bind('demoRepeat',lesson);
  function practice(){if(step!==2)return;demo.take(0);step=3;$('#prompt').textContent='揺れが収まるのを待とう。';action.disabled=true;mixer.play('light')}
  action.onclick=()=>{if(step===2)practice();else if(step===4){
   step=5;$('#prompt').textContent='成功！ 2個を確保しました。倒れる前に確保しよう。';action.textContent='本番を遊ぶ';mixer.play('master')
@@ -753,7 +866,8 @@ function lesson(){
  }requestAnimationFrame(tick)
 }
 if(!read('pudding.lesson',false)&&mode==='daily'&&!game.moves.length&&!stats.count){
- const demoTip=document.createElement('button');demoTip.id='demoTip';demoTip.textContent='▶ おやつを抜く練習をする';demoTip.onclick=lesson;$('#scene').append(demoTip)
+ $('#scene').insertAdjacentHTML('beforeend','<div id="firstSteps"><button id="demoTip">▶ 抜く練習</button><button id="markTip">印の見方</button></div>');
+ bind('demoTip',lesson);bind('markTip',()=>markLesson(()=>dlg.close()))
 }
 async function accessPlaza(a){
  try{return await requestGame('plaza',a)}
@@ -786,16 +900,34 @@ async function gallery(entries=null,notice='',view=null){
  let totals=new Map(),week='';
  function collect(r){week=r.week||'';totals=new Map((r.totals||[]).map(a=>[a.tower,a]))}
  if(cutoff)return;
- modal('作品広場','<div id="postMode" class="note">読み込み中…</div><div class="searchBox"><input id="searchTower" type="search" placeholder="塔の名前・作者で検索" aria-label="塔の名前・作者で検索"><select id="sortTower" aria-label="並び順・絞り込み"><option value="new">新着</option><option value="top">通算人気</option><option value="popular">週間人気</option><option value="hard">週間難関</option><option value="heart">お気に入り</option><option value="mine">自分の塔</option><option value="multi">プリン複数</option></select></div><div class="duobtn">'+btn('editTower','塔を作る',true)+btn('reloadTower','更新')+'</div><div id="weekInfo"></div><div id="libCount" class="note"></div><div id="works"></div>');
+ modal('作品広場','<div id="postMode" class="note">読み込み中…</div><div class="duobtn"><button class="btn" id="publicTab">みんなの塔</button><button class="btn" id="houseTab">公式の塔</button></div><div class="searchBox"><input id="searchTower" type="search" placeholder="塔の名前・作者で検索" aria-label="塔の名前・作者で検索"><select id="sortTower" aria-label="並び順・絞り込み"><option value="new">新着</option><option value="house">公式の塔</option><option value="top">通算人気</option><option value="popular">週間人気</option><option value="hard">週間難関</option><option value="heart">お気に入り</option><option value="mine">自分の塔</option><option value="multi">プリン複数</option></select></div><div class="duobtn">'+btn('editTower','塔を作る',true)+btn('reloadTower','更新')+'</div><div id="weekInfo"></div><div id="libCount" class="note"></div><div id="works"></div>');
  const root=$('#works'),msg=$('#postMode'),search=$('#searchTower'),sort=$('#sortTower');
  let limit=view?.limit||10;
  if(view){search.value=view.text;sort.value=view.sort}
  const currentView=()=>({text:search.value,sort:sort.value,limit,y:dlg.scrollTop});
  bind('editTower',editor);bind('reloadTower',()=>gallery(null,'',currentView()));
- if(!entries){await weekPending;let r=await accessPlaza({k:'list'});collect(r);if(!root.isConnected)return;if(r.error){msg.textContent=r.error;return}entries=r.items}
- msg.textContent=notice+' ♡でお気に入りに追加。遊んだ結果は作品の週間ランキングに集計されます。';
+ let loading=!entries,error='';
+ entries??=[];
+ bind('houseTab',()=>choose('house'));bind('publicTab',()=>choose('new'));
+ function choose(key){sort.value=key;limit=10;paint();dlg.scrollTop=0}
  function paint(){
   let text=Plaza.clean($('#searchTower').value,30).toLowerCase(),f=$('#sortTower').value;
+  const official=f==='house';
+  for(const [id,on] of [['houseTab',official],['publicTab',!official]]){
+   $('#'+id).classList.toggle('main',on);$('#'+id).setAttribute('aria-pressed',String(on))
+  }
+  sort.hidden=official;
+  $('#editTower').parentElement.hidden=official;
+  sort.parentElement.classList.toggle('houseSearch',official);
+  msg.textContent=official?'「ペア」「稲妻」でも探せます。':loading?'みんなの塔を読み込み中…':error||notice+' ♡でお気に入りに追加。遊んだ結果は作品の週間ランキングに集計されます。';
+  $('#searchTower').placeholder=official?'塔の名前・印で検索':'名前で検索';
+  search.setAttribute('aria-label',official?'塔の名前・印で検索':'塔の名前・作者で検索');
+  if(official||loading||error){
+   $('#weekInfo').textContent='';root.innerHTML='';$('#libCount').textContent='';
+   if(official||error)houseShelf(root,text,official,currentView);
+   if(!root.children.length&&(official||!loading))$('#libCount').textContent='条件に合う作品がありません。';
+   return
+  }
   let rows=entries.filter(v=>(v.title+' '+v.author).toLowerCase().includes(text)&&(f==='mine'?v.own:f==='heart'?v.liked:f==='multi'?v.cakes>1:true));
   if(f==='top')rows.sort((a,b)=>b.stars-a.stars||b.id-a.id);
   const weekly=['popular','hard'].includes(f),info=$('#weekInfo'),statsFor=v=>totals.get(v.id)||{};
@@ -816,22 +948,9 @@ async function gallery(entries=null,notice='',view=null){
    bind('clearSearch',()=>{search.value='';sort.value='new';limit=10;paint();search.focus()})
   }
   root.innerHTML='';
-  if(!rows.length&&!text&&(weekly||(!entries.length&&f==='new'))){
-   const samples=[
-    ['いちごの階段','0101010.23232..10501..00000...404....000.....p...'],
-    ['ふたごのお城',['1234321','1234321','0123210','0123210','0123210','.p...p.','.......'].join('')],
-    ['サクサク工房',['0123210','.1CCC1.','.23132.','..585..','..111..','...p...','.......'].join('')]
-   ];
-   root.insertAdjacentHTML('beforeend','<p>公式のお手本で遊ぼう<br><small>ランキングには入りません。</small></p>');
-   for(const [title,code] of samples){
-    const e=document.createElement('article');
-    e.innerHTML='<canvas width="140" height="140"></canvas><div><b>'+title+'</b><div class="actions"><button class="sampleTower">遊ぶ</button></div></div>';
-    root.append(e);preview(e.querySelector('canvas'),code);
-    e.querySelector('button').onclick=()=>{
-     const current=currentView();
-     switchTo(()=>{galleryEntry=null;lastGallery=current;start('challenge',Oven.bake(Oven.userSpec(code)));toast(title)})
-    }
-   }
+  if(!rows.length&&(weekly||f==='new')){
+   houseShelf(root,text,false,currentView);
+   if(text&&$('#house'))count.firstChild.textContent='公式の塔が見つかりました。';
   }
   for(let v of rows.slice(0,limit)){
    const e=document.createElement('article');e.innerHTML='<canvas width="140" height="140"></canvas><div><b></b><small></small><div class="actions"><button class="playWork">遊ぶ</button><button class="vote"></button>'+(v.own?'<button class="removeWork">取下げ</button>':'')+'</div></div>';root.append(e);
@@ -854,5 +973,17 @@ async function gallery(entries=null,notice='',view=null){
   }
   if(rows.length>limit){root.insertAdjacentHTML('beforeend',btn('moreWorks','もっと見る'));bind('moreWorks',()=>{limit+=10;paint()})}
  }
- search.oninput=sort.onchange=()=>{limit=10;paint()};paint();if(view)dlg.scrollTop=view.y
+ search.oninput=sort.onchange=()=>{limit=10;paint()};
+ paint();
+ if(view&&(!loading||sort.value==='house'))dlg.scrollTop=view.y;
+ if(loading){
+  await weekPending;
+  if(!root.isConnected)return;
+  const r=await accessPlaza({k:'list'});
+  if(!root.isConnected)return;
+  loading=false;error=r.error||'';entries=r.items||[];collect(r);
+  if(sort.value==='house')return;
+  paint();
+  if(view&&sort.value===view.sort&&search.value===view.text)dlg.scrollTop=view.y
+ }
 }
