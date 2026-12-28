@@ -9,8 +9,8 @@ const Mine=(()=>{
  const strata=['磁鉄の裂け谷','泡沫の泉','浮石の空洞','残響の採石場','溶岩の川','霜柱の坑道','鏡晶の迷宮','根の都'];
  const traits=['磁極から全ての磁極へ衝撃','泡が上にも左右にも伝わる','浮石は一撃で割れる','反響で左右2マス先も掘る','火口から斜めに火花が飛ぶ','霜柱の下まで一度に叩く','対になる反対側にも衝撃','根を割ると発破が満タン'];
  const markings=['#fcb343','#6cefff','#eee6a2','#ffa6e5','#ff785b','#cefaff','#bdabff','#afff8a'];
- const petSkills=['攻撃＋1','自動収入＋10％','採掘力＋6％','売値＋10％','鉱脈威力＋15％','自動速度＋3％','獲得経験値＋8％','巨大岩への攻撃＋10％','発破＋12％','氷層の威力＋20％','宝石の売値＋8％','相棒の成長＋10％'];
- const food=[1,2,3,4,1,6,2,3,5,6,7,4];
+ const petSkills=['攻撃＋1','自動収入＋10％','採掘力＋6％','売値＋10％','鉱脈威力＋15％','自動速度＋3％','獲得経験値＋8％','巨大岩への攻撃＋10％','発破＋12％','氷層の威力＋20％','宝石の売値＋8％','相棒の成長＋10％','化石発見＋0.08ポイント','宝石発見＋0.08ポイント','売値＋0.5％','硬い岩への威力＋1％','晶砂＋2粒の間隔が2段階ごとに1個短縮（最大15個短縮）','経験値＋1％','巨大岩・鉱脈の威力＋1％','ラッキー発見＋0.1ポイント'];
+ const food=[1,2,3,4,1,6,2,3,5,6,7,4,8,4,3,1,0,2,6,7];
  function region(f){
   if(f<40)return -1;
   let wave=Math.floor(f/40)-1;return (Math.floor(f/5)*[1,3,5,7][wave%4]+wave*3+Math.floor(wave/4))%8
@@ -63,7 +63,7 @@ const Mine=(()=>{
   ['探知機','ラッキーアイテムの発見率 ＋0.5ポイント'],['長持ち加工','砥石・ルーペ・結晶の効果 ＋2回'],['結晶精製','虹の原石から得る晶砂 ＋3'],['回収網','岩1個につき晶砂が1粒増える確率 ＋5ポイント'],
   ['買い手開拓','岩の売値 ＋3％'],['改良歯車','放置収入 ＋8％'],['野外実習','採掘の経験値 ＋5％'],['精密鍛造','昇級に必要なG −3％']
  ];
- const craftActions=['forgeTool','studyDeep','useFind','dress','deliverOre'];
+ const craftActions=['forgeTool','studyDeep','useFind','dress','deliverOre','fieldStudy','counterSale','identify','collectSet','displayCase','petMeal','petDen'];
  function craft(p){
   return p.craft??={grade:z(5),deep:z(12),sand:0,items:z(6),used:z(6),active:z(3),found:0,miss:0,rocks:0,
    seq:0,look:[0,0],orders:0,lucky:-1}
@@ -71,7 +71,7 @@ const Mine=(()=>{
  const lv=(p,i)=>p.craft?.deep[i]||0;
  const boost=(p,i)=>p.tool[i]?buffs[p.craft?.grade[i]||0]/100:0;
  const facility=(w,i)=>thresholds.reduce((n,cost,j)=>(w.district?.[i]||0)>=cost?j:n,0);
- const odds=(w,p)=>80+lv(p,4)*5+facility(w,1)*4;
+ const odds=(w,p)=>80+lv(p,4)*5+facility(w,1)*4+Math.round(10*worn(p,4))+(p.pets[19]||0);
  function price(p,i){
   let r=craft(p).grade[i];
   if(r===grades.length-1)return null;
@@ -99,7 +99,7 @@ const Mine=(()=>{
  }
  function order(p){
   const m=craft(p).orders,round=Math.floor(m/6);
-  return {ore:[0,1,2,3,1,0][m%6],qty:[18,8,5,4,12,30][m%6]+Math.min(round,20),sand:18+Math.min(32,round*2),bonus:m%6}
+  return {ore:[0,1,2,3,1,0][m%6],qty:[18,8,5,4,12,30][m%6]+Math.min(round,20),sand:Math.round((18+Math.min(32,round*2)+3*study(p,13))*(1+worn(p,8)/100)),bonus:m%6}
  }
  function specialAction(w,p,a){
   const x=craft(p),{k,i}=a,bad=err=>({err}),valid=n=>Number.isInteger(i)&&i>=0&&i<n;
@@ -133,7 +133,7 @@ const Mine=(()=>{
    p.bag[o.ore]-=o.qty;x.orders++;x.sand+=o.sand;x.items[o.bonus]++;
    msg='納品完了！ 晶砂 ＋'+o.sand+'、'+gifts[o.bonus]+' ＋1';
   }else return bad('操作を確認してください');
-  x.seq++;return {msg}
+  x.seq++;checkPets(p);return {msg}
  }
  function breakRewards(w,q,event){
   const x=craft(q);
@@ -147,11 +147,124 @@ const Mine=(()=>{
   }
  }
 
+ // Workshop, field notebook and permanent displays. Owned by one miner per mine.
+ const pages=['波打ち際','古代の森','太古の海','竜の谷','春の原石','夕焼け','夜の水晶','七色の光'];
+ const specimens=['巻き貝','ウニの殻','サンゴの枝','二枚貝','シダの葉','樹皮の化石','松ぼっくり','トンボの羽','古代魚','海ユリ','サメの歯','ウミサソリ','足跡の石','恐竜の卵','背びれの骨','翼竜のくちばし','ペリドット','ひすい','アクアマリン','孔雀石','ガーネット','シトリン','サンストーン','紅玉髄','月長石','アメジスト','ラピスラズリ','黒曜石','オパール','トルマリン','スピネル','アレキサンドライト'];
+ const studies=[
+  ['岩質調査','硬い岩への威力 ＋8％'],['打ち込み','手掘り ＋6％'],['芯抜き','自動ドリルの威力 ＋5％'],['連続発破','発破の威力 ＋7％'],
+  ['年代測定','化石の発見率 ＋0.3ポイント'],['結晶探索','宝石の発見率 ＋0.3ポイント'],['鑑定眼','指定鑑定の費用 −4％'],['複製技術','発掘した標本がもう1個増える確率 ＋5ポイント'],
+  ['相棒の訓練','お手伝いに必要な岩 −1個'],['栄養管理','成長の基礎値 ＋10％'],['道具袋','お手伝いの晶砂 ＋1粒'],['観察日記','お手伝いの研究 ＋1 pt'],
+  ['仕入れ','売店の品物 −3％'],['長距離輸送','納品の晶砂 ＋3粒'],['展示照明','展示室の改装費 −4％'],['職人技','衣装の効果 ＋10％']
+ ];
+ const perks=['手掘り','化石発見','売値','自動ドリルの威力','ラッキー発見','硬い岩への威力','放置収入','採掘経験値','納品の晶砂','発破の威力','巨大岩・鉱脈の威力','宝石発見'];
+ const weights=[2,1,4,6,1,12,8,7,12,10,8,1.5];
+ const newActions=['fieldStudy','counterSale','identify','displayCase','collectSet','petMeal','petDen'];
+ const prices=[1200,1600,1800,950,3600,2800];
+ const denGoals=['発掘 20個','発掘 100個','納品 5回','標本 8種類','標本 16種類','追加研究 40段階','展示 4組','標本 32種類'];
+ const sumOf=q=>q.reduce((x,y)=>x+y,0);
+ const study=(p,i)=>p.archive?.lab[i]||0;
+ const worn=(p,i,look=p.craft?.look||[0,0])=>weights[i]*look.filter(v=>v===i).length*(1+.1*study(p,15));
+ function perk(p,i,look){return perks[i]+' ＋'+Number(worn(p,i,look).toFixed(2))+([1,4,11].includes(i)?'ポイント':'％')}
+ const exhibit=p=>sumOf(p.archive?.cases||[]);
+ function fieldData(p){
+  p.archive??={lab:z(16),samples:z(32),best:z(32),cases:z(8),claimed:z(8),den:0,assist:0,helps:0,seq:0,missing:[0,0],last:-1,finds:0};
+  while(p.pets.length<20)p.pets.push(0);
+  while(p.bond.length<20)p.bond.push(0);
+  return p.archive
+ }
+ function progressPet(p){
+  const a=p.archive,x=p.craft,n=a.samples.filter(Boolean).length;
+  return [x.rocks>=20,x.rocks>=100,x.orders>=5,n>=8,n>=16,sumOf(x.deep)>=40,sumOf(a.claimed)>=4,n===32]
+ }
+ function checkPets(p){
+  const goals=progressPet(p),added=[];
+  goals.forEach((b,i)=>{if(b&&!p.pets[i+12]){p.pets[i+12]=1;added.push(pets[i+12])}});
+  if(added.length)mail(p,added.join('・')+' が仲間になった！');
+  return added
+ }
+ function nextStudy(p,i){
+  const n=study(p,i);
+  return {pt:5+5*n,g:250*(1+n)**2,lock:i%4>0&&study(p,i-1)<2,max:n>=10}
+ }
+ const sale=(p,i)=>Math.round(prices[i]*(1-.03*study(p,12)));
+ const budget=(p,i)=>Math.round((2500+750*Math.floor(i%4)+p.archive.samples.slice(i*4,i*4+4).filter(Boolean).length*1800)*(1-.04*study(p,6)));
+ const completeSet=(p,i)=>p.archive.samples.slice(4*i,4*i+4).every(Boolean);
+ const casePrice=(p,i)=>Math.round(5000*(p.archive.cases[i]+1)**2*(1-.04*study(p,14)));
+ const denPrice=p=>8000*(p.archive.den+1)**2;
+ const meal=(p,i)=>200*(p.pets[i]+1)**2;
+ const petSpeed=p=>Math.max(5,30-study(p,8)-Math.floor((p.pets[friend(p)]||0)/5)-p.archive.den);
+ function catalog(p,k,size){
+  const a=p.archive;
+  a.samples[k]++;a.best[k]=Math.max(a.best[k],size);a.finds++;a.last=k
+ }
+ function fieldAction(p,a){
+  let {i,k}=a,db=p.archive,x=p.craft,msg='',cost=0;
+  const bad=err=>({err}),valid=n=>Number.isInteger(i)&&i>=0&&i<n,pay=g=>{cost=g;if(p.coins<g)return false;p.coins-=g;return true};
+  if(a.seq!==db.seq)return bad('内容が変わりました。選び直してください。');
+  if(k==='fieldStudy'&&valid(16)){
+   const info=nextStudy(p,i);
+   if(info.lock||info.max||p.sp<info.pt||!pay(info.g))return bad('必要な研究段階・G・ptを確認してください');
+   p.sp-=info.pt;db.lab[i]++;msg=studies[i][0]+' Lv.'+db.lab[i]+'　−'+info.pt+' pt'
+  }else if(k==='counterSale'&&valid(6)){
+   if(!pay(sale(p,i)))return bad('Gが足りません');
+   x.items[i]++;msg=gifts[i]+'を1個購入　所持 '+x.items[i]+'個'
+  }else if(k==='identify'&&valid(8)){
+   const rel=db.samples.slice(i*4,i*4+4).findIndex(v=>!v);
+   if(rel<0||!pay(budget(p,i)))return bad('未発見の標本とGを確認してください');
+   const n=i*4+rel;catalog(p,n,1);msg=specimens[n]+'を鑑定！　図鑑に登録'
+  }else if(k==='collectSet'&&valid(8)){
+   if(!completeSet(p,i)||db.claimed[i])return bad('未受取のそろった展示を選ぼう');
+   db.claimed[i]=1;p.sp+=25;x.sand+=150;msg=pages[i]+' 完成！ 晶砂＋150　研究＋25 pt'
+  }else if(k==='displayCase'&&valid(8)){
+   if(!db.claimed[i]||db.cases[i]>=10||!pay(casePrice(p,i)))return bad('展示の完成と費用を確認してください');
+   db.cases[i]++;msg=pages[i]+' 展示 Lv.'+db.cases[i]+'　売値と経験値に反映'
+  }else if(k==='petMeal'&&valid(20)){
+   if(!p.pets[i]||p.pets[i]>=30||!pay(meal(p,i)))return bad('仲間のレベルとGを確認してください');
+   p.pets[i]++;if(p.pets[i]===30)p.bond[i]=0;msg=pets[i]+'に特製ごはん　Lv.'+p.pets[i]
+  }else if(k==='petDen'){
+   if(db.den>=10||!pay(denPrice(p)))return bad('小屋のレベルとGを確認してください');
+   db.den++;msg='飼育小屋 Lv.'+db.den+'　相棒が1個早くお手伝い'
+  }else return bad('項目を選び直してください');
+  db.seq++;const newBuddies=checkPets(p);
+  return {msg:msg+(cost?'　−'+cost.toLocaleString('ja-JP')+' G':'')+(newBuddies.length?'　仲間入り '+newBuddies.join('・'):'')}
+ }
+ const hardRock=(f,j)=>f>=40&&((f*13+j*7)%11)<Math.min(5,2+Math.floor(f/220));
+ const rebirthGoal=p=>50+5*Math.min(10,p.stars);
+ const extraLoad=p=>Math.min(30,3*(p.stars||0));
+ function resistance(p){
+  return 1+Math.min(2.5,Math.max(0,p.tool[0]+.4*p.tool[1]-15)*.004)+extraLoad(p)/100
+ }
+ function findRate(p,category){
+  return 2+study(p,category+4)*.3+worn(p,category?11:1)+.08*(p.pets[category+12]||0)
+ }
+ function fieldDrop(p,o,f,event){
+  const db=p.archive,x=p.craft,buddy=friend(p);
+  if(buddy>=0&&++db.assist>=petSpeed(p)){
+   db.assist=0;db.helps++;
+   const sand=3+study(p,10)+Math.floor(p.pets[buddy]/5),pt=1+study(p,11);
+   x.sand+=sand;p.sp+=pt;
+   if(event)event.helper=buddy
+  }
+  // Every miner has two separate discovery counters; either family can drop on ordinary rock.
+  for(let k=0;k<2;k++){
+   const source=k?(o>=4&&o<=7):(o>=8&&o<=11);
+   if(++db.missing[k]<60&&Math.random()*100>=findRate(p,k)+(source?12:0)&&!(x.rocks===5&&!k))continue;
+   db.missing[k]=0;
+   const roll=Math.random(),row=roll<.48?0:roll<.76?1:roll<.93?2:3;
+   const n=16*k+row*4+Math.floor(Math.random()*4);
+   catalog(p,n,2+Math.floor(Math.random()*99));
+   if(Math.random()*100<5*study(p,7))db.samples[n]++;
+   if(event)event.sample=n
+  }
+  if(x.rocks%Math.max(4,20-Math.floor(p.pets[16]/2))===0&&p.pets[16])x.sand+=2;
+  checkPets(p)
+ }
+
  function normalize(p){
   craft(p);
   p.chests??=[];p.job??=0;p.workXP??=[0,0,0,0];
   while(p.pets.length<12)p.pets.push(0);
-  p.bond??=z(12);p.companion??=-1;p.favour??=0;
+  p.bond??=z(12);fieldData(p);checkPets(p);p.companion??=-1;p.favour??=0;
  }
  function zone(f){return Math.floor(f/5)%8}
  function isCave(f){return f%5===4}
@@ -174,7 +287,7 @@ const Mine=(()=>{
  const rules=['土の層は長押しで連掘り','水流が真下に伝わる','胞子の力で発破の充電が倍','秘宝と化石の売値が3倍','岩を割ると左右に火花','氷に最初の一撃が3倍','宝石を割ると周囲にも衝撃','掘るたび素材が2倍'];
  const skillNames=['力こぶ','柄の補強','急所突き','反動利用','粉砕術','大地割り','歯車','発電機','圧縮','冷却','連動掘り','超伝導','目利き','研磨','検品','相場読み','宝石商','王室御用達','耳すまし','爆薬調合','地層学','化石学','発掘術','探検王'];
  const effects=['攻撃＋1','攻撃＋10％','4打に1回 威力＋50％','発破の威力＋50％','岩盤への攻撃＋40％','採掘時に左右へ追加攻撃','自動速度＋10％','収入＋15％','自動威力＋25％','ドリル代−5％','ロボット威力＋30％','自動で同時にもう1マス','売値＋5％','上質品＋15％','鉱石の素材＋1','石の売値＋1 G','宝石の売値＋15％','秘宝の売値＋50％','経験値＋10％','3打ごとに発破充電＋1','鉱脈の売値＋25％','化石の追加部位＋1','隠し部屋の報酬＋25％','大空洞の攻撃＋50％'];
- const pets=['岩もぐら','水玉スライム','羽根トカゲ','こはく竜','磁石ガニ','泡くらげ','岩わし','音叉コウモリ','ほのお狐','雪うさぎ','晶石かめ','緑の精'],gear=['銅の手袋','銀のゴーグル','金のベルト'],bots=['砕石ロボ','回収ロボ'],base=['発電所','精錬所','訓練場'];
+ const pets=['岩もぐら','水玉スライム','羽根トカゲ','こはく竜','磁石ガニ','泡くらげ','岩わし','音叉コウモリ','ほのお狐','雪うさぎ','晶石かめ','緑の精','骨さがし犬','宝石ヤモリ','商人たぬき','鋼のサイ','砂リス','本の妖精','岩角うし','虹の羽竜'],gear=['銅の手袋','銀のゴーグル','金のベルト'],bots=['砕石ロボ','回収ロボ'],base=['発電所','精錬所','訓練場'];
  const landmarks=[10,40,100,200,500,1000,1500,2000,3000,4000];
  const quality=['並','上質','極上','幻'],rarity=['普通','珍品','希少','伝説'];
  const z=n=>Array(n).fill(0),day=t=>Math.floor((t+32400000)/864e5),week=t=>Math.floor((day(t)+3)/7);
@@ -184,7 +297,7 @@ const Mine=(()=>{
   let o=ore(f,i),r=rng(f*773+i*79);r();let v=r(),size=1+Math.floor(r()**2*99),q=v>.985?3:v>.92?2:v>.7?1:0,star=Math.min(3,(o>=16?3:o>=7?2:o>2?1:0)+(q>1?1:0));
   if(f===0&&i===5)return {q:0,size:18,star:1};return {q,size,star}
  }
- function maxhp(f,i){let o=ore(f,i);return Math.ceil((1+Math.floor(i/14)+(o>0?1:0)+(o>3?1:0)+(o>=8?1:0))*(1+f*.32+f*f*.0004))}
+ function maxhp(f,i){let o=ore(f,i);return Math.ceil((1+Math.floor(i/14)+(o>0?1:0)+(o>3?1:0)+(o>=8?1:0))*(1+f*.32+f*f*.0004)*(hardRock(f,i)?2+Math.min(6,Math.floor(f/100)):1))}
  function create(){return {top:0,levels:{},journal:[],total:0,finds:0,members:{},works:[0,0],boss:{hp:120,max:120,n:1,shares:{}},week:-1,weekly:0}}
  function player(now=Date.now(),id='me'){return {id,name:'鉱夫'+(id==='me'?'さん':id.slice(0,4)),f:0,coins:0,tool:[1,0,0,0,0],use:0,book:{},bag:z(24),best:{},gauge:0,hits:0,count:0,t:now,bank:0,auto:true,next:false,peak:0,xp:0,sp:0,medals:0,skills:z(24),gear:z(3),bots:z(2),base:z(3),pets:z(12),bond:z(12),companion:-1,favour:0,bones:z(8),stars:0,mail:[],rooms:{},aid:0,seen:{},cheer:0,credit:0}}
  function floor(w,n){return w.levels[n]??={hp:Array.from({length:35},(_,i)=>maxhp(n,i)),cleared:0,open:false,shares:{},door:false}}
@@ -202,7 +315,7 @@ const Mine=(()=>{
   const value=basePower(p);
   return value+Math.ceil(value*(boost(p,0)+lv(p,0)*.05))
  }
- function rate(p){return p.tool[1]*.02*(1+p.skills[7]*.15+p.base[0]*.25+p.pets[1]*.1+p.stars*.1)*(1+lv(p,9)*.08)}
+ function rate(p){return p.tool[1]*.02*(1+p.skills[7]*.15+p.base[0]*.25+p.pets[1]*.1+p.stars*.1)*(1+lv(p,9)*.08)*(1+worn(p,6)/100)}
  function cost(p,k){let v=p.tool[k]-(k===0?1:0);return Math.round([16,27,55,65,100][k]*(1+v*.94+v*v*.39)*(k===1?1-.05*p.skills[9]:1))}
  function delay(p){return 2500/(1+.13*p.tool[1]+.1*p.skills[6]+.16*p.bots[0]+.03*p.pets[5])}
  function interval(p){return Math.max(340,delay(p))}
@@ -247,7 +360,7 @@ const Mine=(()=>{
   const pay=v=>{if(p.coins<v)return false;p.coins-=v;return true};
   if(k==='view')return end();
   if(craftActions.includes(k)){
-   const r=specialAction(w,p,a);if(r.err)return fail(r.err);msg=r.msg;return end()
+   const r=newActions.includes(k)?fieldAction(p,a):specialAction(w,p,a);if(r.err)return fail(r.err);msg=r.msg;return end()
   }
   if(k==='job'){
     if(!valid(4))return fail('職業を選んでください。');
@@ -267,9 +380,9 @@ const Mine=(()=>{
     if(s[i]>=3||i%6&&s[i-1]===0)return fail('前の研究を先に解放しよう');
     if(p.sp<s[i]+1)return fail('研究ポイントが足りません');
     p.sp-=s[i]+1;s[i]++;msg=skillNames[i]+'を研究した！'
-  }else if(k==='partner'&&valid(12)&&p.pets[i]){
+  }else if(k==='partner'&&valid(20)&&p.pets[i]){
     p.companion=i;msg=pets[i]+' と一緒に出発！'
-  }else if(k==='snack'&&valid(12)&&p.pets[i]){
+  }else if(k==='snack'&&valid(20)&&p.pets[i]){
     const v=food[i];if(p.pets[i]>=30)return fail('最大レベルです');
     if(!p.bag[v])return fail(ores[v]+' が必要です');
     p.bag[v]--;grow(p,i,Math.ceil(needPet(p.pets[i])*.55));msg=pets[i]+' が喜んでいる！'
@@ -297,7 +410,7 @@ const Mine=(()=>{
     if(p.medals>=landmarks.length||p.peak<landmarks[p.medals])return fail('まだその深さには到達していません');
     const n=landmarks[p.medals];p.medals++;p.sp+=2;p.coins+=n*10;msg=(n*10).toLocaleString()+' m 達成！ ＋'+(n*10)+' G と研究2 pt'
   }else if(k==='rebirth'){
-    if(p.peak<10*(p.stars+1)||p.count<50)return fail('必要な深さと採掘数に届いていません');
+    if(p.peak<10*(p.stars+1)||p.count<rebirthGoal(p))return fail('必要な深さと採掘数に届いていません');
     p.stars++;p.coins=0;p.tool=[1,0,0,0,0];p.use=0;p.count=0;p.gauge=0;p.f=0;p.next=false;p.hit=-1;msg='転生！ 永久に攻撃力＋40％'
   }else if(k==='cheer'){
     let q=Object.values(w.members).find(v=>v.id===a.id&&v!==p&&now-v.t<20000);
@@ -317,7 +430,7 @@ const Mine=(()=>{
     if(!timed&&a.n!=null&&a.n!==w.boss.n)return fail('この巨大岩は突破済みです。');
     if(timed&&w.seam?.slot!==ev.slot)w.seam={slot:ev.slot,hp:ev.max,max:ev.max,shares:{}};
     const b=timed?w.seam:w.boss;
-    const base=Math.max(Math.ceil(b.max/60),Math.floor(power(p)*(1+s[4]*.4+p.pets[7]*.1)*(1+lv(p,3)*.08)));
+    const base=Math.max(Math.ceil(b.max/60),Math.floor(power(p)*(1+s[4]*.4+p.pets[7]*.1)*(1+lv(p,3)*.08+(p.pets[18]+worn(p,10))/100)));
     damage=Math.min(b.hp,base*(p.aid>now?2:1));help=Math.max(0,damage-base);
     b.hp-=damage;b.shares[p.id]=(b.shares[p.id]||0)+damage;msg=label+'に '+damage+' ダメージ！';
     train(p,1);
@@ -329,7 +442,12 @@ const Mine=(()=>{
       }
       clearedBoss=label;msg=label+'突破！ ＋'+shares[p.id]+' G と研究'+pt+' pt';
       if(timed)w.veins=(w.veins||0)+1;
-      else{let max=120*(b.n+1);w.boss={hp:max,max,n:b.n+1,shares:{}}}
+      else{
+       const strength=Object.keys(b.shares).reduce((best,id)=>Math.max(best,w.members[id]?.tool[0]||1),1);
+       const rank=Math.min(10,Math.floor(strength/25));
+       // Keep the current giant intact. Scale only the next one from actual contributors.
+       const max=120*(b.n+1)+rank*(48*(b.n+1)+60*rank);
+       w.boss={hp:max,max,n:b.n+1,shares:{}}}
     }
   }else if(['dig','blast','auto'].includes(k)){
    if(f!==a.f)return fail('階が変わりました');
@@ -353,9 +471,10 @@ const Mine=(()=>{
    p.hits++;p.hit=i;p.last=now;
    p.gauge=blast?0:Math.min(10,p.gauge+(zone(f)===2?2:1)+(p.hits%3?0:s[19]));
    let force=power(p)*(p.aid>now?2:1)*(1+p.pets[2]*.06+w.works[0]*.005+(p.hits%4?0:s[2]*.5)+(isCave(f)?s[23]*.5:0));
-   if(auto)force*=(1+p.tool[1]*.1+s[8]*.25+p.bots[0]*.2*(1+s[10]*.3))*(1+boost(p,1)+lv(p,1)*.08);
+   if(auto)force*=(1+p.tool[1]*.1+s[8]*.25+p.bots[0]*.2*(1+s[10]*.3))*(1+boost(p,1)+lv(p,1)*.08+study(p,2)*.05+worn(p,3)/100);
    else if(p.craft.active[0]){force*=2;p.craft.active[0]--}
-   if(blast)force*=(4+s[3]*.5+p.gear[2]*.3)*(1+p.pets[8]*.12)*(1+lv(p,2)*.1);
+   if(!auto&&!blast)force*=1+study(p,1)*.06+worn(p,0)/100;
+   if(blast)force*=(4+s[3]*.5+p.gear[2]*.3)*(1+p.pets[8]*.12)*(1+lv(p,2)*.1+study(p,3)*.07+worn(p,9)/100);
    if(vein(f,i))force*=1+p.pets[4]*.15;
    if(zone(f)===5)force*=1+p.pets[9]*.2;
    const reg=region(f);
@@ -382,9 +501,15 @@ const Mine=(()=>{
    for(let [j,amount] of impacts){
     if(!l.hp[j])continue;
     const o=ore(f,j),max=maxhp(f,j),r=spec(f,j);
-    const scaled=amount*(zone(f)===5&&max===l.hp[j]?3:1);
-    const unboosted=Math.max(1,Math.floor(scaled/2),Math.ceil(max/6));
-    const dmg=Math.min(l.hp[j],Math.max(1,Math.floor(scaled),Math.ceil(max/6)));
+    const tough=hardRock(f,j),drilling=study(p,0)*8+worn(p,5)+p.pets[15];
+    const armor=tough?resistance(p):1+extraLoad(p)/100;
+    const scaled=amount*(zone(f)===5&&max===l.hp[j]?3:1)*(tough?1+drilling/100:1)/armor;
+    // A hard seam resists the first blow even with a powerful tool. Newcomers can always help.
+    const cap=tough&&!(reg===2&&mark(f,i)&&i===j)?Math.ceil(max*Math.min(1,(.49+.005*drilling)/Math.sqrt(armor))):max;
+    const extraHits=tough?Math.max(0,1+Math.floor(armor-1)-Math.floor(drilling/30)):0;
+    const floorDamage=Math.ceil(max/Math.round((6+extraHits)*(1+extraLoad(p)/100)));
+    const unboosted=Math.min(cap,Math.max(1,Math.floor(scaled/2),floorDamage));
+    const dmg=Math.min(l.hp[j],cap,Math.max(1,Math.floor(scaled),floorDamage));
     if(p.aid>now)help+=Math.max(0,dmg-unboosted);
     l.hp[j]-=dmg;let ledger=l.shares[j]??={};ledger[p.id]=(ledger[p.id]||0)+dmg;
     let event={i:j,o,value:0,first:false,major:false};events.push(event);
@@ -400,17 +525,18 @@ const Mine=(()=>{
     for(let [id,gold] of Object.entries(split)){
      const q=w.members[id],h=q.skills;
      normalize(q);tasks(q,now);q.daily.count++;q.weekly.count++;q.weekly.helped++;q.count++;
-     const n=(team?2:0)+Math.round((gold+(o?0:h[15]))*(1+q.tool[2]*.1+h[12]*.05+(r.q?h[13]*.15:0)+(o>=4&&o<=7?h[16]*.15+q.pets[10]*.08:0)+(o>=16?h[17]*.5:0)+(vein(f,j)?h[20]*.25:0)+q.base[1]*.1+q.bots[1]*.12+q.pets[3]*.1+q.gear[1]*.15+w.works[1]*.005)*(1+boost(q,2)+lv(q,8)*.03)*(q.craft.active[1]?2:1));
+     const n=(team?2:0)+Math.round((gold+(o?0:h[15]))*(1+q.tool[2]*.1+h[12]*.05+(r.q?h[13]*.15:0)+(o>=4&&o<=7?h[16]*.15+q.pets[10]*.08:0)+(o>=16?h[17]*.5:0)+(vein(f,j)?h[20]*.25:0)+q.base[1]*.1+q.bots[1]*.12+q.pets[3]*.1+q.gear[1]*.15+w.works[1]*.005)*(1+boost(q,2)+lv(q,8)*.03+(worn(q,2)+.5*q.pets[14]+exhibit(q))/100)*(q.craft.active[1]?2:1));
      train(q,1);q.coins+=n;q.bag[o]+=(1+(o?h[14]:0))*(zone(f)===7?2:1)*(q.craft.active[2]?2:1);
      const x=q.craft;
      if(x.active[1])x.active[1]--;if(x.active[2])x.active[2]--;
      if(!w.preview)breakRewards(w,q,q===p?event:null);
      const xp=Math.ceil((o?5:2)*(1+h[18]*.1+q.pets[6]*.08));
-     x.xpPart=(x.xpPart||0)+xp*(lv(q,10)*5+facility(w,2)*3);
+     x.xpPart=(x.xpPart||0)+xp*(lv(q,10)*5+facility(w,2)*3+worn(q,7)+exhibit(q)+q.pets[17]);
+     if(!w.preview)fieldDrop(q,o,f,q===p?event:null);
      gain(q,xp+Math.floor(x.xpPart/100));x.xpPart%=100;
      let companion=friend(q);
      if(companion>=0){
-      let lv=q.pets[companion];q.favour+=10+q.pets[11]+(o>=4?10:0);
+      let lv=q.pets[companion];q.favour+=10+q.pets[11]+study(q,9)+(o>=4?10:0);
       grow(q,companion,Math.floor(q.favour/10));q.favour%=10;
       if(lv<q.pets[companion])mail(q,pets[companion]+' が Lv.'+q.pets[companion]+' に成長！')
      }
@@ -438,6 +564,6 @@ const Mine=(()=>{
   }else return fail('今はできません');
   return end()
  }
- return {jobs,level,train,seam,region,mark,markings,traits,strata,special,rule,left,friend,food,petSkills,needPet,landmarks,create,player,act,pack,ore,maxhp,quota,colors,adj,ok,goal,rng,place,zone,isCave,ores,zones,gear,base,pets,bots,skillNames,effects,quality,rarity,rules,vein,spec,power,cost,rate,delay,interval,target,share,floor,grades,buffs,facilities,thresholds,gifts,tech,facility,price,lesson,order,odds,giftText,outfits,craftActions}
+ return {jobs,level,train,seam,region,mark,markings,traits,strata,special,rule,left,friend,food,petSkills,needPet,landmarks,create,player,act,pack,ore,maxhp,quota,colors,adj,ok,goal,rng,place,zone,isCave,ores,zones,gear,base,pets,bots,skillNames,effects,quality,rarity,rules,vein,spec,power,cost,rate,delay,interval,target,share,floor,grades,buffs,facilities,thresholds,gifts,tech,facility,price,lesson,order,odds,giftText,outfits,craftActions,pages,specimens,studies,perks,study,worn,perk,exhibit,nextStudy,sale,budget,denGoals,completeSet,casePrice,denPrice,meal,petSpeed,hardRock,rebirthGoal,extraLoad,resistance,findRate,newActions}
 })();
 export default Mine;

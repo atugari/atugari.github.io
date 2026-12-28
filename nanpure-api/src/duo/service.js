@@ -278,7 +278,7 @@ export class DuoRoom {
   // Short peer refreshes must not rewrite a save for every spectator.
   const unclaimed=q=>!q.rooms[p.f]&&!q.chests?.includes(p.f);
   const pendingChest=w.levels[p.f]?.door&&unclaimed(p);
-  const readOnly=!!p.craft&& !pendingChest&&!changed&&a.k==='view'&&before.has(id)&&now-p.t<12000&&!joined;
+  const readOnly=!!p.archive&&!!p.craft&& !pendingChest&&!changed&&a.k==='view'&&before.has(id)&&now-p.t<12000&&!joined;
   const original=p.f,projects=w.works[0]+w.works[1],awards=new Map(),discoveries=[];
   if(choiceActions.has(cmd.k)||['chat','report','ranking','rally'].includes(cmd.k))cmd={k:'view'};
   const hitsBefore=p.hits;

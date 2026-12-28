@@ -165,10 +165,10 @@ window.Forge=(()=>{
    Mine.tech.slice(route*4,route*4+4).map(([name,detail],j)=>{
     const i=j+4*route,{cost,locked,max}=Mine.lesson(p,i);
     return choice('tech'+i,title(name+'　'+x.deep[i]+'/10',detail)+pro(x.deep[i],10),locked?'前を研究':max?'最大':cost+' pt',!locked&&!max&&p.sp>=cost)
-   }).join('')+foot('説明は1段階分の効果です。研究ポイントは基礎研究と共通です。')+btn('normalLab','基礎研究に戻る'));
+   }).join('')+foot('説明は1段階分の効果です。研究ポイントは基礎研究と共通です。')+(p.archive?btn('fieldLab','専門研究　16種',true):'')+btn('normalLab','基礎研究に戻る'));
   for(let j=0;j<3;j++)bind('school'+j,()=>{route=j;labMore()});
   for(let i=route*4;i<route*4+4;i++)bind('tech'+i,()=>act('studyDeep',{i}));
-  bind('normalLab',research)
+  bind('fieldLab',()=>Depth.lab());bind('normalLab',research)
  }
  function drawItem(field,i){
   let old=c;c=field.getContext('2d');
@@ -204,14 +204,14 @@ window.Forge=(()=>{
  }
  function closet(){
   const p=state.p,all=Mine.outfits(p,state),same=lookOf(p).join()===pick.join();
-  const head='<div class="fitting"><canvas width="48" height="46" id="lookPreview"></canvas><div><b>'+all[pick[0]][0]+'</b><small>帽子</small><b>'+all[pick[1]][0]+'</b><small>服</small></div></div>';
+  const head='<div class="fitting"><canvas width="48" height="46" id="lookPreview"></canvas><div><b>'+all[pick[0]][0]+'</b><small>帽子</small><b>'+all[pick[1]][0]+'</b><small>服</small></div></div>'+(p.archive?'<div class="depthInfo">'+(same?'発動中':'試着中')+'　'+[...new Set(pick)].map(i=>Mine.perk(p,i,pick)).join('<br>')+'</div>':'');
   navigate(3,'帽子と服を別々に試せます。着替えると仲間にも見えます。',head+
    '<div class="labTabs">'+['一式','帽子','服'].map((n,i)=>'<button id="choosePart'+i+'" aria-pressed="'+(piece===i)+'">'+n+'</button>').join('')+'</div>'+
    '<button class="btn main" id="wear" '+(same?'disabled':'')+'>'+(same?'この衣装で採掘中':'この衣装に着替える')+'</button>'+
    '<div class="ward">'+all.map(([n,mode,have,need,unit],i)=>{
     const locked=have<need,selected=piece?pick[piece-1]===i:pick.every(z=>z===i);
-    return '<button class="garment" aria-pressed="'+selected+'" id="style'+i+'" '+(locked?'disabled':'')+'><canvas width="48" height="46" id="wearPic'+i+'"></canvas>'+n+'<small>'+(locked?mode+' '+fmt(have)+' / '+fmt(need)+unit:selected?'選択中':'試着する')+'</small></button>'
-   }).join('')+'</div>'+foot('衣装は見た目だけ変わります。「発掘」は衣装室の追加後に自分が掘った岩の数です。'));
+    return '<button class="garment" aria-pressed="'+selected+'" id="style'+i+'" '+(locked?'disabled':'')+'><canvas width="48" height="46" id="wearPic'+i+'"></canvas>'+n+'<small>'+(locked?mode+' '+fmt(have)+' / '+fmt(need)+unit:selected?'選択中':'試着する')+'</small>'+(p.archive?'<small>'+Mine.perk(p,i,piece?[i]:[i,i])+'</small>':'')+'</button>'
+   }).join('')+'</div>'+foot('帽子と服の効果は合計されます。「着替える」で効果が発動。「発掘」は衣装室の追加後に自分が掘った岩の数です。'));
   portrait($('#lookPreview'),{look:pick,shine:gradeOf(p)});
   for(let i=0;i<3;i++)bind('choosePart'+i,()=>{piece=i;refresh()});
   all.forEach((o,i)=>{
@@ -242,12 +242,15 @@ window.Forge=(()=>{
   }
   if(!prev||prev.found>=x.found)return;
   const msg='発見！ '+Mine.gifts[x.lucky]+(x.found-prev.found>1?' ほか'+(x.found-prev.found-1)+'個':'');
-  const box=$('#discovery');
-  if(!box)return;
-  box.textContent=msg;box.hidden=false;clearTimeout(showId);showId=setTimeout(()=>box.hidden=true,2350);
+  announce(msg);
   if(!quiet&&alert)alert.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:320})
  }
+ function announce(msg){
+  const box=$('#discovery');
+  if(!box)return;
+  box.textContent=msg;box.hidden=false;clearTimeout(showId);showId=setTimeout(()=>box.hidden=true,2600);
+ }
  bind('outfitNow',()=>open(3));bind('loot',()=>open(2));
- return {wire,open,links,tag,notice,reset(){waiting=false},paintDistrict,district,miniature,dress,tool,gradeOf}
+ return {drawItem,announce,wire,open,links,tag,notice,reset(){waiting=false},paintDistrict,district,miniature,dress,tool,gradeOf}
 })();
 

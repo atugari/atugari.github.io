@@ -39,6 +39,11 @@ function wallet(){
  if(!state?.choices)return;
  const entries=[['pick','自分を強くする','自分の道具を買う・強化する',()=>shop('自分の道具だけが強くなります。')],
  ['map','みんなに寄付する','寄付先と金額を自分で選ぶ',()=>donate()],
+ ...(state.p.archive?[
+ ['chest','鉱山の売店','ラッキーアイテムを1個ずつ購入',()=>Depth.counter()],
+ ['map','標本図鑑','未発見の標本を鑑定・展示室を改装',()=>Depth.catalog()],
+ ['pick','専門研究','Gと研究ptで16種類を研究',()=>Depth.lab()],
+ ['chest','飼育小屋','相棒の特製ごはん・小屋の増築',animalHouse]]:[]),
  ['dice','鉱夫のサイコロ','1〜3か4〜6かを予想する',()=>dice()],
  ['chest','アイデア箱　'+(state.choices.voting?'投票中':'募集中'),state.choices.voting?'みんなの案に1票を入れる':'提案で20 G。1位に＋100 G',()=>ideas()],
  ['chest','三つの宝箱','5 Gで宝箱を1つ選ぶ',()=>draw()]];
@@ -53,24 +58,48 @@ function wallet(){
  bind('saveCoins',()=>dlg.close());
 }
 function donate(i=-1,n=1){
- gift=i;qty=n;const w=state,p=person();
- popup('donate','寄付先を選ぶ',bank()+fine('1口 25 G　進み具合は同じ鉱山の全員で共有します。')+'<div id="options"></div><div id="amounts"></div><div id="confirmChoice"></div>'+btn('skipGive','寄付せずに戻る')+'<div id="giftPreview"></div>'+fine('寄付機能の追加後の合計　'+numberG(p.donated||0)+'。寄付しなくても同じ効果を受けられます。'));
- const details=['1口で全員の採掘力が0.5％上がります。','1口で全員の売値が0.5％上がります。','4口集まるたび全員に研究1 pt。','建設が遅れている方へ。両方完成したら研究に回します。'];
- const projects=state.district?Forge.district(w):[];
- projects.forEach(d=>details.push((d.n?d.hint+'。':'')+(d.goal?'次は '+(d.goal-d.funds).toLocaleString('ja-JP')+' 口で '+['晶砂の追加間隔が短縮','発見率＋0.4ポイント','採掘経験値＋3％'][projects.indexOf(d)]:'最大まで発展！')));
- targets.slice(0,4+projects.length).forEach((name,k)=>{
-  const b=el('button','','fundTarget');b.setAttribute('aria-pressed',k===i);const d=projects[k-4];b.disabled=k<2&&w.works[k]>=100||d&&!d.goal;
-  const t=el('b',name+(d?' Lv.'+d.n:''));t.append(el('small',d&&!d.n?d.hint+'。'+details[k]:details[k]));b.append(t,el('span',k<2?w.works[k]+'%':k===2?state.choices.pot+'/4口':d?d.funds+' / '+(d.goal||d.funds)+'口':''));
-  b.onclick=()=>focusAgain(()=>donate(k,k===i?n:1));$('#options').append(b)
- });
- const choices=i>=4?[1,2,4,20,100,400,1000]:[1,2,4],row=radio(choices.map(v=>numberG(v*25)),choices.indexOf(n),v=>focusAgain(()=>donate(i,choices[v])));
- [...row.children].forEach((e,k)=>e.disabled=p.coins<choices[k]*25||i>=4&&w.district[i-4]+choices[k]>Mine.thresholds.at(-1));
- $('#amounts').append(row);
- const ok=i>=0&&choices.includes(n)&&n*25<=p.coins&&(i<4||w.district[i-4]+n<=Mine.thresholds.at(-1))&&!(i<2&&w.works[i]+n>100);
- const action=el('button',i===-1?'寄付先を選んでください':p.coins<n*25?'Gが足りません':!ok?'少ない金額を選んでください':targets[i]+'に '+n*25+' G 寄付する','btn main');
- action.disabled=!ok;
- action.id='confirmGift';action.onclick=()=>send({k:'donate',target:i,n});
- $('#confirmChoice').append(action);bind('skipGive',wallet);townPreview()
+ gift=i;qty=n;
+ const w=state,p=person(),pot=state.choices.pot,projects=w.district?Forge.district(w):[],cap=Mine.thresholds.at(-1);
+ const pct=(v)=>Number(v.toFixed(1))+'％';
+ const effect=(j,lv)=>[lv?'発掘'+(12-lv)+'個ごとに晶砂＋1粒':'晶砂の追加なし','ラッキー発見率 ＋'+Number((.4*lv).toFixed(1))+'ポイント','採掘経験値 ＋'+lv*3+'％'][j];
+ function desc(t){
+  const d=projects[t-4];
+  if(d)return [d.name+'　Lv.'+d.n,(d.goal?'次は '+effect(t-4,d.n+1):effect(t-4,d.n)),d.goal?'あと '+numberG((d.goal-d.funds)*25):'完成',d.funds/(d.goal||cap),!d.goal];
+  if(t<2)return [targets[t],(t?'売値':'採掘力')+' ＋'+pct(.5*w.works[t])+'　1口で＋0.5％',w.works[t]===100?'完成':w.works[t]+'％',w.works[t]/100,w.works[t]===100];
+  if(t===2)return [targets[t],'100 G集まるたびに全員に研究＋1 pt','あと '+numberG((4-pot)*25),pot/4,false];
+  return [targets[t],'遅れている建設を優先。両方完成したら共同研究へ','自動配分',null,false]
+ }
+ const intro=bank()+fine('1口 25 G。効果はこの鉱山のみんなに届きます。');
+ if(i<0){
+  popup('donate','寄付先を選ぶ',intro+'<div id="grantList">'+[0,1,2,...projects.map((_,k)=>4+k),3].map(k=>{
+   const [name,sub,tag,fraction,done]=desc(k);
+   return '<button class="grant" id="grant'+k+'" '+(done?'disabled':'')+'><strong>'+name+'</strong><em>'+tag+'</em><small>'+sub+'</small>'+(fraction!==null?'<span class="track"><i style="width:'+100*fraction+'%"></i></span>':'')+'</button>'
+  }).join('')+'</div>'+fine('あなたの通算寄付額　'+numberG(p.donated||0)+'。行き先を選ぶと金額と効果を確認できます。')+back());
+  for(let j=0;j<targets.length;j++)bind('grant'+j,()=>donate(j,1));
+  bind('toWallet',wallet);return
+ }
+ const choices=i>=4?[1,2,4,20,100,400,1000]:[1,2,4],cost=25*n,rebate=p.job===3?Mine.level(p)*n:0;
+ const allowed=v=>v*25<=p.coins&&(i<2?w.works[i]+v<=100:i>=4?w.district[i-4]+v<=cap:true);
+ const ok=choices.includes(n)&&allowed(n);
+ const [name,sub]=desc(i);
+ let preview='';
+ if(i>=4){
+  const j=i-4,d=projects[j],after=d.funds+n,lv=Mine.thresholds.filter(v=>v<=after).length-1;
+  preview=effect(j,d.n)+'<br>→ '+(lv===d.n?'次のLv.'+(lv+1)+'まであと '+numberG(Math.max(0,d.goal-after)*25):'Lv.'+lv+'　'+effect(j,lv))
+ }else{
+  const a=[0,0,0];
+  for(let r=0;r<n;r++){
+   let dest=i===3?(w.works[0]+a[0]<=w.works[1]+a[1]?0:1):i;
+   if(dest<2&&w.works[dest]+a[dest]>=100)dest=2;
+   a[dest]++
+  }
+  preview=a.map((v,t)=>v?targets[t]+' '+numberG(v*25)+'　'+(t<2?(t?'売値':'採掘力')+' ＋'+pct(.5*w.works[t])+' → ＋'+pct(.5*(w.works[t]+v)):pot+v>=4?'全員に研究＋1 pt':'あと'+numberG((4-pot-v)*25)+'で全員に研究＋1 pt'):'').filter(Boolean).join('<br>')
+ }
+ popup('donate',name,bank()+fine(sub)+'<div class="amountGrid">'+choices.map(v=>'<button id="giveG'+v+'" aria-pressed="'+(v===n)+'" '+(allowed(v)?'':'disabled')+'>'+numberG(v*25)+'</button>').join('')+'</div>'+
+ '<div class="depthInfo">'+(ok?preview+(rebate?'<br>建築士に戻る分 ＋'+numberG(rebate):'')+'<br><b>残高 '+numberG(p.coins)+' → '+numberG(p.coins-cost+rebate)+'</b>':p.coins<cost?'あと '+numberG(cost-p.coins)+' 必要です。':'完成までの残りを確認してください。')+'</div>'+
+ '<button class="btn main" id="confirmGift" '+(ok?'':'disabled')+'>'+targets[i]+'に '+numberG(cost)+' 寄付する</button>'+btn('skipGive','寄付先を選び直す')+fine('確定時にほかの人が寄付すると、進み具合やおまかせの配分が変わることがあります。'));
+ choices.forEach(v=>bind('giveG'+v,()=>focusAgain(()=>donate(i,v))));
+ bind('confirmGift',()=>{if(ok)send({k:'donate',target:i,n})});bind('skipGive',()=>donate())
 }
 function draw(){
  const last=person().lastDraw;
