@@ -171,3 +171,21 @@ button[data-today].pt-done{background:#e1f6e9;color:#095c43;border-color:#81bfa7
  .bt-table .bt-tools{gap:4px}
  .bt-page .bt-table .bt-tools .bt-btn{font-size:12px;padding-inline:1px}
 }
+
+/* Difficulty is independent of the match settings. */
+.pt-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
+.pt-dialog .pt-choice .pt-nav{position:relative;-webkit-tap-highlight-color:transparent;font-weight:800;font-size:clamp(12px,3.8vw,14px);padding:5px 1px}
+.pt-dialog .pt-choice [aria-pressed=true]{background:#126453;border-color:#126453;color:#fff}
+.pt-choice .pt-cleared::after{content:"✓";position:absolute;right:4px;top:2px;font-size:11px;line-height:1}
+.pt-dialog.pt-levels .pt-board{width:min(100%,max(235px,100dvh - 333px))}
+@media(orientation:landscape) and (min-width:560px) and (max-height:540px){
+  .pt-dialog.pt-levels .pt-board{width:min(100%,86dvh)}
+  .pt-dialog.pt-levels .pt-choice .pt-nav{font-size:13px;min-height:38px}
+  .pt-dialog.pt-levels .pt-head h2{font-size:16px}
+}
+@media(max-height:660px) and (orientation:portrait){
+  .pt-dialog.pt-levels{padding:10px}
+  .pt-dialog.pt-levels p{margin-block:4px;font-size:13px}
+  .pt-dialog.pt-levels .pt-note{font-size:11px;margin-bottom:0}
+  .pt-dialog.pt-levels .pt-board,.pt-dialog.pt-levels .pt-choice{margin-top:5px}
+}

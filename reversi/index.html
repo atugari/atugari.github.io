@@ -130,7 +130,7 @@
   }
   </script>
   <meta property="og:site_name" content="パレあそび">
-  <link rel="stylesheet" href="/assets/board-table.css">
+  <link rel="stylesheet" href="/assets/board-table.css?v=levels1">
   <link rel="stylesheet" href="play.css?v=4">
 </head>
 <body class="bt-page" data-game="reversi">
@@ -165,7 +165,7 @@
       </button>
       <button class="choose daily" data-today>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5 3 3 6-5"/></svg>
-        <span><span data-day-label>今日の一手</span><small>残り2マスの問題</small></span>
+        <span><span data-day-label>今日の一手</span><small>難易度を3段階から選べます</small></span>
       </button>
     </div>
     <header class="site-header"></header>
@@ -313,7 +313,7 @@
     <p><strong>オセロは無料ですか？</strong>はい。パレあそびのオセロは完全無料で、登録もアプリのインストールも要りません。</p>
     <p><strong>スマホでも遊べますか？</strong>はい。スマホ、タブレット、PCのブラウザでそのまま遊べます。</p>
     <p><strong>途中で閉じても続けられますか？</strong>このページのCPU戦と2人対戦は、同じ端末の同じブラウザで「つづきから」を選んで再開できます。ブラウザでサイトのデータを消したり、保存を制限したりすると、対局や戦績は残りません。</p>
-    <p><strong>「今日の一手」はどんな問題ですか？</strong>残り2マスの盤で、最後に黒の石が多くなる手を選びます。問題は日本時間の午前0時に替わります。途中の対局はメニューの「つづきから」で再開できます。</p>
+    <p><strong>「今日の一手」はどんな問題ですか？</strong>残り2・4・6マスの3段階から選び、最後に黒の石が多くなる手を選びます。問題は日本時間の午前0時に替わります。途中の対局はメニューの「つづきから」で再開できます。</p>
     <p><strong>オンライン対戦にアカウントは要りますか？</strong>要りません。アカウントを作らなくても、クイックマッチで対戦相手を探せます。</p>
     <p><strong>友達とだけ対戦できますか？</strong>できます。部屋を作って番号を相手に伝えれば、決まった相手と対戦できます。</p>
     <p><strong>対戦の途中で回線が切れたらどうなりますか？</strong>90秒の猶予があり、その間に自動でつなぎ直します。切れている間、対戦の時計は止まります。</p>
@@ -329,7 +329,7 @@
     <p>オセロは、リバーシとも呼ばれる、2人で対戦する定番のボードゲームです。1人が黒石、もう1人が白石を持ち、1つの盤面を共有します。ルールは1分ほどで覚えられますが、たった1手で対局全体がひっくり返ることがあるのが、オセロの奥深さです。</p>
     <p>盤面は8×8のマスで、最初は真ん中に黒石と白石が2つずつ斜めに置かれています。そこから順番に石を置いていき、挟んだ相手の石が自分の色にひっくり返ります。盤面が全部埋まるか、両者とも置ける場所が無くなったら対局終了で、盤面の石が多い方の勝ちです。</p>
     <p>オセロは1970年代に日本で生まれて、世界に広まったゲームです。「覚えるのに1分、極めるのに一生」と言われるほど、ルールは簡単でも読み合いは深く、世界大会も開かれています。序盤は石の数よりも置ける場所の多さが大事で、終盤は残りのマスを数えて打つなど、対局の進み方に合わせて考え方が変わっていきます。</p>
-    <p>このページの盤では、3段階のCPU戦と同じ端末での2人対戦ができます。途中の盤面とCPU戦の戦績は、このブラウザに保存します。保存が使えない環境でも対局できます。「今日の一手」は、残り2マスから黒が勝てる手を探す日替わりの練習です。</p>
+    <p>このページの盤では、3段階のCPU戦と同じ端末での2人対戦ができます。途中の盤面とCPU戦の戦績は、このブラウザに保存します。保存が使えない環境でも対局できます。「今日の一手」は、難易度を選んで黒が勝てる手を探す日替わりの練習です。</p>
   </section>
     </details>
     </details>
@@ -347,9 +347,9 @@
 </dialog>
 <noscript>この盤で遊ぶにはJavaScriptを有効にしてください。</noscript>
 
-<script src="/assets/board-days.js?v=2"></script>
+<script src="/assets/board-days.js?v=levels1"></script>
 <script src="audio.js?v=1"></script>
-<script src="table.js?v=3"></script>
+<script src="table.js?v=levels1"></script>
 <script defer src="/assets/pare-analytics.js"></script>
 </body>
 </html>

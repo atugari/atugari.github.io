@@ -292,16 +292,36 @@
   }
   if(frames.length>1)started=true;
   menu();
-  T.today(game,b=>{
+  // At most six empty squares. Both sides play for their best final margin.
+  function finish(b,p,passed=false){
+    const choices=moves(b,p);
+    if(!choices.length){
+      if(passed)return {score:diff(b),end:b,line:[]};
+      return finish(b,3-p,true);
+    }
+    let best;
+    for(const m of choices){
+      const result=finish(m.b,3-p);
+      if(!best||(p===1?result.score>best.score:result.score<best.score)){
+        best={...result,line:[color(p)+square(m.i),...result.line]};
+      }
+    }
+    return best;
+  }
+  T.today(game,(b,level)=>{
     const answers=[];
     for(const m of moves(b,1)){
-      const reply=moves(m.b,2)[0]||moves(m.b,1)[0],end=reply?.b||m.b;
-      const [x,y]=T.tally(end);
-      const next=reply?(reply.b[reply.i]===2?'白':'黒')+square(reply.i):'終局';
-      answers[m.i]={ok:x>y,b:end,marks:m.flips,last:m.i,text:'黒'+square(m.i)+' → '+next+'　黒 '+x+' 対 白 '+y};
+      const result=finish(m.b,2),[x,y]=T.tally(result.end);
+      const line=['黒'+square(m.i),...result.line].join(' → ').replace(/([黒白])([A-H])/g,'$1\u2060$2');
+      answers[m.i]={ok:x>y,b:result.end,marks:[m.i],text:line+'　黒 '+x+' 対 白 '+y};
     }
-    return {task:'残り2マス。黒が勝てる一手はどっち？',tip:'黒を置くと、最後の一手まで進みます。',hint:'最後にどの方向から挟み返されるか、数えてみよう。',answers};
-  },{backLabel:'メニューに戻る'});
+    return {
+      task:'残り'+(2+2*level)+'マス。黒が勝てる一手は'+(level?'どれ？':'どっち？'),
+      tip:level?'黄色の点から選ぼう。続きは黒も白も最善の手で進みます。':'黒を置くと、最後の一手まで進みます。',
+      hint:['最後にどの方向から挟み返されるか、数えてみよう。','白の次の手と、その後に黒が打てる場所を比べよう。','今たくさん返せる手より、最後に黒が多く残る手を探そう。'][level],
+      answers
+    };
+  },{backLabel:'メニューへ',levels:true});
   document.querySelector('[data-today]').addEventListener('click',()=>{
     const question=document.querySelector('.pt-dialog[open]');
     if(!question)return;

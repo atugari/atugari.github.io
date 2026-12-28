@@ -727,7 +727,7 @@ html:lang(ja) #screen-door .sub{display:none}
 }
 
 </style>
-<link rel="stylesheet" href="/assets/board-table.css">
+<link rel="stylesheet" href="/assets/board-table.css?v=levels1">
 </head>
 <body data-game="morris">
 <div class="wrap">
@@ -1275,7 +1275,7 @@ html:lang(ja) #screen-door .sub{display:none}
     <ol class="log" id="log"><li class="empty-note" data-i18n="logEmpty">まだ手がありません。</li></ol>
   </div>
 </div>
-<script src="/assets/board-days.js"></script>
+<script src="/assets/board-days.js?v=levels1"></script>
 <script src="assets/i18n-100.js"></script>
 <script>
 "use strict";
@@ -1490,7 +1490,64 @@ function initLocalTable(){
     });
     table.review("morris",frames,{pos:POS,lines:MILLS});
   };
-  table.today("morris",function(b){
+  // Placement puzzles end at the first mill, before any capture.
+  function race(b,limit){
+    const answers=[],coord=i=>label(i).toUpperCase();
+    function threats(board,p){
+      const points=[];
+      for(const line of MILLS_9){
+        const empty=line.find(j=>!board[j]);
+        if(empty!==undefined&&line.every(j=>j===empty||board[j]===p)&&!points.includes(empty))points.push(empty);
+      }
+      return points;
+    }
+    // Starting positions have no immediate mill for either player.
+    // Two distinct threats guarantee a mill on Black's next placement.
+    function fork(board){
+      if(threats(board,2).length)return null;
+      const targets=threats(board,1);
+      return targets.length>=2?targets:null;
+    }
+    function check(after){
+      const targets=fork(after);
+      if(targets)return {ok:true,text:targets.map(coord).join('と')+'のどちらかで三つ並びます。'};
+      const [block]=threats(after,1);
+      if(limit===2)return {ok:false,text:block===undefined?'次に三つ並ぶ場所がありません。':'白に'+coord(block)+'をふさがれます。'};
+      // A single threat forces White to block. Otherwise consider every reply.
+      let example;
+      for(let w=0;w<24;w++){
+        if(after[w]||(block!==undefined&&w!==block))continue;
+        const reply=after.slice();reply[w]=2;
+        let found=false;
+        for(let k=0;k<24;k++){
+          if(reply[k])continue;
+          reply[k]=1;
+          const pair=fork(reply);
+          reply[k]=0;
+          if(pair){
+            example='白が'+coord(w)+'なら黒は'+coord(k)+'。次に'+pair.map(coord).join('か')+'で三つ並びます。';
+            found=true;break;
+          }
+        }
+        if(!found)return {ok:false,text:'白に'+coord(w)+'と置かれると間に合いません。'};
+      }
+      return {ok:true,text:example};
+    }
+    b.forEach((v,i)=>{
+      if(v)return;
+      const after=b.slice();after[i]=1;
+      const result=check(after);
+      answers[i]={b:after,marks:[i],ok:result.ok,text:'黒'+coord(i)+'。'+result.text};
+    });
+    return {
+      task:'黒の'+limit+'手目までに三つ並べる初手は？',
+      tip:'黒と白が交互に置きます。白にどう防がれても先に三つ並べよう。',
+      hint:limit===2?'次に三つ並ぶ場所を同時に二つ作ろう。':'白に一か所をふさがせた後で、二つの場所を同時に狙おう。',
+      answers
+    };
+  }
+  table.today("morris",function(b,level){
+    if(level)return race(b,level+1);
     var answers=[],target=1;
     b.forEach(function(v,i){
       if(v)return;
@@ -1504,7 +1561,7 @@ function initLocalTable(){
       a.text=label(i)+" に置くと"+(a.count===2?"縦と横に同時にミル！ 取れるのは1個です。":a.count?"ミルが一つできます。":"まだ三つ並びません。");
     });
     return {task:target===2?"黒を一つ置いて、縦と横の両方に三つ並べよう":"黒を一つ置いて、線に沿って三つ並べよう",tip:"緑の点を選んでください。斜めには並べません。",hint:target===2?"縦にも横にも黒が二つある点を探そう。":"線でつながった黒い駒を二つ探そう。",answers:answers};
-  },{pos:POS,lines:MILLS_9});
+  },{pos:POS,lines:MILLS_9,levels:true});
 }
 
 function startGame(){MILLS=millsFor(variant);ADJ=buildAdj(variant);S=newState();moveHistory=[];logEntries=[];navTarget=null;clearTimeout(cpuTimer);animBusyUntil=0;fxBusyUntil=0;animLockRealEnd=0;fxRealEnd=0;queuedPoints.length=0;clearTimeout(queuedTimer);render();}
