@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" crossorigin type="font/woff2" href="zen-maru.woff2?v=12">
 <link rel="preload" as="image" href="workshop.webp">
-<link rel="preload" as="script" href="game.js?v=20261228c">
+<link rel="preload" as="script" href="game.js?v=20261228d">
 <style>@font-face{font-family:Zen;src:url(zen-maru.woff2?v=12) format("woff2");font-weight:100 1000;font-display:swap}
 :root{--ink:#542c1c;--leaf:#1d6452;--gold:#eeac49;--ivory:#fff1c4;--border:#542b17;--desk:linear-gradient(107deg,transparent 5%,#ffd97d20 15%,transparent 36%),repeating-linear-gradient(1deg,#ffc77815 0 1px,transparent 2px 7px,#6529100c 8px 9px,transparent 11px 17px),linear-gradient(#cc7e41,#ad5727 58%,#994720)}
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -138,6 +138,22 @@ dialog::backdrop{background:#36160991;backdrop-filter:blur(3px)}.bar{display:fle
  h1{font-size:min(3.05vw,5.6vh);margin-bottom:6px}.sign{margin-right:10px}
 }
 
+
+/* The stationary backdrop gets its own surface. The playfield never
+   filters the entire scene behind it as a piece moves. */
+#desk{backdrop-filter:none}
+#bg.soft{filter:blur(3px);transform:translateZ(0)}
+#mat{isolation:isolate}
+#pad{transform:translateZ(0)}
+#shelf .toy img,.stampRow img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#shelf .toy img{position:absolute;inset:0}
+.medals img{width:clamp(13px,2.2vmin,23px);aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 1px #7a3c21)}
+.flake{width:24px;height:24px;pointer-events:none}
+.stampRow{content-visibility:auto;contain-intrinsic-size:auto 46px}
+@media(max-aspect-ratio:82/100){.medals img{width:clamp(12px,3.75vw,20px)}}
+@media(max-width:360px){.stampRow{contain-intrinsic-size:auto 37px}}
+@media(max-height:650px) and (min-aspect-ratio:82/100){.medals img{width:12px}}
+
 </style></head>
 <body data-game="koguma-atelier"><div id="bg"></div><div id="defs"></div>
 <main>
@@ -165,7 +181,7 @@ dialog::backdrop{background:#36160991;backdrop-filter:blur(3px)}.bar{display:fle
 </main>
 <dialog id="window"><div class="bar"><h2 id="subtitle"></h2><button data-act="close" aria-label="閉じる" class="round">×</button></div><div id="content"></div><nav class="siteLinks"><a href="/#card-105">パレあそび</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a></nav></dialog>
 <div id="effects" aria-hidden="true"></div>
-<script src="game.js?v=20261228c"></script>
+<script src="game.js?v=20261228d"></script>
 <script defer src="/assets/pare-analytics.js?v=1"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
