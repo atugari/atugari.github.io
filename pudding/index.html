@@ -100,11 +100,11 @@ dialog a.btn{display:block;text-align:center;text-decoration:none}
 #works .actions{flex-wrap:wrap}
 #works .actions button{min-width:42px;min-height:40px}
 #content hr{border:0;border-top:1px solid #d9b586;margin:18px 0 0}
-</style></head>
+</style><link rel="stylesheet" href="match.css?v=1"></head>
 <body data-game="pudding"><div id="awning"></div>
 <main>
  <header class="title"><a class="back-home mini" href="/" aria-label="パレあそびのホームへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h5v-7h4v7h5V10"/></svg></a><button id="book" class="mini" data-i="book" aria-label="おやつ図鑑"></button><div><h1><em>プリン</em>だけは<br><b>落とすな<span>!</span></b></h1></div><button id="help" data-i="help" class="mini" aria-label="あそびかた"></button></header>
- <nav><button id="day" data-i="calendar">今日の塔</button><button id="free" data-i="dice">モード</button><button id="share" data-i="share">挑戦状</button></nav>
+ <nav><button id="online">通信対戦</button><button id="day" data-i="calendar">今日の塔</button><button id="free" data-i="dice">モード</button><button id="share" data-i="share">挑戦状</button></nav>
  <div id="scene"><canvas id="stage" width="840" height="956" tabindex="0" aria-label="おやつを選んで抜く。矢印キーで選択、Enterで決定"></canvas>
  <div id="points"><span>おやつ</span><strong id="score">0</strong> 個</div>
  <div id="best"><span data-i="trophy">最高</span><strong id="record">0</strong> 個</div>
@@ -112,7 +112,7 @@ dialog a.btn{display:block;text-align:center;text-decoration:none}
  <footer><button id="restart" data-i="retry" aria-label="同じ塔でやり直す"></button><button id="bank" disabled>おやつを確保</button></footer><div class="tray"><button id="levelsBtn">120面</button><button id="ranks">ランキング</button><button id="skins">着せ替え</button><button id="sound">音設定</button></div>
 </main>
 <dialog aria-labelledby="modTitle"><header><h2 id="modTitle"></h2><button class="close" data-i="close" aria-label="閉じる"></button></header><div id="content"></div><div class="data-info"><a href="/privacy.html#pudding">記録と公開範囲</a><a href="/contact.html">お問い合わせ</a></div></dialog><div id="toast" role="status"></div>
-<script src="planck.min.js"></script><script src="game.js?v=20261228b"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
+<script src="planck.min.js"></script><script src="game.js?v=20261228c"></script><script src="match.js?v=1"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

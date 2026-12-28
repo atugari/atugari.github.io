@@ -20,7 +20,7 @@ function buttons(game){
  let last=[],repeat=0;
  function pad(t){
   let p;try{p=Array.from(navigator.getGamepads?.()??[]).find(Boolean)}catch{}
-  if(p){
+  if(p&&!document.getElementById("tableRoom")?.open){
    const keys=['Enter','Escape','x','y','q','e',null,null,null,'h',null,null,'ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
    let down=keys.map((k,i)=>p.buttons[i]?.pressed);
    down[12]||=p.axes[1]<-.5;down[13]||=p.axes[1]>.5;down[14]||=p.axes[0]<-.5;down[15]||=p.axes[0]>.5;
@@ -35,7 +35,7 @@ function buttons(game){
   requestAnimationFrame(pad)
  }
  if(navigator.getGamepads)requestAnimationFrame(pad);
- addEventListener('keydown',e=>{if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ addEventListener('keydown',e=>{if(dlg.open||document.getElementById('tableRoom')?.open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.target.matches('button,a')&&['Enter',' '].includes(e.key)&&e.target.matches(':focus-visible'))return;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' ','Escape','h','q','e','r','s','d','b','f','c','x','y'].includes(e.key)){
  e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))game(e.key)
@@ -388,8 +388,8 @@ function pudding(b,t){
  line([1,-41,6,-52,13,-57],'#593420',2.8);oval(1,-40,10.4,9.5,'#f45042',brown,2.3);oval(-2,-43,3,2.1,'#ffebbd');
  c.restore()
 }
-function draw(t){
- c=cx;c.clearRect(0,0,420,478);c.lineJoin=c.lineCap='round';
+function draw(t,target=cx){
+ c=target;c.clearRect(0,0,420,478);c.lineJoin=c.lineCap='round';
  for(let i=0;i<10;i++)sparkle(i%2?391:29,108+Math.floor(i/2)*61,7+3*Math.sin(i+(quiet?0:t*.002)),i%3?'#fffbdd':'#ffdf64');
  let width=game.brim;
  oval(210,428,172,15,'#a959332d');
@@ -429,7 +429,7 @@ function draw(t){
 
 ;
 const pk='pare.pudding.2',stats=read(pk,{best:0,book:{},days:{},first:{},stages:{},count:0,bag:0,skin:0,nick:'プリン職人',modes:{}});
-let lastGallery=null,game,mode,dateKey,highlight=-1,wave=0,fx=[],then=0,acc=0,done=false,baseCode='',newKinds=0,lastPaint=0,stageNo=1,burst=0,chain=0,inherited=0,cutoff=0,firstTry=false,rankRequest=Promise.resolve(),timerValue=0;
+let galleryEntry=null,lastGallery=null,weekPending=Promise.resolve(),game,mode,dateKey,highlight=-1,wave=0,fx=[],then=0,acc=0,done=false,baseCode='',newKinds=0,lastPaint=0,stageNo=1,burst=0,chain=0,inherited=0,cutoff=0,firstTry=false,rankRequest=Promise.resolve(),timerValue=0;
 const score=()=>Math.max(0,game.eat.length-inherited),codeOf=()=>Oven.code(game);
 function parseCode(v){
  const raw=v.trim().split('#p=').pop();
@@ -444,6 +444,7 @@ function remember(){
 }
 function stage(i){const l=levels[i-1];return Oven.tower(l.seed,l.shape,l.hard)}
 function start(m,g,base='',day=jday(),num=1,recoverFirst=false){
+ if(m!=='challenge'||!g?.spec?.edit||galleryEntry?.code!==g.spec.edit)galleryEntry=null;
  if(dlg.open)dlg.close();hideLesson();if(m!=='challenge'||!g?.spec?.edit)lastGallery=null;mode=m;dateKey=day;stageNo=num;
  game=g||(m==='one'?oneBoard(day):m==='daily'?Oven.day(+day.replaceAll('-','')):m==='stage'?stage(num):Oven.tower(Math.random()*4294967296>>>0,Math.floor(Math.random()*8),1.4));
  baseCode=base||Oven.code(game);inherited=m==='challenge'?parseCode(baseCode)?.eat.length||0:0;
@@ -481,7 +482,10 @@ function act(b){
  highlight=-1;wave=1;acc=0;sync()
 }
 function finish(success){
- if(done)return;done=true;cutoff=0;let n=score(),prev=stats.modes[mode]||0;
+ if(done)return;done=true;cutoff=0;
+ if(mode==='challenge'&&galleryEntry&&game.moves.length){
+  weekPending=accessPlaza({k:'attempt',id:galleryEntry.id,moves:game.moves.slice()})
+ }let n=score(),prev=stats.modes[mode]||0;
  newKinds=0;
  if(mode==='one'){
   stats.single??={};const rec=stats.single[dateKey]??={count:0,first:success?n:0,best:0};
@@ -583,7 +587,7 @@ function frame(t){
  burst=Math.max(0,burst-dt);
  if(cutoff&&!done){if(Date.now()>=cutoff&&!game.running)finish(true);else if(Math.ceil((cutoff-Date.now())/1000)!==timerValue){timerValue=Math.ceil((cutoff-Date.now())/1000);sync()}}
  wave*=Math.exp(-dt*.0034);fx=fx.filter(p=>(p.age+=dt)<540);
- if(!document.hidden&&(game.running||fx.length||t-lastPaint>45)){draw(t);lastPaint=t}
+ if(!document.hidden&&!document.getElementById("tableRoom")?.open&&(game.running||fx.length||t-lastPaint>45)){draw(t);lastPaint=t}
  requestAnimationFrame(frame)
 }
 
@@ -599,7 +603,7 @@ function receiveTower(g){
  bind('acceptNew',openTower)
 }
 function readInvitation(){
- if(!location.hash.startsWith('#p='))return;
+ if(document.getElementById('tableRoom')?.open||!location.hash.startsWith('#p='))return;
  const g=parseCode(location.hash);
  // Consume the fragment once so reload can restore the recipient's own moves.
  history.replaceState(history.state,'',location.href.split('#')[0]);
@@ -618,9 +622,9 @@ function help(){
 }
 function menu(){
  if(game.running)return;
- modal('モードを選ぶ',btn('walk','ステージ　'+Object.keys(stats.stages).length+' / 120',true)+
+ modal('モードを選ぶ',btn('weeklyList','作品の週間ランキング')+btn('walk','ステージ　'+Object.keys(stats.stages).length+' / 120',true)+
  '<div class="duobtn">'+btn('random','おまかせ')+btn('single','今日の一手勝負')+btn('rush','15秒勝負')+btn('make','塔を作る')+btn('dresser','着せ替え')+btn('league','ランキング')+btn('openPlaza','作品広場',true)+btn('lessonBtn','お手本と練習')+'</div><p class="note">一手勝負は全員同じ塔。今日の最高 '+bestOne(jday())+' 個　15秒の最高 '+(stats.modes.time||0)+' 個</p>'+btn('res','前の結果を表示'));
- $('#res').hidden=!done;bind('res',results);bind('walk',()=>stageSelect());bind('make',editor);bind('openPlaza',()=>gallery());bind('lessonBtn',lesson);bind('dresser',skins);bind('league',rankings);
+ bind('weeklyList',weeklyList);$('#res').hidden=!done;bind('res',results);bind('walk',()=>stageSelect());bind('make',editor);bind('openPlaza',()=>gallery());bind('lessonBtn',lesson);bind('dresser',skins);bind('league',rankings);
  for(let [id,m] of [['single','one'],['random','free'],['rush','time']])bind(id,()=>switchTo(()=>start(m)))
 }
 function stageSelect(page=Math.floor((Math.min(119,Object.keys(stats.stages).length))/20)){
@@ -657,14 +661,15 @@ async function sendRank(k,day,moves){
  try{const r=await requestGame('tower',{k,day,moves,name:stats.nick});if(r.ok||r.board)return r}catch{}
  if(k!=='list')toast('通信できません。端末の記録で遊べます。')
 }
+function weeklyList(){gallery(null,'',{text:'',sort:'popular',y:0})}
 async function rankings(){
  const today=jday();modal('今日のランキング','<p>記録を集計中…</p>');await rankRequest;
  let r=await sendRank('list',today,[]);if(!dlg.open||!ct.textContent.includes('集計中'))return;
  let data=r?.board||Object.keys(stats.first).sort().reverse().map(day=>({name:day,first:stats.first[day],best:stats.days[day]||0}));
  function paint(k){
  let rows=data.slice().sort((a,b)=>b[k]-a[k]).slice(0,30);
- modal('ランキング','<p class="note">'+(r?.board?'今日の塔のオンライン順位':'通信できないため、この端末の日別記録を表示しています。')+'</p><div class="duobtn">'+btn('first','初回挑戦',k==='first')+btn('bestTry','最高記録',k==='best')+'</div><br>'+rows.map((v,i)=>'<div class="rank"><span>'+(i+1)+'</span><b>'+v.name.replace(/[^ぁ-んァ-ヴー一-龥a-zA-Z0-9０-９-]/g,'').slice(0,10)+'</b><b>'+v[k]+' 個</b></div>').join('')+(rows.length?'':'今日の塔で最初の1個を抜こう！')+'<p>今日の自分　初回 '+(stats.first[today]??'―')+' 個 / 最高 '+(stats.days[today]||0)+' 個</p><label>表示名（公開されます。本名は避けてください）<input id="nick" maxlength="10"></label>'+btn('nameSave','名前を保存'));
- $('#nick').value=stats.nick;bind('first',()=>paint('first'));bind('bestTry',()=>paint('best'));bind('nameSave',()=>{stats.nick=safeName($('#nick').value)||'プリン職人';save(pk,stats);sendRank('name',today,[]);dlg.close()})
+ modal('ランキング',btn('weeklyRank','作品の週間ランキング')+'<p class="note">'+(r?.board?'今日の塔のオンライン順位':'通信できないため、この端末の日別記録を表示しています。')+'</p><div class="duobtn">'+btn('first','初回挑戦',k==='first')+btn('bestTry','最高記録',k==='best')+'</div><br>'+rows.map((v,i)=>'<div class="rank"><span>'+(i+1)+'</span><b>'+v.name.replace(/[^ぁ-んァ-ヴー一-龥a-zA-Z0-9０-９-]/g,'').slice(0,10)+'</b><b>'+v[k]+' 個</b></div>').join('')+(rows.length?'':'今日の塔で最初の1個を抜こう！')+'<p>今日の自分　初回 '+(stats.first[today]??'―')+' 個 / 最高 '+(stats.days[today]||0)+' 個</p><label>表示名（公開されます。本名は避けてください）<input id="nick" maxlength="10"></label>'+btn('nameSave','名前を保存'));
+ bind('weeklyRank',weeklyList);$('#nick').value=stats.nick;bind('first',()=>paint('first'));bind('bestTry',()=>paint('best'));bind('nameSave',()=>{stats.nick=safeName($('#nick').value)||'プリン職人';save(pk,stats);sendRank('name',today,[]);dlg.close()})
  }
  paint('first')
 }
@@ -774,25 +779,38 @@ async function submitTower(code){
  bind('publishTower',async()=>{
   let b=$('#publishTower');b.disabled=true;let res=await accessPlaza({k:'post',code,title:$('#stageName').value,author:$('#creator').value});if(!b.isConnected)return;
   if(res.error){$('#postInfo').textContent=res.error;b.disabled=false;return}
-  gallery(res.items,'投稿しました！')
+  gallery(null,'投稿しました！')
  })
 }
 async function gallery(entries=null,notice='',view=null){
+ let totals=new Map(),week='';
+ function collect(r){week=r.week||'';totals=new Map((r.totals||[]).map(a=>[a.tower,a]))}
  if(cutoff)return;
- modal('作品広場','<div id="postMode" class="note">読み込み中…</div><div class="searchBox"><input id="searchTower" type="search" placeholder="塔の名前・作者で検索" aria-label="塔の名前・作者で検索"><select id="sortTower" aria-label="並び順・絞り込み"><option value="new">新着</option><option value="top">人気</option><option value="heart">お気に入り</option><option value="mine">自分の塔</option><option value="multi">プリン複数</option></select></div><div class="duobtn">'+btn('editTower','塔を作る',true)+btn('reloadTower','更新')+'</div><div id="libCount" class="note"></div><div id="works"></div>');
+ modal('作品広場','<div id="postMode" class="note">読み込み中…</div><div class="searchBox"><input id="searchTower" type="search" placeholder="塔の名前・作者で検索" aria-label="塔の名前・作者で検索"><select id="sortTower" aria-label="並び順・絞り込み"><option value="new">新着</option><option value="top">通算人気</option><option value="popular">週間人気</option><option value="hard">週間難関</option><option value="heart">お気に入り</option><option value="mine">自分の塔</option><option value="multi">プリン複数</option></select></div><div class="duobtn">'+btn('editTower','塔を作る',true)+btn('reloadTower','更新')+'</div><div id="weekInfo"></div><div id="libCount" class="note"></div><div id="works"></div>');
  const root=$('#works'),msg=$('#postMode'),search=$('#searchTower'),sort=$('#sortTower');
  let limit=view?.limit||10;
  if(view){search.value=view.text;sort.value=view.sort}
  const currentView=()=>({text:search.value,sort:sort.value,limit,y:dlg.scrollTop});
  bind('editTower',editor);bind('reloadTower',()=>gallery(null,'',currentView()));
- if(!entries){let r=await accessPlaza({k:'list'});if(!root.isConnected)return;if(r.error){msg.textContent=r.error;return}entries=r.items}
- msg.textContent=notice+' みんなが作った塔で遊ぼう。♡でお気に入りに追加できます。';
+ if(!entries){await weekPending;let r=await accessPlaza({k:'list'});collect(r);if(!root.isConnected)return;if(r.error){msg.textContent=r.error;return}entries=r.items}
+ msg.textContent=notice+' ♡でお気に入りに追加。遊んだ結果は作品の週間ランキングに集計されます。';
  function paint(){
   let text=Plaza.clean($('#searchTower').value,30).toLowerCase(),f=$('#sortTower').value;
   let rows=entries.filter(v=>(v.title+' '+v.author).toLowerCase().includes(text)&&(f==='mine'?v.own:f==='heart'?v.liked:f==='multi'?v.cakes>1:true));
   if(f==='top')rows.sort((a,b)=>b.stars-a.stars||b.id-a.id);
+  const weekly=['popular','hard'].includes(f),info=$('#weekInfo'),statsFor=v=>totals.get(v.id)||{};
+  const rate=v=>statsFor(v).fails/statsFor(v).tries;
+  info.textContent=weekly?(week?week+'（月）からの記録。':'')+(f==='popular'?'今週追加されたお気に入りの数で順位を決めます。':'今週3人以上が遊んだ作品が対象。初回にプリンを落とした割合が高い順です。')+'作者を除き同じブラウザは1回まで。日本時間の月曜0時にリセット。':'';
+  if(f==='popular')rows=entries.filter(v=>statsFor(v).fav>0).sort((a,b)=>statsFor(b).fav-statsFor(a).fav||a.id-b.id);
+  if(f==='hard')rows=entries.filter(v=>statsFor(v).tries>=3).sort((a,b)=>rate(b)-rate(a)||statsFor(b).tries-statsFor(a).tries||a.id-b.id);
+  const rank=new Map(rows.map((v,i)=>[v.id,i+1]));
+  if(weekly){
+   rows=rows.filter(v=>(v.title+' '+v.author).toLowerCase().includes(text));
+   info.insertAdjacentHTML('afterbegin','<div class="duobtn">'+btn('topWeek','週間人気',f==='popular')+btn('hardWeek','週間難関',f==='hard')+'</div>');
+   for(const [id,key] of [['topWeek','popular'],['hardWeek','hard']])bind(id,()=>{sort.value=key;limit=10;paint();$('#'+id).focus({preventScroll:true})});
+  }
   const count=$('#libCount'),filtered=!!search.value.trim()||f!=='new';
-  count.textContent=rows.length?rows.length+' 作品':!entries.length?'作品がありません。塔を作って投稿してみよう！':text?'条件に合う作品がありません。':f==='heart'?'♡を押すとお気に入りに追加できます。':f==='mine'?'まだ投稿した作品がありません。':'条件に合う作品がありません。';
+  count.textContent=rows.length?rows.length+' 作品':weekly&&!text?'今週はまだ対象の作品がありません。':!entries.length?'作品がありません。塔を作って投稿してみよう！':text?'条件に合う作品がありません。':f==='heart'?'♡を押すとお気に入りに追加できます。':f==='mine'?'まだ投稿した作品がありません。':'条件に合う作品がありません。';
   if(filtered){
    count.insertAdjacentHTML('beforeend',' <button id="clearSearch">条件をクリア</button>');
    bind('clearSearch',()=>{search.value='';sort.value='new';limit=10;paint();search.focus()})
@@ -801,14 +819,19 @@ async function gallery(entries=null,notice='',view=null){
   for(let v of rows.slice(0,limit)){
    const e=document.createElement('article');e.innerHTML='<canvas width="140" height="140"></canvas><div><b></b><small></small><div class="actions"><button class="playWork">遊ぶ</button><button class="vote"></button>'+(v.own?'<button class="removeWork">取下げ</button>':'')+'</div></div>';root.append(e);
    e.querySelector('b').textContent=v.title;e.querySelector('small').textContent=v.author+' ／ '+v.count+'個・プリン'+v.cakes;
+   if(weekly){
+    const w=statsFor(v),tag=document.createElement('span');tag.className='weekTag';
+    tag.textContent=rank.get(v.id)+'位　'+(f==='popular'?'今週 ♥ '+w.fav:'落下率 '+Math.round(rate(v)*100)+'％（'+w.fails+'/'+w.tries+'人）');
+    e.querySelector('b').before(tag)
+   }
    preview(e.querySelector('canvas'),v.code);let vote=e.querySelector('.vote');vote.textContent=(v.liked?'♥ ':'♡ ')+v.stars;
    vote.setAttribute('aria-label',v.title+'をお気に入り'+(v.liked?'から外す':'に追加'));
    vote.setAttribute('aria-pressed',String(v.liked));
    e.querySelector('.playWork').onclick=()=>{
     const current=currentView();
-    switchTo(()=>{let g=Oven.bake(Oven.userSpec(v.code));lastGallery=current;start('challenge',g);toast(v.title+'　'+v.author)})
+    switchTo(()=>{let g=Oven.bake(Oven.userSpec(v.code));lastGallery=current;start('challenge',g);galleryEntry={id:v.id,code:v.code};toast(v.title+'　'+v.author)})
    };
-   async function update(k){let y=dlg.scrollTop,r=await accessPlaza({k,id:v.id});if(!root.isConnected)return;if(r.error){msg.textContent=r.error;return}entries=r.items;paint();dlg.scrollTop=y}
+   async function update(k){let y=dlg.scrollTop,r=await accessPlaza({k,id:v.id});if(!root.isConnected)return;if(r.error){msg.textContent=r.error;return}entries=r.items;collect(r);paint();dlg.scrollTop=y}
    vote.onclick=async()=>{vote.disabled=true;try{await update('vote')}finally{vote.disabled=false}};
    if(v.own){const del=e.querySelector('.removeWork');del.onclick=()=>{del.textContent='取り下げる？';del.onclick=()=>update('remove')}}
   }
