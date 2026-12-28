@@ -282,21 +282,42 @@ export class DuoRoom {
   const original=p.f,projects=w.works[0]+w.works[1],awards=new Map(),discoveries=[];
   if(choiceActions.has(cmd.k)||['chat','report','ranking','rally'].includes(cmd.k))cmd={k:'view'};
   const hitsBefore=p.hits;
-  const result=Mine.act(w,p,cmd,now,(split,ore,star)=>{
+  const award=(split,ore,star)=>{
    for(const [uid,n] of Object.entries(split))awards.set(uid,(awards.get(uid)||0)+n);
    if(star>=2)discoveries.push(Mine.ores[ore]);
-  },drillHits);
+  };
+  let result,fxFloor=original,fxEvents;
+  // For a shared drill the time budget may exceed one entire floor.
+  // Settle each floor in order, in the same transaction as the first stroke.
+  for(let pass=0;pass<4;pass++){
+   const f=p.f,remaining=drillHits-(p.hits-hitsBefore);
+   const step=Mine.act(w,p,pass?{k:'auto',f}:cmd,now,award,remaining);
+   fxFloor=f;fxEvents=step.events;
+   if(pass===0)result=step;
+   else{
+    result.events.push(...step.events);
+    result.linked+=step.linked;result.help+=step.help;
+    if(step.msg)result.msg=step.msg;
+   }
+   const floor=w.levels[f];
+   if(floor?.door&&((!pass&&pendingChest)||step.events.length)){
+    for(const q of Object.values(w.members)){
+     if(q!==p&&(!active.has(q.id)||(!shared&&q.f!==f)))continue;
+     if(!q.rooms[f]&&!q.chests?.includes(f))(q.chests??=[]).push(f);
+    }
+   }
+   if(step.events.length)this.put('floor:'+f,floor);
+   if(discoveries.length){
+    community.post(p,'rare','地下'+f*10+'mで'+[...new Set(discoveries)].join('・')+'を発見！',now);
+    discoveries.length=0;
+   }
+   if(!shared||cmd.k!=='auto'||!step.fresh||step.err||pass===3||p.hits-hitsBefore>=drillHits)break;
+   meet(p);loadFloor(p.f);
+  }
   if(cmd.k==='auto'&&!result.err&&p.hits>hitsBefore){
    p.drillFloor=w.top;
    p.drillCarry=shared&&result.fresh?Math.max(0,drillHits-(p.hits-hitsBefore)):0;
   }else if(['toggle','rebirth'].includes(a.k)&&!result.err){p.drillRemainder=0;p.drillCarry=0}
-  // Register the find before advancing. It remains claimable after a reconnect.
-  if(w.levels[original]?.door&&(pendingChest||result.events.length)){
-   for(const q of Object.values(w.members)){
-    if(q!==p&&(!active.has(q.id)||(!shared&&q.f!==original)))continue;
-    if(!q.rooms[original]&&!q.chests?.includes(original))(q.chests??=[]).push(original);
-   }
-  }
   if(result.damage)community.actionScore(p,result.damage,0,now);
   if(result.clearedBoss)community.post(p,'giant',result.clearedBoss+'を突破しました',now);
   const helper=w.members[p.guide];
@@ -308,8 +329,8 @@ export class DuoRoom {
   }
   if(result.events.length||result.damage){
    const recent=(w.fx||[]).filter(x=>now-x.t<1800);
-   const hit={seq:w.fxSeq=(w.fxSeq||0)+1,t:now,id,f:original,kind:cmd.k,
-    damage:result.damage,hits:result.events.slice(0,10).map(e=>[e.i,e.o,Number(w.levels[original].hp[e.i]===0),!!e.team])};
+   const hit={seq:w.fxSeq=(w.fxSeq||0)+1,t:now,id,f:fxFloor,kind:cmd.k,
+    damage:result.damage,hits:fxEvents.slice(0,10).map(e=>[e.i,e.o,Number(w.levels[fxFloor].hp[e.i]===0),!!e.team])};
    w.fx=recent.concat(hit).slice(-12);
   }
   for(const [uid,n] of awards)community.record(uid,w.members[uid].name,n,0,now);
@@ -343,11 +364,9 @@ export class DuoRoom {
   }
   if(err)result.err=err;
   if(msg)result.msg=msg;
-  if(discoveries.length)community.post(p,'rare','地下'+original*10+'mで'+[...new Set(discoveries)].join('・')+'を発見！',now);
-  if(result.events.length)this.put('floor:'+original,w.levels[original]);
   if(shared&&result.fresh){
    community.post(p,'depth','みんなで地下'+w.top*10+'mに到達！',now);
-   loadFloor(w.top);
+   if(!w.levels[w.top])loadFloor(w.top);
   }
   meet(p);
   if(shared&&original!==p.f)Mine.floor(w,p.f);

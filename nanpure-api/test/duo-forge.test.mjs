@@ -181,3 +181,38 @@ test('auto rejects spam, stale floors and false stroke counts. No accumulated st
  act('a',{k:'toggle'});
  assert.equal(act('a',a,30000).p.hits,16)
 });
+test('fast shared mining settles every crossed floor and its chests, including partial last floor',t=>{
+ const {act,r,patch}=setup(t);
+ patch('a',p=>{p.tool[0]=200;p.tool[1]=500;p.skills.fill(3);p.pets.fill(30);p.bots.fill(30)});
+ let s=act('a'),crossed=0,events=0;
+ for(let j=0;j<50;j++){
+  const f=s.p.f;
+  s=act('a',{k:'auto',f},340);
+  assert.equal(s.err,'');assert.equal(s.p.f,s.top);
+  assert.equal(s.p.hits,Math.floor((j+1)*340/Mine.delay(s.p)+1e-7));
+  assert.deepEqual(s.l.hp,r.get('floor:'+s.top)?.hp||Mine.floor(Mine.create(),s.top).hp);
+  if(s.top>f+1)crossed++;
+  events+=s.events.filter(e=>e.value).length;
+ }
+ assert.ok(crossed>10);assert.equal(events,s.total);assert.equal(s.p.craft.rocks,s.total);
+ const treasure=[];let total=0;
+ for(let f=0;f<=s.top;f++){
+  const l=r.get('floor:'+f);
+  if(f<s.top)assert.ok(l.open);
+  total+=l?.cleared||0;if(l?.door)treasure.push(f)
+ }
+ assert.ok(treasure.length>0);assert.equal(total,s.total);
+ assert.deepEqual(s.p.chests,treasure);
+ const b=act('b');assert.deepEqual(b.p.chests,treasure);assert.equal(b.p.f,s.top);
+ const claim={k:'room',floor:treasure[0],i:0};
+ assert.equal(act('b',claim).err,'');assert.ok(act('b',claim).err)
+});
+test('a private drill waits at the current exit until the travel setting sends a travel action',t=>{
+ const {r,patch,act}=setup(t);
+ patch('a',p=>{p.tool[0]=200;p.tool[1]=500;p.skills.fill(3);p.pets.fill(30);p.bots.fill(30)});
+ const auto={k:'auto',f:0};
+ const first=r.mine('a',auto,'private');assert.ok(first.l.open);assert.equal(first.p.f,0);
+ act('b',{k:'view'},400);
+ const rest=r.mine('a',auto,'private');assert.equal(rest.p.hits,first.p.hits);assert.equal(rest.p.f,0);
+ assert.equal(r.mine('a',{k:'travel',i:1},'private').p.f,1)
+});
