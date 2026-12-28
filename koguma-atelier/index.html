@@ -1,0 +1,246 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#623a26"><title>こぐまの手しごと屋｜パレあそび</title>
+<meta name="description" content="時計の歯車をはめたり、ぬいぐるみのほつれを縫ったり。6種類の品物にまつわる全18件の依頼を自分のペースで楽しめる無料のミニゲーム集です。">
+<link rel="canonical" href="https://pareasobi.com/koguma-atelier/">
+<link rel="icon" sizes="64x64" type="image/png" href="/assets/pareasobi-64.png">
+<link rel="apple-touch-icon" href="/assets/pareasobi-192.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="パレあそび">
+<meta property="og:title" content="こぐまの手しごと屋｜パレあそび"><meta property="og:description" content="時計の歯車をはめたり、ぬいぐるみのほつれを縫ったり。6種類の品物にまつわる全18件の依頼を自分のペースで楽しめる無料のミニゲーム集です。">
+<meta property="og:url" content="https://pareasobi.com/koguma-atelier/">
+<meta property="og:image" content="https://pareasobi.com/assets/screens/koguma-atelier.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" crossorigin type="font/woff2" href="zen-maru.woff2">
+<link rel="preload" as="image" href="workshop.webp">
+<style>@font-face{font-family:Zen;src:url(zen-maru.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--ink:#542c1c;--leaf:#1d6452;--gold:#eeac49;--ivory:#fff1c4;--border:#542b17;--desk:linear-gradient(107deg,transparent 5%,#ffd97d20 15%,transparent 36%),repeating-linear-gradient(1deg,#ffc77815 0 1px,transparent 2px 7px,#6529100c 8px 9px,transparent 11px 17px),linear-gradient(#cc7e41,#ad5727 58%,#994720)}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:Zen,"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:900;color:var(--ink);background:#924622;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#bg{position:fixed;inset:0;background:linear-gradient(#822c0007 35%,#57140020),url(workshop.webp) center/cover no-repeat;pointer-events:none}
+main,section{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);position:relative;height:100%;width:100%;display:grid;place-items:center}
+section{padding:max(9px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(11px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+button{cursor:pointer;position:relative;color:inherit;background:linear-gradient(#fff7d8,#ffe6ad);font:inherit;font-size:1rem;line-height:1.2;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:17px;box-shadow:inset 0 2px #fff9e5,inset 0 -3px #edbd76,0 3px #7d3d20,0 5px #5225156b;padding:5px 16px;border:2px solid var(--border);transition:transform .16s,filter .16s}
+button:active{transform:translateY(3px);box-shadow:inset 0 3px #8a522235}button:focus-visible,summary:focus-visible{outline:3px solid #71ebff;outline-offset:1px}
+button.primary,.index{color:#fff4cc;border-color:#492716;background:linear-gradient(#488a6b,#246953);text-shadow:0 2px #194434;box-shadow:inset 0 2px #a2c893,inset 0 -3px #174c40,0 3px #482615,0 5px 5px #51241566}
+button.round{padding:0;width:46px;height:46px;border-radius:50%;flex:none}
+button svg{display:block;width:100%;height:100%;pointer-events:none}
+[data-icon]{display:block;width:24px;height:24px}h1,h2,p{margin:0}
+.shop{--fr:clamp(12px,2.4vmin,23px);width:min(95vw,98vh,840px);max-width:100%;height:min(96%,98vw,930px);display:grid;grid-template-rows:17% 1fr 10.5%;place-items:center;position:relative}
+.sign{width:max-content;max-width:100%;height:100%;display:grid;place-items:center;position:relative;filter:drop-shadow(0 5px 4px #44140070);z-index:1}
+.rope{position:absolute;inset:0}.rope:before,.rope:after{content:"";position:absolute;top:-40vh;bottom:62%;width:7px;border:2px solid #492919;background:repeating-linear-gradient(135deg,#f3bc68 0 3px,#ae602d 4px 6px);z-index:-1}
+.rope:before{left:19%}.rope:after{right:19%}
+h1{position:relative;display:flex;align-items:center;gap:.3em;letter-spacing:.01em;white-space:nowrap;font-size:clamp(21px,min(4.65vw,5.4vh),52px);padding:.3em .7em .38em .48em;background:linear-gradient(173deg,#fff4c3,#f9d389);border:3px solid #532c18;border-radius:1em .86em .95em .9em;box-shadow:0 0 0 4px #dc9145,0 0 0 7px #532c18,0 6px 0 6px #512614,inset 0 -5px #de994e,inset 0 4px #fffaed;text-shadow:0 2px #fff6d9;line-height:1.23;transform:rotate(-1deg)}
+h1 b{color:#25614b;margin-left:1px}
+h1:after,h1:before{content:"";position:absolute;top:6%;border-radius:100%;background:radial-gradient(circle at 36% 25%,#fff0a1,#dd9539 47%,#883d19);border:1.5px solid #703519;width:.17em;height:.17em}
+h1:before{left:18%}h1:after{right:18%}
+#bear{width:1.5em;height:1.5em;display:block;transform:rotate(-6deg)}
+#bear svg{display:block;width:100%;height:100%}
+#shelf{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));border-radius:calc(var(--fr)*1.35);background:var(--desk);padding:var(--fr);gap:var(--fr);box-shadow:inset 0 4px #ffce80,inset 0 -6px #7b3318,inset -5px 0 #9e4f25,inset 6px 0 #ffae59,0 8px #612a18,0 16px 18px #4015009e;border:3px solid #512715;position:relative}
+#shelf:before,#shelf:after{content:"";position:absolute;height:calc(var(--fr)*.63);left:-1.5%;right:-1.5%;background:linear-gradient(#ffcc79,#c87934 63%,#994b24);border:2px solid #66311b;border-radius:7px;box-shadow:0 3px 0 #713219;pointer-events:none}
+#shelf:before{top:-4px}#shelf:after{bottom:-5px}
+.cubby{min-width:0;min-height:0;width:100%;height:100%;padding:0;display:grid;grid-template-rows:1fr;place-items:center;position:relative;border:2px solid #6e371e;border-radius:10px;background:linear-gradient(90deg,#d8975244,transparent 12%,transparent 88%,#be713533),linear-gradient(#ce8541 0%,#f3c784 14%,#ffdd9f 53%,#edb467 84%,#bf6d33 84.5%,#f7be70 85.4%,#dd964b 94%);box-shadow:inset 0 7px 10px #7d391e70,inset 2px 0 4px #62311696,0 2px #ffb55c;isolation:isolate}
+.cubby:before{content:"";position:absolute;inset:0 0 15%;z-index:-1;opacity:.54;background:linear-gradient(118deg,#fffce200 12%,#fff6d540 13% 26%,transparent 27% 36%,#fff8d537 37% 43%,transparent 44%),repeating-linear-gradient(90deg,transparent 0 24%,#b87b4336 24.5% 24.8%,#fff4ce55 25% 25.5%);border-radius:inherit}
+.toy{position:absolute;inset:6% 5% 17%;display:grid;place-items:center;filter:drop-shadow(1px 4px 1px #6325113b);transition:transform .32s cubic-bezier(.22,1.7,.41,1);pointer-events:none}
+.toy svg{position:absolute;inset:0}
+.nameplate{position:absolute;bottom:-3%;font-size:clamp(.88rem,min(1.98vw,2.16vh),1.32rem);letter-spacing:.025em;white-space:nowrap;border-radius:9px;color:#fff7d4;text-shadow:0 1.5px #223426;font-weight:900;line-height:1.25;padding:.32em 1.05em .47em;border:2px solid #532714;box-shadow:0 3px 0 #7d3f1d,0 5px 5px #6525145c,inset 0 0 0 2px #e4ad58;background:linear-gradient(#397b61,#195341);z-index:2}
+.nameplate:before,.nameplate:after{content:'';position:absolute;top:44%;width:5px;height:5px;border-radius:50%;background:#f4c772;box-shadow:0 1px #482616}.nameplate:before{left:6px}.nameplate:after{right:6px}
+.medals{position:absolute;right:4%;top:3%;display:flex;gap:1px}.medals svg{width:clamp(13px,2.2vmin,23px);height:auto;filter:drop-shadow(0 1px #7a3c21)}
+.resume{position:absolute;top:3%;left:0;font-size:.77rem;color:#fff7da;background:#b3452c;border:1.5px solid #762912;padding:3px 7px 4px 6px;border-radius:0 5px 5px 0}
+footer,.actions{display:flex;align-items:center;justify-content:center;gap:12px}
+footer{align-self:end}footer .index{font-size:1.06rem;min-height:47px;border-radius:22px;gap:9px}
+#count{color:#ffebae;background:#164939;border-radius:12px;padding:3px 9px 4px;font-size:.94rem}
+#desk{background:#49270e39;backdrop-filter:blur(3px)}
+.work{height:min(100%,995px);width:min(100%,max(430px,68vh),610px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:9px;padding:14px 14px 16px;border-radius:30px;background:var(--desk);box-shadow:inset 0 5px #ffc478,inset 0 -5px #783517,inset 5px 0 #ec9a51,0 5px 0 #461f0f,0 14px 26px #3e100899;border:3px solid var(--border)}
+.work header{display:flex;align-items:center;gap:10px;min-width:0}
+.jobname{flex:1;color:var(--ivory);line-height:1.32;text-shadow:0 2px #5b311c;white-space:nowrap}.jobname small{font-size:.84rem;display:block}.jobname h2{font-size:clamp(1.01rem,2.8vh,1.63rem)}
+#tabs{display:flex;gap:3px;background:#692f1e;padding:3px 4px 6px;border-radius:18px;border:1px solid #4c2416}
+#tabs button{box-shadow:inset 0 -2px #6b3817,0 2px #512612;background:#b7642f;color:#fff2c1;width:40px;height:41px;min-height:0;padding:0;border-radius:14px;border:1px solid #4a2717;font-size:1.12rem}
+#tabs [aria-pressed=true]{color:#542c13;background:linear-gradient(#fff6cf,#ffca69);box-shadow:inset 0 -3px #d98831,0 2px #492313}
+#tabs .earned:after{content:'✓';position:absolute;top:-5px;right:-3px;border-radius:50%;background:#23694f;color:white;width:16px;height:16px;font-size:12px}
+#steps{display:flex;gap:5px}#steps span{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 0 7px;flex:1;background:#74391f;color:#fbe2b0;font-size:clamp(.85rem,2vh,1.12rem);border-radius:12px;box-shadow:inset 0 2px 3px #49251080}
+#steps b{display:inline-flex;justify-content:center;align-items:center;line-height:1;width:1.3em;height:1.3em;border-radius:100%;background:#481e1380;color:#fff1c4;font-size:.9em}
+#steps .current{background:linear-gradient(#fff5cd,#ffd88a);color:#663117;box-shadow:inset 0 -3px #e5a25b,0 2px #6f301c}
+#steps .current b{background:#a85327}#steps .past{background:#276b52;color:var(--ivory)}
+#mat{min-height:0;min-width:0;position:relative;border-radius:20px;overflow:hidden;border:2px solid #56321d;background:radial-gradient(ellipse at 43% 35%,#fff4cfaa,transparent 60%),repeating-linear-gradient(48deg,#eed5a730 0 1px,transparent 1px 4px),repeating-linear-gradient(136deg,#84583110 0 1px,transparent 1px 4px),#f1d8a7;box-shadow:0 2px #efac60,inset 0 3px 12px #69371765}
+#mat:before{content:"";position:absolute;inset:6px;pointer-events:none;border-radius:15px;border:2px dashed #9f653b66}
+#pad,#pad>svg{width:100%;height:100%;display:block;position:relative;touch-action:none;cursor:pointer;outline:none}
+#pad *{touch-action:none}#pad:active{cursor:grabbing}
+#bottom{background:#fff0ca;box-shadow:inset 0 -4px #ebbc75,0 2px #73381e;border:2px solid #68311b;border-radius:20px;padding:8px 10px 14px}
+.call,#finishText{display:flex;justify-content:center;align-items:center;gap:8px;font-size:clamp(1rem,2.28vh,1.3rem);line-height:1.34;text-align:center;min-height:2em;margin:0 0 7px}#status{font-size:.88rem;color:#fff9df;background:#925832;padding:4px 9px;white-space:nowrap;border-radius:10px}.actions{gap:8px}.actions button:not(.round){flex:1;white-space:nowrap;padding:4px 5px}.actions [data-icon]{width:21px;height:21px}
+#tip{position:absolute;left:50%;top:8px;transform:translate(-50%,-130%);pointer-events:none;width:max-content;max-width:95%;background:#fff5daef;border:2px solid #704328;color:#532b14;padding:9px 15px 12px;border-radius:14px;box-shadow:0 3px 0 #6237177a;transition:transform .25s;line-height:1.55;font-size:1rem}
+#tip.show{transform:translate(-50%,0)}
+dialog{width:min(94%,430px);padding:15px 17px 22px;max-height:90%;border:3px solid #532916;border-radius:24px;background:#fff0cb;color:var(--ink);box-shadow:inset 0 -4px #eebc74,0 5px 0 #71331a,0 22px 65px #411e11a8;overscroll-behavior:contain}
+dialog::backdrop{background:#36160991;backdrop-filter:blur(3px)}.bar{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:2px dashed #ce945e;padding-bottom:11px;margin-bottom:12px}.bar button{font-size:1.5rem}
+.setting,.stampRow{display:flex;align-items:center;justify-content:space-between;margin:10px 0;gap:6px}
+.setting>button{width:85px}.prefs p{line-height:1.6;font-size:1rem;margin:10px 0}.credits{font-size:.79rem;color:#835939;line-height:1.5;border-top:2px dashed #d6aa70;padding-top:9px;margin-top:12px}
+.stampRow{font-size:.94rem;gap:5px}.stampRow strong{flex:1}.stampRow button{height:46px;width:46px;font-size:1rem;padding:0;border-radius:50%;color:#9b633b;box-shadow:none;border:2px dashed #ca945c;background:#ffdf98}
+.stampRow button.ok{background:#ffd990;border:2px solid #b26036;color:#903313;transform:rotate(-9deg);padding:2px}
+#effects{position:fixed;pointer-events:none;inset:0;overflow:hidden;z-index:10}
+.flake{position:absolute;width:24px;height:24px;margin:-12px;display:block}.floating{filter:drop-shadow(3px 6px 3px #42171677)}
+@keyframes pulse{to{opacity:.5}}.breathe{animation:pulse .73s ease-in-out infinite alternate}
+@keyframes rotategear{to{transform:rotate(45deg)}}.spin{animation:rotategear .74s ease-out both}
+@keyframes lift{from{transform:translateY(10px);opacity:.55}}.shop{animation:lift .35s ease-out}
+@media(hover:hover){button:hover{filter:brightness(1.045)}.cubby:hover .toy{transform:translateY(-4%) rotate(-3deg) scale(1.035)}}
+.cubby:active .toy{transform:scale(.95)}
+@media(max-aspect-ratio:82/100){
+ .shop{height:min(98%,192vw,990px);width:min(94vw,63vh,640px);grid-template-rows:13% 1fr 10%;--fr:clamp(11px,3.8vmin,20px)}
+ #shelf{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ h1{font-size:min(6.8vw,3.55vh,42px)}.nameplate{font-size:clamp(.78rem,min(3.66vw,1.97vh),1.18rem);letter-spacing:0}.medals svg{width:clamp(12px,3.75vw,20px)}
+ .work{width:min(100%,595px);padding:10px 9px 12px;gap:7px;border-radius:22px}#desk{padding-left:4px;padding-right:4px}
+}
+@media(max-width:430px){#tabs button{width:34px;height:38px}.work header{gap:6px}.jobname h2{font-size:4.8vw}.jobname small{font-size:.77rem}.actions{gap:5px}.actions button{font-size:.94rem}.call,#finishText{font-size:4vw}#steps span{font-size:3.7vw}.nameplate{padding-left:.96em;padding-right:.96em}#bottom{padding:5px 7px 12px}.actions button.round{width:43px;height:43px}.work header .round{width:42px;height:42px}.stampRow button{width:42px;height:42px}.stampRow{font-size:.86rem}}
+@media(max-width:360px){.nameplate{font-size:3.5vw}.work{padding:9px 6px}#tabs button{width:30px}#tabs{gap:1px}.stampRow button{width:37px;height:37px;min-height:37px}.actions button{font-size:.87rem}.stampRow{font-size:.81rem}}
+@media(max-height:680px){.work{gap:5px;padding:7px 8px 10px}#bottom{padding:4px 6px 10px}.call,#finishText{min-height:1.55em;margin-bottom:4px}#steps span{padding:4px 0 5px}footer .index{min-height:42px}.shop{height:99%}}
+@media(min-aspect-ratio:82/100) and (max-height:650px){
+ .work{width:min(96vw,160vh);display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;padding:9px 12px;column-gap:10px}
+ #mat{grid-column:1;grid-row:1/4}header,#steps,#bottom{grid-column:2}.work header{flex-wrap:wrap;gap:4px}.jobname h2{font-size:1rem}
+ #bottom{align-self:center;padding:7px 8px 12px}.actions{flex-wrap:wrap;gap:5px}.actions button{font-size:.9rem}.actions [data-icon]{width:17px;height:17px}.call,#finishText{font-size:1rem;min-height:52px}
+ #tabs button{width:31px;height:35px}.shop{grid-template-rows:17% 1fr 15%;width:min(93vw,130vh)}h1{font-size:min(5.8vh,4vw)}.nameplate{font-size:clamp(11px,2.6vh,15px)}footer .index{min-height:36px;height:37px;font-size:.91rem}footer .round{width:38px;height:38px}#shelf{--fr:11px}.toy{inset:4% 6% 22%}.medals svg{width:12px}
+}
+@media(max-height:440px){.shop{grid-template-rows:18% 1fr 16%}.work{width:99vw}#steps span{font-size:.78rem}header button.round{height:38px;min-height:38px;width:38px}.actions [data-icon]:not(.round *){display:none}.nameplate{padding-top:.2em;padding-bottom:.3em}}
+.reduced *{transition:none!important;animation:none!important}
+
+#badges{display:flex;align-items:center;justify-content:center;gap:6px;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);border-radius:18px;background:#835332dd;border:2px solid #683618;padding:3px 6px 5px;white-space:nowrap}
+#badges button{width:42px;min-height:42px;height:42px;box-shadow:inset 0 -3px #d89959,0 2px #532a13;border:2px solid #572f1b;border-radius:12px;padding:1px}
+#badges button[aria-pressed=true]{background:#358267;box-shadow:inset 0 2px #9ad6a8;border-color:#fff0bd;color:white}
+#badges small{color:#fff1cb;font-size:.8rem;line-height:1.15;text-align:center}
+@media(max-height:570px),(max-width:350px){#badges{bottom:4px;gap:3px;padding:2px 5px 3px}#badges button{min-height:36px;height:36px;width:36px}#badges small{font-size:.75rem}}
+@media(max-width:320px){#badges small{display:none}}
+#explain{font-size:.84rem;color:#764728;text-align:center;margin:0 0 3px}
+#over #finishText{min-height:1.5em}
+#steps .current{animation:lightIn .25s ease-out}
+@keyframes lightIn{from{opacity:.65;transform:translateY(-3px)}}
+
+
+.pareHome{display:grid;place-items:center;border:2px solid var(--border);width:46px;height:46px;flex:none;padding:9px;border-radius:50%;background:linear-gradient(#fff7d8,#ffe4a1);box-shadow:inset 0 2px #fff9e5,inset 0 -3px #edbd76,0 3px #7d3d20,0 5px #5225156b}
+.pareHome svg{width:100%;height:auto;display:block}
+.pareHome:focus-visible,.siteLinks a:focus-visible{outline:3px solid #70efff;outline-offset:2px}
+.siteLinks{margin-top:16px;padding-top:11px;border-top:2px dashed #d6aa70;display:flex;align-items:center;justify-content:space-around;gap:8px;flex-wrap:wrap}
+.siteLinks a{color:#255945;text-underline-offset:3px;font-size:14px;line-height:1.7}
+@media(max-width:400px){footer{gap:7px}footer .index{padding-inline:10px;gap:5px;font-size:.95rem}footer .index.round{padding:0}.pareHome{width:42px;height:42px;padding:8px}}
+@media(max-width:347px){footer .index{padding-inline:7px;font-size:.88rem}footer .index [data-icon=album]{display:none}}
+@media(max-height:650px) and (min-aspect-ratio:82/100){.pareHome{width:38px;height:38px;padding:6px}}
+</style></head>
+<body data-game="koguma-atelier"><div id="bg"></div><div id="defs"></div>
+<main>
+<section id="menu" aria-label="工房">
+ <div class="shop">
+  <div class="sign"><span class="rope"></span><h1><span id="bear"></span><span>こぐまの<b>手しごと屋</b></span></h1></div>
+  <div id="shelf"></div>
+  <footer><a class="pareHome" href="/#card-105" title="パレあそびに戻る" aria-label="パレあそびに戻る"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3L21 11M5 10V21H10V15H14V21H19V10"/></svg></a><button class="index" data-act="album"><span data-icon="album"></span>手しごと帳 <span id="count"></span></button><button data-act="prefs" aria-label="設定" class="index round"><span data-icon="cog"></span></button></footer>
+ </div>
+</section>
+<section id="desk" hidden aria-label="作業台">
+ <div class="work">
+  <header><button data-act="home" class="index round" aria-label="工房に戻る"><span data-icon="home"></span></button>
+  <div class="jobname"><small id="type"></small><h2 id="job"></h2></div><div id="tabs"></div></header>
+  <div id="steps"></div>
+  <div id="mat"><div id="pad" tabindex="0" role="application" aria-label="作業する場所" aria-describedby="instruction"></div>
+  <div id="badges" hidden></div><div id="tip" role="status"></div></div>
+  <div id="bottom">
+  <div id="task"><div class="call"><p id="instruction" aria-live="polite"></p><span id="status"></span></div>
+  <div class="actions"><button data-act="restart"><span data-icon="redo"></span>やり直す</button><button data-act="hint" class="primary"><span data-icon="light"></span>ヒント</button><button data-act="prefs" class="round" aria-label="設定"><span data-icon="cog"></span></button></div></div>
+  <div id="over" hidden><p id="explain">品物にさわると動くよ</p><p id="finishText" aria-live="polite"></p><div class="actions"><button data-act="again">もう一度</button><button data-act="next" class="primary" id="nextJob"></button></div></div>
+  </div>
+ </div>
+</section>
+</main>
+<dialog id="window"><div class="bar"><h2 id="subtitle"></h2><button data-act="close" aria-label="閉じる" class="round">×</button></div><div id="content"></div><nav class="siteLinks"><a href="/#card-105">パレあそび</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a></nav></dialog>
+<div id="effects" aria-hidden="true"></div>
+<script src="game.js?v=1"></script>
+<script defer src="/assets/pare-analytics.js?v=1"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+</body></html>
