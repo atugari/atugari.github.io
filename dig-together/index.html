@@ -132,7 +132,7 @@ main:not(.compact) nav button{font-size:clamp(12px,3.45cqw,16px)}main:not(.compa
 .back-home{display:grid;place-items:center;color:inherit;text-decoration:none;flex:none;width:40px;height:40px}
 .back-home:focus-visible{outline:3px solid var(--focus)}
 dialog a.btn{display:block;text-align:center;text-decoration:none}
-.back-home{background:#14162dc9;border-radius:9px;color:#b9e9ff}.heading h1,#link{white-space:nowrap}@container(max-width:365px){h1 canvas{display:none}}@container(max-width:320px){.heading h1{font-size:18px}#link{padding:6px}.heading{gap:3px}}</style></head>
+.back-home{background:#14162dc9;border-radius:9px;color:#b9e9ff}.heading h1,#link{white-space:nowrap}@container(max-width:365px){h1 canvas{display:none}}@container(max-width:320px){.heading h1{font-size:18px}#link{padding:6px}.heading{gap:3px}}.data-info{display:flex;justify-content:center;gap:16px;margin-top:16px;border-top:1px solid currentColor;font-size:14px;color:var(--muted)}.data-info a{display:flex;align-items:center;min-height:44px;color:inherit}</style></head>
 <body><canvas id="vista" aria-hidden="true"></canvas>
 <main class="compact">
  <header class="heading"><a class="back-home mini" href="/" aria-label="パレあそびのホームへ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 10v11h5v-7h4v7h5V10"/></svg></a><h1><canvas data-icon="pick" width="64" height="64"></canvas>みんなで採掘</h1><button id="link" title="接続状況">接続中</button><button id="help" data-i="help" aria-label="あそびかた"></button></header>
@@ -146,7 +146,7 @@ dialog a.btn{display:block;text-align:center;text-decoration:none}
  <nav><button id="shop"><canvas data-icon="anvil" width="64" height="64"></canvas>工房<i id="alert" hidden></i></button><button id="map"><canvas data-icon="map" width="64" height="64"></canvas>地図</button><button id="book"><canvas data-icon="chest" width="64" height="64"></canvas>図鑑</button><button id="moreNav"><span class="menuIcon">☰</span>メニュー</button></nav>
  <div class="hub"><button id="base">基地</button><button id="tasks">任務</button><button id="team">協力</button><button id="audio">音設定</button></div>
 </main>
-<dialog aria-labelledby="modTitle"><header><h2 id="modTitle"></h2><button class="close" data-i="close" aria-label="閉じる"></button></header><div id="content"></div></dialog><div id="toast" role="status"></div>
+<dialog aria-labelledby="modTitle"><header><h2 id="modTitle"></h2><button class="close" data-i="close" aria-label="閉じる"></button></header><div id="content"></div><div class="data-info"><a href="/privacy.html#dig-together">記録と公開範囲</a><a href="/contact.html">お問い合わせ</a></div></dialog><div id="toast" role="status"></div>
 <script src="game.js"></script><!-- Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
