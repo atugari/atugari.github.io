@@ -32,12 +32,18 @@ async function test(browser,url,width,height) {
     await p.tap('#magic-generate');
     await p.waitForSelector('.magic-question');
     await p.tap('.magic-question > summary');
-    const cells=p.locator('.mp-cell');
+    // The native details 'toggle' event renders the board in a later task.
+    // Wait for a visible, interactive cell, then still check every blank.
+    const cells=p.locator('.magic-question[open] .mp-cell');
+    await cells.first().waitFor({state:'visible'});
+    await p.waitForSelector('.magic-question[open] .mp-keypad button:enabled');
     const answer=await p.evaluate(()=>JSON.parse(localStorage.getItem('np-magic-square-v1')).items[0]);
     const gaps=answer.solution.filter((_,i)=>!answer.puzzle[i]);
     assert.equal(await cells.count(),gaps.length);assert.ok(gaps.length>0);
     const put=async v=>p.locator('.mp-keypad button').nth(v-1).tap();
     const tool=async name=>p.getByRole('button',{name,exact:true}).tap();
+    const box=await cells.first().boundingBox();
+    assert.ok(box.height>=42 && box.width>=38,'blank touch area');
     await cells.first().tap();await put(gaps[0]===1?2:1);await tool('答え合わせ');
     assert.match(await p.locator('.mp-controls [role=status]').innerText(),/違う/);
     await tool('一手戻す');assert.equal(await cells.first().textContent(),'');
@@ -87,7 +93,7 @@ async function test(browser,url,width,height) {
   }
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
   assert.deepEqual(errors,[]);
- }catch(e){throw new Error(url+' '+width+'x'+height+' '+e.message)}finally{await p.close()}
+ }catch(e){throw new Error(url+' '+width+'x'+height+' '+e.stack+' '+errors.join(', '))}finally{await p.close()}
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,args:['--disable-dev-shm-usage']});
