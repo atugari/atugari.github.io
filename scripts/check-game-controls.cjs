@@ -26,7 +26,28 @@ async function test(browser,url,width,height) {
     await p.tap('#return-play');
     await p.waitForFunction(()=>scrollY===0);
   }
-  if(url==='/koguma-atelier/'){
+  if(url.endsWith('/magic-square.html')){
+    const size=width===320?5:width===667?4:3;
+    await p.selectOption('#magic-size',String(size));
+    await p.tap('#magic-generate');
+    await p.waitForSelector('.magic-question');
+    await p.tap('.magic-question > summary');
+    const cells=p.locator('.mp-cell');
+    const answer=await p.evaluate(()=>JSON.parse(localStorage.getItem('np-magic-square-v1')).items[0]);
+    const gaps=answer.solution.filter((_,i)=>!answer.puzzle[i]);
+    assert.equal(await cells.count(),gaps.length);assert.ok(gaps.length>0);
+    const put=async v=>p.locator('.mp-keypad button').nth(v-1).tap();
+    const tool=async name=>p.getByRole('button',{name,exact:true}).tap();
+    await cells.first().tap();await put(gaps[0]===1?2:1);await tool('答え合わせ');
+    assert.match(await p.locator('.mp-controls [role=status]').innerText(),/違う/);
+    await tool('一手戻す');assert.equal(await cells.first().textContent(),'');
+    for(const v of gaps)await put(v);
+    await tool('答え合わせ');assert.match(await p.locator('.mp-controls [role=status]').innerText(),/正解！/);
+    p.once('dialog',d=>d.dismiss());await tool('やり直す');assert.notEqual(await cells.first().textContent(),'');
+    p.once('dialog',d=>d.accept());await tool('やり直す');assert.equal(await cells.first().textContent(),'');
+    await p.reload();await p.waitForSelector('.magic-question');
+    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('np-magic-square-v1')).items[0]),answer);
+  } else if(url==='/koguma-atelier/'){
     const keys=p.locator('#shelfTabs button,#shelf .cubby');
     assert.equal(await keys.count(),11);
     await p.waitForFunction(()=>!document.querySelector('.shop').getAnimations().some(a=>a.playState==='running'));
@@ -71,7 +92,8 @@ async function test(browser,url,width,height) {
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,args:['--disable-dev-shm-usage']});
  try{
-  const games=[...new Set(['/koguma-atelier/','/puzzles/pipes/','/maze-books/ice/','/pudding/','/hanabi-fever/game.html',...newest])];
+  const current=JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'),'utf8')).version;
+  const games=[...new Set([`/nanpure/releases/${current}/notebook/magic-square.html`,'/koguma-atelier/','/puzzles/pipes/','/maze-books/ice/','/pudding/','/hanabi-fever/game.html',...newest])];
   for(const url of games){
    for(const [w,h] of [[320,568],[667,375],[1280,800]]) await test(browser,url,w,h);
    console.log('Checked controls',url);

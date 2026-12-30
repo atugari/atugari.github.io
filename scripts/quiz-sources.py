@@ -179,7 +179,9 @@ def describe(ref, entry):
     text = ['掲載先　' + (f'{publisher}（{host}）' if publisher else host)]
     if entry.get('lastOk'):
         text.append('リンク応答確認　' + entry['lastOk'])
-    if entry.get('paused'):
+    if entry.get('manualHold') and entry.get('paused') and entry.get('result')=='review':
+        text.append('資料への接続を確認できないため、資料名と確認箇所を掲載しています。')
+    elif entry.get('paused'):
         text.append('リンク先のページが見つからないため、資料名のみ掲載しています。')
     elif entry.get('result') == 'review':
         text.append('自動点検で確認できず（' + entry['checked'] + '）')
@@ -195,7 +197,13 @@ def enrich(ref, states):
 def source_html(ref, key, index):
     label = '出典' if index == 1 else '補足資料'
     title = escape(ref['title'])
-    if not ref['paused']:
+    if ref['paused']:
+        return (f'<div class="cite"><span>{label}</span><strong>{title}</strong>'
+                f'<small>確認する箇所：{escape(ref["locator"])}</small>'
+                f'<small class="link-info">{escape(ref["linkInfo"])}</small>'
+                f'<a class="report-source" href="/contact.html#quiz={key}&amp;ref={index}&amp;review=1" '
+                f'target="_blank" rel="noopener noreferrer" aria-label="{label}について連絡（別タブ）">資料について連絡</a></div>')
+    else:
         title = f'<a href="{escape(ref["url"])}" rel="noopener noreferrer" target="_blank">{title}</a>'
     return (f'<div class="cite"><span>{label}</span>{title}'
             f'<small>確認する箇所：{escape(ref["locator"])}</small>'

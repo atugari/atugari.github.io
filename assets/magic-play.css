@@ -1,0 +1,12 @@
+.magic-preview .magic-board button.mp-cell,.mp-controls button{box-sizing:border-box;min-width:0;min-height:44px;padding:3px;border:1px solid #337472;background:#fff;color:#115c5b;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+.magic-preview .magic-board button.mp-cell{display:block;margin:0;width:100%;height:100%;border:none;background:#eaf7f6;border-radius:3px}
+.magic-preview .magic-board button.mp-cell[aria-pressed=true]{box-shadow:inset 0 0 0 3px #087374;background:#c2efe9}
+.magic-preview .magic-board button.mp-repeat{color:#a12618;text-decoration:underline}
+.mp-controls .mp-keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.mp-controls .mp-keypad:has(:last-child:nth-child(9)){grid-template-columns:repeat(3,1fr)}
+.mp-controls .mp-keypad:has(:last-child:nth-child(16)){grid-template-columns:repeat(4,1fr)}
+.mp-controls .mp-tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mp-tools button{flex:1 0 auto;padding:5px 10px}
+.mp-controls button.mp-used,.mp-controls button:disabled{background:#eceeee;color:#50645f;border-color:#c4cecb}
+.mp-controls .mp-guide,.mp-controls p[role=status]{line-height:1.65;font-size:15px;margin:10px 0}
+.magic-preview button:focus-visible{outline:3px solid #a54b06;outline-offset:1px}

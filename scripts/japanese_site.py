@@ -202,6 +202,8 @@ document.addEventListener('DOMContentLoaded',()=>{
             if out!=s:file.write_text(out,encoding='utf-8')
     from field_guides import enrich
     updated=enrich(root)
+    from site_polish import polish
+    updated.update(polish(root))
     # Remove only the four discontinued placeholder documents. Keep shared files
     # such as collection/entry.js that are used by the notebook.
     for key in ('collection-test','collection','exhibitions','gallery'):
