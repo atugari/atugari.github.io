@@ -21,6 +21,11 @@ async function test(browser,url,width,height) {
   await p.goto(base+url,{waitUntil:'load',timeout:30000});
   await p.evaluate(()=>document.fonts.ready);
   assert.equal(await p.locator('html').getAttribute('lang'),'ja');
+  if(await p.locator('#play-notes').count()){
+    assert.ok(await p.locator('#play-notes').evaluate(e=>e.getBoundingClientRect().top>=innerHeight-2));
+    await p.tap('#return-play');
+    await p.waitForFunction(()=>scrollY===0);
+  }
   if(url==='/koguma-atelier/'){
     const keys=p.locator('#shelfTabs button,#shelf .cubby');
     assert.equal(await keys.count(),11);
@@ -37,6 +42,8 @@ async function test(browser,url,width,height) {
     await p.locator(url.includes('maze-books')?'.lv-btn:visible:enabled':'#start').first().tap();
     await p.tap('#pp-how');
     assert.ok((await p.locator('.pp-window p').first().innerText()).length>8);
+    const hint=await p.locator('#first-move-text').textContent();
+    assert.ok(hint && (await p.locator('.pp-window').innerText()).includes(hint));
     await p.tap('.pp-window .pp-stay');
     if(url.includes('pipes')){
       const board=p.locator('#board');

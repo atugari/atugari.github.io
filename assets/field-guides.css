@@ -1,0 +1,38 @@
+/* Draw the numbered key over the captured play area, outside the interactive game. */
+#scene-guide{margin:1.2em 0 1.7em;background:white;border-radius:18px;border:1px solid #dadfd6;padding:clamp(13px,3.4vw,24px)}
+#scene-guide .scene-pair{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:22px;align-items:center}
+#scene-guide .scene-photo{position:relative;margin:auto;width:100%;max-width:390px}
+#scene-guide img{display:block;width:100%;height:auto;border-radius:12px}
+#scene-guide ol{list-style:none;margin:0;padding:0;counter-reset:part}
+#scene-guide li{position:relative;padding-left:2.25em;font-size:.94rem;line-height:1.72;counter-increment:part}
+#scene-guide li+li{margin-top:1.05em}
+#scene-guide li:before,#scene-guide b{display:grid;place-items:center;position:absolute;background:#173c4d;color:#fff;width:23px;height:23px;box-shadow:0 0 0 2px #fff,0 2px 6px #1323264d;border-radius:50%;font:bold 14px/1 system-ui}
+#scene-guide li:before{content:counter(part);left:0;top:2px}
+#scene-guide b{transform:translate(-50%,-50%);width:clamp(19px,5.3vw,23px);height:clamp(19px,5.3vw,23px)}
+#scene-guide strong{display:block;color:var(--ink);margin-bottom:3px;font-size:1.04rem}
+@media(max-width:680px){#scene-guide .scene-pair{grid-template-columns:1fr}.intro a[href="#practice"]{display:inline-flex;align-items:center;min-height:44px}}
+@media screen{
+ #first-move{box-sizing:border-box;max-width:46rem;margin:1.1rem auto;padding:14px 17px;border:1px solid #c3ddcf;border-left:5px solid #256953;border-radius:14px;color:#194938;background:#f2fbf5;text-align:left;white-space:normal;line-height:1.6;font-size:1rem}
+ #first-move p{font:400 16px/1.8 system-ui,sans-serif;color:#213e39;text-align:left;margin:.25em 0 0}
+ #first-move strong{font-weight:750}
+ html:has(#play-stage){overflow-y:auto;height:auto;min-height:100%}
+ body:has(#play-stage){height:auto;display:block;overflow:visible}
+ #play-stage{width:100%;display:flex;align-items:center;justify-content:center;min-height:100svh}
+ body[data-game="koguma-atelier"] #play-stage{height:100dvh}
+ body[data-game="pudding"]:has(#play-stage){background-attachment:fixed}
+ #play-notes{isolation:isolate;margin:10px auto 0;position:relative;box-sizing:border-box;width:min(100% - 24px,650px);padding:clamp(18px,5vw,32px);border-radius:24px 24px 0 0;background:#fffcf4;color:#283d36;user-select:text;-webkit-user-select:text;touch-action:pan-y pinch-zoom;font:400 16px/1.85 system-ui,sans-serif}
+ #play-notes strong{color:#166454;font-size:.95rem}
+ #play-notes h2{font:800 clamp(20px,4vw,25px)/1.5 system-ui,sans-serif;margin:5px 0 10px;color:#183d37}
+ #play-notes h3{font:750 18px/1.55 system-ui,sans-serif;margin:1em 0 .25em;color:#7e4320}
+ #play-notes p{margin:0 0 1em;color:#283d36}
+ #play-notes a,#play-notes button{box-sizing:border-box;display:inline-flex;width:auto;align-items:center;justify-content:center;min-height:44px;border-radius:12px;box-shadow:none;font:700 15px/1.5 system-ui,sans-serif;background:#126450;color:white;text-decoration:none;padding:10px 14px;margin:0 5px 7px 0;border:2px solid #126450;cursor:pointer;white-space:normal}
+ #play-notes button{background:white;color:#115243}
+ #play-notes button[hidden]{display:none}
+ #play-notes :focus-visible{outline:3px solid #ea813a;outline-offset:3px}
+}
+@media print{#first-move,#play-notes{display:none!important}}
+#scene-guide h2,#play-notes h2{text-wrap:balance}
+@media screen{
+ body:has(#first-move) footer a[href]{display:inline-flex;min-height:44px;align-items:center;vertical-align:middle;touch-action:manipulation}
+ body[data-game="pipes"] #board button svg{display:block;width:100%;height:100%}
+}

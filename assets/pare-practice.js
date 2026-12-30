@@ -60,7 +60,7 @@
     const rule=text(source?.querySelector('#rules,.kind-desc,p'));
     const list=Array.from(source?.querySelectorAll('li')||[]).slice(0,4).map(text).filter(t=>t.length<145);
     const hint=text(by('guide'))||text(by('action'));
-    const parts=[rule,...list,hint].filter(Boolean);
+    const parts=[rule,text(by('first-move-text')),...list,hint].filter(Boolean);
     show('遊び方',[...new Set(parts),'「一手戻す」で直前の操作を取り消せます。パソコンでは Ctrl＋Z または ⌘＋Z も使えます。']);
   };
   undo.textContent='一手戻す';

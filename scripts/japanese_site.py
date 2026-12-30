@@ -1,7 +1,7 @@
 """Prepare the Japanese public edition of the assembled site.
 
 Source translations stay in the repository. Only the Pages artifact changes.
-Legacy bookmarks keep room parameters and fragments and have a no-JS fallback.
+Retired language pages are absent from the artifact and use the shared 404.
 """
 from pathlib import Path
 import json
@@ -21,14 +21,6 @@ def target(path):
         return '/' if len(items)==1 else '/'+items[1]+'/'
     if len(items)==2 and items[0]=='nanpure' and items[1] in LOCALES:
         return '/nanpure/'
-
-def redirect(to):
-    return f'''<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>日本語ページに移動します｜パレあそび</title>
-<link rel="canonical" href="{BASE}{to}">
-<script>const u=new URL("{to}",location.origin);u.search=location.search;u.searchParams.delete('lang');u.hash=location.hash;location.replace(u.href)</script>
-<meta http-equiv="refresh" content="0;url={to}"></head><body><a href="{to}">パレあそびの日本語ページへ</a></body></html>'''
 
 def single(html,old,new):
     if html.count(old)!=1: raise ValueError(f'Expected one {old[:60]}')
@@ -72,14 +64,14 @@ def prepare(path,s):
         s=single(s,'</body>',PRACTICE+'</body>')
     if path=='koguma-atelier/index.html':
         s=s.replace('game.js?v=20261228g','game.js?v=20261230ja')
-        s=single(s,'</body>',WORKSHOP+'<script defer src="/assets/pare-practice.js"></script></body>')
+        s=single(s,'</body>',WORKSHOP+'<script defer src="/assets/pare-practice.js?v=2"></script></body>')
     if path=='dig-together/index.html':
         s=s.replace('game.js?v=depth1','game.js?v=depth1jp')
         s=s.replace('</head>','<style>dialog .data-info a{display:inline-flex;align-items:center;min-height:40px}header #help{min-width:40px;min-height:40px}</style></head>')
     if path in SHORT_GAMES:
         s=single(s,'src="player.js"','src="player.js?v=jp1"')
     if path=='pudding/index.html':
-        s=single(s,'</body>','<script defer src="/assets/pare-practice.js"></script></body>')
+        s=single(s,'</body>','<script defer src="/assets/pare-practice.js?v=2"></script></body>')
         s=single(s,'</head>',PUDDING+'</head>')
     if path=='hanabi-fever/game.html':
         s=single(s,'</head>',HANABI+'</head>')
@@ -89,7 +81,7 @@ def prepare(path,s):
         s=grades(s)
     return s
 
-PRACTICE='<link rel="stylesheet" href="/assets/pare-practice.css"><script defer src="/assets/pare-practice.js"></script>'
+PRACTICE='<link rel="stylesheet" href="/assets/pare-practice.css"><script defer src="/assets/pare-practice.js?v=2"></script>'
 WORKSHOP="""<style>
 .shop>footer{gap:clamp(4px,1.6vw,12px);width:100%;justify-content:center}
 .shop>footer pare-controls{margin:0}
@@ -196,25 +188,40 @@ document.addEventListener('DOMContentLoaded',()=>{
     workshop.write_text(grades(workshop.read_text(encoding='utf-8')).replace('lang="en"','lang="ja"'),encoding='utf-8')
     actions(root)
     nanpure(root)
-    redirects={}
+    retired={}
     for file in root.rglob('*.html'):
         path=file.relative_to(root).as_posix()
         to=target('/'+path.removesuffix('index.html'))
         if to:
             if not (root/to.strip('/')/'index.html').exists(): raise ValueError(to)
-            redirects['/'+path.removesuffix('index.html')]=to
-            file.write_text(redirect(to),encoding='utf-8')
+            retired['/'+path.removesuffix('index.html')]=to
+            file.unlink()
         else:
             s=file.read_text(encoding='utf-8')
             out=prepare(path,s)
             if out!=s:file.write_text(out,encoding='utf-8')
+    from field_guides import enrich
+    updated=enrich(root)
+    # Remove only the four discontinued placeholder documents. Keep shared files
+    # such as collection/entry.js that are used by the notebook.
+    for key in ('collection-test','collection','exhibitions','gallery'):
+        file=root/'nanpure'/key/'index.html'
+        if file.is_file():
+            if 'このページは終了しました' not in file.read_text(encoding='utf-8'):
+                raise ValueError('Check for a new notebook page: '+key)
+            file.unlink()
+        retired['/nanpure/'+key+'/']='/nanpure/'
+    for path in sorted(retired,key=len,reverse=True):
+        directory=root/path.strip('/')
+        if directory.is_dir() and not any(directory.iterdir()):directory.rmdir()
+        if (directory/'index.html').exists():raise ValueError(path)
     xml=root/'sitemap.xml'
     doc=ET.parse(xml)
     site=doc.getroot()
     for child in list(site):
         path=urlsplit(child.findtext(f'{{{NS}}}loc')).path
-        if path in redirects:site.remove(child)
-        elif path in ('/','/games/','/strategy/','/nanpure/','/mahjong/','/morris/','/reversi/',*['/'+x[0]+'/' for x in LESSONS]):
+        if path in retired:site.remove(child)
+        elif path in updated or path in ('/','/games/','/strategy/','/nanpure/','/mahjong/','/morris/','/reversi/',*['/'+x[0]+'/' for x in LESSONS]):
             stamp=child.find(f'{{{NS}}}lastmod')
             if stamp is not None and (stamp.text or '')<DAY:stamp.text=DAY
     for row in LESSONS:
@@ -230,15 +237,16 @@ document.addEventListener('DOMContentLoaded',()=>{
         page=root/path[1:]
         if page.is_dir():page=page/'index.html'
         s=page.read_text(encoding='utf-8')
-        if url in seen or path in redirects or not re.search(r'<html[^>]+lang="ja(?:-JP)?"',s,re.I) or re.search(r'<link\b[^>]*hreflang=',s,re.I) or 'name="robots" content="noindex' in s:raise ValueError('Check Japanese page '+path)
+        if url in seen or path in retired or not re.search(r'<html[^>]+lang="ja(?:-JP)?"',s,re.I) or re.search(r'<link\b[^>]*hreflang=',s,re.I) or 'name="robots" content="noindex' in s:raise ValueError('Check Japanese page '+path)
         if not all(robots.can_fetch(ua,url) for ua in ('Google-Display-Ads-Bot','Mediapartners-Google','Googlebot')):raise ValueError(path)
         for link in re.findall(r'<a\b[^>]*\bhref="([^"]*)"',s,flags=re.I):
-            if link.removeprefix(BASE) in redirects:raise ValueError(f'Old navigation on {url}: {link}')
+            p=urlsplit(link)
+            if p.netloc in ('','pareasobi.com') and p.path.removesuffix('index.html').rstrip('/')+'/' in retired:raise ValueError(f'Old navigation on {url}: {link}')
         seen.add(url)
-    if len(redirects)<316:raise ValueError('Incomplete migration')
+    if len(retired)<320:raise ValueError('Incomplete migration')
     ET.indent(doc)
     doc.write(xml,encoding='utf-8',xml_declaration=True)
-    print(f'Japanese edition: {len(seen)} pages and {len(redirects)} legacy redirects')
+    print(f'Japanese edition: {len(seen)} pages and {len(retired)} retired paths')
     check_games(root)
 
 def check_games(root):
