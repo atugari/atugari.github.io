@@ -139,6 +139,9 @@ def main(root):
     share_translations(root, notebooks)
     share_notebook_audio(root, notebooks)
     remove_puzzle_book_source_copies(root)
+    # Publish the Japanese edition after assembling the reusable game assets.
+    from japanese_site import build
+    build(root)
     after = size(root)
     print(f'Pages payload: {before:,} → {after:,} bytes (before archive overhead)')
     if after >= PAGES_LIMIT:
