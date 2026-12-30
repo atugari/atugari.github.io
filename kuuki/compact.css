@@ -298,3 +298,19 @@ body[data-ux-game=solitaire] main.k-table .tools select{white-space:nowrap;font-
   body[data-ux-game=tube-sort] main.k-table #board .tube .glass{max-width:90%}
   body[data-ux-game=tube-sort] main.k-table #board .tube .glass::before{width:94%;left:3%}
 }
+
+/* Sound and return stay available even after scrolling through the rankings. */
+body[data-ux-game] .k-sheet .k-bar #sound {
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;width:auto;min-width:94px;min-height:44px;margin:0 0 0 auto;
+  padding:7px 12px;border:2px solid #226457;border-radius:11px;
+  font:700 15px/1.25 system-ui,sans-serif;white-space:nowrap;color:#144b41;
+  background:white;cursor:pointer;touch-action:manipulation;box-shadow:none
+}
+body[data-ux-game] .k-sheet .k-bar #sound[aria-pressed=true]{background:#dcf5ed}
+body[data-ux-game] .k-sheet .k-bar .k-return{min-height:44px;font-size:14px}
+body[data-ux-game] .k-sheet .k-bar button:focus-visible{outline:3px solid #206fc5;outline-offset:1px}
+@media(max-width:420px){
+  body[data-ux-game] .k-sheet .k-bar b{display:none}
+  body[data-ux-game] .k-sheet .k-bar #sound{margin-left:0}
+}

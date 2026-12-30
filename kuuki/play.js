@@ -73,7 +73,13 @@
        goal.textContent='指で滑らせて同じ数を重ねよう。';
      }
      const sound=by('sound');
-     if(sound&&head.contains(sound))bar.after(sound);
+     if(sound){
+       // Keep the game's own sound settings and event handlers.
+       bar.insertBefore(sound,close);
+       const sync=()=>sound.setAttribute('aria-pressed',String(/オン|ON/.test(sound.textContent)));
+       sync();
+       new MutationObserver(sync).observe(sound,{childList:true,subtree:true,characterData:true});
+     }
      menu.setAttribute('aria-haspopup','dialog');
      head.append(menu);
      const controls=panel.querySelector('pare-controls');
