@@ -1365,6 +1365,9 @@ function saveLocal(){
       finishedHere=true;localSave=null;
       table.save("morris-local",null);
       document.dispatchEvent(new Event("pare-game-complete"));
+      var humanMoves=logEntries.filter(function(e,i){return e.to!==null&&e.to!==undefined&&(!vsCpu||i%2===0)});
+      document.dispatchEvent(new CustomEvent("pare-metric",{detail:{metric:"morris_placed",value:humanMoves.length}}));
+      document.dispatchEvent(new CustomEvent("pare-metric",{detail:{metric:"morris_captured",value:humanMoves.filter(function(e){return e.take!==null&&e.take!==undefined}).length}}));
       if(vsCpu){
         var key="morris-record-"+variant+"-"+cpuLevel,st=table.read(key,[0,0,0]);
         st[S.draw?1:S.winner==="B"?0:2]++;table.save(key,st);

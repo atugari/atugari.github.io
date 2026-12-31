@@ -89,7 +89,7 @@
       if(!choices.length)turn=0;
       else{text+='　'+color(turn)+'はパス';turn=p}
     }
-    frames.push({b:m.b,last:m.i,turn,marks:m.flips,text,passed:p===turn});
+    frames.push({b:m.b,last:m.i,turn,marks:m.flips,text,passed:p===turn,mover:p});
   }
   function play(m,keyboard=false){
     if(!started){started=true;document.dispatchEvent(new Event('pare-game-start'))}
@@ -103,6 +103,9 @@
         T.save('rv-level-'+level,stats);
       }
       document.dispatchEvent(new Event('pare-game-complete'));
+      const human=frames.slice(1).filter(f=>pair||f.mover===1);
+      document.dispatchEvent(new CustomEvent('pare-metric',{detail:{metric:'reversi_placed',value:human.length}}));
+      document.dispatchEvent(new CustomEvent('pare-metric',{detail:{metric:'reversi_flipped',value:human.reduce((n,f)=>n+(f.marks?.length||0),0)}}));
     }
     save();render(true);
     if(keyboard&&!current().turn)$('again').focus({preventScroll:true});

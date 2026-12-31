@@ -4062,7 +4062,13 @@
           showRecord.disabled=!history.length||(!gameOver&&mode==="cpu"&&turn===WHITE);
           undoBtn.disabled=!history.length||gameOver;
           if(history.length&&!hasStarted){hasStarted=true;document.dispatchEvent(new Event("pare-game-start"))}
-          if(gameOver&&!completed){completed=true;document.dispatchEvent(new Event("pare-game-complete"))}
+          if(gameOver&&!completed){completed=true;document.dispatchEvent(new Event("pare-game-complete"));
+            var flipped=0,captured=0;
+            history.forEach(function(s,k){var i=moveLog[k].cell;if(i===99)return;if(mode==="cpu"&&s.turn!==BLACK)return;var m=simulate(s.board,i>>3,i%8,s.turn);if(m){flipped+=m.flips.length;captured+=m.captured.length;}});
+            document.dispatchEvent(new CustomEvent("pare-metric",{detail:{metric:"gomoku_osego_flipped",value:flipped}}));
+            document.dispatchEvent(new CustomEvent("pare-metric",{detail:{metric:"gomoku_osego_captured",value:captured}}));
+            if(resultWinner){var loser=opp(resultWinner);var near=legalMovesOn(board,loser,seenSet).some(function(m){return !!findLine(m.sim.board,loser)});if(near)document.dispatchEvent(new CustomEvent("pare-metric",{detail:{metric:"near_miss_finishes",value:1}}));}
+          }
         }
         previewBox.onchange=function(){savePrefs();clearPreview();statusText.textContent=describe()};
         showRecord.onclick=function(){
