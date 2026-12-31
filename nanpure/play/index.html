@@ -920,19 +920,13 @@ function inputDigit(d){
  if(!cur||cur.cleared||cur.selGi<0)return;
  const gi=cur.selGi;
  if(cur.rec.puzzle[gi])return;
- if(d&&cur.grid[gi]!==d){cur.metricDigits=(cur.metricDigits||0)+1;if(d===cur.rec.solution[gi]){cur.metricCorrectCells=cur.metricCorrectCells||new Set();cur.metricCorrectCells.add(gi);}else cur.metricMistakes=(cur.metricMistakes||0)+1;}
  cur.history.push([gi,cur.grid[gi]]);if(cur.history.length>300)cur.history.shift();
  cur.grid[gi]=d;cur.wrong.delete(gi);
  saveProgress();paint();
  if(cur.grid.every((v,i)=>v===cur.rec.solution[i]))setCleared();
 }
 function setCleared(){
- if(cur.cleared)return;
  cur.cleared=true;const m=$('play-msg');m.textContent='クリア！';m.classList.add('clear');saveProgress();
- document.dispatchEvent(new Event('pare-game-complete'));
- document.dispatchEvent(new CustomEvent('pare-metric',{detail:{metric:'digits_entered',value:cur.metricDigits||0}}));
- document.dispatchEvent(new CustomEvent('pare-metric',{detail:{metric:'correct_entries',value:cur.metricCorrectCells?cur.metricCorrectCells.size:0}}));
- document.dispatchEvent(new CustomEvent('pare-metric',{detail:{metric:'mistakes',value:cur.metricMistakes||0}}));
 }
 function renderPad(){
  const pad=$('pad');pad.innerHTML='';
@@ -1021,8 +1015,6 @@ function printItemHTML(rec,idx,total,values,ans){
 }
 function runPrint(html){
  $('print-area').innerHTML=html;
- const problems=(html.match(/class="p-(item|ans)"/g)||[]).length;
- if(problems)document.dispatchEvent(new CustomEvent('pare-metric',{detail:{metric:'print_problems',value:problems}}));
  setTimeout(()=>window.print(),40);
 }
 window.addEventListener('afterprint',()=>{$('print-area').innerHTML='';});
