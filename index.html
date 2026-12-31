@@ -317,6 +317,33 @@
 }
 .parade-news:has(~ #hub-today[hidden]){display:none}
 </style>
+<style>
+/* Android app announcement on the portal home only. */
+.np-app-launch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 22px;align-items:center;margin:0 0 15px;padding:19px 22px;background:#e8f3eb;border:1.5px solid #a5cabc;border-radius:19px;box-shadow:0 3px #d5e5d9;color:#193e32;text-align:left}
+.np-app-launch__headline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 5px;font-size:clamp(19px,2.5vw,25px);font-weight:850;line-height:1.35;letter-spacing:0}
+.np-app-launch__badge{display:inline-flex;align-items:center;padding:3px 9px;color:#fff;background:#1b6853;border-radius:7px;font-size:12px;line-height:1.4;font-weight:700;white-space:nowrap}
+.np-app-launch__desc{margin:0;font-size:15px;line-height:1.5;color:#315d4b}
+.np-app-launch__desc strong{font-weight:850;color:#163d30}
+.np-app-launch__link{min-height:52px;display:flex;gap:12px;align-items:center;justify-content:center;padding:8px 20px;border-radius:12px;background:#16392f;color:#fff;text-decoration:none;box-shadow:0 3px #0c271f;line-height:1.3;white-space:nowrap}
+.np-app-launch__link svg{flex:none;width:26px;height:29px}
+.np-app-launch__link small,.np-app-launch__link b{display:block}
+.np-app-launch__link small{font-size:11px;color:#d4e9d8;font-weight:600}
+.np-app-launch__link b{font-size:16px;font-weight:800}
+.np-app-launch__link:hover{background:#215443}
+.np-app-launch__link:active{transform:translateY(2px);box-shadow:none}
+main:has(#hub-today[hidden]) .np-app-launch{display:none}
+@media(max-width:695px){
+.np-app-launch{grid-template-columns:1fr;gap:9px;padding:12px 13px;margin-bottom:12px;border-radius:14px}
+.np-app-launch__headline{font-size:clamp(17px,4.9vw,20px);gap:5px 7px}
+.np-app-launch__badge{font-size:11px;padding:3px 7px}
+.np-app-launch__desc{font-size:13px}
+.np-app-launch__link{min-height:44px;gap:10px;padding:7px 12px}
+.np-app-launch__link svg{width:21px;height:23px}
+.np-app-launch__link small,.np-app-launch__link b{display:inline}
+.np-app-launch__link small{font-size:12px;margin-right:8px}
+.np-app-launch__link b{font-size:15px}
+}
+</style>
 </head>
 <body data-game="pareasobi">
 <div class="app">
@@ -325,6 +352,16 @@
     <nav aria-label="ご案内"><a href="/first-move/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17 14v7m-3-4h7"/></svg>図解で一手</a><a href="/strategy/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>攻略</a><a href="#languages" aria-label="言語を選ぶ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12H21"/></svg></a></nav>
   </header>
   <main>
+  <section class="np-app-launch" aria-labelledby="np-app-launch-title">
+    <div>
+      <h2 class="np-app-launch__headline" id="np-app-launch-title"><span class="np-app-launch__badge">Android版公開</span> ナンプレ帳アプリ</h2>
+      <p class="np-app-launch__desc"><strong>23種類のルール・毎日30,600問</strong><br>基本無料で遊べるナンプレ帳のアプリ版です。</p>
+    </div>
+    <a class="np-app-launch__link" href="https://play.google.com/store/apps/details?id=jp.pareasobi.nanpurecho" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 26" aria-hidden="true"><path fill="#53c4eb" d="M2 2v22l11-11z"/><path fill="#6bdc92" d="M2 2 16 10l-3 3z"/><path fill="#ffcf64" d="m16 10 6 3-6 3-3-3z"/><path fill="#f47774" d="M2 24 16 16l-3-3z"/></svg>
+      <span><small>Androidアプリ</small><b>Google Playで見る ›</b></span>
+    </a>
+  </section>
   <div class="hub-search hub-js" role="search">
     <label for="lookup"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></label>
     <input type="search" id="lookup" autocomplete="off" maxlength="80" aria-label="名前や遊び方からゲームを探す" placeholder="名前や遊び方で探す（例：放置）">
@@ -338,6 +375,10 @@
       <svg class="news-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </summary>
     <div class="news-list">
+      <section><time datetime="2027-01-01">1月1日</time>
+        <div><h3><a href="https://play.google.com/store/apps/details?id=jp.pareasobi.nanpurecho" target="_blank" rel="noopener noreferrer">ナンプレ帳アプリのご案内</a></h3><p>Android版をGoogle Playで公開中です。23種類のルールに毎日30,600問。トップページからアプリを開けるようになりました。</p></div>
+      </section>
+
       <section><time datetime="2026-12-30">12月30日</time>
         <div><h3><a href="/strategy/#pudding">プリンだけは落とすな！</a></h3><p>青いペアを抜くとどこが空く？　3問で印の見方とおやつを確保するタイミングを練習できます。</p>
         <h3><a href="/strategy/#dig-together">みんなで採掘</a></h3><p>つるはしと自動ドリルのどちらを先に買うか、持っているお金と遊び方に合わせて選んでみましょう。</p>
