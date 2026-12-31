@@ -1468,3 +1468,46 @@ if(notes.some(n=>n.version===dailyUpdateVersion23a)){
  console.log('Prepared 2026-12-23 12:00 daily update announcement release',dailyUpdateVersion23a,Object.keys(files23a).length,'verified files');
  console.log('Changed root pages:',changedRootPages23a.join(', '));
 }
+const dailyUpdateVersion31a='2026.12.31.134';
+if(notes.some(n=>n.version===dailyUpdateVersion31a)){
+ const previous31a=dailyUpdateVersion23a,oldBase31a=`/nanpure/releases/${previous31a}/`,base31a=`/nanpure/releases/${dailyUpdateVersion31a}/`;
+ const out31a=path.join(root,base31a),prior31a=JSON.parse(fs.readFileSync(path.join(root,'nanpure/release-manifest.json')));
+ if(prior31a.version!==previous31a)throw Error('Unexpected release before 2026-12-31 daily update announcement');
+ fs.cpSync(path.join(root,oldBase31a),out31a,{recursive:true});
+ for(const file of walk(out31a).filter(f=>/\.(html|js|css)$/.test(f))){const text=fs.readFileSync(file,'utf8');if(text.includes(oldBase31a))fs.writeFileSync(file,text.replaceAll(oldBase31a,base31a));}
+ const shellFile31a=path.join(out31a,'shell/main.js');let shell31a=fs.readFileSync(shellFile31a,'utf8');
+ const oldMarker31a=`var ka="${previous31a}",wS=`,marker31a=`var ka="${dailyUpdateVersion31a}",wS=`;
+ if(shell31a.split(oldMarker31a).length!==2)throw Error('Shell version anchor changed (2026-12-31 daily update announcement)');
+ shell31a=shell31a.replace(oldMarker31a,marker31a);const start31a=shell31a.indexOf(marker31a)+marker31a.length,end31a=shell31a.indexOf(';',start31a);
+ shell31a=shell31a.slice(0,start31a)+JSON.stringify(publicReleases(notes))+shell31a.slice(end31a);
+ if(shell31a.split('let p="').length!==2)throw Error('Shell announcement anchor changed (2026-12-31 daily update announcement)');
+ shell31a=shell31a.replace(/let p="[^"]+"/,'let p="'+announcementVersion(notes)+'"');
+ fs.writeFileSync(shellFile31a,shell31a);
+ const home31a=path.join(root,'nanpure/index.html');fs.writeFileSync(home31a,fs.readFileSync(home31a,'utf8').replaceAll(oldBase31a,base31a).replaceAll(previous31a,dailyUpdateVersion31a));
+ const changedRootPages31a=[];
+ for(const f of walk(path.join(root,'nanpure')).filter(f=>f.endsWith('.html')&&!f.includes('/releases/'))){
+  const s=fs.readFileSync(f,'utf8');
+  const v=s.replaceAll(oldBase31a,base31a).replace(/\/nanpure\/releases\/\d{4}\.\d{2}\.\d{2}\.\d+\/site-theme\.js/g,base31a+'site-theme.js');
+  if(v!==s){fs.writeFileSync(f,v);changedRootPages31a.push(path.relative(root,f));}
+ }
+ const digest31a=hash(walk(overrides).sort().map(f=>path.relative(overrides,f)+'\0'+fs.readFileSync(f)).join('\0'));
+ const info31a={...JSON.parse(fs.readFileSync(path.join(root,'nanpure/version.json'))),version:dailyUpdateVersion31a,announcementVersion:announcementVersion(notes),clientOverridesSha256:digest31a,baseRelease:previous31a};
+ fs.writeFileSync(path.join(root,'nanpure/version.json'),JSON.stringify(info31a));fs.writeFileSync(path.join(root,'nanpure-version.json'),JSON.stringify({version:dailyUpdateVersion31a}));
+ fs.writeFileSync(path.join(root,'nanpure/releases.json'),JSON.stringify({version:dailyUpdateVersion31a,announcementVersion:announcementVersion(notes),releases:publicReleases(notes)},null,2)+'\n');
+ const audio31a=path.join(root,'nanpure-audio',dailyUpdateVersion31a);fs.cpSync(path.join(root,'nanpure-audio',previous31a),audio31a,{recursive:true});
+ const ai31a=JSON.parse(fs.readFileSync(path.join(audio31a,'index.json')));ai31a.version=dailyUpdateVersion31a;fs.writeFileSync(path.join(audio31a,'index.json'),JSON.stringify(ai31a,null,2)+'\n');
+ const touchedFiles31a=[...walk(out31a).map(f=>path.relative(root,f)),...changedRootPages31a,
+  'nanpure/index.html','nanpure/version.json','nanpure-version.json','nanpure/releases.json','nanpure/guide/index.html'];
+ const files31a={...prior31a.files};
+ for(const f of touchedFiles31a)files31a[f]=hash(fs.readFileSync(path.join(root,f)));
+ const pinned31a=new Set(['2026.10.23.43','2026.10.23.44','2026.10.27.62','2026.10.27.65','2026.11.01.72','2026.11.02.83','2026.11.03.85']);
+ const cmpV31a=(a,b)=>{const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d;}return 0;};
+ const versions31a=fs.readdirSync(path.join(root,'nanpure/releases'),{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.name)).map(e=>e.name).sort(cmpV31a);
+ const keep31a=new Set([...versions31a.slice(-10),...pinned31a]);
+ for(const f of Object.keys(files31a)){const mm=f.match(/^nanpure\/releases\/(\d{4}\.\d{2}\.\d{2}\.\d+)\//);if(mm&&!keep31a.has(mm[1]))delete files31a[f];}
+ const manifest31a={...prior31a,...info31a,base:base31a,files:files31a};
+ for(const file of Object.keys(manifest31a.pareasobiNavigation?.sources||{}))manifest31a.pareasobiNavigation.sources[file]=hash(fs.readFileSync(path.join(root,file)));
+ fs.writeFileSync(path.join(root,'nanpure/release-manifest.json'),JSON.stringify(manifest31a,null,2)+'\n');
+ console.log('Prepared 2026-12-31 daily update announcement release',dailyUpdateVersion31a,Object.keys(files31a).length,'verified files');
+ console.log('Changed root pages:',changedRootPages31a.join(', '));
+}
