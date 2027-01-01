@@ -133,8 +133,9 @@ def available_levels(html):
 
 def edit(html, path, exercises):
     if path == 'game-quiz/library.html' and 'id="quiz-search-count"' not in html:
+        total = html.count('class="qrow"')
         html = html.replace('<title>全問と解説 | ゲームクイズ | パレあそび</title>',
-                            '<title>ゲームクイズの答えと解説｜作品名で全1,000問を検索｜パレあそび</title>')
+                            f'<title>ゲームクイズの答えと解説｜作品名で全{total:,}問を検索｜パレあそび</title>')
         return html.replace('<nav class="jump"', """<div class="quiz-search" hidden>
 <label for="searchBox">問題・答え・解説から探す</label>
 <div><input id="searchBox" type="search" placeholder="例　ファミコン 1983" autocomplete="off">
