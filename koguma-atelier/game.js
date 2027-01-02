@@ -238,8 +238,11 @@ function refreshRoots(list){
 }
 function setScene(body){
  forgetFrame();
+ // Keep the workpiece and tray in one paint pass, including the last drop.
+ const fitting=tools.some(t=>t.type==='item')||!!(v.win&&s.placed.length);
+ pad.classList.toggle('fitting',fitting);
  const key=id+'-'+l+'-'+s.phase;
- const list=document.createElementNS?chunks(body):null;
+ const list=!fitting&&document.createElementNS?chunks(body):null;
  let patched=false;
  if(list&&sceneKey===key&&liveRoot&&liveRoot===pad.firstElementChild&&roots.length===liveRoot.children.length){
   try{patched=refreshRoots(list)}catch{}
@@ -466,6 +469,7 @@ function header(){
 }
 let enteringUntil=0;
 function transition(){
+ if(pad.classList.contains('fitting')){enteringUntil=0;return}
  enteringUntil=book.motion?performance.now()+300:0;
  if(book.motion)pad.animate([{opacity:.2,transform:'translateY(9px) scale(.97)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})}
 function note(str,ms=1850){
@@ -547,19 +551,38 @@ function taskHint(){
 }
 function done(i){return s.placed.includes(i)}
 function slot(x,y,r,f=''){return C(x,y,r,'#6939224d','#82502e',1.5)+ring(x,y,r-1)+f}
+// Paint the empty part as an opaque, pale imprint. Group opacity on
+// nested SVGs can require a separate offscreen surface for every socket.
+const imprint=new Map(Object.entries({
+ gold:'#f6cd79',steel:'#c4d2cd',walnut:'#c8966a',jade:'#8fcabe',
+ scarlet:'#ee9381',honey:'#ffc67a',fur:'#ffdfb0',rose:'#f8b4a9',
+ blue:'#97bcdf',violet:'#c5a2d1',black:'#886758',dial:'#ffefcf',
+ grass:'#acd187',leaf:'#adce88',lilac:'#c2b3dc',ruby:'#ec938a',lake:'#8ec6db',aqua:'#b3ddd8',sky:'#b6dce4'
+}).map(([id,color])=>['url(#'+id+')',color]));
+function guidePart(x,y,art){
+ return G(x,y,art.replace(/\b(fill|stroke)="([^"]+)"/g,(m,key,c)=>{
+  if(c==='none')return m;
+  let pale=imprint.get(c);
+  if(!pale&&/^#[\da-f]{6}$/i.test(c)){
+   const tint=(i,paper)=>Math.round(parseInt(c.slice(i,i+2),16)*.48+paper*.52);
+   pale='rgb('+tint(1,255)+','+tint(3,230)+','+tint(5,184)+')'
+  }
+  return key+'="'+(pale||(key==='stroke'?'#a36b42':'#ffeabd'))+'"'
+ }))
+}
 function parts(items,body,text,hint,scale=.81){
  let n=items.length;
  status(text,hint,s.placed.length+' / '+n);
  let multi=n>=6,cols=multi?Math.ceil(n/2):n,span=Math.min(315/cols,103),top=multi?292:340;
  body+=R(9,top,342,412-top,18,wood,ink,2.2)+R(15,top+5,330,401-top,14,'#593322','#ffce89',1.3)+R(19,top+9,322,393-top,11,'#6f4532','#3b271a',1.8);
  items.forEach((o,i)=>{
- if(done(i))return;let index=(n-1-i+Math.floor(n/3)+l)%n,j=index%cols,row=Math.floor(index/cols);
+ if(done(i))return;let slotIndex=s.tray?.[i]??i,index=(n-1-slotIndex+Math.floor(n/3)+l)%n,j=index%cols,row=Math.floor(index/cols);
  let y=multi?323+row*55:375,x=180+span*(j-(cols-1)/2);
  let r=Math.min(30,span*.43,multi?24:29);
  spot(o.x,o.y,o.r||39,'target',i);
  if(v.select===i){body+=ring(x,y,r+2,'#ffe977',true);if(id<18)body+=ring(o.x,o.y,(o.r||34)*.82,'#ffef8e',true)}
  else body+=E(x,y+5,r,r*.7,'#352117','',1,'opacity=".56"');
- let a=o.art;spot(x,y,Math.min(38,span*.49,multi?27:36),'item',i,{art:a});
+ let a=o.art;spot(x,y,Math.min(38,span*.49,multi?27:36),'item',i,{art:a,label:o.label});
  if(!(held?.moved&&held.i===i))body+=G(x,y,a,o.k||scale);
  if(o.label&&!(held?.moved&&held.i===i))body+=G(x+r*.68,y+r*.52,C(0,0,11,'#fff4ca',ink,1.6)+tx(0,5,o.label,14));
  });
@@ -627,7 +650,7 @@ function stitchGame(){
  return connect(pts,'番号順に糸を通そう','光る穴を順になぞろう。ひとつずつ押しても縫えるよ。',b,'#f2735a')
  }
  let pieces=[[180,222,bow(0,0,.88,[rub,mint,'url(#violet)'][l])],[246,98,flower(0,0,1.6,cream)],[180,302,buttonArt(0,0,13,clay)],[118,305,heart(0,0,.95,rub)]].slice(0,2+l).map(([x,y,art],i)=>{
- y=y*.92;if(!done(i))b+=G(x,y/.92,art,1,0,'opacity=".23"')+ring(x,y/.92,i===0?30:23);
+ y=y*.92;if(!done(i))b+=guidePart(x,y/.92,art)+ring(x,y/.92,i===0?30:23);
  return {x,y,art,r:35,k:i>=2?1.4:.82}
  });
  return parts(pieces,G(14,0,b,.92),'かざりをもとの場所に戻そう','リボンは首もと、お花は耳。かざりを押すと置く場所が光るよ。')
@@ -736,7 +759,7 @@ const fillTargets=[.78,.87,.93];
 function snowGame(){
  if(!s.phase){
  let partsList=snowParts(l),b=globe(l,s.placed,0,0);
- partsList.forEach(({x,y,art},i)=>{if(!done(i))b+=G(x,y,art,1,0,'opacity=".26"')+C(x,y,12,cream)+tx(x,y+5,i+1,14)});
+ partsList.forEach(({x,y,art},i)=>{if(!done(i))b+=guidePart(x,y,art)+C(x,y,12,cream)+tx(x,y+5,i+1,14)});
  return parts(partsList.map(({x,y,art},i)=>({x,y,art,r:36,k:.5,label:i+1})),b,'雪の上に小さな村を作ろう','下のミニチュアを同じ番号のところに運ぼう。')
  }
  if(s.phase===1){
@@ -782,6 +805,17 @@ function targetAt(p){
  if(id===5&&s.phase===1&&p.y>330&&Math.abs(p.x-180)<114)return tools[0];
  if(id===5&&s.phase===2&&!o&&p.y<347)return {x:p.x,y:p.y,type:'swipe'};
  return o
+}
+function fitsPart(i){
+ if(i===v.select)return true;
+ const item=k=>tools.find(o=>o.type==='item'&&o.i===k)?.data;
+ const a=item(v.select),b=item(i);
+ if(!a?.art||a.art!==b?.art||a.label!==b.label)return false;
+ // Two indistinguishable pieces can trade places. Leave the untouched
+ // one in its original tray position, even if the game is reopened.
+ s.tray??={};
+ s.tray[v.select]=s.tray[i]??i;
+ return true
 }
 function fixPart(i){
  if(i===undefined||done(i))return;
@@ -902,7 +936,7 @@ function release(p,cancel=false){
  case 'item':case 'target': {
  let target=closest(p,'target',h.moved?9:0);
  if(v.select!=null&&target){
- if(target.i===v.select||id===14&&!s.phase&&target.i<2&&v.select<2)fixPart(target.i);
+ if(fitsPart(target.i))fixPart(target.i);
  else {note(id===4&&s.phase===1?'同じ印を探してみよう':'もう一度、置く場所を見てみよう');v.select=null}
  }else if(h.moved)v.select=null;
  else if(type==='target'&&v.select==null)note(id===4&&s.phase===1?'左の端子から始めよう':'まず下のトレーから選んでね');
@@ -1151,7 +1185,7 @@ function pressCraft(t){
 }
 function install(base,layout,t,h){
  let items=layout.slice(0,3+l).map(([x,y,art,r,k],i)=>{
-  base+=done(i)?G(x,y,art):G(x,y,art,1,0,'opacity=".18"')+slot(x,y,Math.min(28,r-2),tx(x,y+6,i+1,18,cream));
+  base+=done(i)?G(x,y,art):guidePart(x,y,art)+slot(x,y,Math.min(28,r-2),tx(x,y+6,i+1,18,cream));
   return {x,y,r,k,art,label:i+1}
  });
  return parts(items,base,t,h)
@@ -1477,7 +1511,7 @@ function wDesign(which,n,active=false){
   add(180,137,blade(f),62,.28,'blades');add(180,277,R(-21,-12,42,24,7,gold)+bolt(0,0,8),24,1.17);add(76,137,screw(0,0,0,15),24,1.43);
   add(284,137,screw(0,0,45,15),24,1.43);add(180,31,emblem(n,0,0,1.11),22,1.4);break
  }
- const over=which===5?G(180,137,T(12,i=>rot(30*i,0,0,L(0,-98,0,-24,ink,2.25)))+C(0,0,65,'none',ink,2)+C(0,0,96,'none',ink,2.6),1,0,'opacity=".66"'):'';
+ const over=which===5?G(180,137,T(12,i=>rot(30*i,0,0,L(0,-98,0,-24,'#866044',2.25)))+C(0,0,65,'none','#866044',2)+C(0,0,96,'none','#866044',2.6)):'';
  return {base,items,over}
 }
 function built(w,n,active=false){
@@ -1491,7 +1525,7 @@ function assembly(){
  let partsInUse=items.slice(0,3+l);
  items.forEach(({x,y,art,r},i)=>{
   const placed=done(i)||i>=3+l;
-  base+=placed?G(x,y,art):G(x,y,art,1,0,'opacity=".25"')+ring(x,y,Math.min(r,27));
+  base+=placed?G(x,y,art):guidePart(x,y,art)+ring(x,y,Math.min(r,27));
  });
  return parts(partsInUse,base+over,'形を見て部品をはめよう','くぼみの中の形と部品を見比べよう。')
 }
@@ -1929,14 +1963,14 @@ function honeyModel(j,n,assemble=false,live=false){
   add(268,149,R(-12,-30,24,60,10,metal)+R(-5,-16,10,32,5,black),26,.77);
   for(let i=0;i<4;i++)add(i%2?275:84,i<2?79:243,screw(0,0,i*35,15));add(60,152,R(-15,-32,30,64,8,gold)+T(3,i=>L(-14,-16+i*16,14,-16+i*16)),27,.67);add(172,60,emblem(n,0,0,1.35));
  }else{
-  body+=R(35,27,35,277,10,wood,ink,3.2)+R(290,27,35,277,10,wood,ink,3.2)+trim(22,46,316)+trim(21,278,318)+T(18,i=>L(85+11*i,62,85+11*i,281,i%2?'#fff2c6':'#bb7045',4))+R(78,175,205,107,3,'url(#weave)')+T(4,i=>R(80,182+i*24,201,11,2,i%2?color:accent,ink,1.3))+T(5,i=>emblem((i+n)%4,101+i*40,225,1.15))+trim(37,107,286);
+  body+=R(35,27,35,277,10,wood,ink,3.2)+R(290,27,35,277,10,wood,ink,3.2)+trim(22,46,316)+trim(21,278,318)+T(18,i=>L(85+11*i,62,85+11*i,281,i%2?'#fff2c6':'#bb7045',4))+R(78,175,205,107,3,'#ffe5b4')+P(T(25,i=>'M'+(84+8*i)+' 177v103')+T(13,i=>'M80 '+(180+8*i)+'h201'),'none','#eaa17f',2.6)+T(4,i=>R(80,182+i*24,201,11,2,i%2?color:accent,ink,1.3))+T(5,i=>emblem((i+n)%4,101+i*40,225,1.15))+trim(37,107,286);
   for(let i=0;i<4;i++)add(85+i*63,55,spool(sw(i)),25,.8);
   add(172,151,P('M-57 0Q-12 -31 57 0Q-14 31 -57 0Z',wood)+R(-25,-7,50,14,7,gold),30,.42,'shuttle');add(52,115,gear(0,0,22,10,gold));add(308,115,gear(0,0,22,10,metal));add(180,286,bow(0,0,.93,accent),29,.78)
  }
  const usable=6+n;
  for(let [i,o] of loose.entries()){
   let art=G(o.x,o.y,o.art);
-  if(assemble&&i<usable&&!done(i))body+=G(o.x,o.y,o.art,1,0,'opacity=".22"')+ring(o.x,o.y,o.r-2);
+  if(assemble&&i<usable&&!done(i))body+=guidePart(o.x,o.y,o.art)+ring(o.x,o.y,o.r-2);
   else body+=live&&o.key?tagPart(o.key,art):art
  }
  if(!assemble)return body+finish;
@@ -2437,7 +2471,7 @@ function mapleModel(j,n,fit=false,live=false){
  const size=8+n;
  for(const [i,o] of items.entries()){
   const art=G(o.x,o.y,o.art);
-  if(fit&&i<size&&!done(i))b+=G(o.x,o.y,o.art,1,0,'opacity=".44"')+ring(o.x,o.y,o.r-2);
+  if(fit&&i<size&&!done(i))b+=guidePart(o.x,o.y,o.art)+ring(o.x,o.y,o.r-2);
   else b+=live&&o.key?tagPart(o.key,art):art
  }
  if(!fit)return b;
