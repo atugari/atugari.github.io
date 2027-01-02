@@ -263,10 +263,8 @@ def strategies(root,magic):
     for key,html in tips.items():
         h='<h2>遊ぶときのコツ</h2>'
         update(root/'strategy'/key/'index.html',(h,h+html))
-    heading='プリン・採掘・こぐまの図解と練習3問。パズルと迷路にヒントを追加'
     before='<div><h3><a href="/strategy/pudding/">プリンだけは落とすな！</a></h3>'
     update(root/'index.html',('どちらも毎日1問ずつ遊べます。','「今日の一手」ではどちらも難易度ごとに1問ずつ、毎日3問に挑戦できます。'),
-           (heading,'まほうじん帳で答え合わせ。7作品の遊び方と作戦を追加'),
            (before,'''<div><h3><a href="'''+magic+'''">ナンプレ帳のまほうじん帳</a></h3><p>3×3から5×5まで、作った問題をその場で解けます。数字を入れて「答え合わせ」を押すと、途中まででも合っているか確かめられます。</p>
 <h3>ゲーム別の作戦と作例</h3><p><a href="/weko/">ウェコの初手</a>、<a href="/psi-clock/">時計盤での逆転</a>、<a href="/gomoku-osego/">五目オセ碁の四つの止め方</a>、<a href="/tile-atelier/">門番のいる村の作り方</a>を紹介します。</p>
 <h3><a href="/strategy/pudding/">プリンだけは落とすな！</a></h3><p>ステージの目標と通信対戦のコツを追加しました。作品広場とランキングから気になる作品や名前を通報できます。</p>'''),
